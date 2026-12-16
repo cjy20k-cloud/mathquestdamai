@@ -8,6 +8,7 @@ import {Net, cleanName, num} from './net.js';
 import {runQuiz, rich, esc, shuffle} from './quiz.js';
 import {makeStations} from './manips.js';
 import {filterChat, REASONS} from './chatfilter.js';
+import {HOME, HOME_PAD, CELL as HCELL, CATALOG, BY_ID, CATS, WALLS, ROOFS, MAX_ITEMS, makeHomeIsland, cleanLayout} from './home.js';
 import {A, loadAssets, instanceProp, propMesh, fitWidth, fitHeight, modelCharacter, hasStudents} from './assets.js';
 
 const WORLD = window.GQ_WORLD, BANKS = window.GQ_BANKS || {}, AV = window.GQAvatar, PER = window.GQPersona, BE = window.GQBackend;
@@ -248,6 +249,7 @@ function buildWorld() {
   }
   trees.forEach(t => colliders.push({x: t.x, z: t.z, r: 0.5 * t.s}));
 
+  buildHomeIsland();
   addPad(-6, 15, true, 'Hub');
   buildPads();
 
@@ -341,13 +343,16 @@ let busy = false;   // a panel is open: no walking
 
 addEventListener('keydown', e => {
   if (e.target && /input|select|textarea/i.test(e.target.tagName)) return;
-  if (e.key === 'Escape') { closeAll(); return; }
+  if (e.key === 'Escape') { if (build) exitBuild(); else closeAll(); return; }
+  if (build) { if (e.code === 'KeyR') { build.rot = (build.rot + 1) % 4; ghostAt(); } if (e.code === 'KeyB') exitBuild(); return; }
   if (e.key === 'Enter' && !activeQuiz && $('#hud') && !$('#hud').hidden) { e.preventDefault(); openChat(); return; }
   if (busy) return;
   keys[e.code] = true;
   if (e.code === 'KeyE') doAction('E');
   if (e.code === 'KeyF') doAction('F');
   if (e.code === 'KeyM') toggleMap();
+  if (e.code === 'KeyB') $('#bIsland').click();
+  if (e.code === 'KeyV' && nearPlayer) visit(nearPlayer);
   if (/^Digit[1-4]$/.test(e.code)) emote(+e.code.slice(5) - 1);
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
 });
@@ -363,7 +368,7 @@ canvas.addEventListener('pointermove', e => {
   drag.x = e.clientX; drag.y = e.clientY;
 });
 canvas.addEventListener('pointerup', () => { drag = null; });
-canvas.addEventListener('wheel', e => { cam.dist = Math.max(4, Math.min(18, cam.dist + Math.sign(e.deltaY) * 0.8)); e.preventDefault(); }, {passive: false});
+canvas.addEventListener('wheel', e => { if (build && cam.focus) { cam.focus.dist = Math.max(16, Math.min(80, cam.focus.dist + Math.sign(e.deltaY) * 4)); e.preventDefault(); return; } cam.dist = Math.max(4, Math.min(18, cam.dist + Math.sign(e.deltaY) * 0.8)); e.preventDefault(); }, {passive: false});
 
 // touch joystick
 const joy = {x: 0, y: 0, id: null};
@@ -404,7 +409,8 @@ function updatePlayer(dt) {
   }
   const p = player.pos;
   const nx = p.x + mx * dt, nz = p.z + mz * dt;
-  const tryMove = (x, z) => !blocked(x, z) && !colliders.some(c => (x - c.x) ** 2 + (z - c.z) ** 2 < (c.r + 0.45) ** 2);
+  const hit = c => (nx2 - c.x) ** 2 + (nz2 - c.z) ** 2 < (c.r + 0.45) ** 2; let nx2 = 0, nz2 = 0;
+  const tryMove = (x, z) => { nx2 = x; nz2 = z; return !blocked(x, z) && !colliders.some(hit) && !(home && home.colliders.some(hit)); };
   if (tryMove(nx, nz)) { p.x = nx; p.z = nz; } else if (tryMove(nx, p.z)) p.x = nx; else if (tryMove(p.x, nz)) p.z = nz;
   // gravity and jumping
   const gy = groundAt(p.x, p.z);
@@ -443,20 +449,22 @@ function findNear() {
   near = null; nearPlayer = null; let best = 1e9;
   for (const it of interact) { const d = (it.x - player.pos.x) ** 2 + (it.z - player.pos.z) ** 2; if (d < it.r * it.r && d < best) { best = d; near = it; } }
   let bp = 3.2 * 3.2;
-  for (const rp of remotes.values()) { const d = (rp.pos.x - player.pos.x) ** 2 + (rp.pos.z - player.pos.z) ** 2; if (d < bp) { bp = d; nearPlayer = rp; } }
+  for (const rp of remotes.values()) { if (!rp.char.visible) continue; const d = (rp.pos.x - player.pos.x) ** 2 + (rp.pos.z - player.pos.z) ** 2; if (d < bp) { bp = d; nearPlayer = rp; } }
   const pr = $('#prompt'); let html = '';
   if (!busy) {
     if (near && near.kind === 'gym') { const g = near.gv.g; html += '<span><kbd>E</kbd> ' + (near.gv.hasBank ? 'Challenge ' + esc(near.gv.info.name) + ': ' : 'Coming soon: ') + esc(g.name) + '</span>'; }
     if (near && near.kind === 'station') html += '<span><kbd>E</kbd> Use the ' + esc(near.st.name) + '</span>';
     if (near && near.kind === 'warp') html += '<span><kbd>E</kbd> ✨ Warp to any gym</span>';
-    if (nearPlayer) html += '<span><kbd>F</kbd> Duel ' + esc(nearPlayer.name) + '</span>';
+    if (near && near.kind === 'home') html += '<span><kbd>E</kbd> 🏡 Go to my island</span>';
+    if (nearPlayer) html += '<span><kbd>F</kbd> Duel ' + esc(nearPlayer.name) + '</span><span><kbd>V</kbd> Visit ' + esc(nearPlayer.name) + '\'s island</span>';
+    else if (homeOwner === 'me' && home && onHome() && !near) html += '<span><kbd>B</kbd> 🔨 Build on your island</span>';
   }
   pr.innerHTML = html; pr.hidden = !html;
   $('#bAct').hidden = !near || busy; $('#bDuel').hidden = !nearPlayer || busy;
 }
 function doAction(k) {
   if (busy) return;
-  if (k === 'E' && near) { if (near.kind === 'gym') openGym(near.gv); else if (near.kind === 'warp') openWarp(); else openStation(near.st); }
+  if (k === 'E' && near) { if (near.kind === 'gym') openGym(near.gv); else if (near.kind === 'warp') openWarp(); else if (near.kind === 'home') goHome(); else openStation(near.st); }
   if (k === 'F' && nearPlayer) challenge(nearPlayer);
 }
 const panel = $('#panel');
@@ -464,6 +472,7 @@ function setBusy(b) { busy = b; for (const k in keys) keys[k] = false; document.
 let activeStation = null, activeQuiz = null;
 function closeAll() {
   if (activeQuiz) return;   // the quiz has its own leave button
+  if (build) { exitBuild(); return; }
   if ($('#bigmap').hidden === false) { toggleMap(); return; }
   if (!panel.hidden) { panel.hidden = true; panel.innerHTML = ''; activeStation = null; cam.focus = null; stations.forEach(o => o.label.visible = true); setBusy(false); }
 }
@@ -606,7 +615,7 @@ function startNet() {
       toast('👋 ' + name + ' joined the world'); hud();
     }
     if (rp.wins !== wins || rp.lv !== lv) { rp.wins = wins; rp.lv = lv; if (rp.tag) { rp.char.remove(rp.tag); disposeSprite(rp.tag); } rp.tag = nameTag(name, lv, wins, '#cfe0ff'); rp.tag.position.y = 2.55; rp.char.add(rp.tag); }
-    rp.tpos.set(num(m.p?.[0], -1e4, 1e4), num(m.p?.[1], -100, 100), num(m.p?.[2], -1e4, 1e4)); rp.try = num(m.r, -10, 10); rp.speed = num(m.v, 0, 20); rp.air = !!m.a; rp.busy = !!m.b; rp.last = performance.now();
+    rp.tpos.set(num(m.p?.[0], -1e4, 1e4), num(m.p?.[1], -100, 100), num(m.p?.[2], -1e4, 1e4)); rp.try = num(m.r, -10, 10); rp.speed = num(m.v, 0, 20); rp.air = !!m.a; rp.busy = !!m.b; rp.hi = typeof m.hi === 'string' ? m.hi.slice(0, 12) : ''; rp.last = performance.now();
   });
   net.on('bye', m => dropRemote(m.from));
   net.on('emo', m => { const rp = remotes.get(m.from); if (rp) setBubble(rp, EMOTES[num(m.k, 0, 3)]); });
@@ -617,6 +626,7 @@ function startNet() {
   });
   net.on('inv', onInvite); net.on('acc', onAccept); net.on('dec', onDecline); net.on('prog', onProg); net.on('fin', onFin);
   net.on('status', () => hud());
+  net.on('hreq', onHomeReq); net.on('home', onHomeData); net.on('hupd', onHomeUpdate);
   addEventListener('pagehide', () => net.close());
   setInterval(sendState, 100);
 }
@@ -628,7 +638,7 @@ function dropRemote(id) {
 function sendState() {
   if (!net) return;
   const p = player.pos;
-  net.send({t: 's', n: profile.name, c: profile.char || undefined, lv: profile.level, w: stats.wins, p: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], r: +player.ry.toFixed(2), v: +player.speed.toFixed(1), a: player.air ? 1 : 0, b: busy ? 1 : 0, m3: style3d && hasStudents() ? 1 : 0});
+  net.send({t: 's', n: profile.name, c: profile.char || undefined, lv: profile.level, w: stats.wins, p: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], r: +player.ry.toFixed(2), v: +player.speed.toFixed(1), a: player.air ? 1 : 0, b: busy ? 1 : 0, m3: style3d && hasStudents() ? 1 : 0, hi: onHome() ? homeId() : undefined});
 }
 function updateRemotes(dt) {
   const now = performance.now();
@@ -637,6 +647,7 @@ function updateRemotes(dt) {
     rp.pos.lerp(rp.tpos, Math.min(1, dt * 10));
     let d = rp.try - rp.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); rp.ry += d * Math.min(1, dt * 10);
     rp.char.position.copy(rp.pos); rp.char.rotation.y = rp.ry; rp.char.userData.animate(dt, rp.speed, rp.air);
+    rp.char.visible = !onHome(rp.pos.x, rp.pos.z) || rp.hi === homeId();   // everyone's island sits in the same place: show only those on the island I see
     if (rp.bubble) { rp.bubbleT -= dt; if (rp.bubbleT <= 0) { rp.char.remove(rp.bubble); disposeSprite(rp.bubble); rp.bubble = null; } }
   }
 }
@@ -729,11 +740,13 @@ function duelEnd() {
 }
 
 /* ---------------- HUD and map ---------------- */
+function islandBtn() { const ib = $('#bIsland'); if (!ib || !home) return; const mine = homeOwner === 'me' && onHome(), txt = mine ? (build ? '✅' : '🔨') : '🏡'; if (ib.textContent !== txt) { ib.textContent = txt; ib.title = mine ? (build ? 'Done building (B)' : 'Build on your island (B)') : 'My island (B)'; } }
 function hud() {
-  const badges = Object.keys(prog.badges).length, coins = !guest && window.GQCoins ? GQCoins.earned() : null;
+  const badges = Object.keys(prog.badges).length, coins = !guest && window.GQCoins ? GQCoins.balance() : null;
   const face = !guest && window.ProfilePhoto && ProfilePhoto.get() ? ProfilePhoto.html(54) : AV.svg(profile.char || AV.randomCfg(profile.name), {bust: true, label: profile.name});
   $('#me').innerHTML = '<div class="av">' + face + '</div><div><b>' + esc(profile.name) + (guest ? ' <small>(guest)</small>' : '') + '</b><span>' + profile.stream + ' · Sec ' + profile.level + '</span>' +
-    '<div class="chips"><i title="Stars from the maths stations">⭐ ' + stats.stars + '</i><i title="Gym badges">🏅 ' + badges + '</i><i title="Duels won">🏆 ' + stats.wins + '</i>' + (coins != null ? '<i title="Coins">🪙 ' + coins + '</i>' : '') + '</div></div>';
+    '<div class="chips"><i title="Stars from the maths stations">⭐ ' + stats.stars + '</i><i title="Gym badges">🏅 ' + badges + '</i><i title="Duels won">🏆 ' + stats.wins + '</i>' + (coins != null ? '<i title="Coins to spend on your island">🪙 ' + coins + '</i>' : '') + '</div></div>';
+  islandBtn();
   const online = net ? remotes.size : 0;
   $('#online').innerHTML = '<i class="dot ' + (net && net.ok ? 'on' : '') + '"></i>' + (net && net.mode === 'local' ? 'Local test mode' : net && net.ok ? 'Online' : 'Connecting…') + ' · ' + (online + 1) + ' here · room <b>' + esc(net ? net.room : '') + '</b>';
 }
@@ -778,7 +791,7 @@ function drawMap(ctx, w, h, cx, cz, scale, labels) {
 /* the big world map: fills the screen, live, drag to move, scroll / pinch / buttons to zoom */
 const mapV = {cx: 0, cz: 0, scale: 1, fit: 1};
 function sizeBig() { const dpr = Math.min(2, devicePixelRatio || 1), w = big.clientWidth, h = big.clientHeight; big.width = Math.round(w * dpr); big.height = Math.round(h * dpr); big.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0); }
-function fitMap() { let ext = 0; walk.discs.forEach(d => ext = Math.max(ext, Math.abs(d.x) + d.r, Math.abs(d.z) + d.r)); mapV.cx = 0; mapV.cz = 0; mapV.fit = mapV.scale = Math.min(big.clientWidth, big.clientHeight) / (ext * 2.08); }
+function fitMap() { let ext = 0; walk.discs.forEach(d => !d.home && (ext = Math.max(ext, Math.abs(d.x) + d.r, Math.abs(d.z) + d.r))); mapV.cx = 0; mapV.cz = 0; mapV.fit = mapV.scale = Math.min(big.clientWidth, big.clientHeight) / (ext * 2.08); }
 function drawBig() { drawMap(big.getContext('2d'), big.clientWidth, big.clientHeight, mapV.cx, mapV.cz, mapV.scale, true); }
 function zoomAt(k, sx, sy) {
   const w = big.clientWidth, h = big.clientHeight, s = Math.max(mapV.fit * 0.6, Math.min(16, mapV.scale * k));
@@ -827,7 +840,9 @@ function frame() {
   for (const tv of townViews) if (tv.detail.visible) for (const gv of tv.gyms) { if (gv.char) gv.char.userData.animate(dt, 0, false); if (gv.marker) gv.marker.position.y = 2.75 + Math.sin(t * 2 + gv.x) * 0.12; }
   floaters.forEach(s => { s.position.y += Math.sin(t + s.userData.bob) * dt * 0.6; });
   if (clouds) clouds.rotation.y += dt * 0.004;
-  if ((cullT -= dt) <= 0) { cullT = 0.5; cullTowns(); }
+  if (home && onHome(camera.position.x, camera.position.z)) home.update(dt, t);
+  if (homePortal) homePortal.userData.film.material.opacity = 0.45 + Math.sin(t * 2.5) * 0.15;
+  if ((cullT -= dt) <= 0) { cullT = 0.5; cullTowns(); islandBtn(); }
   if ((nearT -= dt) <= 0) { nearT = 0.1; findNear(); }
   if ((mapT -= dt) <= 0) { mapT = 0.15; drawMap(mctx, mini.width, mini.height, player.pos.x, player.pos.z, 0.9, false); if (!$('#bigmap').hidden) drawBig(); }
   if (padRing) { padRing.material.opacity = 0.55 + Math.sin(t * 3) * 0.3; padRing.rotation.y += dt * 0.6; padBeams.forEach(b => b.material.opacity = 0.16 + Math.sin(t * 2) * 0.06); }
@@ -868,7 +883,7 @@ function openWarp() {
   panel.innerHTML = '<div class="phead"><h2>✨ Warp</h2><button class="x" aria-label="Close">✕</button></div><div class="pbody">' +
     '<p class="lead">Pick a gym to jump straight into its challenge.</p>' +
     '<input class="winp" id="wq" type="search" placeholder="Search a topic, gym or chapter…" autocomplete="off">' +
-    '<div class="wquick"><button class="btn" data-hub="1">🏝️ Hub</button>' + islands.filter(i => i.L <= profile.level).map(i => '<button class="btn" data-isl="' + i.L + '">' + esc(LEVELS[i.L]) + '</button>').join('') + '</div>' +
+    '<div class="wquick"><button class="btn" data-hub="1">🏝️ Hub</button><button class="btn" data-myhome="1">🏡 My island</button>' + islands.filter(i => i.L <= profile.level).map(i => '<button class="btn" data-isl="' + i.L + '">' + esc(LEVELS[i.L]) + '</button>').join('') + '</div>' +
     '<div id="wlist"></div></div>';
   panel.querySelector('.x').onclick = closeAll;
   const list = panel.querySelector('#wlist'), q = panel.querySelector('#wq');
@@ -896,6 +911,7 @@ function openWarp() {
     const g = e.target.closest('[data-g]'), hub = e.target.closest('[data-hub]'), isl = e.target.closest('[data-isl]');
     if (g && !g.disabled) warpTo(gymIndex[g.dataset.g]);
     else if (hub) warpSpot(pads.find(p => p.label === 'Hub'));
+    else if (e.target.closest('[data-myhome]')) goHome();
     else if (isl) warpSpot(pads.find(p => p.label === LEVELS[+isl.dataset.isl]));
   });
   if (matchMedia('(pointer:fine)').matches) setTimeout(() => q.focus(), 50);
@@ -918,6 +934,153 @@ function warpTo(gv) {
   toast('✨ Warped to ' + gv.g.name);
   setTimeout(() => { openGym(gv); if (gv.hasBank) startGymQuiz(gv); }, 380);
 }
+
+/* ---------------- home island: build with coins, visit classmates ---------------- */
+let home = null, homeOwner = 'me', homeName = '', build = null, visitWait = null, savedPitch = 0.38;
+const HOME_KEY = () => guest ? 'gq.w3d.guesthome' : 'gq.home.v1';
+const ARRIVE = () => ({x: HOME.x, z: HOME.z + HOME.r - 9});
+function starterLayout() {   // a free starter hut, a path and a little garden, so the island is never empty
+  const it = [['hut', 0, -3, 0, 0, 1], ['tree', -4, -4, 0, 0, 1], ['pine', 4, -4, 0, 0, 1], ['flowers', -2, 0, 0, 0, 1], ['flowers', 2, 0, 0, 3, 1]];
+  for (let z = 0; z <= 8; z++) it.push(['path', 0, z, 0, 0, 1]);
+  return {v: 1, items: it};
+}
+function myLayout() { return cleanLayout(load(HOME_KEY(), null) || starterLayout()); }
+function homeId() { return homeOwner === 'me' ? (net ? net.id : 'me') : homeOwner; }
+function onHome(x = player.pos.x, z = player.pos.z) { return (x - HOME.x) ** 2 + (z - HOME.z) ** 2 < (HOME.r + 6) ** 2; }
+function coinsLeft() { return !guest && window.GQCoins ? GQCoins.balance() : 0; }
+function buildHomeIsland() {
+  island(HOME.x, HOME.z, HOME.r, '#8fe07a'); walk.discs[walk.discs.length - 1].home = true;
+  home = makeHomeIsland(scene);
+  addPad(HOME.x + HOME_PAD.x, HOME.z + HOME_PAD.z, true, 'My island');
+  // the portal on the Hub
+  const px = 7, pz = 15, arch = new THREE.Group(); arch.position.set(px, 0, pz); scene.add(arch);
+  const rim = part(new THREE.TorusGeometry(1.9, 0.28, 10, 40, Math.PI), '#ffc83a', 0.05); rim.position.y = 0.2; arch.add(rim);
+  [-1.9, 1.9].forEach(x => { const leg = part(new THREE.CylinderGeometry(0.28, 0.32, 0.4, 10), '#ffc83a', 0.05); leg.position.set(x, 0.2, 0); arch.add(leg); });
+  const film = new THREE.Mesh(new THREE.CircleGeometry(1.75, 40, 0, Math.PI), new THREE.MeshBasicMaterial({color: '#9a7bff', transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false})); film.position.y = 0.2; arch.add(film);
+  arch.userData.film = film; homePortal = arch;
+  const lab = textSprite([{text: '🏡 My island', size: 46}, {text: 'Build with your coins', size: 28, color: '#ffe08a', bold: false}], {height: 1.0}); lab.position.set(px, 3.4, pz); scene.add(lab);
+  colliders.push({x: px - 1.9, z: pz, r: 0.35}, {x: px + 1.9, z: pz, r: 0.35});
+  interact.push({kind: 'home', x: px, z: pz, r: 2.4});
+}
+let homePortal = null;
+function showHome(owner, layout, name) {
+  homeOwner = owner; homeName = name;
+  home.render(layout, (owner === 'me' ? profile.name : name) + "'s island");
+  sendState();
+}
+function goHome() {
+  if (build) exitBuild();
+  showHome('me', myLayout(), profile.name);
+  closeAll(); const a = ARRIVE(); jumpTo(a.x, a.z, Math.PI);
+  toast('🏡 Welcome home! Press B (or 🔨) to build.' + (guest ? '' : ' You have 🪙 ' + coinsLeft() + '.'));
+  hud();
+}
+function visit(rp) {
+  if (!net || !rp) return;
+  if (visitWait) clearTimeout(visitWait.t);
+  visitWait = {id: rp.id, t: setTimeout(() => { visitWait = null; toast(rp.name + ' did not answer.'); }, 6000)};
+  net.send({t: 'hreq', to: rp.id}); toast('🏡 Asking to visit ' + rp.name + "'s island…");
+}
+function onHomeReq(m) { net.send({t: 'home', to: m.from, l: myLayout().items, n: profile.name}); }
+function onHomeData(m) {
+  if (!visitWait || visitWait.id !== m.from) return;
+  clearTimeout(visitWait.t); visitWait = null;
+  const rp = remotes.get(m.from), name = cleanName(m.n || (rp && rp.name));
+  if (build) exitBuild();
+  showHome(m.from, {items: m.l}, name); closeAll();
+  const a = ARRIVE(); jumpTo(a.x, a.z, Math.PI); toast('🏡 Visiting ' + name + "'s island");
+}
+function onHomeUpdate(m) {   // the owner changed their island while I am visiting it
+  if (homeOwner !== m.from) return;
+  home.render({items: m.l}, homeName + "'s island"); unstick();
+}
+function saveHome(layout) {
+  save(HOME_KEY(), layout); showHome('me', layout, profile.name);
+  if (net) net.send({t: 'hupd', l: layout.items});
+}
+function unstick() { const p = player.pos; if (home.colliders.some(c => (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < (c.r + 0.45) ** 2)) { const a = ARRIVE(); jumpTo(a.x, a.z, Math.PI); } }
+
+/* build mode: pick an item, colour and turn it, then click a free spot on the grid */
+function openBuild() {
+  if (homeOwner !== 'me' || !onHome()) { goHome(); return; }
+  build = {cat: 'Houses', def: null, rot: 0, col: 0, tool: 'place', carry: null, gx: 0, gz: 0};
+  setBusy(true); home.showGrid(true);
+  savedPitch = cam.pitch; cam.pitch = 1.05; cam.focus = {x: HOME.x, z: HOME.z, dist: 48};
+  drawBuild();
+}
+function drawBuild() {
+  const b = build; if (!b) return;
+  const coins = coinsLeft();
+  panel.hidden = false; panel.className = 'panel build';
+  const items = CATALOG.filter(c => c.cat === b.cat);
+  panel.innerHTML = '<div class="phead"><h2>🔨 Build</h2><button class="x" aria-label="Done">✕</button></div><div class="pbody">' +
+    '<div class="bcoins">' + (guest ? 'Guests can move the starter things around. <a href="index.html">Make a Gym Quest profile</a> to earn coins.' : '🪙 <b>' + coins + '</b> coins to spend · earn more in gym challenges') + '</div>' +
+    '<div class="btools">' + [['place', '➕ Add'], ['move', '✋ Move'], ['remove', '🗑️ Remove']].map(([k, l]) => '<button class="btn' + (b.tool === k ? ' on' : '') + '" data-tool="' + k + '">' + l + '</button>').join('') + '</div>' +
+    (b.tool === 'place' ? '<div class="btabs">' + CATS.map(c => '<button class="' + (c === b.cat ? 'on' : '') + '" data-cat="' + c + '">' + c + '</button>').join('') + '</div>' +
+      '<div class="bgrid">' + items.map(c => '<button class="bitem' + (b.def === c ? ' on' : '') + '" data-item="' + c.id + '"' + (!guest && c.cost > coins ? ' data-poor="1"' : '') + '><span>' + c.icon + '</span><b>' + esc(c.name) + '</b><i>🪙 ' + c.cost + '</i></button>').join('') + '</div>' : '') +
+    (b.tool === 'move' ? '<p class="lead">' + (b.carry ? 'Click a free spot to put the <b>' + esc(b.def.name) + '</b> down.' : 'Click something on your island to pick it up.') + '</p>' : '') +
+    (b.tool === 'remove' ? '<p class="lead">Click something to take it away. You get its coins back (starter gifts give none).</p>' : '') +
+    (b.def && (b.tool === 'place' || b.carry) ? '<div class="bsel"><b>' + b.def.icon + ' ' + esc(b.def.name) + '</b>' +
+      (b.def.colour ? '<div class="swatch">' + WALLS.map((w, i) => '<button style="background:linear-gradient(135deg,' + w + ' 50%,' + ROOFS[i] + ' 50%)" class="' + (b.col === i ? 'on' : '') + '" data-col="' + i + '" aria-label="Colour ' + (i + 1) + '"></button>').join('') + '</div>' : '') +
+      (b.def.size > 1 || !b.def.pet ? '<button class="btn" data-rot="1">↻ Turn (R)</button>' : '') + '</div>' : '') +
+    '<p class="hint">' + home.layout.items.length + ' of ' + MAX_ITEMS + ' things · drag to look around · scroll to zoom · Esc when done</p></div>';
+  panel.querySelector('.x').onclick = exitBuild;
+  panel.onclick = e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.tool) { b.tool = t.dataset.tool; b.carry = null; b.def = null; home.setGhost(null); drawBuild(); }
+    else if (t.dataset.cat) { b.cat = t.dataset.cat; drawBuild(); }
+    else if (t.dataset.item) { b.def = BY_ID[t.dataset.item]; drawBuild(); }
+    else if (t.dataset.col) { b.col = +t.dataset.col; drawBuild(); ghostAt(); }
+    else if (t.dataset.rot) { b.rot = (b.rot + 1) % 4; ghostAt(); }
+  };
+}
+function exitBuild() {
+  if (!build) return;
+  if (build.carry) { const L = home.layout; L.items.push(build.carry.item); saveHome(L); }   // put a carried thing back where it was
+  build = null; home.setGhost(null); home.showGrid(false);
+  cam.pitch = savedPitch; cam.focus = null; panel.hidden = true; panel.innerHTML = ''; panel.onclick = null; setBusy(false);
+  unstick(); hud();
+}
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitP = new THREE.Vector3();
+function aim(e) { const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); }
+function ghostAt() { const b = build; if (!b) return; home.setGhost(b.def && (b.tool === 'place' || b.carry) ? b.def : null, b.gx, b.gz, b.rot, b.col, b.def && home.free(b.def, b.gx, b.gz)); }
+let bDown = null;
+canvas.addEventListener('pointermove', e => {
+  if (!build) return; aim(e);
+  if (ray.ray.intersectPlane(ground, hitP)) { const [gx, gz] = home.cellAt(hitP.x, hitP.z); if (gx !== build.gx || gz !== build.gz) { build.gx = gx; build.gz = gz; ghostAt(); } }
+});
+canvas.addEventListener('pointerdown', e => { if (build) bDown = {x: e.clientX, y: e.clientY}; });
+canvas.addEventListener('pointerup', e => {
+  if (!build || !bDown) return; const moved = Math.hypot(e.clientX - bDown.x, e.clientY - bDown.y); bDown = null;
+  if (moved > 6) return;   // that was a camera drag
+  aim(e); if (ray.ray.intersectPlane(ground, hitP)) { [build.gx, build.gz] = home.cellAt(hitP.x, hitP.z); }
+  buildClick();
+});
+function buildClick() {
+  const b = build, L = home.layout;
+  if (b.tool === 'remove' || (b.tool === 'move' && !b.carry)) {
+    let idx = home.pick(ray);
+    if (idx < 0) idx = home.occ.get(b.gx + ',' + b.gz) ?? -1;
+    if (idx < 0) { toast(b.tool === 'move' ? 'Click on something to pick it up.' : 'Click on something to take it away.'); return; }
+    const it = L.items[idx], def = BY_ID[it[0]];
+    L.items.splice(idx, 1);
+    if (b.tool === 'remove') { if (!it[5] && !guest && window.GQCoins) GQCoins.refund(def.cost); saveHome(L); toast('🗑️ ' + def.name + ' taken away' + (it[5] || guest ? '.' : ': +' + def.cost + ' coins back.')); drawBuild(); hud(); return; }
+    b.carry = {item: it}; b.def = def; b.rot = it[3]; b.col = it[4]; saveHome(L); ghostAt(); drawBuild(); return;
+  }
+  if (!b.def) { toast('Pick something to build first.'); return; }
+  if (!home.free(b.def, b.gx, b.gz)) { toast('That spot is taken or off the edge.'); return; }
+  if (b.carry) {
+    const it = b.carry.item; it[1] = b.gx; it[2] = b.gz; it[3] = b.rot; it[4] = b.col;
+    L.items.push(it); b.carry = null; b.def = null; home.setGhost(null); saveHome(L); drawBuild(); return;
+  }
+  if (L.items.length >= MAX_ITEMS) { toast('Your island is full (' + MAX_ITEMS + ' things). Take something away first.'); return; }
+  if (guest) { toast('Make a Gym Quest profile to earn coins for new things.'); return; }
+  if (!window.GQCoins || !GQCoins.spend(b.def.cost)) { toast('You need 🪙 ' + b.def.cost + ' coins. Win gym challenges to earn more!'); return; }
+  L.items.push([b.def.id, b.gx, b.gz, b.rot, b.col, 0]); saveHome(L);
+  burst(HOME.x + b.gx * HCELL, 1.5, HOME.z + b.gz * HCELL); toast('🎉 ' + b.def.name + ' built! −' + b.def.cost + ' coins');
+  drawBuild(); ghostAt(); hud();
+}
+$('#bIsland').onclick = () => { if (homeOwner === 'me' && onHome()) (build ? exitBuild() : openBuild()); else goHome(); };
 
 /* ---------------- chat ---------------- */
 const muted = new Set(); let lastChat = 0, lastChatText = '', chatFade = 0;
@@ -967,6 +1130,6 @@ $('#chatin').addEventListener('keydown', e => { if (e.key === 'Escape') { e.prev
   if (!load('gq.w3d.seenhelp', false)) { $('#help').hidden = false; save('gq.w3d.seenhelp', true); }
   $('#helpBtn').onclick = () => { $('#help').hidden = !$('#help').hidden; };
   $('#help').onclick = () => { $('#help').hidden = true; };
-  window.__gq3d = {player, remotes, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }, pads, warpTo, openWarp, sendChat, toggleMap, mapV, gymIndex};
+  window.__gq3d = {player, remotes, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }, pads, warpTo, openWarp, sendChat, toggleMap, mapV, gymIndex, home: () => home, goHome, openBuild, exitBuild, visit, build: () => build};
   frame();
 })();

@@ -2,12 +2,17 @@
    Each gym quiz is one "part": all 10 right the first time pays 10 coins once, a perfect replay pays 2 (once a day),
    a better score than your best pays 4. The running total of coins earned here is what the student carries to the main
    Math Reinforcement app, where the coins are spent on chickens: GQCoins.code() makes a short code (and a link) for it.
-   Saved on this device in localStorage 'gq.coins.v1' (+ 'gq.coinid.v1', a random id for this profile). */
+   Saved on this device in localStorage 'gq.coins.v1' (+ 'gq.coinid.v1', a random id for this profile).
+   Wallet ('gq.wallet.v1' = {spent, sent}): coins can be spent on the home island in the 3D World (spent) or sent to the
+   main app (sent). A coin code sends everything not yet spent, so the same coin is never used twice:
+   to spend = earned - spent - sent. The code carries the total sent so far, which only goes up. */
 (function () {
   'use strict';
   var C = window.MRCoinCore, KEY = 'gq.coins.v1', IDKEY = 'gq.coinid.v1';
   if (!C) return;
-  var led = load();
+  var led = load(), WKEY = 'gq.wallet.v1';
+  function wallet() { var w = null; try { w = JSON.parse(localStorage.getItem(WKEY)); } catch (e) {} w = w && typeof w === 'object' ? w : {}; return {spent: Math.max(0, Math.round(+w.spent) || 0), sent: Math.max(0, Math.round(+w.sent) || 0)}; }
+  function saveWallet(w) { try { localStorage.setItem(WKEY, JSON.stringify(w)); } catch (e) {} try { window.dispatchEvent(new Event('gq-coins-changed')); } catch (e) {} }
 
   function load() { var raw = null; try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} return C.clean(raw); }
   function store() { try { localStorage.setItem(KEY, JSON.stringify(led)); } catch (e) {} }
@@ -44,8 +49,16 @@
       });
       return added;
     },
-    /* the code the student pastes into the main app (and the link that does it for them) */
-    code: function (name) { led = load(); return C.makeCode({id: pid(), c: led.earned, n: name}); },
+    /* coins left to spend (on the island, or to send to the main app) */
+    balance: function () { led = load(); var w = wallet(); return Math.max(0, led.earned - w.spent - w.sent); },
+    /* spend on the home island: true if there were enough coins */
+    spend: function (n) { n = Math.max(0, Math.round(n)); if (window.GQCoins.balance() < n) return false; var w = wallet(); w.spent += n; saveWallet(w); return true; },
+    /* give back coins for something taken off the island */
+    refund: function (n) { var w = wallet(); w.spent = Math.max(0, w.spent - Math.max(0, Math.round(n))); saveWallet(w); },
+    sent: function () { return wallet().sent; },
+    /* the code the student pastes into the main app (and the link that does it for them). Making it sends every coin
+       not yet spent: the code holds the running total sent, so an old code never adds coins twice. */
+    code: function (name) { led = load(); var w = wallet(); w.sent = Math.max(w.sent, led.earned - w.spent); saveWallet(w); return C.makeCode({id: pid(), c: w.sent, n: name}); },
     link: function (name) { var u = (window.GQ_CONFIG || {}).MAIN_APP_URL; return u ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'gqcoins=' + encodeURIComponent(window.GQCoins.code(name)) + (window.ProfilePhoto ? window.ProfilePhoto.hashFor() : '') : ''; },
     recent: function () { led = load(); return led.log.slice(-6).reverse(); }
   };

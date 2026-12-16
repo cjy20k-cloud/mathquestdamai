@@ -131,6 +131,8 @@ A walk-around 3D version of Gym Quest that runs in the browser (three.js r170, v
 * **Gyms**: walk up to an expert and press **E**. Same 10-question rules, badges, coins and class dashboard results as the 2D app (`via: '3d'` is added to the result).
 * **3D manipulatives** on the Hub, each with its own challenges that give stars: Volume Builder (cuboids from unit cubes), Pythagoras Garden (squares on the sides), Angle Spinner (protractor table), Algebra Balance (solve ax + b = c by doing the same to both sides), Solid Shapes Lab (faces, vertices, edges and Euler's formula).
 * **Players**: other students in the same room appear in the world. Press **F** near one to challenge them to a duel: both get the same 5 questions from a gym open to both, with live progress bars; most right wins, then fastest. Keys **1-4** are preset waves and cheers (there is no free-text chat).
+* **Home island** (`js/w3d/home.js`): press **B**, the 🏡 button or walk through the portal on the Hub. Every student starts with a free hut, path and garden. On their island **B** (or 🔨) opens build mode: 28 things in four groups (houses, garden, maths sculptures, pets that wander), each with a coin price, a colour and a turn (**R**). Things can be moved for free or taken away for their coins back (starter gifts give none). At most 80 things. Saved on the device (`gq.home.v1`). Press **V** next to another player to visit their island; they send their layout over the relay, and changes show live. Everyone's island is drawn in the same spot, so only players on the island you are looking at are shown.
+* **Coins wallet** (`js/gqcoins.js`, `gq.wallet.v1`): coins to spend = earned − spent on the island − sent to Math Reinforcement. Making a coin code (My profile > My coins > Send) sends everything not yet spent, so a coin cannot buy a house and a chicken.
 * **Guests**: without a Gym Quest profile the page offers a guest mode; guest progress is kept apart (`gq.w3d.guestprog`) and sends nothing to the class server or leaderboard.
 
 | Path | What it is |
@@ -139,6 +141,7 @@ A walk-around 3D version of Gym Quest that runs in the browser (three.js r170, v
 | `js/w3d/main.js` | World building, player and camera, gyms, HUD and map, multiplayer and duels |
 | `js/w3d/kit.js` | Toon materials, ink outlines, text sprites, 3D characters built from the 2D avatar settings |
 | `js/w3d/manips.js` | The five manipulatives |
+| `js/w3d/home.js` | The home island: catalogue of buildable things, grid, placing, pets |
 | `js/w3d/quiz.js` | The question panel (gyms and duels) |
 | `js/w3d/net.js` | Multiplayer link: WebSocket relay, or BroadcastChannel between tabs for testing |
 | `tools/world-relay.cjs` | The relay server (Node, no dependencies, stores nothing) |

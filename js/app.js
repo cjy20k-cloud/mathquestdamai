@@ -99,7 +99,7 @@ function coinBanner(cr){
   else if (cr.kind === 'redo') msg = '<b>+' + cr.coins + ' coins</b> for a perfect replay.';
   else if (cr.kind === 'limit') msg = cr.perfect ? 'Perfect again! This gym has already paid today. Come back tomorrow for ' + R.redo + ' more coins.' : 'Better than before, but this gym has paid its improvement coins already.';
   else msg = GQCoins.paid(Q.gym.id) ? 'All ' + cr.max + ' right again earns ' + R.redo + ' coins.' : 'All ' + cr.max + ' right earns ' + R.first + ' coins the first time.';
-  return '<div class="coinbanner' + (cr.coins ? ' got' : '') + '"><span aria-hidden="true">&#129689;</span><div>' + msg + '<small>You have earned ' + tot + ' coin' + (tot === 1 ? '' : 's') + ' in Gym Quest. Spend them on chickens in Math Reinforcement (My profile &gt; My coins).</small></div></div>';
+  return '<div class="coinbanner' + (cr.coins ? ' got' : '') + '"><span aria-hidden="true">&#129689;</span><div>' + msg + '<small>You have ' + GQCoins.balance() + ' coin' + (GQCoins.balance() === 1 ? '' : 's') + ' to spend: build your home island in the 3D World, or send them to Math Reinforcement for chickens (My profile &gt; My coins).</small></div></div>';
 }
 
 /* ---------- chrome ---------- */
@@ -107,7 +107,7 @@ function chrome(title, back){
   $('#ttl').textContent = title; backFn = back || null; $('#back').hidden = !back;
   $('#lbBtn').hidden = !profile || !profile.char; $('#w3dBtn').hidden = !profile || !profile.char; $('#meBtn').hidden = !profile || !profile.char; $('#viewBtn').hidden = true;
   var cb = $('#coinBtn'); cb.hidden = !profile || !profile.char || !window.GQCoins;
-  if (!cb.hidden){ cb.innerHTML = '&#129689; ' + GQCoins.earned(); cb.title = 'Coins earned in Gym Quest. Spend them on chickens in Math Reinforcement.'; cb.setAttribute('aria-label', 'My coins: ' + GQCoins.earned() + ' earned in Gym Quest'); }
+  if (!cb.hidden){ cb.innerHTML = '&#129689; ' + GQCoins.balance(); cb.title = 'Coins to spend: on your home island in the 3D World, or on chickens in Math Reinforcement.'; cb.setAttribute('aria-label', 'My coins: ' + GQCoins.balance() + ' to spend'); }
   if (profile && profile.char) $('#meBtn').innerHTML = meFace();
 }
 function screen(html){
@@ -427,17 +427,19 @@ function vBoard(){
 /* My profile: the coins earned here, and how to take them to the main Math Reinforcement app (where chickens are bought) */
 function coinCard(){
   if (!window.GQCoins) return '';
-  var tot = GQCoins.earned(), R = GQCoins.rules, link = GQCoins.link(profile.name);
+  var tot = GQCoins.earned(), bal = GQCoins.balance(), R = GQCoins.rules, hasLink = !!(window.GQ_CONFIG || {}).MAIN_APP_URL;
   var recent = GQCoins.recent().map(function(e){ var g = gyms[String(e.p).replace(/^Q:/, '')];
     return '<li>+' + e.c + ' &middot; ' + (g ? esc(g.name) : 'Badges you already had') + ' &middot; ' + (e.k === 'first' ? 'first perfect score' : e.k === 'improve' ? 'better score' : e.k === 'redo' ? 'perfect replay' : esc(e.k)) + '</li>'; }).join('');
   return '<div class="card" id="coins"><h2>&#129689; My coins</h2>' +
-    '<p class="lead">You have earned <b>' + tot + ' coin' + (tot === 1 ? '' : 's') + '</b> in Gym Quest. Coins are spent in the <b>Math Reinforcement</b> app: a chicken costs ' + R.cost + ' coins.</p>' +
+    '<p class="lead">You have <b>' + bal + ' coin' + (bal === 1 ? '' : 's') + ' to spend</b> (' + tot + ' earned in Gym Quest). Spend them on houses, gardens and pets for your <b>home island in the 3D World</b>, or send them to the <b>Math Reinforcement</b> app, where a chicken costs ' + R.cost + ' coins.</p>' +
     '<ul class="coinlist"><li><b>' + R.first + ' coins</b> the first time you get 10 out of 10 in a gym.</li><li><b>' + R.redo + ' coins</b> for a perfect replay of a gym you already won (once a day for each gym).</li><li><b>' + R.improve + ' coins</b> when you beat your best score in a gym.</li></ul>' +
     (recent ? '<div class="lbl">Recent coins</div><ul class="coinlist">' + recent + '</ul>' : '') +
-    (link ? '<a class="btn primary wide" href="' + esc(link) + '" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none">Take my coins to Math Reinforcement</a>' : '') +
-    '<label class="lbl" for="coincode">My coin code</label><textarea class="inp coincode" id="coincode" rows="3" readonly spellcheck="false">' + esc(GQCoins.code(profile.name)) + '</textarea>' +
-    '<button class="btn ghost" id="coincopy" style="margin-top:8px">Copy code</button>' +
-    '<div class="note">In Math Reinforcement open <b>Home</b>, then <b>Chicken collection, coins and how to earn them</b>, paste this code and press <b>Add Gym Quest coins</b>. Earn more coins here, then copy a new code. Coins are never counted twice.</div></div>';
+    '<h3 style="margin:14px 0 4px">Send coins to Math Reinforcement</h3>' +
+    '<p class="note" style="margin-top:0">A coin code moves <b>all ' + bal + '</b> of your coins to Math Reinforcement. Once sent, they can no longer be spent on your island.</p>' +
+    '<button class="btn primary wide" id="coinsend"' + (bal ? '' : ' disabled') + '>' + (bal ? 'Send my ' + bal + ' coin' + (bal === 1 ? '' : 's') + (hasLink ? ' (opens Math Reinforcement)' : ': make a code') : 'No coins to send yet') + '</button>' +
+    '<div id="coinout" hidden><label class="lbl" for="coincode">My coin code</label><textarea class="inp coincode" id="coincode" rows="3" readonly spellcheck="false"></textarea>' +
+    '<button class="btn ghost" id="coincopy" style="margin-top:8px">Copy code</button></div>' +
+    '<div class="note">In Math Reinforcement open <b>Home</b>, then <b>Chicken collection, coins and how to earn them</b>, paste the code and press <b>Add Gym Quest coins</b>. Coins are never counted twice.</div></div>';
 }
 /* profile photo: kept on this device only (js/profile-photo.js); shown on the profile button and in the 3D world, never to other players */
 function photoCard(){
@@ -464,6 +466,14 @@ function vMe(){
     '<button class="btn primary wide" id="ccsave" style="margin-top:10px">Save class code</button></div>');
   $('#edit', s).addEventListener('click', function(){ go('character', {first: false}); });
   bindPhoto(s);
+  var cs = $('#coinsend', s);
+  if (cs) cs.addEventListener('click', function(){
+    if (!confirm('Send all ' + GQCoins.balance() + ' coins to Math Reinforcement? You will not be able to spend them on your island.')) return;
+    var link = GQCoins.link(profile.name), code = GQCoins.code(profile.name);
+    if (link) window.open(link, '_blank', 'noopener');
+    $('#coinout', s).hidden = false; $('#coincode', s).value = code; cs.disabled = true; cs.textContent = 'Coins sent: copy the code below';
+    chrome($('#ttl').textContent, backFn);
+  });
   var cc = $('#coincopy', s);
   if (cc) cc.addEventListener('click', function(){
     var box = $('#coincode', s); box.focus(); box.select();

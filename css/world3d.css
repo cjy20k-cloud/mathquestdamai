@@ -162,3 +162,23 @@ h3{font:800 20px var(--disp);margin:14px 0 6px}
 #chatform button{border:3px solid var(--ink);background:var(--gold,#ffc83a);border-radius:12px;box-shadow:0 3px 0 var(--ink);font:800 15px inherit;padding:0 14px;cursor:pointer}
 #me .av img{width:100%!important;height:100%!important}
 @media (pointer:coarse){#chat{bottom:auto;top:96px;width:min(340px,60vw)}}
+
+/* home island build panel */
+.panel.build .bcoins{background:#fff6d3;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;font-weight:700;margin-bottom:8px}
+.panel.build .btools{display:flex;gap:6px;margin-bottom:8px}
+.panel.build .btools .btn{flex:1;padding:7px 6px;font-size:14px}
+.panel.build .btools .btn.on{background:var(--ink);color:#fff}
+.panel.build .btabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.panel.build .btabs button{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:4px 12px;font:800 13px inherit;cursor:pointer}
+.panel.build .btabs button.on{background:#ffc83a}
+.panel.build .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.panel.build .bitem{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;box-shadow:0 2px 0 var(--ink);font:inherit}
+.panel.build .bitem span{font-size:26px;line-height:1.1}
+.panel.build .bitem b{font-size:12px;text-align:center}
+.panel.build .bitem i{font-style:normal;font-size:12px;font-weight:800;color:#8a5a00}
+.panel.build .bitem.on{background:#e3fbff;outline:3px solid #38d6ff}
+.panel.build .bitem[data-poor]{opacity:.5}
+.panel.build .bsel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:8px;border:2px dashed var(--ink);border-radius:12px}
+.panel.build .swatch{display:flex;gap:4px}
+.panel.build .swatch button{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);cursor:pointer;padding:0}
+.panel.build .swatch button.on{outline:3px solid #38d6ff;outline-offset:1px}
