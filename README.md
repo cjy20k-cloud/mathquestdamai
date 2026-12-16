@@ -171,10 +171,10 @@ Ten GLB models made with Higgsfield on 16 Dec 2026: a concept picture in the tra
 | `tool-library.glb` | the 🧰 Maths Tool Library building on the Hub |
 | `house-hut.glb`, `house-cottage.glb`, `house-tower.glb`, `house-castle.glb` | home-island houses (colours 1–5 tint the model) |
 | `pet-cat.glb`, `pet-dog.glb`, `pet-bunny.glb`, `pet-chick.glb` | home-island pets (`PET_YAW` in `home.js` turns each to face where it walks) |
-
 | `home-villa.glb`, `home-bush.glb`, `home-fence.glb`, `home-flowers.glb`, `home-lamp.glb`, `home-bench.glb`, `home-fountain.glb`, `home-pond.glb` | the villa and garden items (stone path and wood deck stay code-built flat tiles) |
+| `sculpt-pyramid.glb`, `sculpt-sphere.glb`, `sculpt-icosa.glb`, `sculpt-cubes.glb`, `sculpt-dice.glb` | home-island maths sculptures (`sculpt()` in `home.js` fits each in its cell; colours 1–5 tint the pyramid, sphere and icosahedron) |
 
-The `home-*` models were made on 16 Dec 2026 in Tripo Studio itself (Tripo MCP, HD v3.1 text-to-model with 2K texture, about 25 Tripo credits each, face limit 1,000–5,000) and exported as GLB with 512 px textures (1024 px for the villa). Tripo Studio exports use meshopt compression and quantized vertices, so `assets.js` sets the meshopt decoder and converts vertices to floats; `shrink-glb.cjs` must not be run on them (pick the size with the export's `texture_size` instead). 1.0 MB in all.
+The `home-*` models were made on 16 Dec 2026 in Tripo Studio itself (Tripo MCP, HD v3.1 text-to-model with 2K texture, about 25 Tripo credits each, face limit 1,000–5,000) and exported as GLB with 512 px textures (1024 px for the villa). Tripo Studio exports use meshopt compression and quantized vertices, so `assets.js` sets the meshopt decoder and converts vertices to floats; `shrink-glb.cjs` must not be run on them (pick the size with the export's `texture_size` instead). 1.0 MB in all. The `sculpt-*` models were made the same way (face limit 6,000, 512 px textures; 0.65 MB in all).
 
 **Loading:** the houses, pets and garden models (`HOME_PROPS` in `assets.js`) are not loaded at start. They load in the background 4 s after the world opens (`loadHomeAssets()`), or straight away when a player goes to an island first; the island is redrawn when they arrive. Start-up loads 12 models (about 4.4 MB).
 

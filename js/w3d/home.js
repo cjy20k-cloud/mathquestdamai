@@ -28,6 +28,11 @@ function door(g, z, h = 1.5) { add(g, box(0.9, h, 0.1), '#8a5a35', 0, h / 2, z, 
 function glb(name, w, h) { const m = propMesh(name); if (!m) return null; m.scale.setScalar(w ? fitWidth(name, w) : fitHeight(name, h)); const g = new THREE.Group(); g.add(m); return g; }
 /* a generated house model (colour 0 = as made, others tint it towards a roof colour); null if it did not load */
 function house(name, c, w) { const m = tintedPropMesh(name, c ? ROOFS[c] : null, 0.6); if (!m) return null; m.scale.setScalar(fitWidth(name, w)); const g = new THREE.Group(); g.add(m); return g; }
+/* a generated maths sculpture that fits inside w (widest side) and h (height); colour 0 = as made, others tint it */
+function sculpt(name, c, w, h) {
+  const m = tintedPropMesh(name, c ? ROOFS[c] : null, 0.7); if (!m) return null;
+  m.scale.setScalar(Math.min(fitWidth(name, w), fitHeight(name, h))); const g = new THREE.Group(); g.add(m); return g;
+}
 /* a generated pet in a body group (so it can hop); YAW turns the model to face +z, the way pets walk */
 const PET_YAW = {'pet-cat': 0, 'pet-dog': 0, 'pet-bunny': -Math.PI / 2, 'pet-chick': -Math.PI / 2};
 function petModel(name, col, h) {
@@ -59,11 +64,11 @@ export const CATALOG = [
   {id: 'fountain', name: 'Fountain', icon: '⛲', cat: 'Garden', cost: 50, size: 3, solid: 2.4, build() { const m = glb('home-fountain', 5); if (m) return m; const g = new THREE.Group(); add(g, cyl(2.4, 2.6, 0.7, 24), '#d9dce8', 0, 0.35); glow(g, cyl(2.1, 2.1, 0.08, 24), '#5ec8ff', 0, 0.68, 0); add(g, cyl(0.3, 0.4, 1.6, 10), '#d9dce8', 0, 1.4); add(g, cyl(1, 0.5, 0.35, 16), '#d9dce8', 0, 2.3); const w = new THREE.Mesh(cone(0.6, 1.2, 12), new THREE.MeshBasicMaterial({color: '#9fe2ff', transparent: true, opacity: 0.7})); w.position.y = 3; g.add(w); return g; }},
   // maths sculptures
   {id: 'pi', name: 'Golden π', icon: '🥇', cat: 'Maths', cost: 150, size: 3, solid: 1.6, build() { const g = new THREE.Group(); const m = glb('pi-statue', 3.4); if (m) g.add(m); else add(g, box(2, 3, 0.6), '#ffc83a', 0, 1.5); return g; }},
-  {id: 'pyramid', name: 'Pyramid', icon: '🔺', cat: 'Maths', cost: 25, size: 1, solid: 0.7, colour: true, build(c) { const g = new THREE.Group(); add(g, box(1.4, 0.4, 1.4), '#e7ecff', 0, 0.2); add(g, cone(0.85, 1.4, 4), ROOFS[c], 0, 1.1).rotation.y = Math.PI / 4; return g; }},
-  {id: 'sphere', name: 'Sphere', icon: '🔵', cat: 'Maths', cost: 25, size: 1, solid: 0.7, colour: true, build(c) { const g = new THREE.Group(); add(g, box(1.4, 0.4, 1.4), '#e7ecff', 0, 0.2); add(g, G('sph', () => new THREE.SphereGeometry(0.6, 24, 16)), ROOFS[c], 0, 1); return g; }},
-  {id: 'icosa', name: 'Icosahedron', icon: '💠', cat: 'Maths', cost: 30, size: 1, solid: 0.7, colour: true, build(c) { const g = new THREE.Group(); add(g, box(1.4, 0.4, 1.4), '#e7ecff', 0, 0.2); add(g, ball(0.65, 0), ROOFS[c], 0, 1.1); return g; }},
-  {id: 'cubes', name: 'Counting cubes', icon: '🧊', cat: 'Maths', cost: 12, size: 1, solid: 0.6, build() { const g = new THREE.Group(); for (let i = 0; i < 4; i++) add(g, box(0.7, 0.7, 0.7), ROOFS[i], 0, 0.35 + i * 0.7, 0, 0.06).rotation.y = i * 0.3; return g; }},
-  {id: 'dice', name: 'Giant dice', icon: '🎲', cat: 'Maths', cost: 15, size: 1, solid: 0.7, build() { const g = new THREE.Group(); add(g, box(1.2, 1.2, 1.2), '#fdfdff', 0, 0.6, 0, 0.05); const pip = ball(0.1, 1), P = [[0, 0]], F = [[-0.3, -0.3], [0.3, 0.3], [0.3, -0.3], [-0.3, 0.3]];
+  {id: 'pyramid', name: 'Pyramid', icon: '🔺', cat: 'Maths', cost: 25, size: 1, solid: 0.7, colour: true, build(c) { const m = sculpt('sculpt-pyramid', c, 1.6, 2); if (m) return m; const g = new THREE.Group(); add(g, box(1.4, 0.4, 1.4), '#e7ecff', 0, 0.2); add(g, cone(0.85, 1.4, 4), ROOFS[c], 0, 1.1).rotation.y = Math.PI / 4; return g; }},
+  {id: 'sphere', name: 'Sphere', icon: '🔵', cat: 'Maths', cost: 25, size: 1, solid: 0.7, colour: true, build(c) { const m = sculpt('sculpt-sphere', c, 1.6, 1.9); if (m) return m; const g = new THREE.Group(); add(g, box(1.4, 0.4, 1.4), '#e7ecff', 0, 0.2); add(g, G('sph', () => new THREE.SphereGeometry(0.6, 24, 16)), ROOFS[c], 0, 1); return g; }},
+  {id: 'icosa', name: 'Icosahedron', icon: '💠', cat: 'Maths', cost: 30, size: 1, solid: 0.7, colour: true, build(c) { const m = sculpt('sculpt-icosa', c, 1.6, 2); if (m) return m; const g = new THREE.Group(); add(g, box(1.4, 0.4, 1.4), '#e7ecff', 0, 0.2); add(g, ball(0.65, 0), ROOFS[c], 0, 1.1); return g; }},
+  {id: 'cubes', name: 'Counting cubes', icon: '🧊', cat: 'Maths', cost: 12, size: 1, solid: 0.6, build() { const m = sculpt('sculpt-cubes', 0, 1.3, 2.8); if (m) return m; const g = new THREE.Group(); for (let i = 0; i < 4; i++) add(g, box(0.7, 0.7, 0.7), ROOFS[i], 0, 0.35 + i * 0.7, 0, 0.06).rotation.y = i * 0.3; return g; }},
+  {id: 'dice', name: 'Giant dice', icon: '🎲', cat: 'Maths', cost: 15, size: 1, solid: 0.7, build() { const m = sculpt('sculpt-dice', 0, 1.4, 1.4); if (m) return m; const g = new THREE.Group(); add(g, box(1.2, 1.2, 1.2), '#fdfdff', 0, 0.6, 0, 0.05); const pip = ball(0.1, 1), P = [[0, 0]], F = [[-0.3, -0.3], [0.3, 0.3], [0.3, -0.3], [-0.3, 0.3]];
     P.forEach(([a, b]) => glow(g, pip, '#1b1f4b', a, 1.21, b)); F.concat([[0, 0]]).forEach(([a, b]) => glow(g, pip, '#1b1f4b', a, 0.6 + b, 0.61)); [[-0.3, -0.3], [0.3, 0.3]].forEach(([a, b]) => glow(g, pip, '#1b1f4b', 0.61, 0.6 + a, b)); return g; }},
   // pets (they wander around where they were placed)
   {id: 'cat', name: 'Cat', icon: '🐱', cat: 'Pets', cost: 40, size: 1, pet: true, colour: true, build(c) { return petModel('pet-cat', c ? ['#f3a25a', '#2a2733', '#fdfdff', '#a0a0a8', '#e8c27a', '#7a4a2a'][c] : null, 0.95) || animal(['#f3a25a', '#2a2733', '#fdfdff', '#a0a0a8', '#e8c27a', '#7a4a2a'][c], 'cat'); }},
