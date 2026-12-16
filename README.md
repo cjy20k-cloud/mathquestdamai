@@ -172,6 +172,12 @@ Ten GLB models made with Higgsfield on 16 Dec 2026: a concept picture in the tra
 | `house-hut.glb`, `house-cottage.glb`, `house-tower.glb`, `house-castle.glb` | home-island houses (colours 1–5 tint the model) |
 | `pet-cat.glb`, `pet-dog.glb`, `pet-bunny.glb`, `pet-chick.glb` | home-island pets (`PET_YAW` in `home.js` turns each to face where it walks) |
 
-The last ten were made on 16 Dec 2026 with Tripo text-to-3D (`tripo_3d`, through the Higgsfield connector, 5 credits each, face limit 2,000–5,000, no PBR), textures shrunk to 1024 px (library, cottage, castle) or 512 px (the rest); 1.6 MB in all. Each still falls back to its code-built shape if the file does not load.
+| `home-villa.glb`, `home-bush.glb`, `home-fence.glb`, `home-flowers.glb`, `home-lamp.glb`, `home-bench.glb`, `home-fountain.glb`, `home-pond.glb` | the villa and garden items (stone path and wood deck stay code-built flat tiles) |
+
+The `home-*` models were made on 16 Dec 2026 in Tripo Studio itself (Tripo MCP, HD v3.1 text-to-model with 2K texture, about 25 Tripo credits each, face limit 1,000–5,000) and exported as GLB with 512 px textures (1024 px for the villa). Tripo Studio exports use meshopt compression and quantized vertices, so `assets.js` sets the meshopt decoder and converts vertices to floats; `shrink-glb.cjs` must not be run on them (pick the size with the export's `texture_size` instead). 1.0 MB in all.
+
+**Loading:** the houses, pets and garden models (`HOME_PROPS` in `assets.js`) are not loaded at start. They load in the background 4 s after the world opens (`loadHomeAssets()`), or straight away when a player goes to an island first; the island is redrawn when they arrive. Start-up loads 12 models (about 4.4 MB).
+
+The Higgsfield ten were made on 16 Dec 2026 with Tripo text-to-3D (`tripo_3d`, through the Higgsfield connector, 5 credits each, face limit 2,000–5,000, no PBR), textures shrunk to 1024 px (library, cottage, castle) or 512 px (the rest); 1.6 MB in all. Each still falls back to its code-built shape if the file does not load.
 
 `js/w3d/assets.js` loads them; props are drawn as instanced meshes so 191 gyms still cost one draw call. If a model fails to load, the world falls back to the shapes in `kit.js`. Players can switch between the 3D student and their own Gym Quest avatar with the 👤 button; gym experts stay code-built so each of the 191 keeps its own look.

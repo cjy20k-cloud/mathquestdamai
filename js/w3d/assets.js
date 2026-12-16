@@ -3,17 +3,33 @@
    Props are normalised so their base sits on y = 0 and they are centred on x/z; size gives their real extent. */
 import * as THREE from '../../vendor/three/three.module.min.js';
 import {GLTFLoader} from '../../vendor/three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from '../../vendor/three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from '../../vendor/three/addons/utils/SkeletonUtils.js';
 import {toonGrad} from './kit.js';
 
 export const PROPS = ['pavilion', 'pi-statue', 'island-rock', 'pedestal', 'tree-round', 'tree-pine', 'signpost', 'bridge',
-  // Tripo text-to-3D (through Higgsfield), 16 Dec 2026: tool stands, the Hub's Tool Library, home-island houses and pets
-  'tool-kiosk', 'tool-library', 'house-hut', 'house-cottage', 'house-tower', 'house-castle', 'pet-cat', 'pet-dog', 'pet-bunny', 'pet-chick'];
+  // Tripo text-to-3D (through Higgsfield), 16 Dec 2026: tool stands and the Hub's Tool Library
+  'tool-kiosk', 'tool-library'];
+/* home-island models: not needed to start the world, so they load afterwards (loadHomeAssets) and the island is
+   redrawn when they arrive; until then its items use their code-built shapes */
+export const HOME_PROPS = ['house-hut', 'house-cottage', 'house-tower', 'house-castle', 'pet-cat', 'pet-dog', 'pet-bunny', 'pet-chick',
+  'home-villa', 'home-bush', 'home-fence', 'home-flowers', 'home-lamp', 'home-bench', 'home-fountain', 'home-pond'];
+let homeLoad = null, homeReady = false;
+export const homeAssetsReady = () => homeReady;
+export function loadHomeAssets() {
+  if (!homeLoad) {
+    const loader = gltfLoader();
+    homeLoad = Promise.all(HOME_PROPS.map(n => loader.loadAsync('assets/models/' + n + '.glb')
+      .then(g => { A[n] = prepProp(g); })
+      .catch(e => console.warn('model not loaded: ' + n, e && e.message)))).then(() => { homeReady = true; return A; });
+  }
+  return homeLoad;
+}
 export const CHARS = ['student-boy', 'student-girl'];
 export const A = {};
 
 export async function loadAssets(onProgress) {
-  const loader = new GLTFLoader(), all = PROPS.concat(CHARS); let done = 0;
+  const loader = gltfLoader(), all = PROPS.concat(CHARS); let done = 0;
   await Promise.all(all.map(n => loader.loadAsync('assets/models/' + n + '.glb')
     .then(g => { A[n] = CHARS.includes(n) ? prepChar(g) : prepProp(g); })
     .catch(e => console.warn('model not loaded: ' + n, e && e.message))
@@ -21,13 +37,24 @@ export async function loadAssets(onProgress) {
   return A;
 }
 
+/* Tripo Studio exports are meshopt-compressed with quantized (integer) vertices */
+function gltfLoader() { return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); }
+function toFloat(geo) {
+  for (const k of Object.keys(geo.attributes)) {
+    const a = geo.attributes[k]; if (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) continue;
+    const f = new Float32Array(a.count * a.itemSize);
+    for (let i = 0; i < a.count; i++) for (let c = 0; c < a.itemSize; c++) f[i * a.itemSize + c] = a.getComponent(i, c);
+    geo.setAttribute(k, new THREE.BufferAttribute(f, a.itemSize));
+  }
+  return geo;
+}
 function toonFrom(m) {
   return new THREE.MeshToonMaterial({map: m.map || null, color: m.map ? 0xffffff : (m.color || 0xffffff), gradientMap: toonGrad(), transparent: !!m.transparent, alphaTest: m.alphaTest || 0});
 }
 function prepProp(gltf) {
   const root = gltf.scene; root.updateMatrixWorld(true);
   const geos = [], mats = [];
-  root.traverse(o => { if (o.isMesh) { const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); geos.push(g); mats.push(toonFrom(o.material)); } });
+  root.traverse(o => { if (o.isMesh) { const g = toFloat(o.geometry.clone()); g.applyMatrix4(o.matrixWorld); geos.push(g); mats.push(toonFrom(o.material)); } });
   const box = new THREE.Box3(); geos.forEach(g => { g.computeBoundingBox(); box.union(g.boundingBox); });
   const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
   geos.forEach(g => { g.translate(-c.x, -box.min.y, -c.z); g.computeVertexNormals(); });

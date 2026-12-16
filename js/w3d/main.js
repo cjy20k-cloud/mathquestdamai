@@ -10,7 +10,7 @@ import {makeStations} from './manips.js';
 import {filterChat, REASONS} from './chatfilter.js';
 import {HOME, HOME_PAD, CELL as HCELL, CATALOG, BY_ID, CATS, WALLS, ROOFS, MAX_ITEMS, makeHomeIsland, cleanLayout} from './home.js';
 import {TOOLS, TOOL_GROUPS, TOOL_BY_ID, toolsForTown} from './tools.js';
-import {A, loadAssets, instanceProp, propMesh, fitWidth, fitHeight, modelCharacter, hasStudents} from './assets.js';
+import {A, loadAssets, loadHomeAssets, homeAssetsReady, instanceProp, propMesh, fitWidth, fitHeight, modelCharacter, hasStudents} from './assets.js';
 
 const WORLD = window.GQ_WORLD, BANKS = window.GQ_BANKS || {}, AV = window.GQAvatar, PER = window.GQPersona, BE = window.GQBackend;
 const $ = s => document.querySelector(s);
@@ -971,7 +971,9 @@ function buildHomeIsland() {
 let homePortal = null;
 function showHome(owner, layout, name) {
   homeOwner = owner; homeName = name;
-  home.render(layout, (owner === 'me' ? profile.name : name) + "'s island");
+  const label = (owner === 'me' ? profile.name : name) + "'s island";
+  home.render(layout, label);
+  if (!homeAssetsReady()) loadHomeAssets().then(() => { if (homeOwner === owner && !build) { home.render(home.layout, label); unstick(); } });
   sendState();
 }
 function goHome() {
@@ -1231,6 +1233,7 @@ $('#chatin').addEventListener('keydown', e => { if (e.key === 'Escape') { e.prev
   cam.yaw = 0; cam.target.set(0, 1.7, 18); camera.position.set(0, 6, 27);
   startNet(); hud(); cullTowns();
   $('#loading').hidden = true; $('#hud').hidden = false;
+  setTimeout(() => loadHomeAssets(), 4000);   // home-island models load in the background once the world is up
   if (!load('gq.w3d.seenhelp', false)) { $('#help').hidden = false; save('gq.w3d.seenhelp', true); }
   $('#helpBtn').onclick = () => { $('#help').hidden = !$('#help').hidden; };
   $('#help').onclick = () => { $('#help').hidden = true; };
