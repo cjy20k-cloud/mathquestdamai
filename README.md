@@ -16,6 +16,7 @@ challenge a **student expert** in each gym. Answer all 10 questions right to ear
 | `js/banks.js` | Generated: the fixed 20-question bank for every gym that has one |
 | `js/backend.js`, `js/config.js` | Leaderboard client. Set `ENDPOINT` in `config.js` |
 | `js/classlink.js` | Sends every finished quiz to the main app's class server (see *Class dashboards* below) |
+| `js/coin-core.js`, `js/gqcoins.js` | Coins (see *Coins* below). `coin-core.js` is an identical copy of the main app's file |
 | `apps-script/Code.gs` | Google Apps Script backend (leaderboard and one-profile registry) |
 | `tools/build-world.cjs` | Rebuilds `world-data.js` from the main app's `app-catalog.js` |
 | `tools/build-banks.cjs` | Rebuilds `banks.js` from the question generators (`tools/g2/`, `tools/g3/`, `tools/g3-extra.cjs`) |
@@ -31,6 +32,7 @@ challenge a **student expert** in each gym. Answer all 10 questions right to ear
 * **Character**: boy or girl, 3 outfits (full school uniform, half school uniform, PE uniform); only the head/face is
   customised (10 hairstyles, 10 accessories per sex, plus skin tone and hair colour).
 * **Gym**: a student expert asks 10 questions drawn at random from the gym's bank of 20. All 10 right = badge.
+* **Coins**: every finished quiz can earn coins (next section); the coins are spent on chickens in the main Math Reinforcement app.
 * **Question formats**:
   * **G3 (Express)**: every bank is 20 typed-answer questions (numeric keypad, no multiple choice), 14 plain + 6 word
     problems. A quiz draws 3 word problems + 7 plain questions from the 20.
@@ -46,7 +48,8 @@ challenge a **student expert** in each gym. Answer all 10 questions right to ear
 2. **Leaderboard** (optional until ready): create a Google Sheet > Extensions > Apps Script > paste `apps-script/Code.gs`,
    change `KEY`, then Deploy > Web app (Execute as *Me*, access *Anyone*). Put the `/exec` URL and the same key into
    `js/config.js`. Until then the app works fully, but the leaderboard only uses this device.
-3. **Link from the main app**: the main app's sidebars already have a *Gym Quest* link (`ui-system.js` sets `window.MR_GYM_QUEST_URL`, `index-shell.js` reads it). It points at `https://mathquestdamai.netlify.app/`: change that one constant if the Netlify site gets a different address.
+3. **Coins link** (optional): set `MAIN_APP_URL` in `js/config.js` to the main app's address so the coin button can open it. Without it students copy and paste the code.
+4. **Link from the main app**: the main app's sidebars already have a *Gym Quest* link (`ui-system.js` sets `window.MR_GYM_QUEST_URL`, `index-shell.js` reads it). It points at `https://mathquestdamai.netlify.app/`: change that one constant if the Netlify site gets a different address.
 
 ## Class dashboards (badges, scores, missed questions)
 
@@ -56,6 +59,18 @@ A student can add a **class code** (the same code they use in the main app) when
 * **Teacher**: the teacher dashboard has a *Gym Quest* panel with a scores heat map (students x gyms, best score, completion rate, average) and a most-missed-questions list that can be filtered by town or student.
 * **Completion rate** = badges earned / gyms open to the student (their stream, towns up to their level).
 * **Setup**: paste the latest `teacher-dashboard.gs` into the class server's Apps Script and redeploy it as a *new version* (it adds the `GQRes` and `GQQ` tabs, created automatically). Until then the panel says the server needs updating. Use the same name as in the main app so a student appears as one row.
+
+## Coins
+
+A gym quiz is one coin *part* (rules in `docs/coins.md` at the repo root, code in `js/coin-core.js`):
+
+* **10 coins** the first time a gym is answered 10 out of 10, once per gym.
+* **2 coins** for another perfect score in a gym that has already paid (once a day for each gym).
+* **4 coins** when a score beats the gym's stored best (at most 3 times per gym).
+
+The header shows the coins earned here; the results screen shows what the quiz paid; *My profile > My coins* shows the total, the recent coins and a **coin code**. Chickens are bought in the main app (30 coins each), so the student opens the main app's *Home > Chicken collection, coins and how to earn them* and pastes the code (or, with `MAIN_APP_URL` set in `js/config.js`, uses the *Take my coins to Math Reinforcement* button). The main app keeps the highest total it has seen, so a code never counts twice.
+
+Badges won before coins existed each paid their 10 coins once, the first time Gym Quest opened after this change. Coins are saved on the device (`gq.coins.v1`). Every quiz result sent to the class server also carries `coins` (paid by that quiz) and `coinTotal`; the server ignores them for now.
 
 ## Look and art
 
@@ -107,3 +122,45 @@ To rename or split gyms, edit `OVERRIDES` in `tools/build-world.cjs` and run it.
   in a bank are always the same until `build-banks.cjs` is re-run.
 * Anyone who clears their browser data on the same device can make a new profile unless the leaderboard backend is connected.
 * The "one profile" check is by name only, so two students with the same name need to add their class to it.
+
+## 3D World (beta): `world3d.html`
+
+A walk-around 3D version of Gym Quest that runs in the browser (three.js r170, vendored in `vendor/three/`, no build step). It sits beside the 2D app and shares its storage, so badges, coins and class results are the same in both.
+
+* **World**: a central Hub island with bridges to four level islands (Sec 1 north, Sec 2 east, Sec 3 south, Sec 4 west). Each topic is a town plaza and each sub topic a gym pavilion with its student expert. Bridges above the student's level are closed by a gold gate.
+* **Gyms**: walk up to an expert and press **E**. Same 10-question rules, badges, coins and class dashboard results as the 2D app (`via: '3d'` is added to the result).
+* **3D manipulatives** on the Hub, each with its own challenges that give stars: Volume Builder (cuboids from unit cubes), Pythagoras Garden (squares on the sides), Angle Spinner (protractor table), Algebra Balance (solve ax + b = c by doing the same to both sides), Solid Shapes Lab (faces, vertices, edges and Euler's formula).
+* **Players**: other students in the same room appear in the world. Press **F** near one to challenge them to a duel: both get the same 5 questions from a gym open to both, with live progress bars; most right wins, then fastest. Keys **1-4** are preset waves and cheers (there is no free-text chat).
+* **Guests**: without a Gym Quest profile the page offers a guest mode; guest progress is kept apart (`gq.w3d.guestprog`) and sends nothing to the class server or leaderboard.
+
+| Path | What it is |
+|---|---|
+| `world3d.html`, `css/world3d.css` | The page and its look (same navy outlines, gold and Baloo 2 as the 2D app) |
+| `js/w3d/main.js` | World building, player and camera, gyms, HUD and map, multiplayer and duels |
+| `js/w3d/kit.js` | Toon materials, ink outlines, text sprites, 3D characters built from the 2D avatar settings |
+| `js/w3d/manips.js` | The five manipulatives |
+| `js/w3d/quiz.js` | The question panel (gyms and duels) |
+| `js/w3d/net.js` | Multiplayer link: WebSocket relay, or BroadcastChannel between tabs for testing |
+| `tools/world-relay.cjs` | The relay server (Node, no dependencies, stores nothing) |
+| `tools/serve.cjs` | Local static server for testing: `node tools/serve.cjs` then open `http://localhost:8140/world3d.html` |
+
+**Multiplayer setup.** Without a server the page runs in *Local test mode*: tabs on one device see each other. For a class, run `node tools/world-relay.cjs` on any Node host and set `WORLD_SERVER` in `js/config.js` to its `wss://` address (or add `?server=wss://...` to the URL). Students meet in a room named after their class code; `?room=` overrides it.
+
+Controls: WASD or arrows to walk, Shift to run, Space to jump, drag to turn the camera, scroll to zoom, M for the map, E to interact, F to duel. Tablets get a stick and buttons.
+
+### 3D models (`assets/models/`)
+
+Ten GLB models made with Higgsfield on 16 Dec 2026: a concept picture in the trailer style (`gpt_image_2_5`), then image-to-3D (Tripo H3.1 for the props, Meshy with an auto-rig and the Casual_Walk clip for the two students). Textures were shrunk with `node tools/shrink-glb.cjs <max px> in.glb out.glb` (1024 px for big props and students, 512 px for small ones); 3.6 MB in all.
+
+| File | Used for |
+|---|---|
+| `pavilion.glb` | every gym building |
+| `pi-statue.glb` | the Hub centrepiece |
+| `island-rock.glb` | the rocky underside of every island |
+| `pedestal.glb` | the five manipulative stations |
+| `tree-round.glb`, `tree-pine.glb` | trees |
+| `signpost.glb` | town signposts |
+| `bridge.glb` | bridge segments |
+| `student-boy.glb`, `student-girl.glb` | the players (rigged, walk cycle) |
+
+`js/w3d/assets.js` loads them; props are drawn as instanced meshes so 191 gyms still cost one draw call. If a model fails to load, the world falls back to the shapes in `kit.js`. Players can switch between the 3D student and their own Gym Quest avatar with the 👤 button; gym experts stay code-built so each of the 191 keeps its own look.

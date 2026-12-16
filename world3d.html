@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1f2340">
+<title>Gym Quest 3D World</title>
+<meta name="description" content="Walk the Gym Quest sky islands, try 3D maths manipulatives, win gym badges and duel your classmates.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/world3d.css">
+<script defer src="vendor/katex/katex.min.js"></script>
+</head>
+<body>
+<canvas id="c" aria-label="Gym Quest 3D world"></canvas>
+<div id="loading"><b>Gym Quest</b><span>Building the sky islands…</span></div>
+<div id="start" hidden></div>
+
+<div id="hud" hidden>
+  <div id="me" class="hcard"></div>
+  <div class="tr">
+    <canvas id="mini" width="170" height="170" aria-label="Mini map"></canvas>
+    <div id="online" class="hcard small"></div>
+  </div>
+  <div id="prompt" hidden></div>
+  <div id="emotes" class="hcard small">
+    <button data-e="0" title="Key 1">👋</button><button data-e="1" title="Key 2">⚔️</button><button data-e="2" title="Key 3">👏</button><button data-e="3" title="Key 4">🤝</button>
+    <button id="bStyle" title="Switch character look">👤</button><button id="bMap" title="Map (M)">🗺️</button><button id="helpBtn" title="Help">❔</button>
+  </div>
+  <div id="joy" aria-hidden="true"><i></i></div>
+  <div id="tbtns">
+    <button id="bDuel" hidden>⚔️</button><button id="bAct" hidden>E</button><button id="bJump">⤒</button>
+  </div>
+</div>
+
+<div id="help" hidden>
+  <div class="hcard">
+    <h2>How to play</h2>
+    <p><kbd>W A S D</kbd> or arrows: walk · <kbd>Shift</kbd>: run · <kbd>Space</kbd>: jump</p>
+    <p>Drag the screen to turn the camera · scroll to zoom · <kbd>M</kbd>: map</p>
+    <p><kbd>E</kbd>: talk to a gym expert or use a maths station</p>
+    <p><kbd>F</kbd>: challenge a nearby player to a duel · <kbd>1</kbd>–<kbd>4</kbd>: wave and cheer</p>
+    <p>On a tablet: left stick to walk, buttons on the right.</p>
+    <p class="muted">Tap to close.</p>
+  </div>
+</div>
+<div id="bigmap" hidden><canvas></canvas><span>Tap to close</span></div>
+<div id="panel" class="panel" hidden></div>
+<div id="invite" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/config.js"></script>
+<script src="js/answer-number.js"></script>
+<script src="js/world-data.js"></script>
+<script src="js/banks.js"></script>
+<script src="js/avatar.js"></script>
+<script src="js/backend.js"></script>
+<script src="js/classlink.js"></script>
+<script src="js/coin-core.js"></script>
+<script src="js/gqcoins.js"></script>
+<script src="js/personality.js"></script>
+<script type="importmap">{"imports": {"three": "./vendor/three/three.module.min.js"}}</script>
+<script type="module" src="js/w3d/main.js"></script>
+</body>
+</html>

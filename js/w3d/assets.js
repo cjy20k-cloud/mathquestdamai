@@ -1,0 +1,94 @@
+/* Gym Quest 3D: generated 3D models (assets/models/*.glb, made with Higgsfield from concept art, textures shrunk by
+   tools/shrink-glb.cjs). Every model is optional: if one fails to load, the world falls back to the shapes in kit.js.
+   Props are normalised so their base sits on y = 0 and they are centred on x/z; size gives their real extent. */
+import * as THREE from '../../vendor/three/three.module.min.js';
+import {GLTFLoader} from '../../vendor/three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from '../../vendor/three/addons/utils/SkeletonUtils.js';
+import {toonGrad} from './kit.js';
+
+export const PROPS = ['pavilion', 'pi-statue', 'island-rock', 'pedestal', 'tree-round', 'tree-pine', 'signpost', 'bridge'];
+export const CHARS = ['student-boy', 'student-girl'];
+export const A = {};
+
+export async function loadAssets(onProgress) {
+  const loader = new GLTFLoader(), all = PROPS.concat(CHARS); let done = 0;
+  await Promise.all(all.map(n => loader.loadAsync('assets/models/' + n + '.glb')
+    .then(g => { A[n] = CHARS.includes(n) ? prepChar(g) : prepProp(g); })
+    .catch(e => console.warn('model not loaded: ' + n, e && e.message))
+    .finally(() => onProgress && onProgress(++done, all.length))));
+  return A;
+}
+
+function toonFrom(m) {
+  return new THREE.MeshToonMaterial({map: m.map || null, color: m.map ? 0xffffff : (m.color || 0xffffff), gradientMap: toonGrad(), transparent: !!m.transparent, alphaTest: m.alphaTest || 0});
+}
+function prepProp(gltf) {
+  const root = gltf.scene; root.updateMatrixWorld(true);
+  const geos = [], mats = [];
+  root.traverse(o => { if (o.isMesh) { const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); geos.push(g); mats.push(toonFrom(o.material)); } });
+  const box = new THREE.Box3(); geos.forEach(g => { g.computeBoundingBox(); box.union(g.boundingBox); });
+  const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+  geos.forEach(g => { g.translate(-c.x, -box.min.y, -c.z); g.computeVertexNormals(); });
+  return {parts: geos.map((g, i) => ({geo: g, mat: mats[i]})), size};
+}
+
+/* one InstancedMesh per part of a prop. items: [{x, y, z, ry, sx, sy, sz}] (sx/sy/sz are absolute scale factors) */
+export function instanceProp(name, items, opts = {}) {
+  const p = A[name], grp = new THREE.Group();
+  if (!p || !items.length) return grp;
+  const d = new THREE.Object3D();
+  p.parts.forEach(part => {
+    const m = new THREE.InstancedMesh(part.geo, part.mat, items.length);
+    items.forEach((it, i) => { d.position.set(it.x, it.y || 0, it.z); d.rotation.set(0, it.ry || 0, 0); d.scale.set(it.sx || 1, it.sy || it.sx || 1, it.sz || it.sx || 1); d.updateMatrix(); m.setMatrixAt(i, d.matrix); });
+    m.castShadow = opts.shadow !== false; m.receiveShadow = !!opts.receive; m.frustumCulled = false; grp.add(m);
+  });
+  return grp;
+}
+/* a single placed copy */
+export function propMesh(name, opts = {}) {
+  const p = A[name], grp = new THREE.Group();
+  if (!p) return null;
+  p.parts.forEach(part => { const m = new THREE.Mesh(part.geo, part.mat); m.castShadow = opts.shadow !== false; m.receiveShadow = !!opts.receive; grp.add(m); });
+  return grp;
+}
+/* scale factor so the prop's largest horizontal side (or its height) becomes `target` */
+export const fitWidth = (name, target) => A[name] ? target / Math.max(A[name].size.x, A[name].size.z) : 1;
+export const fitHeight = (name, target) => A[name] ? target / A[name].size.y : 1;
+
+/* ---------------- rigged students with a walk cycle ---------------- */
+function prepChar(gltf) {
+  const root = gltf.scene; root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  root.traverse(o => { if (o.isMesh) { o.material = toonFrom(o.material); o.castShadow = true; o.frustumCulled = false; } });
+  return {root, clips: gltf.animations, size, center: c, minY: box.min.y};
+}
+const HEIGHT = 1.9;
+export function hasStudents() { return !!(A['student-boy'] && A['student-girl']); }
+export function modelCharacter(sex) {
+  const src = A[sex === 'F' ? 'student-girl' : 'student-boy'] || A['student-boy'] || A['student-girl'];
+  if (!src) return null;
+  const outer = new THREE.Group(), body = SkeletonUtils.clone(src.root), s = HEIGHT / src.size.y;
+  body.scale.setScalar(s); body.position.set(-src.center.x * s, -src.minY * s, -src.center.z * s);
+  outer.add(body);
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.45, 20), new THREE.MeshBasicMaterial({color: 0x241d3b, transparent: true, opacity: 0.22, depthWrite: false}));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.02; outer.add(shadow);
+  const mixer = new THREE.AnimationMixer(body), clip = src.clips[0];
+  const walk = clip ? mixer.clipAction(clip) : null;
+  if (walk) { walk.play(); walk.timeScale = 0; }
+  let hop = 0;
+  outer.userData = {
+    model: true, head: body,
+    animate(dt, speed, air) {
+      if (!walk) return;
+      const moving = speed > 0.4 && !air;
+      // the clip is a walk; play it faster for running, and ease back to the first frame when standing still
+      walk.timeScale = moving ? Math.min(2.4, 0.45 + speed / 5) : 0;
+      if (!moving) walk.time += (0 - walk.time) * Math.min(1, dt * 8);
+      mixer.update(dt);
+      hop = air ? Math.min(1, hop + dt * 6) : Math.max(0, hop - dt * 6);
+      body.rotation.x = -hop * 0.12;
+    },
+    wave() { body.position.y = -src.minY * s + Math.abs(Math.sin(performance.now() / 120)) * 0.12; }
+  };
+  return outer;
+}

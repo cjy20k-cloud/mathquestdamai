@@ -252,3 +252,12 @@ main.full{padding:0}
 .coach .say{position:relative;flex:1;min-width:0;background:#fff;border:3px solid var(--ink);border-radius:17px;padding:7px 13px 9px;font-weight:800;font-size:14.5px;line-height:1.4;box-shadow:0 4px 0 var(--ink)}
 .coach .say small{display:block;font:800 11px var(--disp);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:1px}
 .coach .say::before{content:"";position:absolute;left:-10px;bottom:15px;width:15px;height:15px;background:#fff;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg)}
+
+/* coins */
+.chip-btn#coinBtn{background:linear-gradient(#fff3b8,#ffd54a)}
+.coinbanner{display:flex;gap:10px;align-items:center;text-align:left;margin:14px 0 4px;padding:10px 12px;border:3px solid var(--ink);border-radius:16px;background:var(--warn-bg);color:#6b3d00;font-weight:800;font-size:14px;line-height:1.5;box-shadow:0 4px 0 var(--ink)}
+.coinbanner.got{background:linear-gradient(#fff8c8,#ffe27a)}
+.coinbanner>span{font-size:30px;line-height:1}
+.coinbanner small{display:block;margin-top:3px;font-weight:700;font-size:12px;color:#7d4a00}
+.coinlist{margin:6px 0 10px;padding-left:20px;font-size:14px;line-height:1.6;font-weight:700}
+textarea.coincode{width:100%;box-sizing:border-box;font:600 12px/1.4 ui-monospace,Consolas,monospace;resize:none;word-break:break-all}

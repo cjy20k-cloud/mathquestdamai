@@ -66,12 +66,12 @@ function badgeCount(){ return Object.keys(prog.badges).length; }
 function openGyms(){ return Object.keys(gyms).filter(function(id){ var t = gyms[id].town; return t.stream === profile.stream && t.level <= profile.level; }).length; }
 function classBase(){ return {classCode: profile.classCode, name: profile.name, stream: profile.stream, level: profile.level, gymsTotal: openGyms()}; }
 function ansText(q){ return q.t === 'mcq' ? String(q.opts[q.a]) : String(+q.a); }
-function sendResult(g, score, n, passed){
+function sendResult(g, score, n, passed, cr){
   if (!window.GQClass || !profile.classCode) return;
   var right = [], wrong = [];
   Q.items.forEach(function(q, i){ var r = Q.results[i]; if (!r) return;
     if (r.ok) right.push(q.id); else wrong.push({id: q.id, q: String(q.q).slice(0, 400), a: ansText(q).slice(0, 120), g: String(r.shown == null ? '' : r.shown).slice(0, 60)}); });
-  GQClass.result(Object.assign(classBase(), {gym: g.id, gymName: g.name, town: g.town.name, lv: g.town.level, ord: g.ord, score: score, total: n, passed: passed, badges: badgeCount(), wrong: wrong, right: right}));
+  GQClass.result(Object.assign(classBase(), {gym: g.id, gymName: g.name, town: g.town.name, lv: g.town.level, ord: g.ord, score: score, total: n, passed: passed, badges: badgeCount(), coins: cr ? cr.coins : 0, coinTotal: window.GQCoins ? GQCoins.earned() : 0, wrong: wrong, right: right}));
 }
 /* everything the student has already done, so a class code added later still shows the whole history */
 function sendHistory(){
@@ -86,11 +86,28 @@ function classNote(st){
 }
 function townBadges(t){ return t.gyms.filter(function(g){ return prog.badges[g.id]; }).length; }
 function allowed(t){ return profile && t.stream === profile.stream && t.level <= profile.level; }
+/* what a gym can earn, in words (rules: js/coin-core.js) */
+function coinRule(g){
+  var R = GQCoins.rules;
+  return GQCoins.paid(g.id) ? 'A perfect replay earns ' + R.redo + ' coins (once a day).' : 'Your first perfect score here earns ' + R.first + ' coins. Beat your best score for ' + R.improve + ' coins.';
+}
+function coinBanner(cr){
+  if (!cr) return '';
+  var tot = GQCoins.earned(), R = GQCoins.rules, msg;
+  if (cr.kind === 'first') msg = '<b>+' + cr.coins + ' coins!</b> Your first perfect score in this gym.';
+  else if (cr.kind === 'improve') msg = '<b>+' + cr.coins + ' coins!</b> Your best score here went up (' + cr.score + '/' + cr.max + ').';
+  else if (cr.kind === 'redo') msg = '<b>+' + cr.coins + ' coins</b> for a perfect replay.';
+  else if (cr.kind === 'limit') msg = cr.perfect ? 'Perfect again! This gym has already paid today. Come back tomorrow for ' + R.redo + ' more coins.' : 'Better than before, but this gym has paid its improvement coins already.';
+  else msg = GQCoins.paid(Q.gym.id) ? 'All ' + cr.max + ' right again earns ' + R.redo + ' coins.' : 'All ' + cr.max + ' right earns ' + R.first + ' coins the first time.';
+  return '<div class="coinbanner' + (cr.coins ? ' got' : '') + '"><span aria-hidden="true">&#129689;</span><div>' + msg + '<small>You have earned ' + tot + ' coin' + (tot === 1 ? '' : 's') + ' in Gym Quest. Spend them on chickens in Math Reinforcement (My profile &gt; My coins).</small></div></div>';
+}
 
 /* ---------- chrome ---------- */
 function chrome(title, back){
   $('#ttl').textContent = title; backFn = back || null; $('#back').hidden = !back;
   $('#lbBtn').hidden = !profile || !profile.char; $('#meBtn').hidden = !profile || !profile.char; $('#viewBtn').hidden = true;
+  var cb = $('#coinBtn'); cb.hidden = !profile || !profile.char || !window.GQCoins;
+  if (!cb.hidden){ cb.innerHTML = '&#129689; ' + GQCoins.earned(); cb.title = 'Coins earned in Gym Quest. Spend them on chickens in Math Reinforcement.'; cb.setAttribute('aria-label', 'My coins: ' + GQCoins.earned() + ' earned in Gym Quest'); }
   if (profile && profile.char) $('#meBtn').innerHTML = AV.svg(profile.char, {bust: true, label: 'My character'});
 }
 function screen(html){
@@ -104,8 +121,12 @@ function boot(){
   $('#back').addEventListener('click', function(){ if (backFn) backFn(); });
   $('#lbBtn').addEventListener('click', function(){ go('board'); });
   $('#meBtn').addEventListener('click', function(){ go('me'); });
+  $('#coinBtn').addEventListener('click', function(){ go('me'); });
   document.addEventListener('keydown', function(e){ if (keyFn && !e.ctrlKey && !e.metaKey && !e.altKey) keyFn(e); });
   if (!profile) go('home'); else if (!profile.char) go('character', {first: true}); else go('map');
+  /* badges won before coins existed each pay their first-perfect coins once */
+  var retro = profile && window.GQCoins ? GQCoins.migrate(prog) : 0;
+  if (retro){ chrome($('#ttl').textContent, backFn); toast('🪙 ' + retro + ' coins for the badges you already had. Take your coins to Math Reinforcement to unlock chickens (My profile).'); }
 }
 
 /* ================= welcome ================= */
@@ -197,7 +218,7 @@ function openTalk(g){
   var line = esc(sayFor(g, !live ? 'soon' : (b ? 'beaten' : 'greet'), 0)) + (live ? '<br><span style="color:var(--muted);font-size:13px">Welcome to the <b>' + esc(g.name) + '</b> gym. Show me you really know this topic.</span>' : '');
   var d = WLD.dialog('<div class="dcard"><div class="dtop"><div class="dport">' + AV.svg(ex.cfg, {bust: true, label: 'Student expert'}) + '</div><div style="flex:1;min-width:0"><div class="dsub">Student expert · ' + esc(ex.persona.tag) + '</div><div class="dname">' + esc(ex.name) + '</div><div class="dsub" style="margin-top:2px">' + LV[lvl] + ' · ' + esc(g.name) + '</div></div>' + (b ? '<span class="medal" style="width:54px;height:54px;flex:none">' + badgeSVG(g) + '</span>' : '') + '</div>' +
     '<div class="dtext">' + line + '</div>' +
-    (live ? '<div class="rules">📝 ' + fmtText(lvl, g) + '<br>🎯 All 10 must be correct to earn the badge.</div>' : '') +
+    (live ? '<div class="rules">📝 ' + fmtText(lvl, g) + '<br>🎯 All 10 must be correct to earn the badge.<br>&#129689; ' + coinRule(g) + '</div>' : '') +
     '<div class="row"><button class="btn ghost" id="dno">' + (live ? 'Not yet' : 'Close') + '</button>' + (live ? '<button class="btn primary" id="dgo">' + (b ? 'Rematch!' : 'Challenge!') + '</button>' : '') + '</div></div>');
   $('#dno', d).addEventListener('click', function(){ WLD.closeDialog(); });
   if (live){ $('#dgo', d).addEventListener('click', function(){ startQuiz(g); }); $('#dgo', d).focus(); } else $('#dno', d).focus();
@@ -268,7 +289,7 @@ function vGym(id){
   chrome(g.name, function(){ go('town', g.town.id); });
   var ex = expertFor(g), b = prog.badges[g.id], tries = prog.attempts[g.id] || 0, lvl = g.town.level;
   var s = screen('<div class="card"><div class="expert"><div class="big">' + AV.svg(ex.cfg, {label: 'Student expert'}) + '</div><div class="talk"><div class="tag-line">Student expert</div><h2>' + esc(ex.name) + '</h2><div class="bubble" style="margin-top:8px">' + (b ? 'You already beat me! Want to try again and see if you can still get all 10?' : 'Welcome to the <b>' + esc(g.name) + '</b> gym! Show me you really know this topic.') + '</div></div></div>' +
-    '<div class="rulebox">📝 ' + fmtText(lvl, g) + '<br>🎯 You must answer <b>all 10 correctly</b> to earn the badge.<br>🔁 Each attempt draws a fresh 10 from my bank of 20 questions.</div>' +
+    '<div class="rulebox">📝 ' + fmtText(lvl, g) + '<br>🎯 You must answer <b>all 10 correctly</b> to earn the badge.<br>🔁 Each attempt draws a fresh 10 from my bank of 20 questions.<br>&#129689; ' + coinRule(g) + '</div>' +
     '<div class="row" style="align-items:center;margin-bottom:12px"><div style="flex:0 0 66px"><span class="medal">' + badgeSVG(g) + '</span></div><div style="font-weight:800;font-size:14px;line-height:1.5">' + (b ? '🏅 Badge earned' : 'Badge not earned yet') + '<br><span style="color:var(--muted)">Attempts so far: ' + tries + '</span></div></div>' +
     '<button class="btn primary wide" id="start">' + (b ? 'Challenge again' : 'Start the challenge') + '</button></div>');
   $('#start', s).addEventListener('click', function(){ startQuiz(g); });
@@ -357,13 +378,15 @@ function vResult(){
   prog.best[g.id] = Math.max(prog.best[g.id] || 0, score);
   if (first){ prog.badges[g.id] = {at: Date.now(), score: score}; }
   save(K.prog, prog);
-  sendResult(g, score, n, passed);
+  if (window.GQCoins && !Q.coin) Q.coin = GQCoins.quiz(g.id, score, n);   // paid once per finished quiz, never again when the screen is redrawn
+  var cr = window.GQCoins ? Q.coin : null;
+  sendResult(g, score, n, passed, cr);
   if (first) BE.score({name: profile.name, stream: profile.stream, level: profile.level, gyms: Object.keys(prog.badges), avatar: profile.char});
   chrome('Results', function(){ backToGym(g); });
   var rev = Q.items.map(function(q, i){ var r = Q.results[i];
     return '<div class="rv' + (r.ok ? '' : ' no') + '"><b>' + (r.ok ? '✅' : '❌') + ' Q' + (i + 1) + '.</b> ' + rich(q.q) + (r.ok ? '' : '<br><b>Correct answer:</b> ' + fmtAns(q) + (q.w ? '<br>' + rich(q.w) : '')) + '</div>'; }).join('');
   var s = screen(coach(passed ? 'win' : 'lose', 'res') + '<div class="card" style="text-align:center">' + (passed ? '<div class="reveal"><i class="rays"></i><span class="medal">' + badgeSVG(g) + '</span></div><h2>' + (first ? 'Badge earned!' : 'Perfect again!') + '</h2><p class="lead">You answered all ' + n + ' questions correctly in the ' + esc(g.name) + ' gym.</p>' : '<div class="score">' + score + '/' + n + '</div><h2>So close!</h2><p class="lead">You need all ' + n + ' correct to earn the badge. Study the answers below and try again with a fresh set.</p>') +
-    '<div class="row"><button class="btn ghost" id="town">' + (mapMode === 'world' ? 'Back to the map' : 'Back to the town') + '</button><button class="btn primary" id="again">' + (passed ? 'Play again' : 'Try again') + '</button></div></div>' +
+    coinBanner(cr) + '<div class="row"><button class="btn ghost" id="town">' + (mapMode === 'world' ? 'Back to the map' : 'Back to the town') + '</button><button class="btn primary" id="again">' + (passed ? 'Play again' : 'Try again') + '</button></div></div>' +
     '<div class="card"><h2>Review</h2><div class="review">' + rev + '</div></div>');
   $('#town', s).addEventListener('click', function(){ backToGym(g); });
   $('#again', s).addEventListener('click', function(){ startQuiz(g); });
@@ -400,16 +423,38 @@ function vBoard(){
     paint();
   });
 }
+/* My profile: the coins earned here, and how to take them to the main Math Reinforcement app (where chickens are bought) */
+function coinCard(){
+  if (!window.GQCoins) return '';
+  var tot = GQCoins.earned(), R = GQCoins.rules, link = GQCoins.link(profile.name);
+  var recent = GQCoins.recent().map(function(e){ var g = gyms[String(e.p).replace(/^Q:/, '')];
+    return '<li>+' + e.c + ' &middot; ' + (g ? esc(g.name) : 'Badges you already had') + ' &middot; ' + (e.k === 'first' ? 'first perfect score' : e.k === 'improve' ? 'better score' : e.k === 'redo' ? 'perfect replay' : esc(e.k)) + '</li>'; }).join('');
+  return '<div class="card" id="coins"><h2>&#129689; My coins</h2>' +
+    '<p class="lead">You have earned <b>' + tot + ' coin' + (tot === 1 ? '' : 's') + '</b> in Gym Quest. Coins are spent in the <b>Math Reinforcement</b> app: a chicken costs ' + R.cost + ' coins.</p>' +
+    '<ul class="coinlist"><li><b>' + R.first + ' coins</b> the first time you get 10 out of 10 in a gym.</li><li><b>' + R.redo + ' coins</b> for a perfect replay of a gym you already won (once a day for each gym).</li><li><b>' + R.improve + ' coins</b> when you beat your best score in a gym.</li></ul>' +
+    (recent ? '<div class="lbl">Recent coins</div><ul class="coinlist">' + recent + '</ul>' : '') +
+    (link ? '<a class="btn primary wide" href="' + esc(link) + '" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none">Take my coins to Math Reinforcement</a>' : '') +
+    '<label class="lbl" for="coincode">My coin code</label><textarea class="inp coincode" id="coincode" rows="3" readonly spellcheck="false">' + esc(GQCoins.code(profile.name)) + '</textarea>' +
+    '<button class="btn ghost" id="coincopy" style="margin-top:8px">Copy code</button>' +
+    '<div class="note">In Math Reinforcement open <b>Home</b>, then <b>Chicken collection, coins and how to earn them</b>, paste this code and press <b>Add Gym Quest coins</b>. Earn more coins here, then copy a new code. Coins are never counted twice.</div></div>';
+}
 function vMe(){
   chrome('My profile', function(){ go('map'); });
   var earned = Object.keys(prog.badges).map(function(id){ return gyms[id]; }).filter(Boolean);
-  var s = screen('<div class="card"><div class="expert"><div class="big" style="width:120px">' + AV.svg(profile.char, {}) + '</div><div class="talk"><div class="tag-line">Student</div><h2>' + esc(profile.name) + '</h2><p class="lead" style="margin:4px 0 8px">' + profile.stream + ' · ' + LV[profile.level] + ' · 🔒 locked</p><button class="btn ghost" id="edit">Edit character</button></div></div></div>' +
+  var s = screen('<div class="card"><div class="expert"><div class="big" style="width:120px">' + AV.svg(profile.char, {}) + '</div><div class="talk"><div class="tag-line">Student</div><h2>' + esc(profile.name) + '</h2><p class="lead" style="margin:4px 0 8px">' + profile.stream + ' · ' + LV[profile.level] + ' · 🔒 locked</p><button class="btn ghost" id="edit">Edit character</button></div></div></div>' + coinCard() +
     '<div class="card"><h2>🏅 My badges (' + earned.length + ')</h2>' + (earned.length ? '<div class="badges" style="margin-top:10px">' + earned.map(function(g){ return '<span class="medal" title="' + esc(g.name) + '">' + badgeSVG(g) + '</span>'; }).join('') + '</div>' : '<p class="lead">No badges yet. Challenge a gym expert to earn your first!</p>') + '</div>' +
     '<div class="card"><h2>🏫 My class</h2><p class="lead">Add your class code so your teacher can see your badges, quiz scores and the questions you missed. Open <b>My Progress</b> in Math Reinforcement to see them too.</p>' +
     '<label class="lbl" for="ccin">Class code</label><input class="inp" id="ccin" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="e.g. 2A-MATH" value="' + esc(profile.classCode || '') + '">' +
     '<div class="note" id="ccnote">' + esc(classNote(profile.classCode ? (window.GQClass && GQClass.status() !== 'idle' ? GQClass.status() : '') : 'no class')) + '</div>' +
     '<button class="btn primary wide" id="ccsave" style="margin-top:10px">Save class code</button></div>');
   $('#edit', s).addEventListener('click', function(){ go('character', {first: false}); });
+  var cc = $('#coincopy', s);
+  if (cc) cc.addEventListener('click', function(){
+    var box = $('#coincode', s); box.focus(); box.select();
+    function done(ok){ toast(ok ? 'Coin code copied. Paste it in Math Reinforcement (Home > Chicken collection).' : 'Select the code and copy it.'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value).then(function(){ done(true); }, function(){ done(false); });
+    else { try{ done(document.execCommand('copy')); }catch(e){ done(false); } }
+  });
   $('#ccsave', s).addEventListener('click', function(){
     var code = GQClass.cleanCode($('#ccin', s).value), note = $('#ccnote', s);
     if (code && !GQClass.validCode(code)){ note.textContent = 'Check your class code.'; return; }

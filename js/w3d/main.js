@@ -1,0 +1,782 @@
+/* Gym Quest 3D World: walk sky islands, use 3D maths manipulatives, challenge gym experts and duel other players.
+   Layout: a central Hub island (spawn + manipulatives) with bridges to four level islands (Sec 1 north, Sec 2 east,
+   Sec 3 south, Sec 4 west). Each topic is a town plaza; each sub topic is a gym pavilion with its expert.
+   Progress uses the same storage as the 2D app (gq.profile.v1, gq.progress.v1), so badges are shared. */
+import * as THREE from '../../vendor/three/three.module.min.js';
+import {toon, toonGrad, inkMat, part, textSprite, disposeSprite, buildCharacter} from './kit.js';
+import {Net, cleanName, num} from './net.js';
+import {runQuiz, rich, esc, shuffle} from './quiz.js';
+import {makeStations} from './manips.js';
+import {A, loadAssets, instanceProp, propMesh, fitWidth, fitHeight, modelCharacter, hasStudents} from './assets.js';
+
+const WORLD = window.GQ_WORLD, BANKS = window.GQ_BANKS || {}, AV = window.GQAvatar, PER = window.GQPersona, BE = window.GQBackend;
+const $ = s => document.querySelector(s);
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const params = new URLSearchParams(location.search);
+function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800); }
+
+const LEVELS = ['', 'Sec 1 Meadow', 'Sec 2 Ridge', 'Sec 3 Highlands', 'Sec 4 Summit'];
+const LEVEL_GRASS = ['', '#7fd36b', '#9bd85a', '#c9d65a', '#e6c95e'];
+const DIRS = [null, [0, -1], [1, 0], [0, 1], [-1, 0]];
+const NAMES = {M: ['Ethan', 'Marcus', 'Daniel', 'Aiden', 'Jun Wei', 'Kai', 'Ravi', 'Haziq', 'Zhi Hao', 'Isaac'], F: ['Mei Ling', 'Sarah', 'Aisha', 'Priya', 'Chloe', 'Jia Hui', 'Nur', 'Hannah', 'Ruby', 'Kavya']};
+const EMOTES = ['👋 Hi!', '⚔️ Duel me!', '👏 Nice one!', '🤝 Good game!'];
+const HUB_R = 40, BRIDGE = 26, CELL = 28;
+
+/* ---------------- profile ---------------- */
+let profile = load('gq.profile.v1', null), guest = false;
+const progKey = () => guest ? 'gq.w3d.guestprog' : 'gq.progress.v1';
+let prog, stats = load('gq.w3d.stats.v1', {stars: 0, wins: 0, duels: 0});
+
+function startScreen() {
+  return new Promise(resolve => {
+    if (profile && profile.locked && !params.has('guest')) { resolve(); return; }
+    const el = $('#start'); el.hidden = false;
+    const g = load('gq.w3d.guest', {name: '', stream: 'G2', level: 1, char: null});
+    el.innerHTML = '<div class="startcard"><h1>Gym Quest <span>3D World</span></h1>' +
+      '<p>' + (profile ? 'Playing as a guest.' : 'No Gym Quest profile on this device yet. <a href="index.html">Make your profile</a> to keep badges and coins, or try the world as a guest.') + '</p>' +
+      '<label>Name<input id="gName" maxlength="20" value="' + esc(g.name) + '" placeholder="Your name"></label>' +
+      '<div class="row"><label>Stream<select id="gStream">' + ['G1', 'G2', 'G3'].map(s => '<option' + (s === g.stream ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></label>' +
+      '<label>Level<select id="gLevel">' + [1, 2, 3, 4].map(l => '<option value="' + l + '"' + (l === g.level ? ' selected' : '') + '>Sec ' + l + '</option>').join('') + '</select></label></div>' +
+      '<button class="btn primary wide" id="gGo">Enter the world</button></div>';
+    $('#gGo').onclick = () => {
+      const name = $('#gName').value.trim().slice(0, 20); if (!name) { $('#gName').focus(); return; }
+      const p = {name, stream: $('#gStream').value, level: +$('#gLevel').value, char: AV.randomCfg(name)};
+      save('gq.w3d.guest', p); profile = p; guest = true; el.hidden = true; resolve();
+    };
+  });
+}
+
+/* ---------------- renderer and scene ---------------- */
+const canvas = $('#c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog('#cfe6ff', 110, 420);
+const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 2000);
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+scene.add(new THREE.HemisphereLight('#d6ecff', '#6b5a8a', 1.6));
+const sun = new THREE.DirectionalLight('#fff1d6', 2.4);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 200}); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
+scene.add(sun, sun.target);
+
+const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: {top: {value: new THREE.Color('#2f7cf6')}, mid: {value: new THREE.Color('#a9d8ff')}, bot: {value: new THREE.Color('#ffd9b8')}},
+  vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform vec3 top, mid, bot; varying vec3 vP; void main(){ float h = vP.y; vec3 c = h > 0.0 ? mix(mid, top, smoothstep(0.0, 0.55, h)) : mix(mid, bot, smoothstep(0.0, -0.45, h)); gl_FragColor = vec4(c, 1.0); }'
+}));
+scene.add(sky);
+
+/* ---------------- world data ---------------- */
+const walk = {discs: [], bridges: []};   // where you can stand
+const colliders = [];                     // {x, z, r} you cannot walk through
+const interact = [];                      // {kind, x, z, r, ...}
+const townViews = [];                     // for culling and badge updates
+let gymIndex = {};
+
+function instanced(geo, items, color, outline = 0.06, opts = {}) {
+  const grp = new THREE.Group();
+  if (!items.length) return grp;
+  const mat = color ? toon(color) : new THREE.MeshToonMaterial({color: 0xffffff, gradientMap: toonGrad()});
+  const m = new THREE.InstancedMesh(geo, mat, items.length), o = outline ? new THREE.InstancedMesh(geo, inkMat, items.length) : null;
+  const d = new THREE.Object3D(), col = new THREE.Color();
+  items.forEach((it, i) => {
+    d.position.set(it.x, it.y || 0, it.z); d.rotation.set(0, it.ry || 0, 0); d.scale.set(...(it.s || [1, 1, 1])); d.updateMatrix(); m.setMatrixAt(i, d.matrix);
+    if (it.c) m.setColorAt(i, col.set(it.c));
+    if (o) { d.scale.multiplyScalar(1 + outline); d.updateMatrix(); o.setMatrixAt(i, d.matrix); }
+  });
+  m.castShadow = opts.shadow !== false; m.receiveShadow = !!opts.receive; m.frustumCulled = false; grp.add(m);
+  if (o) { o.frustumCulled = false; grp.add(o); }
+  return grp;
+}
+
+function island(x, z, r, grass) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.97, 1.2, 64), toon(grass)); top.position.y = -0.6; top.receiveShadow = true; g.add(top);
+  const dirt = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.97, r * 0.9, 2.4, 48), toon('#b07a4f')); dirt.position.y = -2.4; g.add(dirt);
+  const rock = new THREE.Mesh(new THREE.ConeGeometry(r * 0.9, r * 0.75, 12), toon('#7b5e86')); rock.rotation.x = Math.PI; rock.position.y = -3.6 - r * 0.375; g.add(rock);
+  if (A['island-rock']) {
+    dirt.visible = rock.visible = false;
+    const sw = fitWidth('island-rock', r * 2.06), rk = propMesh('island-rock', {shadow: false});
+    rk.scale.set(sw, sw * 0.7, sw); rk.position.y = -0.5 - A['island-rock'].size.y * sw * 0.7; rk.rotation.y = x * 0.01 + z * 0.02; g.add(rk);
+  }
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(r, 0.35, 6, 64), inkMat); lip.rotation.x = Math.PI / 2; lip.position.y = -0.05; g.add(lip);
+  scene.add(g); walk.discs.push({x, z, r});
+  return g;
+}
+
+function bridge(x1, z1, x2, z2, w, locked, level) {
+  const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz), ang = Math.atan2(dx, dz), cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(w, 0.5, len), toon('#c98d55')); deck.position.set(cx, -0.25, cz); deck.rotation.y = ang; deck.receiveShadow = true; scene.add(deck);
+  if (A.bridge) {
+    const n = Math.ceil(len / 7), seg = len / n, sz = A.bridge.size;
+    const items = []; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; items.push({x: x1 + dx * t, y: -0.3, z: z1 + dz * t, ry: ang, sx: (w + 0.6) / sz.x, sy: 1.5 / sz.y, sz: seg / sz.z}); }
+    scene.add(instanceProp('bridge', items, {receive: true}));
+    deck.visible = false;
+  }
+  if (!A.bridge) {
+  const planks = Math.floor(len / 1.6);
+  const items = []; for (let i = 0; i < planks; i++) { const t = (i + 0.5) / planks; items.push({x: x1 + dx * t, y: 0.02, z: z1 + dz * t, ry: ang, s: [1, 1, 1]}); }
+  scene.add(instanced(new THREE.BoxGeometry(w + 0.4, 0.12, 0.25), items, '#8a5a35', 0, {shadow: false}));
+  [-1, 1].forEach(s => {
+    const rail = part(new THREE.BoxGeometry(0.25, 0.25, len), '#ffc83a', 0.05);
+    rail.position.set(cx + Math.cos(ang) * s * w / 2, 1.0, cz - Math.sin(ang) * s * w / 2); rail.rotation.y = ang; scene.add(rail);
+    const posts = []; for (let i = 0; i <= planks; i += 3) { const t = i / planks; posts.push({x: x1 + dx * t + Math.cos(ang) * s * w / 2, y: 0.5, z: z1 + dz * t - Math.sin(ang) * s * w / 2}); }
+    scene.add(instanced(new THREE.CylinderGeometry(0.14, 0.14, 1, 8), posts, '#1b1f4b', 0));
+  });
+  }
+  const b = {cx, cz, ang, hl: len / 2, hw: w / 2 - 0.4, locked, level};
+  walk.bridges.push(b);
+  if (locked) {
+    const gate = new THREE.Mesh(new THREE.PlaneGeometry(w, 4), new THREE.MeshBasicMaterial({color: '#ffc83a', transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false}));
+    gate.position.set(x1 + dx * 0.04, 2, z1 + dz * 0.04); gate.rotation.y = ang; scene.add(gate); b.gate = gate;
+    const sign = textSprite([{text: '🔒 ' + LEVELS[level]}, {text: 'Opens at Sec ' + level, size: 32, color: '#ffe08a', bold: false}], {height: 1.3});
+    sign.position.set(gate.position.x, 4.8, gate.position.z); scene.add(sign);
+  }
+  return b;
+}
+function inBridge(b, x, z, pad = 0) {
+  const dx = x - b.cx, dz = z - b.cz, c = Math.cos(b.ang), s = Math.sin(b.ang);
+  const along = dx * s + dz * c, across = dx * c - dz * s;
+  return Math.abs(along) <= b.hl + pad && Math.abs(across) <= b.hw;
+}
+function groundAt(x, z) {
+  for (const d of walk.discs) if ((x - d.x) ** 2 + (z - d.z) ** 2 < (d.r - 0.4) ** 2) return 0;
+  for (const b of walk.bridges) if (!b.locked && inBridge(b, x, z)) return 0;
+  return null;
+}
+function blocked(x, z) {
+  for (const b of walk.bridges) if (b.locked && inBridge(b, x, z, -1)) return true;
+  return false;
+}
+
+/* ---------------- build the world ---------------- */
+let stations = [];
+function buildWorld() {
+  const cont = WORLD.continents.find(c => c.stream === profile.stream) || WORLD.continents[0];
+  const R = rng(hashStr('world:' + cont.stream));
+  // hub
+  island(0, 0, HUB_R, '#86d86f');
+  const plaza = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 0.2, 48), toon('#f3e6c8')); plaza.position.y = 0.05; plaza.receiveShadow = true; scene.add(plaza);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(14, 0.25, 6, 64), toon('#ffc83a')); ring.rotation.x = Math.PI / 2; ring.position.y = 0.16; scene.add(ring);
+  // centre statue: a golden pi on a plinth
+  const plinth = part(new THREE.CylinderGeometry(2.2, 2.6, 1.4, 8), '#e7ecff', 0.04); plinth.position.y = 0.7; scene.add(plinth);
+  const statue = propMesh('pi-statue'); if (statue) { statue.scale.setScalar(fitWidth('pi-statue', 5.4)); statue.rotation.y = Math.PI / 2; scene.add(statue); plinth.visible = false; }
+  const piG = new THREE.Group(); piG.position.y = 2.6; scene.add(piG); piG.visible = !statue;
+  const gold = '#ffc83a';
+  const bar = part(new THREE.BoxGeometry(3.2, 0.5, 0.6), gold, 0.05); bar.position.y = 1.2; piG.add(bar);
+  [-0.8, 0.8].forEach((x, i) => { const leg = part(new THREE.BoxGeometry(0.5, 2.4, 0.6), gold, 0.05); leg.position.set(x, 0, 0); leg.rotation.z = i ? -0.12 : 0.04; piG.add(leg); });
+  colliders.push({x: 0, z: 0, r: 2.8});
+  const title = textSprite([{text: 'Gym Quest World', size: 56}, {text: 'Walk to a station or cross a bridge', size: 30, color: '#ffe08a', bold: false}], {height: 1.6});
+  title.position.set(0, 8.4, 0); scene.add(title);
+
+  // manipulative stations around the hub plaza
+  stations = makeStations();
+  const angs = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75, Math.PI * 0.75];
+  stations.forEach((st, i) => {
+    const a = angs[i], r = i === 4 ? 33 : 21, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = Math.atan2(-x, -z); scene.add(g);
+    const ped = part(new THREE.CylinderGeometry(3.1, 3.4, 1, 32), '#e7ecff', 0.03); ped.position.y = 0.5; ped.receiveShadow = true; g.add(ped);
+    const pm = propMesh('pedestal', {receive: true}); if (pm) { const w = fitWidth('pedestal', 7); pm.scale.set(w, 1.02 / A.pedestal.size.y, w); g.add(pm); ped.visible = false; }
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(3.1, 0.12, 6, 48), toon('#5b7cff')); rim.rotation.x = Math.PI / 2; rim.position.y = 1.0; g.add(rim);
+    st.stage.position.y = 1.02; g.add(st.stage);
+    const label = textSprite([{text: st.icon + ' ' + st.name, size: 46}, {text: st.topic, size: 26, color: '#ffe08a', bold: false}], {height: 1.2});
+    label.position.y = 5.2; g.add(label); st.label = label;
+    st.group = g; st.x = x; st.z = z;
+    colliders.push({x, z, r: 3.4});
+    interact.push({kind: 'station', st, x, z, r: 5.2});
+  });
+
+  // level islands, bridges, towns
+  const byLevel = {1: [], 2: [], 3: [], 4: []};
+  cont.towns.forEach(t => byLevel[t.level] && byLevel[t.level].push(t));
+  const pav = {pillar: [], roof: [], base: [], plaza: [], sign: []};
+  const trees = [];
+  for (let L = 1; L <= 4; L++) {
+    const list = byLevel[L]; if (!list.length) continue;
+    const [dx, dz] = DIRS[L], px = -dz, pz = dx;
+    const cols = Math.ceil(Math.sqrt(list.length)), rows = Math.ceil(list.length / cols);
+    const IR = Math.hypot(cols * CELL / 2, rows * CELL / 2) + 2;
+    const D = HUB_R + BRIDGE + IR, cx = dx * D, cz = dz * D;
+    island(cx, cz, IR, LEVEL_GRASS[L]);
+    const locked = L > profile.level;
+    bridge(dx * (HUB_R - 1.5), dz * (HUB_R - 1.5), dx * (D - IR + 1.5), dz * (D - IR + 1.5), 7, locked, L);
+    const lsign = textSprite([{text: LEVELS[L], size: 54}, {text: list.length + ' towns', size: 30, color: '#ffe08a', bold: false}], {height: 1.6});
+    lsign.position.set(dx * (D - IR + 6), 6, dz * (D - IR + 6)); scene.add(lsign);
+    list.forEach((t, i) => {
+      const r = Math.floor(i / cols), c = i % cols;
+      const u = (r - (rows - 1) / 2) * CELL, v = (c - (cols - 1) / 2) * CELL;
+      const tx = cx + dx * u + px * v, tz = cz + dz * u + pz * v;
+      buildTown(t, tx, tz, L, pav);
+    });
+    // trees around the rim of the island
+    for (let k = 0; k < 26; k++) {
+      const a = R() * Math.PI * 2, rr = IR - 3 - R() * 4, x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr;
+      if (Math.abs((x - dx * (D - IR)) * px + (z - dz * (D - IR)) * pz) < 6 && ((x - cx) * dx + (z - cz) * dz) < 0) continue;  // keep the bridge entrance clear
+      trees.push({x, z, s: 0.8 + R() * 0.7});
+    }
+  }
+  for (let k = 0; k < 22; k++) { const a = R() * Math.PI * 2; if (DIRS.slice(1).some(([dx, dz]) => Math.abs(Math.cos(a) * dz - Math.sin(a) * dx) < 0.14 && Math.cos(a) * dx + Math.sin(a) * dz > 0)) continue; const rr = HUB_R - 3 - R() * 4; trees.push({x: Math.cos(a) * rr, z: Math.sin(a) * rr, s: 0.8 + R() * 0.6}); }
+  // shared instanced meshes for every pavilion, plaza and tree
+  if (A.pavilion) { const w = fitWidth('pavilion', 3.6); scene.add(instanceProp('pavilion', pav.base.map(b => ({x: b.x, z: b.z, ry: b.ry - Math.PI / 4, sx: w})), {receive: true})); }
+  else {
+  scene.add(instanced(new THREE.CylinderGeometry(0.16, 0.18, 2.6, 8), pav.pillar, '#fdfdff', 0.08));
+  scene.add(instanced(new THREE.ConeGeometry(1.85, 1.3, 4), pav.roof, null, 0.05));
+  scene.add(instanced(new THREE.CylinderGeometry(1.6, 1.75, 0.3, 4), pav.base, '#e7ecff', 0.04, {receive: true}));
+  }
+  scene.add(instanced(new THREE.CylinderGeometry(11, 11, 0.2, 40), pav.plaza, null, 0, {receive: true, shadow: false}));
+  if (A.signpost) { const h = fitHeight('signpost', 4.2); scene.add(instanceProp('signpost', pav.sign.map(p => ({x: p.x, z: p.z, ry: p.ry || 0, sx: h})))); }
+  else scene.add(instanced(new THREE.CylinderGeometry(0.12, 0.12, 4, 8), pav.sign, '#1b1f4b', 0));
+  if (A['tree-round'] && A['tree-pine']) {
+    const hr = fitHeight('tree-round', 4.6), hp = fitHeight('tree-pine', 5.2);
+    scene.add(instanceProp('tree-round', trees.filter((t, i) => i % 3).map(t => ({x: t.x, z: t.z, ry: t.x * 3, sx: hr * t.s}))));
+    scene.add(instanceProp('tree-pine', trees.filter((t, i) => !(i % 3)).map(t => ({x: t.x, z: t.z, ry: t.z * 3, sx: hp * t.s}))));
+  } else {
+  scene.add(instanced(new THREE.CylinderGeometry(0.22, 0.3, 1.6, 8), trees.map(t => ({x: t.x, y: 0.8 * t.s, z: t.z, s: [t.s, t.s, t.s]})), '#8a5a35', 0.08));
+  scene.add(instanced(new THREE.IcosahedronGeometry(1.3, 0), trees.map(t => ({x: t.x, y: 2.3 * t.s, z: t.z, ry: t.x, s: [t.s, t.s * 1.1, t.s], c: ['#3fae5a', '#4cc06a', '#2f9a52'][Math.abs(Math.round(t.x * 7)) % 3]})), null, 0.06));
+  }
+  trees.forEach(t => colliders.push({x: t.x, z: t.z, r: 0.5 * t.s}));
+
+  // clouds and floating maths symbols
+  const puffs = [];
+  for (let k = 0; k < 60; k++) {
+    const a = R() * Math.PI * 2, rr = 60 + R() * 300, y = -18 - R() * 40, x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+    for (let j = 0; j < 4; j++) { const s = 3 + R() * 5; puffs.push({x: x + (R() - 0.5) * 12, y: y + R() * 3, z: z + (R() - 0.5) * 8, s: [s * 1.5, s, s]}); }
+  }
+  clouds = instanced(new THREE.IcosahedronGeometry(1, 2), puffs, '#ffffff', 0, {shadow: false}); scene.add(clouds);
+  const SYM = ['π', '√', 'Σ', 'x²', '÷', '∞', '%', '=', '+', 'θ', '△', '½'];
+  for (let k = 0; k < 28; k++) {
+    const s = textSprite([{text: SYM[k % SYM.length], size: 90, color: ['#ffc83a', '#ffffff', '#8fb0ff'][k % 3]}], {bg: false, height: 3 + R() * 3});
+    const a = R() * Math.PI * 2, rr = 30 + R() * 200; s.position.set(Math.cos(a) * rr, 12 + R() * 30, Math.sin(a) * rr); s.userData.bob = R() * 6; scene.add(s); floaters.push(s);
+  }
+}
+let clouds = null; const floaters = [];
+
+function gymHue(g) { return hashStr(g.id) % 360; }
+function expertFor(g) { const h = hashStr('expert:' + g.id), cfg = AV.randomCfg('expert:' + g.id), nm = NAMES[cfg.sex]; return {name: nm[(h >>> 4) % nm.length], cfg}; }
+
+function buildTown(t, tx, tz, L, pav) {
+  const hue = (hashStr(t.id) % 360) / 360;
+  pav.plaza.push({x: tx, y: 0.02, z: tz, c: new THREE.Color().setHSL(hue, 0.35, 0.86).getStyle()});
+  pav.sign.push({x: tx, y: 2, z: tz, ry: Math.atan2(-tx, -tz) + Math.PI / 2});
+  colliders.push({x: tx, z: tz, r: 0.5});
+  const detail = new THREE.Group(); scene.add(detail);
+  const tv = {t, x: tx, z: tz, detail, gyms: [], sign: null};
+  const k = t.gyms.length;
+  t.gyms.forEach((g, j) => {
+    g.town = t;
+    const a = (j / k) * Math.PI * 2 + Math.PI / Math.max(2, k), gx = tx + Math.cos(a) * 7.6, gz = tz + Math.sin(a) * 7.6;
+    const ry = Math.atan2(tx - gx, tz - gz);
+    const col = new THREE.Color().setHSL(gymHue(g) / 360, 0.7, 0.58).getStyle();
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+      const ox = sx * 1.05, oz = sz * 1.05, c = Math.cos(ry), s = Math.sin(ry);
+      pav.pillar.push({x: gx + ox * c + oz * s, y: 1.6, z: gz - ox * s + oz * c});
+    });
+    pav.roof.push({x: gx, y: 3.5, z: gz, ry: ry + Math.PI / 4, c: col});
+    pav.base.push({x: gx, y: 0.15, z: gz, ry: ry + Math.PI / 4});
+    colliders.push({x: gx, z: gz, r: 1.7});
+    const ex = tx + Math.cos(a) * 5.2, ez = tz + Math.sin(a) * 5.2, info = expertFor(g);
+    const gv = {g, x: ex, z: ez, ry, info, col, char: null, marker: null, hasBank: !!BANKS[g.id], gx, gz};
+    tv.gyms.push(gv); gymIndex[g.id] = gv;
+    colliders.push({x: ex, z: ez, r: 0.45});
+    interact.push({kind: 'gym', gv, x: ex, z: ez, r: 2.6});
+  });
+  townViews.push(tv);
+  refreshTown(tv);
+}
+function refreshTown(tv) {
+  const have = tv.gyms.filter(gv => prog.badges[gv.g.id]).length;
+  if (tv.sign) { tv.detail.remove(tv.sign); disposeSprite(tv.sign); }
+  tv.sign = textSprite([{text: tv.t.name, size: 46}, {text: 'Chapter ' + tv.t.chNo + ' · 🏅 ' + have + '/' + tv.gyms.length, size: 30, color: have === tv.gyms.length ? '#9cf0b0' : '#ffe08a', bold: false}], {height: 1.25});
+  tv.sign.position.set(tv.x, 4.7, tv.z); tv.detail.add(tv.sign);
+  tv.gyms.forEach(gv => {
+    if (gv.marker) { tv.detail.remove(gv.marker); disposeSprite(gv.marker); }
+    const badge = prog.badges[gv.g.id];
+    gv.marker = textSprite([{text: !gv.hasBank ? '🔒' : badge ? '🏅' : '❗', size: 64}], {bg: false, height: 0.9});
+    gv.marker.position.set(gv.x, 2.75, gv.z); tv.detail.add(gv.marker);
+  });
+}
+function cullTowns() {
+  for (const tv of townViews) {
+    const near = (tv.x - player.pos.x) ** 2 + (tv.z - player.pos.z) ** 2 < 75 * 75;
+    tv.detail.visible = near;
+    if (near) tv.gyms.forEach(gv => {
+      if (!gv.char) { gv.char = buildCharacter(gv.info.cfg); gv.char.position.set(gv.x, 0, gv.z); gv.char.rotation.y = gv.ry + Math.PI; tv.detail.add(gv.char); gv.char.traverse(o => { o.castShadow = false; }); }
+    });
+  }
+}
+
+/* ---------------- characters ---------------- */
+let style3d = load('gq.w3d.style', '3d') === '3d';
+function makeChar(cfg, use3d) { return (use3d && hasStudents() && modelCharacter(cfg && cfg.sex)) || buildCharacter(cfg); }
+function setStyle(on) {
+  style3d = on; save('gq.w3d.style', on ? '3d' : 'classic');
+  const old = player.char, c = makeChar(profile.char, on);
+  c.position.copy(old.position); c.rotation.y = old.rotation.y;
+  [player.tag, player.bubble].forEach(x => { if (x) c.add(x); });
+  scene.remove(old); scene.add(c); player.char = c;
+  toast(on ? 'Character: 3D student' : 'Character: your Gym Quest avatar');
+}
+
+/* ---------------- player and camera ---------------- */
+const player = {pos: new THREE.Vector3(0, 0, 18), vel: new THREE.Vector3(), ry: Math.PI, speed: 0, air: false, safe: new THREE.Vector3(0, 0, 18), char: null, tag: null, bubble: null, bubbleT: 0, waveT: 0};
+const cam = {yaw: 0, pitch: 0.38, dist: 9, focus: null, target: new THREE.Vector3()};
+const keys = {};
+let busy = false;   // a panel is open: no walking
+
+addEventListener('keydown', e => {
+  if (e.target && /input|select|textarea/i.test(e.target.tagName)) return;
+  if (e.key === 'Escape') { closeAll(); return; }
+  if (busy) return;
+  keys[e.code] = true;
+  if (e.code === 'KeyE') doAction('E');
+  if (e.code === 'KeyF') doAction('F');
+  if (e.code === 'KeyM') toggleMap();
+  if (/^Digit[1-4]$/.test(e.code)) emote(+e.code.slice(5) - 1);
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+
+// camera drag (mouse or touch on the right half)
+let drag = null;
+canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && e.clientX < innerWidth * 0.4) return; drag = {id: e.pointerId, x: e.clientX, y: e.clientY}; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if (!drag || drag.id !== e.pointerId) return;
+  cam.yaw -= (e.clientX - drag.x) * 0.006; cam.pitch = Math.max(-0.1, Math.min(1.25, cam.pitch + (e.clientY - drag.y) * 0.005));
+  drag.x = e.clientX; drag.y = e.clientY;
+});
+canvas.addEventListener('pointerup', () => { drag = null; });
+canvas.addEventListener('wheel', e => { cam.dist = Math.max(4, Math.min(18, cam.dist + Math.sign(e.deltaY) * 0.8)); e.preventDefault(); }, {passive: false});
+
+// touch joystick
+const joy = {x: 0, y: 0, id: null};
+const joyEl = $('#joy'), knob = $('#joy i');
+joyEl.addEventListener('pointerdown', e => { joy.id = e.pointerId; joyEl.setPointerCapture(e.pointerId); joyMove(e); });
+joyEl.addEventListener('pointermove', e => { if (joy.id === e.pointerId) joyMove(e); });
+joyEl.addEventListener('pointerup', () => { joy.id = null; joy.x = joy.y = 0; knob.style.transform = ''; });
+function joyMove(e) {
+  const r = joyEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  let x = (e.clientX - cx) / (r.width / 2), y = (e.clientY - cy) / (r.height / 2); const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
+  joy.x = x; joy.y = y; knob.style.transform = `translate(${x * 34}px, ${y * 34}px)`;
+}
+$('#bJump').onclick = () => { keys.jumpTap = true; };
+$('#bAct').onclick = () => doAction('E');
+$('#bDuel').onclick = () => doAction('F');
+$('#bMap').onclick = () => toggleMap();
+$('#bStyle').onclick = () => setStyle(!style3d);
+$('#emotes').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (b) emote(+b.dataset.e); });
+
+function updatePlayer(dt) {
+  let ix = 0, iz = 0;
+  if (!busy) {
+    if (keys.KeyW || keys.ArrowUp) iz -= 1; if (keys.KeyS || keys.ArrowDown) iz += 1;
+    if (keys.KeyA || keys.ArrowLeft) ix -= 1; if (keys.KeyD || keys.ArrowRight) ix += 1;
+    ix += joy.x; iz += joy.y;
+  }
+  const m = Math.min(1, Math.hypot(ix, iz));
+  const run = keys.ShiftLeft || keys.ShiftRight || Math.hypot(joy.x, joy.y) > 0.92;
+  const sp = m * (run ? 11 : 6.5);
+  let mx = 0, mz = 0;
+  if (m > 0.05) {
+    const a = Math.atan2(ix, iz) + cam.yaw;   // camera-relative
+    mx = Math.sin(a) * sp; mz = Math.cos(a) * sp;
+    let d = Math.atan2(mx, mz) - player.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); player.ry += d * Math.min(1, dt * 12);
+  }
+  const p = player.pos;
+  const nx = p.x + mx * dt, nz = p.z + mz * dt;
+  const tryMove = (x, z) => !blocked(x, z) && !colliders.some(c => (x - c.x) ** 2 + (z - c.z) ** 2 < (c.r + 0.45) ** 2);
+  if (tryMove(nx, nz)) { p.x = nx; p.z = nz; } else if (tryMove(nx, p.z)) p.x = nx; else if (tryMove(p.x, nz)) p.z = nz;
+  // gravity and jumping
+  const gy = groundAt(p.x, p.z);
+  if ((keys.Space || keys.jumpTap) && !player.air && !busy) { player.vel.y = 9.5; player.air = true; }
+  keys.jumpTap = false;
+  player.vel.y -= 24 * dt; p.y += player.vel.y * dt;
+  if (gy !== null && p.y <= gy && player.vel.y <= 0 && p.y > gy - 1.2) { p.y = gy; player.vel.y = 0; player.air = false; player.safe.copy(p); }
+  else if (gy === null || p.y > gy + 0.01) player.air = true;
+  if (p.y < -45) {   // fell off an island: float back
+    p.copy(player.safe); const back = new THREE.Vector3(-p.x, 0, -p.z).normalize().multiplyScalar(1.5); p.add(back); player.vel.set(0, 0, 0);
+    toast('Whoosh! A cloud carried you back.');
+  }
+  player.speed = player.air ? 0 : Math.hypot(p.x - (player.lastX ?? p.x), p.z - (player.lastZ ?? p.z)) / Math.max(dt, 1e-4);
+  player.lastX = p.x; player.lastZ = p.z;
+  player.char.position.copy(p); player.char.rotation.y = player.ry;
+  player.char.userData.animate(dt, player.speed, player.air);
+  if (player.waveT > 0) { player.waveT -= dt; player.char.userData.wave(player.waveT); }
+}
+
+const tmpV = new THREE.Vector3();
+function updateCamera(dt) {
+  let tgt, dist = cam.dist, pitch = cam.pitch;
+  if (cam.focus) { tgt = tmpV.set(cam.focus.x, 2.2, cam.focus.z); dist = cam.focus.dist; pitch = Math.max(pitch, 0.45); }
+  else tgt = tmpV.set(player.pos.x, player.pos.y + 1.7, player.pos.z);
+  cam.target.lerp(tgt, Math.min(1, dt * (cam.focus ? 4 : 10)));
+  const cx = cam.target.x + Math.sin(cam.yaw) * Math.cos(pitch) * dist, cz = cam.target.z + Math.cos(cam.yaw) * Math.cos(pitch) * dist, cy = cam.target.y + Math.sin(pitch) * dist;
+  camera.position.lerp(new THREE.Vector3(cx, Math.max(cy, cam.target.y - 1), cz), Math.min(1, dt * 8));
+  camera.lookAt(cam.target);
+  sky.position.copy(camera.position);
+  sun.position.set(player.pos.x + 30, 60, player.pos.z + 18); sun.target.position.set(player.pos.x, 0, player.pos.z);
+}
+
+/* ---------------- interactions ---------------- */
+let near = null, nearPlayer = null;
+function findNear() {
+  near = null; nearPlayer = null; let best = 1e9;
+  for (const it of interact) { const d = (it.x - player.pos.x) ** 2 + (it.z - player.pos.z) ** 2; if (d < it.r * it.r && d < best) { best = d; near = it; } }
+  let bp = 3.2 * 3.2;
+  for (const rp of remotes.values()) { const d = (rp.pos.x - player.pos.x) ** 2 + (rp.pos.z - player.pos.z) ** 2; if (d < bp) { bp = d; nearPlayer = rp; } }
+  const pr = $('#prompt'); let html = '';
+  if (!busy) {
+    if (near && near.kind === 'gym') { const g = near.gv.g; html += '<span><kbd>E</kbd> ' + (near.gv.hasBank ? 'Challenge ' + esc(near.gv.info.name) + ': ' : 'Coming soon: ') + esc(g.name) + '</span>'; }
+    if (near && near.kind === 'station') html += '<span><kbd>E</kbd> Use the ' + esc(near.st.name) + '</span>';
+    if (nearPlayer) html += '<span><kbd>F</kbd> Duel ' + esc(nearPlayer.name) + '</span>';
+  }
+  pr.innerHTML = html; pr.hidden = !html;
+  $('#bAct').hidden = !near || busy; $('#bDuel').hidden = !nearPlayer || busy;
+}
+function doAction(k) {
+  if (busy) return;
+  if (k === 'E' && near) { if (near.kind === 'gym') openGym(near.gv); else openStation(near.st); }
+  if (k === 'F' && nearPlayer) challenge(nearPlayer);
+}
+const panel = $('#panel');
+function setBusy(b) { busy = b; for (const k in keys) keys[k] = false; document.body.classList.toggle('busy', b); findNear(); }
+let activeStation = null, activeQuiz = null;
+function closeAll() {
+  if (activeQuiz) return;   // the quiz has its own leave button
+  if ($('#bigmap').hidden === false) { toggleMap(); return; }
+  if (!panel.hidden) { panel.hidden = true; panel.innerHTML = ''; activeStation = null; cam.focus = null; stations.forEach(o => o.label.visible = true); setBusy(false); }
+}
+
+/* ---------------- manipulative stations ---------------- */
+function openStation(st) {
+  activeStation = st; setBusy(true); stations.forEach(o => o.label.visible = o !== st);
+  cam.focus = {x: st.x, z: st.z, dist: st.cam.dist};
+  cam.yaw = Math.atan2(player.pos.x - st.x, player.pos.z - st.z);
+  const draw = () => {
+    panel.hidden = false; panel.className = 'panel station';
+    panel.innerHTML = '<div class="phead"><h2>' + st.icon + ' ' + esc(st.name) + '</h2><button class="x" aria-label="Close">✕</button></div><div class="pbody">' + st.panel() + '</div><p class="hint">Drag the scene to look around. Esc to leave.</p>';
+    panel.querySelector('.x').onclick = closeAll;
+    st.bind(panel, api);
+  };
+  const api = {reward(text) { stats.stars++; save('gq.w3d.stats.v1', stats); hud(); toast('⭐ +1 star: ' + text); burst(st.x, 3, st.z); }, toast, redraw: () => { if (activeStation === st) draw(); }};
+  draw();
+}
+
+/* ---------------- gym challenges ---------------- */
+function drawMix(list, n, nWord) { const w = shuffle(list.filter(q => q.word)).slice(0, nWord); return w.concat(shuffle(list.filter(q => !q.word)).slice(0, n - w.length)); }
+function pickQuiz(bank, level) {
+  const typed = bank.every(q => q.t === 'blank');
+  if (!typed && level === 2) return shuffle(drawMix(bank.filter(q => q.t === 'mcq'), 5, 1).concat(drawMix(bank.filter(q => q.t === 'blank'), 5, 2)));
+  return shuffle(drawMix(bank, 10, 3));
+}
+function firstName() { return profile.name.split(' ')[0]; }
+function openGym(gv) {
+  const g = gv.g; setBusy(true);
+  cam.focus = {x: gv.x, z: gv.z, dist: 6};
+  const tv0 = townViews.find(tv => tv.t === g.town); if (tv0) cam.yaw = Math.atan2(tv0.x - gv.x, tv0.z - gv.z);
+  panel.hidden = false; panel.className = 'panel gym';
+  const badge = prog.badges[g.id], best = prog.best[g.id];
+  const say = PER ? PER.say(g.id, 'greet', 'w3d', firstName()) : 'Ready for my challenge?';
+  panel.innerHTML = '<div class="phead"><h2>' + esc(g.name) + '</h2><button class="x" aria-label="Close">✕</button></div>' +
+    '<div class="coach"><div class="cav">' + AV.svg(gv.info.cfg, {bust: true, label: gv.info.name}) + '</div><div class="say"><small>' + esc(gv.info.name) + ' · Gym expert</small>' + esc(say) + '</div></div>' +
+    '<div class="pbody"><p class="lead">' + esc(g.town.name) + ' town · ' + LEVELS[g.town.level] + '</p>' +
+    (gv.hasBank ? '<p>Answer <b>all 10</b> questions right to earn this gym\'s badge.</p><div class="calc">' + (badge ? '🏅 Badge earned' : '❗ No badge yet') + (best != null ? ' · Best score ' + best + '/10' : '') + '</div><button class="btn primary wide" id="gStart">' + (badge ? 'Play again' : 'Start the challenge') + '</button>'
+      : '<p>This gym\'s questions are still being written. Try another gym in this town.</p>') + '</div>';
+  panel.querySelector('.x').onclick = closeAll;
+  panel.querySelector('#gStart')?.addEventListener('click', () => startGymQuiz(gv));
+}
+function startGymQuiz(gv) {
+  const g = gv.g, items = pickQuiz(BANKS[g.id], g.town.level), seed = Math.random().toString(36).slice(2), said = {};
+  activeQuiz = runQuiz({
+    root: panel, title: g.name, items,
+    coach: {name: gv.info.name, svg: AV.svg(gv.info.cfg, {bust: true, label: gv.info.name}), line: (kind, i) => said[kind + i] || (said[kind + i] = PER ? PER.say(g.id, kind, seed + ':' + i, firstName()) : '')},
+    onDone: (results) => { activeQuiz = null; gymResult(gv, items, results); },
+    onQuit: () => { activeQuiz = null; panel.hidden = true; cam.focus = null; setBusy(false); }
+  });
+}
+function gymResult(gv, items, results) {
+  const g = gv.g, n = items.length, score = results.filter(r => r && r.ok).length, passed = score === n, first = passed && !prog.badges[g.id];
+  prog.attempts[g.id] = (prog.attempts[g.id] || 0) + 1; prog.best[g.id] = Math.max(prog.best[g.id] || 0, score);
+  if (first) prog.badges[g.id] = {at: Date.now(), score};
+  save(progKey(), prog);
+  let coin = null;
+  if (!guest) {
+    if (window.GQCoins) coin = GQCoins.quiz(g.id, score, n);
+    sendClass(g, items, results, score, n, passed, coin);
+    if (first && BE) BE.score({name: profile.name, stream: profile.stream, level: profile.level, gyms: Object.keys(prog.badges), avatar: profile.char});
+  }
+  refreshTown(townViews.find(tv => tv.t === g.town)); hud();
+  panel.hidden = false; panel.className = 'panel gym';
+  const rev = items.map((q, i) => { const r = results[i]; return '<div class="rv' + (r.ok ? '' : ' no') + '"><b>' + (r.ok ? '✅' : '❌') + ' Q' + (i + 1) + '.</b> ' + rich(q.q) + (r.ok ? '' : '<br><b>Answer:</b> ' + (q.t === 'mcq' ? rich(q.opts[q.a]) : rich('$' + (+q.a) + '$')) + (q.w ? '<br>' + rich(q.w) : '')) + '</div>'; }).join('');
+  panel.innerHTML = '<div class="phead"><h2>' + (passed ? (first ? '🏅 Badge earned!' : '🌟 Perfect again!') : 'So close!') + '</h2><button class="x" aria-label="Close">✕</button></div>' +
+    '<div class="pbody"><div class="bigscore">' + score + '/' + n + '</div><p class="lead">' + (passed ? 'All ' + n + ' right in the ' + esc(g.name) + ' gym.' : 'You need all ' + n + ' right for the badge. Study the answers and try a fresh set.') + '</p>' +
+    (coin && coin.coins ? '<div class="calc good">🪙 +' + coin.coins + ' coins</div>' : '') +
+    '<div class="row"><button class="btn" id="rBack">Back to the world</button><button class="btn primary" id="rAgain">' + (passed ? 'Play again' : 'Try again') + '</button></div><h3>Review</h3><div class="review">' + rev + '</div></div>';
+  panel.querySelector('.x').onclick = closeAll; panel.querySelector('#rBack').onclick = closeAll;
+  panel.querySelector('#rAgain').onclick = () => startGymQuiz(gv);
+  if (passed) { burst(gv.x, 3, gv.z); toast(first ? '🏅 New badge: ' + g.name : 'Perfect!'); emoteSelf('🏅'); }
+}
+function sendClass(g, items, results, score, n, passed, coin) {
+  if (!window.GQClass || !profile.classCode) return;
+  const right = [], wrong = [];
+  items.forEach((q, i) => { const r = results[i]; if (!r) return; if (r.ok) right.push(q.id); else wrong.push({id: q.id, q: String(q.q).slice(0, 400), a: (q.t === 'mcq' ? String(q.opts[q.a]) : String(+q.a)).slice(0, 120), g: String(r.shown ?? '').slice(0, 60)}); });
+  const all = WORLD.continents.find(c => c.stream === profile.stream).towns.filter(t => t.level <= profile.level).reduce((a, t) => a + t.gyms.length, 0);
+  GQClass.result({classCode: profile.classCode, name: profile.name, stream: profile.stream, level: profile.level, gymsTotal: all, gym: g.id, gymName: g.name, town: g.town.name, lv: g.town.level, ord: 0, score, total: n, passed, badges: Object.keys(prog.badges).length, coins: coin ? coin.coins : 0, coinTotal: window.GQCoins ? GQCoins.earned() : 0, wrong, right, via: '3d'});
+}
+
+/* ---------------- effects ---------------- */
+const bursts = [];
+function burst(x, y, z) {
+  const geo = new THREE.OctahedronGeometry(0.15), cols = ['#ffc83a', '#5b7cff', '#e5384a', '#1fa84f', '#ffffff'];
+  for (let i = 0; i < 40; i++) {
+    const m = new THREE.Mesh(geo, toon(cols[i % 5])); m.position.set(x, y, z);
+    m.userData.v = new THREE.Vector3((Math.random() - 0.5) * 8, 4 + Math.random() * 6, (Math.random() - 0.5) * 8); m.userData.t = 1.6;
+    scene.add(m); bursts.push(m);
+  }
+}
+function updateBursts(dt) {
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const m = bursts[i]; m.userData.t -= dt; m.userData.v.y -= 14 * dt; m.position.addScaledVector(m.userData.v, dt); m.rotation.x += dt * 5;
+    if (m.userData.t <= 0) { scene.remove(m); bursts.splice(i, 1); }
+  }
+}
+function setBubble(holder, text) {
+  if (holder.bubble) { holder.char.remove(holder.bubble); disposeSprite(holder.bubble); }
+  holder.bubble = textSprite([{text, size: 44, color: '#1b1f4b'}], {bg: '#fffdf8', border: '#1b1f4b', height: 0.6});
+  holder.bubble.position.y = 3.05; holder.char.add(holder.bubble); holder.bubbleT = 3;
+}
+function emoteSelf(text) { setBubble(player, text); }
+let lastEmote = 0;
+function emote(i) {
+  if (performance.now() - lastEmote < 1200) return; lastEmote = performance.now();
+  setBubble(player, EMOTES[i]); if (i === 0) player.waveT = 1.2;
+  net && net.send({t: 'emo', k: i});
+}
+
+/* ---------------- multiplayer ---------------- */
+let net = null; const remotes = new Map();
+function nameTag(name, lv, wins, color = '#fff') {
+  return textSprite([{text: name, size: 40, color}, {text: 'Sec ' + lv + (wins ? ' · 🏆 ' + wins : ''), size: 28, color: '#ffe08a', bold: false}], {height: 0.62});
+}
+function startNet() {
+  const server = params.get('server') || (window.GQ_CONFIG && GQ_CONFIG.WORLD_SERVER) || '';
+  const room = params.get('room') || profile.classCode || 'public-' + profile.stream;
+  net = new Net(room, server);
+  net.on('s', m => {
+    let rp = remotes.get(m.from);
+    const name = cleanName(m.n), lv = num(m.lv, 1, 4, 1), wins = num(m.w, 0, 9999, 0);
+    if (!rp) {
+      const cfg = m.c && typeof m.c === 'object' ? {sex: m.c.sex === 'F' ? 'F' : 'M', outfit: num(m.c.outfit, 0, 2), hair: num(m.c.hair, 0, 15), acc: num(m.c.acc, -1, 9, -1), skin: num(m.c.skin, 0, 4, 1), hairc: num(m.c.hairc, 0, 6)} : AV.randomCfg(name);
+      rp = {id: m.from, name, lv, wins: -1, char: makeChar(cfg, !!m.m3), pos: new THREE.Vector3(), tpos: new THREE.Vector3(), ry: 0, try: 0, speed: 0, last: 0, tag: null, bubble: null, bubbleT: 0};
+      rp.char.add(new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 24), new THREE.MeshBasicMaterial({color: '#5b7cff', side: THREE.DoubleSide})).rotateX(-Math.PI / 2).translateZ(0.03));
+      scene.add(rp.char); remotes.set(m.from, rp);
+      rp.pos.set(num(m.p?.[0], -1e4, 1e4), num(m.p?.[1], -100, 100), num(m.p?.[2], -1e4, 1e4));
+      toast('👋 ' + name + ' joined the world'); hud();
+    }
+    if (rp.wins !== wins || rp.lv !== lv) { rp.wins = wins; rp.lv = lv; if (rp.tag) { rp.char.remove(rp.tag); disposeSprite(rp.tag); } rp.tag = nameTag(name, lv, wins, '#cfe0ff'); rp.tag.position.y = 2.55; rp.char.add(rp.tag); }
+    rp.tpos.set(num(m.p?.[0], -1e4, 1e4), num(m.p?.[1], -100, 100), num(m.p?.[2], -1e4, 1e4)); rp.try = num(m.r, -10, 10); rp.speed = num(m.v, 0, 20); rp.air = !!m.a; rp.busy = !!m.b; rp.last = performance.now();
+  });
+  net.on('bye', m => dropRemote(m.from));
+  net.on('emo', m => { const rp = remotes.get(m.from); if (rp) setBubble(rp, EMOTES[num(m.k, 0, 3)]); });
+  net.on('inv', onInvite); net.on('acc', onAccept); net.on('dec', onDecline); net.on('prog', onProg); net.on('fin', onFin);
+  net.on('status', () => hud());
+  addEventListener('pagehide', () => net.close());
+  setInterval(sendState, 100);
+}
+function dropRemote(id) {
+  const rp = remotes.get(id); if (!rp) return;
+  scene.remove(rp.char); remotes.delete(id); toast(rp.name + ' left'); hud();
+  if (duel && duel.opp === id) onFin({from: id, did: duel.did, quit: true, score: -1, ms: 0});
+}
+function sendState() {
+  if (!net) return;
+  const p = player.pos;
+  net.send({t: 's', n: profile.name, c: profile.char || undefined, lv: profile.level, w: stats.wins, p: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], r: +player.ry.toFixed(2), v: +player.speed.toFixed(1), a: player.air ? 1 : 0, b: busy ? 1 : 0, m3: style3d && hasStudents() ? 1 : 0});
+}
+function updateRemotes(dt) {
+  const now = performance.now();
+  for (const rp of remotes.values()) {
+    if (now - rp.last > 6000) { dropRemote(rp.id); continue; }
+    rp.pos.lerp(rp.tpos, Math.min(1, dt * 10));
+    let d = rp.try - rp.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); rp.ry += d * Math.min(1, dt * 10);
+    rp.char.position.copy(rp.pos); rp.char.rotation.y = rp.ry; rp.char.userData.animate(dt, rp.speed, rp.air);
+    if (rp.bubble) { rp.bubbleT -= dt; if (rp.bubbleT <= 0) { rp.char.remove(rp.bubble); disposeSprite(rp.bubble); rp.bubble = null; } }
+  }
+}
+
+/* ---------------- duels ---------------- */
+let duel = null, pendingInvite = null, incoming = null;
+function duelGyms(oppLevel) {
+  const cont = WORLD.continents.find(c => c.stream === profile.stream);
+  const lv = Math.min(profile.level, oppLevel);
+  return cont.towns.filter(t => t.level <= lv).flatMap(t => t.gyms).filter(g => BANKS[g.id] && BANKS[g.id].length >= 5);
+}
+function challenge(rp) {
+  if (duel || pendingInvite) { toast('Finish your current duel first.'); return; }
+  if (rp.busy) { toast(rp.name + ' is busy right now.'); return; }
+  const list = duelGyms(rp.lv); if (!list.length) { toast('No shared gym questions yet.'); return; }
+  const g = list[Math.floor(Math.random() * list.length)], items = shuffle(BANKS[g.id]).slice(0, 5);
+  const did = Math.random().toString(36).slice(2, 10);
+  pendingInvite = {did, to: rp.id, gym: g.id, q: items.map(q => q.id), t: setTimeout(() => { if (pendingInvite && pendingInvite.did === did) { pendingInvite = null; toast(rp.name + ' did not answer.'); } }, 20000)};
+  net.send({t: 'inv', to: rp.id, did, gym: g.id, q: pendingInvite.q, n: profile.name});
+  emote(1); toast('⚔️ Challenge sent to ' + rp.name + '…');
+}
+function onInvite(m) {
+  const from = remotes.get(m.from), name = from ? from.name : cleanName(m.n);
+  const bank = BANKS[m.gym], items = bank && Array.isArray(m.q) ? m.q.slice(0, 10).map(id => bank.find(q => q.id === id)).filter(Boolean) : [];
+  if (busy || duel || incoming || items.length < 3) { net.send({t: 'dec', to: m.from, did: m.did, why: 'busy'}); return; }
+  let gymName = m.gym; for (const c of WORLD.continents) for (const t of c.towns) for (const g of t.gyms) if (g.id === m.gym) gymName = g.name;
+  const el = $('#invite'); el.hidden = false;
+  el.innerHTML = '<b>⚔️ ' + esc(name) + ' challenges you to a maths duel!</b><span>' + esc(gymName) + ' · ' + items.length + ' questions · most right wins, then fastest</span><div class="row"><button class="btn" id="iNo">Not now</button><button class="btn primary" id="iYes">Accept</button></div>';
+  const clear = () => { el.hidden = true; el.innerHTML = ''; clearTimeout(incoming?.t); incoming = null; };
+  incoming = {m, t: setTimeout(() => { net.send({t: 'dec', to: m.from, did: m.did}); clear(); }, 15000)};
+  $('#iNo').onclick = () => { net.send({t: 'dec', to: m.from, did: m.did}); clear(); };
+  $('#iYes').onclick = () => { if (busy) { closeAll(); } net.send({t: 'acc', to: m.from, did: m.did}); clear(); startDuel(m.did, m.from, name, gymName, items); };
+}
+function onAccept(m) {
+  if (!pendingInvite || pendingInvite.did !== m.did) return;
+  clearTimeout(pendingInvite.t);
+  const bank = BANKS[pendingInvite.gym], items = pendingInvite.q.map(id => bank.find(q => q.id === id));
+  let gymName = ''; for (const t of WORLD.continents.flatMap(c => c.towns)) for (const g of t.gyms) if (g.id === pendingInvite.gym) gymName = g.name;
+  const rp = remotes.get(m.from); pendingInvite = null;
+  if (busy) closeAll();
+  startDuel(m.did, m.from, rp ? rp.name : 'Opponent', gymName, items);
+}
+function onDecline(m) { if (pendingInvite && pendingInvite.did === m.did) { clearTimeout(pendingInvite.t); const rp = remotes.get(m.from); pendingInvite = null; toast((rp ? rp.name : 'They') + (m.why === 'busy' ? ' is busy.' : ' said not now.')); } }
+function startDuel(did, opp, oppName, gymName, items) {
+  duel = {did, opp, oppName, gymName, items, opRes: [], me: null, them: null};
+  setBusy(true); panel.hidden = false; panel.className = 'panel duel';
+  let n = 3;
+  const tick = () => {
+    if (!duel || duel.did !== did) return;
+    panel.innerHTML = '<div class="countdown"><small>Duel vs ' + esc(oppName) + '</small><b>' + (n || 'Go!') + '</b><span>' + esc(gymName) + '</span></div>';
+    if (n-- > 0) setTimeout(tick, 800); else setTimeout(go, 500);
+  };
+  const go = () => {
+    activeQuiz = runQuiz({
+      root: panel, title: '⚔️ Duel: ' + gymName, items, duel: {opp: oppName},
+      onAnswer: (i, ok) => net.send({t: 'prog', to: opp, did, i, ok: ok ? 1 : 0}),
+      onDone: (res, ms) => { activeQuiz = null; const score = res.filter(r => r && r.ok).length; duel.me = {score, ms, res}; net.send({t: 'fin', to: opp, did, score, ms: Math.round(ms)}); duelWait(); },
+      onQuit: () => { activeQuiz = null; duel.me = {score: -1, ms: 0, res: [], quit: true}; net.send({t: 'fin', to: opp, did, score: -1, ms: 0, quit: true}); duelEnd(); }
+    });
+    activeQuiz.setOpp(duel.opRes);
+  };
+  tick();
+}
+function onProg(m) { if (!duel || duel.did !== m.did) return; duel.opRes[num(m.i, 0, 20)] = {ok: !!m.ok}; activeQuiz && activeQuiz.setOpp(duel.opRes.slice()); if (!activeQuiz && duel.me) duelWait(); }
+function onFin(m) {
+  if (!duel || duel.did !== m.did) return;
+  duel.them = {score: m.quit ? -1 : num(m.score, 0, 20), ms: num(m.ms, 0, 3600000), quit: !!m.quit};
+  if (duel.me) duelEnd(); else if (activeQuiz) toast(duel.oppName + ' has finished!');
+}
+function duelWait() {
+  if (!duel) return; if (duel.them) return duelEnd();
+  panel.innerHTML = '<div class="countdown"><small>You scored ' + duel.me.score + '/' + duel.items.length + '</small><b>⏳</b><span>Waiting for ' + esc(duel.oppName) + ' to finish… (' + duel.opRes.filter(Boolean).length + '/' + duel.items.length + ' answered)</span></div>';
+  clearTimeout(duel.waitT); duel.waitT = setTimeout(() => { if (duel && !duel.them) { duel.them = {score: -1, ms: 0, quit: true}; duelEnd(); } }, 120000);
+}
+function duelEnd() {
+  const d = duel; if (!d) return; clearTimeout(d.waitT);
+  const me = d.me, th = d.them || {score: -1, ms: 0, quit: true};
+  const win = me.score > th.score || (me.score === th.score && me.score >= 0 && me.ms < th.ms);
+  const draw = me.score === th.score && Math.abs(me.ms - th.ms) < 1;
+  stats.duels++; if (win && !draw && !me.quit) stats.wins++; save('gq.w3d.stats.v1', stats); hud();
+  const f = s => s < 0 ? 'left' : s + '/' + d.items.length, t = ms => ms ? (ms / 1000).toFixed(1) + ' s' : '';
+  panel.hidden = false; panel.className = 'panel duel';
+  const rev = me.res && me.res.length ? d.items.map((q, i) => { const r = me.res[i]; return r ? '<div class="rv' + (r.ok ? '' : ' no') + '"><b>' + (r.ok ? '✅' : '❌') + ' Q' + (i + 1) + '.</b> ' + rich(q.q) + (r.ok ? '' : '<br><b>Answer:</b> ' + (q.t === 'mcq' ? rich(q.opts[q.a]) : rich('$' + (+q.a) + '$')) + (q.w ? '<br>' + rich(q.w) : '')) + '</div>' : ''; }).join('') : '';
+  panel.innerHTML = '<div class="phead"><h2>' + (me.quit ? 'You left the duel' : draw ? '🤝 A draw!' : win ? '🏆 You win!' : 'Good try!') + '</h2><button class="x" aria-label="Close">✕</button></div>' +
+    '<div class="pbody"><div class="vs"><div><small>You</small><b>' + f(me.score) + '</b><em>' + t(me.ms) + '</em></div><i>vs</i><div><small>' + esc(d.oppName) + '</small><b>' + f(th.score) + '</b><em>' + t(th.ms) + '</em></div></div>' +
+    '<p class="lead">Duels won: 🏆 ' + stats.wins + ' of ' + stats.duels + '</p><button class="btn primary wide" id="dBack">Back to the world</button>' + (rev ? '<h3>Review</h3><div class="review">' + rev + '</div>' : '') + '</div>';
+  duel = null;
+  panel.querySelector('.x').onclick = closeAll; panel.querySelector('#dBack').onclick = closeAll;
+  if (win && !draw) { burst(player.pos.x, 3, player.pos.z); emoteSelf('🏆'); }
+}
+
+/* ---------------- HUD and map ---------------- */
+function hud() {
+  const badges = Object.keys(prog.badges).length, coins = !guest && window.GQCoins ? GQCoins.earned() : null;
+  $('#me').innerHTML = '<div class="av">' + AV.svg(profile.char || AV.randomCfg(profile.name), {bust: true, label: profile.name}) + '</div><div><b>' + esc(profile.name) + (guest ? ' <small>(guest)</small>' : '') + '</b><span>' + profile.stream + ' · Sec ' + profile.level + '</span>' +
+    '<div class="chips"><i title="Stars from the maths stations">⭐ ' + stats.stars + '</i><i title="Gym badges">🏅 ' + badges + '</i><i title="Duels won">🏆 ' + stats.wins + '</i>' + (coins != null ? '<i title="Coins">🪙 ' + coins + '</i>' : '') + '</div></div>';
+  const online = net ? remotes.size : 0;
+  $('#online').innerHTML = '<i class="dot ' + (net && net.ok ? 'on' : '') + '"></i>' + (net && net.mode === 'local' ? 'Local test mode' : net && net.ok ? 'Online' : 'Connecting…') + ' · ' + (online + 1) + ' here · room <b>' + esc(net ? net.room : '') + '</b>';
+}
+const mini = $('#mini'), mctx = mini.getContext('2d'), big = $('#bigmap canvas');
+function drawMap(ctx, w, h, cx, cz, scale, labels) {
+  ctx.clearRect(0, 0, w, h);
+  const X = x => w / 2 + (x - cx) * scale, Z = z => h / 2 + (z - cz) * scale;
+  ctx.fillStyle = 'rgba(27,31,75,.75)'; ctx.fillRect(0, 0, w, h);
+  for (const d of walk.discs) { ctx.fillStyle = '#7fcf6e'; ctx.beginPath(); ctx.arc(X(d.x), Z(d.z), d.r * scale, 0, 7); ctx.fill(); }
+  for (const b of walk.bridges) { ctx.save(); ctx.translate(X(b.cx), Z(b.cz)); ctx.rotate(-b.ang); ctx.fillStyle = b.locked ? '#9a8a6a' : '#e0a060'; ctx.fillRect(-b.hw * scale, -b.hl * scale, b.hw * 2 * scale, b.hl * 2 * scale); ctx.restore(); }
+  for (const tv of townViews) {
+    const all = tv.gyms.every(gv => prog.badges[gv.g.id]);
+    ctx.fillStyle = all ? '#ffc83a' : '#fffdf8'; ctx.beginPath(); ctx.arc(X(tv.x), Z(tv.z), Math.max(2.5, 10 * scale), 0, 7); ctx.fill();
+    if (labels) { ctx.fillStyle = '#1b1f4b'; ctx.font = '700 11px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(tv.t.name.slice(0, 18), X(tv.x), Z(tv.z) + 4); }
+  }
+  for (const st of stations) { ctx.fillStyle = '#5b7cff'; ctx.beginPath(); ctx.arc(X(st.x), Z(st.z), Math.max(2.5, 3 * scale), 0, 7); ctx.fill(); }
+  for (const rp of remotes.values()) { ctx.fillStyle = '#ff7a1a'; ctx.beginPath(); ctx.arc(X(rp.pos.x), Z(rp.pos.z), 4, 0, 7); ctx.fill(); }
+  ctx.save(); ctx.translate(X(player.pos.x), Z(player.pos.z)); ctx.rotate(-player.ry + Math.PI);
+  ctx.fillStyle = '#e5384a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(6, 6); ctx.lineTo(-6, 6); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  if (labels) { ctx.fillStyle = '#fff'; ctx.font = '800 16px Baloo 2, sans-serif'; ctx.textAlign = 'center';
+    for (let L = 1; L <= 4; L++) { const d = walk.discs[L]; if (!d) continue; } }
+}
+function toggleMap() {
+  const el = $('#bigmap'); el.hidden = !el.hidden;
+  if (!el.hidden) { const s = Math.min(innerWidth, innerHeight) * 0.86; big.width = big.height = s; let ext = 0; walk.discs.forEach(d => ext = Math.max(ext, Math.abs(d.x) + d.r, Math.abs(d.z) + d.r)); drawMap(big.getContext('2d'), s, s, 0, 0, s / (ext * 2.1), true); }
+}
+$('#bigmap').onclick = () => toggleMap();
+
+/* shift the picture away from the side panel so the station or expert stays in view */
+let lastOff = '';
+function viewOffset() {
+  const w = innerWidth, h = innerHeight; let ox = 0, oy = 0;
+  if (!panel.hidden) { const r = panel.getBoundingClientRect(); if (w > 700) ox = (w - r.left) / 2; else oy = (h - r.top) / 2; }
+  const key = ox + ',' + oy + ',' + w + ',' + h; if (key === lastOff) return; lastOff = key;
+  if (ox || oy) camera.setViewOffset(w, h, ox, oy, w, h); else camera.clearViewOffset();
+}
+
+/* ---------------- main loop ---------------- */
+const clock = new THREE.Clock();
+let t = 0, cullT = 0, nearT = 0, mapT = 0;
+function frame() {
+  const dt = Math.min(0.05, clock.getDelta()); t += dt;
+  updatePlayer(dt); updateRemotes(dt); updateCamera(dt); updateBursts(dt);
+  if (player.bubble) { player.bubbleT -= dt; if (player.bubbleT <= 0) { player.char.remove(player.bubble); disposeSprite(player.bubble); player.bubble = null; } }
+  for (const st of stations) if ((st.x - camera.position.x) ** 2 + (st.z - camera.position.z) ** 2 < 90 * 90) st.update(dt, t);
+  for (const tv of townViews) if (tv.detail.visible) for (const gv of tv.gyms) { if (gv.char) gv.char.userData.animate(dt, 0, false); if (gv.marker) gv.marker.position.y = 2.75 + Math.sin(t * 2 + gv.x) * 0.12; }
+  floaters.forEach(s => { s.position.y += Math.sin(t + s.userData.bob) * dt * 0.6; });
+  if (clouds) clouds.rotation.y += dt * 0.004;
+  if ((cullT -= dt) <= 0) { cullT = 0.5; cullTowns(); }
+  if ((nearT -= dt) <= 0) { nearT = 0.1; findNear(); }
+  if ((mapT -= dt) <= 0) { mapT = 0.15; drawMap(mctx, mini.width, mini.height, player.pos.x, player.pos.z, 0.9, false); }
+  viewOffset();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- boot ---------------- */
+(async function boot() {
+  await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
+  const models = loadAssets((d, n) => { $('#loading span').textContent = 'Loading 3D models ' + d + '/' + n + '…'; });
+  await startScreen();
+  $('#loading').hidden = false; await models;
+  prog = load(progKey(), {badges: {}, attempts: {}}); prog.best = prog.best || {}; prog.attempts = prog.attempts || {}; prog.badges = prog.badges || {};
+  if (!profile.char) profile.char = AV.randomCfg(profile.name);
+  buildWorld();
+  player.char = makeChar(profile.char, style3d); scene.add(player.char);
+  player.tag = nameTag(profile.name, profile.level, 0, '#ffffff'); player.tag.position.y = 2.55; player.char.add(player.tag);
+  cam.yaw = 0; cam.target.set(0, 1.7, 18); camera.position.set(0, 6, 27);
+  startNet(); hud(); cullTowns();
+  $('#loading').hidden = true; $('#hud').hidden = false;
+  if (!load('gq.w3d.seenhelp', false)) { $('#help').hidden = false; save('gq.w3d.seenhelp', true); }
+  $('#helpBtn').onclick = () => { $('#help').hidden = !$('#help').hidden; };
+  $('#help').onclick = () => { $('#help').hidden = true; };
+  window.__gq3d = {player, remotes, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }};
+  frame();
+})();

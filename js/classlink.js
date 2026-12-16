@@ -43,7 +43,7 @@ function send(payload){
 window.GQClass = {
   enabled: enabled, validCode: validCode, cleanCode: cleanCode, flush: flush,
   status: function(){ return status; },
-  /* one finished quiz: {classCode, name, stream, level, gym, gymName, town, lv, ord, score, total, passed, gymsTotal, wrong:[{id,q,a,g}], right:[id]} */
+  /* one finished quiz: {classCode, name, stream, level, gym, gymName, town, lv, ord, score, total, passed, gymsTotal, coins (paid by this quiz), coinTotal (earned in Gym Quest so far), wrong:[{id,q,a,g}], right:[id]} */
   result: function(p){ p.action = 'gqput'; p.aid = Math.random().toString(36).slice(2, 10); p.at = Date.now(); return send(p); },
   /* everything the student already has (best score, attempts, badge per gym), sent when the class code is set */
   sync: function(p){ p.action = 'gqsync'; p.at = Date.now(); return send(p); }
