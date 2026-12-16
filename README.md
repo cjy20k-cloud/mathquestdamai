@@ -167,5 +167,11 @@ Ten GLB models made with Higgsfield on 16 Dec 2026: a concept picture in the tra
 | `signpost.glb` | town signposts |
 | `bridge.glb` | bridge segments |
 | `student-boy.glb`, `student-girl.glb` | the players (rigged, walk cycle) |
+| `tool-kiosk.glb` | the maths tool stands in every town (turned to face the town centre) |
+| `tool-library.glb` | the 🧰 Maths Tool Library building on the Hub |
+| `house-hut.glb`, `house-cottage.glb`, `house-tower.glb`, `house-castle.glb` | home-island houses (colours 1–5 tint the model) |
+| `pet-cat.glb`, `pet-dog.glb`, `pet-bunny.glb`, `pet-chick.glb` | home-island pets (`PET_YAW` in `home.js` turns each to face where it walks) |
+
+The last ten were made on 16 Dec 2026 with Tripo text-to-3D (`tripo_3d`, through the Higgsfield connector, 5 credits each, face limit 2,000–5,000, no PBR), textures shrunk to 1024 px (library, cottage, castle) or 512 px (the rest); 1.6 MB in all. Each still falls back to its code-built shape if the file does not load.
 
 `js/w3d/assets.js` loads them; props are drawn as instanced meshes so 191 gyms still cost one draw call. If a model fails to load, the world falls back to the shapes in `kit.js`. Players can switch between the 3D student and their own Gym Quest avatar with the 👤 button; gym experts stay code-built so each of the 191 keeps its own look.

@@ -6,7 +6,9 @@ import {GLTFLoader} from '../../vendor/three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from '../../vendor/three/addons/utils/SkeletonUtils.js';
 import {toonGrad} from './kit.js';
 
-export const PROPS = ['pavilion', 'pi-statue', 'island-rock', 'pedestal', 'tree-round', 'tree-pine', 'signpost', 'bridge'];
+export const PROPS = ['pavilion', 'pi-statue', 'island-rock', 'pedestal', 'tree-round', 'tree-pine', 'signpost', 'bridge',
+  // Tripo text-to-3D (through Higgsfield), 16 Dec 2026: tool stands, the Hub's Tool Library, home-island houses and pets
+  'tool-kiosk', 'tool-library', 'house-hut', 'house-cottage', 'house-tower', 'house-castle', 'pet-cat', 'pet-dog', 'pet-bunny', 'pet-chick'];
 export const CHARS = ['student-boy', 'student-girl'];
 export const A = {};
 
@@ -49,6 +51,17 @@ export function propMesh(name, opts = {}) {
   const p = A[name], grp = new THREE.Group();
   if (!p) return null;
   p.parts.forEach(part => { const m = new THREE.Mesh(part.geo, part.mat); m.castShadow = opts.shadow !== false; m.receiveShadow = !!opts.receive; grp.add(m); });
+  return grp;
+}
+/* a single copy whose texture is tinted towards `color` (amount 0-1); materials are cached per name + colour */
+const TINTS = new Map();
+export function tintedPropMesh(name, color, amount = 0.45, opts = {}) {
+  const p = A[name]; if (!p) return null;
+  if (!color || !amount) return propMesh(name, opts);
+  const key = name + '|' + color + '|' + amount;
+  if (!TINTS.has(key)) TINTS.set(key, p.parts.map(part => { const m = part.mat.clone(); m.color = new THREE.Color(0xffffff).lerp(new THREE.Color(color), amount); return m; }));
+  const mats = TINTS.get(key), grp = new THREE.Group();
+  p.parts.forEach((part, i) => { const m = new THREE.Mesh(part.geo, mats[i]); m.castShadow = opts.shadow !== false; m.receiveShadow = !!opts.receive; grp.add(m); });
   return grp;
 }
 /* scale factor so the prop's largest horizontal side (or its height) becomes `target` */

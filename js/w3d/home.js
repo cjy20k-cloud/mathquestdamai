@@ -4,7 +4,7 @@
    Everything is built from simple shapes plus the generated GLB props, so nothing extra has to load. */
 import * as THREE from '../../vendor/three/three.module.min.js';
 import {toon, part, textSprite, disposeSprite} from './kit.js';
-import {A, propMesh, fitWidth, fitHeight} from './assets.js';
+import {A, propMesh, tintedPropMesh, fitWidth, fitHeight} from './assets.js';
 
 export const HOME = {x: 620, z: 620, r: 30};   // far from the level islands; only one home island is shown at a time
 export const HOME_PAD = {x: 8, z: HOME.r - 8};  // the warp pad, and where you arrive (local coordinates)
@@ -26,15 +26,24 @@ function glow(g, geo, color, x, y, z) { const m = new THREE.Mesh(geo, new THREE.
 function windows(g, w, y, z, n = 2) { for (let i = 0; i < n; i++) add(g, box(0.6, 0.6, 0.08), '#bfe6ff', (i - (n - 1) / 2) * (w / n), y, z, 0.08); }
 function door(g, z, h = 1.5) { add(g, box(0.9, h, 0.1), '#8a5a35', 0, h / 2, z, 0.06); }
 function glb(name, w, h) { const m = propMesh(name); if (!m) return null; m.scale.setScalar(w ? fitWidth(name, w) : fitHeight(name, h)); return m; }
+/* a generated house model (colour 0 = as made, others tint it towards a roof colour); null if it did not load */
+function house(name, c, w) { const m = tintedPropMesh(name, c ? ROOFS[c] : null, 0.6); if (!m) return null; m.scale.setScalar(fitWidth(name, w)); const g = new THREE.Group(); g.add(m); return g; }
+/* a generated pet in a body group (so it can hop); YAW turns the model to face +z, the way pets walk */
+const PET_YAW = {'pet-cat': 0, 'pet-dog': 0, 'pet-bunny': -Math.PI / 2, 'pet-chick': -Math.PI / 2};
+function petModel(name, col, h) {
+  const m = tintedPropMesh(name, col, 0.5); if (!m) return null;
+  m.scale.setScalar(fitHeight(name, h)); m.rotation.y = PET_YAW[name] || 0;
+  const g = new THREE.Group(), body = new THREE.Group(); body.add(m); g.add(body); g.userData.body = body; return g;
+}
 
 /* the catalogue. size = footprint in cells (odd), pet = wanders instead of standing still */
 export const CATALOG = [
   // houses (colour changes walls and roof)
-  {id: 'hut', name: 'Hut', icon: '🛖', cat: 'Houses', cost: 30, size: 3, solid: 1.9, colour: true, build(c) { const g = new THREE.Group(); add(g, box(3.6, 2.4, 3.6), WALLS[c], 0, 1.2); add(g, cone(3, 1.8), ROOFS[c], 0, 3.3).rotation.y = Math.PI / 4; door(g, 1.81); windows(g, 3, 1.5, 1.81, 2); return g; }},
-  {id: 'cottage', name: 'Cottage', icon: '🏡', cat: 'Houses', cost: 60, size: 3, solid: 2.4, colour: true, build(c) { const g = new THREE.Group(); add(g, box(4.6, 2.8, 3.8), WALLS[c], 0, 1.4); add(g, prism(5.2, 2, 4.4), ROOFS[c], 0, 2.8); add(g, box(0.6, 1.4, 0.6), '#b8a99a', 1.4, 3.9, 0.6); door(g, 1.91); windows(g, 4.6, 1.6, 1.91, 2); return g; }},
-  {id: 'tower', name: 'Tower', icon: '🗼', cat: 'Houses', cost: 80, size: 3, solid: 1.8, colour: true, build(c) { const g = new THREE.Group(); add(g, cyl(1.6, 1.7, 5.2), WALLS[c], 0, 2.6); add(g, cone(2.1, 2.4, 16), ROOFS[c], 0, 6.4); door(g, 1.66); add(g, box(0.55, 0.7, 0.08), '#bfe6ff', 0, 3.6, 1.62, 0.08); return g; }},
+  {id: 'hut', name: 'Hut', icon: '🛖', cat: 'Houses', cost: 30, size: 3, solid: 1.9, colour: true, build(c) { const m = house('house-hut', c, 3.8); if (m) return m; const g = new THREE.Group(); add(g, box(3.6, 2.4, 3.6), WALLS[c], 0, 1.2); add(g, cone(3, 1.8), ROOFS[c], 0, 3.3).rotation.y = Math.PI / 4; door(g, 1.81); windows(g, 3, 1.5, 1.81, 2); return g; }},
+  {id: 'cottage', name: 'Cottage', icon: '🏡', cat: 'Houses', cost: 60, size: 3, solid: 2.4, colour: true, build(c) { const m = house('house-cottage', c, 5); if (m) return m; const g = new THREE.Group(); add(g, box(4.6, 2.8, 3.8), WALLS[c], 0, 1.4); add(g, prism(5.2, 2, 4.4), ROOFS[c], 0, 2.8); add(g, box(0.6, 1.4, 0.6), '#b8a99a', 1.4, 3.9, 0.6); door(g, 1.91); windows(g, 4.6, 1.6, 1.91, 2); return g; }},
+  {id: 'tower', name: 'Tower', icon: '🗼', cat: 'Houses', cost: 80, size: 3, solid: 1.8, colour: true, build(c) { const m = house('house-tower', c, 3.6); if (m) return m; const g = new THREE.Group(); add(g, cyl(1.6, 1.7, 5.2), WALLS[c], 0, 2.6); add(g, cone(2.1, 2.4, 16), ROOFS[c], 0, 6.4); door(g, 1.66); add(g, box(0.55, 0.7, 0.08), '#bfe6ff', 0, 3.6, 1.62, 0.08); return g; }},
   {id: 'villa', name: 'Villa', icon: '🏘️', cat: 'Houses', cost: 120, size: 5, solid: 3.2, colour: true, build(c) { const g = new THREE.Group(); add(g, box(6.4, 2.8, 5), WALLS[c], 0, 1.4); add(g, box(4.6, 2.4, 3.8), WALLS[c], -0.6, 4); add(g, cone(3.7, 1.8), ROOFS[c], -0.6, 6.1).rotation.y = Math.PI / 4; add(g, box(6.8, 0.25, 5.4), ROOFS[c], 0, 2.9); door(g, 2.51); windows(g, 6.4, 1.6, 2.51, 3); windows(g, 4.6, 4.1, 1.91, 2); return g; }},
-  {id: 'castle', name: 'Castle', icon: '🏰', cat: 'Houses', cost: 300, size: 5, solid: 3.6, colour: true, build(c) { const g = new THREE.Group(); add(g, box(5.4, 4.4, 5.4), '#d9dce8', 0, 2.2); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => { add(g, cyl(1, 1.1, 6), '#cfd3e2', sx * 3, 3, sz * 3); add(g, cone(1.3, 2, 12), ROOFS[c], sx * 3, 7, sz * 3); }); for (let i = -2; i <= 2; i++) [[i, 2.7], [i, -2.7], [2.7, i], [-2.7, i]].forEach(([x, z]) => add(g, box(0.6, 0.6, 0.6), '#cfd3e2', x, 4.7, z, 0.04)); add(g, box(1.4, 2.4, 0.1), '#6b4428', 0, 1.2, 2.71); glow(g, box(0.9, 0.6, 0.02), ROOFS[c], 0, 3.4, 2.72); return g; }},
+  {id: 'castle', name: 'Castle', icon: '🏰', cat: 'Houses', cost: 300, size: 5, solid: 3.6, colour: true, build(c) { const m = house('house-castle', c, 9); if (m) return m; const g = new THREE.Group(); add(g, box(5.4, 4.4, 5.4), '#d9dce8', 0, 2.2); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => { add(g, cyl(1, 1.1, 6), '#cfd3e2', sx * 3, 3, sz * 3); add(g, cone(1.3, 2, 12), ROOFS[c], sx * 3, 7, sz * 3); }); for (let i = -2; i <= 2; i++) [[i, 2.7], [i, -2.7], [2.7, i], [-2.7, i]].forEach(([x, z]) => add(g, box(0.6, 0.6, 0.6), '#cfd3e2', x, 4.7, z, 0.04)); add(g, box(1.4, 2.4, 0.1), '#6b4428', 0, 1.2, 2.71); glow(g, box(0.9, 0.6, 0.02), ROOFS[c], 0, 3.4, 2.72); return g; }},
   {id: 'pavilion', name: 'Maths temple', icon: '⛩️', cat: 'Houses', cost: 90, size: 3, solid: 1.9, build() { const g = new THREE.Group(); const m = glb('pavilion', 5); if (m) g.add(m); else add(g, box(3, 3, 3), '#fff', 0, 1.5); return g; }},
   // garden
   {id: 'tree', name: 'Round tree', icon: '🌳', cat: 'Garden', cost: 10, size: 1, solid: 0.5, build() { const g = new THREE.Group(); const m = glb('tree-round', 0, 4.4); if (m) g.add(m); else { add(g, cyl(0.22, 0.3, 1.6, 8), '#8a5a35', 0, 0.8); add(g, ball(1.3, 0), '#4cc06a', 0, 2.3); } return g; }},
@@ -57,10 +66,10 @@ export const CATALOG = [
   {id: 'dice', name: 'Giant dice', icon: '🎲', cat: 'Maths', cost: 15, size: 1, solid: 0.7, build() { const g = new THREE.Group(); add(g, box(1.2, 1.2, 1.2), '#fdfdff', 0, 0.6, 0, 0.05); const pip = ball(0.1, 1), P = [[0, 0]], F = [[-0.3, -0.3], [0.3, 0.3], [0.3, -0.3], [-0.3, 0.3]];
     P.forEach(([a, b]) => glow(g, pip, '#1b1f4b', a, 1.21, b)); F.concat([[0, 0]]).forEach(([a, b]) => glow(g, pip, '#1b1f4b', a, 0.6 + b, 0.61)); [[-0.3, -0.3], [0.3, 0.3]].forEach(([a, b]) => glow(g, pip, '#1b1f4b', 0.61, 0.6 + a, b)); return g; }},
   // pets (they wander around where they were placed)
-  {id: 'cat', name: 'Cat', icon: '🐱', cat: 'Pets', cost: 40, size: 1, pet: true, colour: true, build(c) { return animal(['#f3a25a', '#2a2733', '#fdfdff', '#a0a0a8', '#e8c27a', '#7a4a2a'][c], 'cat'); }},
-  {id: 'dog', name: 'Dog', icon: '🐶', cat: 'Pets', cost: 40, size: 1, pet: true, colour: true, build(c) { return animal(['#c98d55', '#fdfdff', '#2a2733', '#e8c27a', '#a0a0a8', '#7a4a2a'][c], 'dog'); }},
-  {id: 'bunny', name: 'Bunny', icon: '🐰', cat: 'Pets', cost: 35, size: 1, pet: true, colour: true, build(c) { return animal(['#fdfdff', '#d9c2a8', '#a0a0a8', '#2a2733', '#ffd6e0', '#e8c27a'][c], 'bunny'); }},
-  {id: 'chick', name: 'Chicken', icon: '🐔', cat: 'Pets', cost: 30, size: 1, pet: true, build() { return animal('#fdfdff', 'chick'); }},
+  {id: 'cat', name: 'Cat', icon: '🐱', cat: 'Pets', cost: 40, size: 1, pet: true, colour: true, build(c) { return petModel('pet-cat', c ? ['#f3a25a', '#2a2733', '#fdfdff', '#a0a0a8', '#e8c27a', '#7a4a2a'][c] : null, 0.95) || animal(['#f3a25a', '#2a2733', '#fdfdff', '#a0a0a8', '#e8c27a', '#7a4a2a'][c], 'cat'); }},
+  {id: 'dog', name: 'Dog', icon: '🐶', cat: 'Pets', cost: 40, size: 1, pet: true, colour: true, build(c) { return petModel('pet-dog', c ? ['#c98d55', '#fdfdff', '#2a2733', '#e8c27a', '#a0a0a8', '#7a4a2a'][c] : null, 1) || animal(['#c98d55', '#fdfdff', '#2a2733', '#e8c27a', '#a0a0a8', '#7a4a2a'][c], 'dog'); }},
+  {id: 'bunny', name: 'Bunny', icon: '🐰', cat: 'Pets', cost: 35, size: 1, pet: true, colour: true, build(c) { return petModel('pet-bunny', c ? ['#fdfdff', '#d9c2a8', '#a0a0a8', '#2a2733', '#ffd6e0', '#e8c27a'][c] : null, 1.1) || animal(['#fdfdff', '#d9c2a8', '#a0a0a8', '#2a2733', '#ffd6e0', '#e8c27a'][c], 'bunny'); }},
+  {id: 'chick', name: 'Chicken', icon: '🐔', cat: 'Pets', cost: 30, size: 1, pet: true, build() { return petModel('pet-chick', null, 0.85) || animal('#fdfdff', 'chick'); }},
 ];
 export const BY_ID = Object.fromEntries(CATALOG.map(c => [c.id, c]));
 export const CATS = ['Houses', 'Garden', 'Maths', 'Pets'];

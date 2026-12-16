@@ -1090,31 +1090,41 @@ $('#bIsland').onclick = () => { if (homeOwner === 'me' && onHome()) (build ? exi
 
 /* ---------------- maths tools from the main app (manips/), in towns and in the Hub's Tool Library ---------------- */
 const toolKiosks = [];   // {x, z, spin}
-function kiosk(parent, x, z, icon, big, name) {
+function kiosk(parent, x, z, icon, big, name, face) {
   const g = new THREE.Group(); g.position.set(x, 0, z); parent.add(g);
-  const s = big ? 1.6 : 1;
-  const base = part(new THREE.CylinderGeometry(0.9 * s, 1.05 * s, 0.5, 6), '#e7ecff', 0.04); base.position.y = 0.25; g.add(base);
-  const post = part(new THREE.CylinderGeometry(0.16 * s, 0.16 * s, 1.4 * s, 8), '#5b7cff', 0.05); post.position.y = 0.5 + 0.7 * s; g.add(post);
-  const box = part(new THREE.BoxGeometry(1.5 * s, 1.1 * s, 0.25 * s), '#ffc83a', 0.05); box.position.y = 0.5 + 1.4 * s + 0.5 * s; g.add(box);
+  if (face != null) g.rotation.y = face;
+  const s = big ? 1.6 : 1, m = propMesh('tool-kiosk');
+  let top;
+  if (m) { m.scale.setScalar(fitHeight('tool-kiosk', 2.7 * s)); g.add(m); top = 2.7 * s; }   // generated stand (Tripo)
+  else {
+    const base = part(new THREE.CylinderGeometry(0.9 * s, 1.05 * s, 0.5, 6), '#e7ecff', 0.04); base.position.y = 0.25; g.add(base);
+    const post = part(new THREE.CylinderGeometry(0.16 * s, 0.16 * s, 1.4 * s, 8), '#5b7cff', 0.05); post.position.y = 0.5 + 0.7 * s; g.add(post);
+    const box = part(new THREE.BoxGeometry(1.5 * s, 1.1 * s, 0.25 * s), '#ffc83a', 0.05); box.position.y = 0.5 + 1.4 * s + 0.5 * s; g.add(box);
+    top = 0.5 + 1.9 * s;
+  }
   const ic = textSprite(name ? [{text: icon, size: 70}, {text: '🧰 ' + name, size: 34}] : [{text: icon, size: 90}], name ? {height: 1.15} : {bg: false, height: 0.9 * s});
-  ic.position.y = 0.5 + 1.9 * s + (name ? 1.25 : 1.0) * s; g.add(ic);
+  ic.position.y = top + (name ? 1.25 : 1.0) * s; g.add(ic);
   toolKiosks.push({ic, y0: ic.position.y, ph: x * 0.3 + z});
   return g;
 }
 function buildToolLibrary() {
-  const x = 23.3, z = -23.3;
-  kiosk(scene, x, z, '🧰', true);
+  const x = 23.3, z = -23.3, m = propMesh('tool-library');
+  let h = 6.4, r = 1.6;
+  if (m) {   // generated library building (Tripo), facing the Hub centre
+    m.scale.setScalar(fitWidth('tool-library', 6.5)); m.position.set(x, 0, z); m.rotation.y = Math.atan2(-x, -z); scene.add(m);
+    h = A['tool-library'].size.y * fitWidth('tool-library', 6.5) + 1.6; r = 3;
+  } else kiosk(scene, x, z, '🧰', true);
   const lab = textSprite([{text: '🧰 Maths Tool Library', size: 46}, {text: TOOLS.length + ' tools from the main app', size: 28, color: '#ffe08a', bold: false}], {height: 1.2});
-  lab.position.set(x, 6.4, z); scene.add(lab);
-  colliders.push({x, z, r: 1.6});
-  interact.push({kind: 'library', x, z, r: 3.4});
+  lab.position.set(x, h, z); scene.add(lab);
+  colliders.push({x, z, r});
+  interact.push({kind: 'library', x, z, r: r + 1.8});
 }
 function buildTownTools(tv) {
   const list = toolsForTown(tv.t); if (!list.length) return;
   const k = tv.t.gyms.length, base = Math.PI / Math.max(2, k) + Math.PI / Math.max(1, k);   // between the first two gyms (opposite a lone gym)
   list.forEach((tool, i) => {
     const a = base + (i - (list.length - 1) / 2) * 0.42, x = tv.x + Math.cos(a) * 11.3, z = tv.z + Math.sin(a) * 11.3;
-    kiosk(tv.detail, x, z, tool.icon, false, tool.name);
+    kiosk(tv.detail, x, z, tool.icon, false, tool.name, Math.atan2(tv.x - x, tv.z - z));
     colliders.push({x, z, r: 1.0});
     interact.push({kind: 'tool', tool, x, z, r: 2.4});
   });
