@@ -108,7 +108,7 @@ function chrome(title, back){
   $('#lbBtn').hidden = !profile || !profile.char; $('#w3dBtn').hidden = !profile || !profile.char; $('#meBtn').hidden = !profile || !profile.char; $('#viewBtn').hidden = true;
   var cb = $('#coinBtn'); cb.hidden = !profile || !profile.char || !window.GQCoins;
   if (!cb.hidden){ cb.innerHTML = '&#129689; ' + GQCoins.earned(); cb.title = 'Coins earned in Gym Quest. Spend them on chickens in Math Reinforcement.'; cb.setAttribute('aria-label', 'My coins: ' + GQCoins.earned() + ' earned in Gym Quest'); }
-  if (profile && profile.char) $('#meBtn').innerHTML = AV.svg(profile.char, {bust: true, label: 'My character'});
+  if (profile && profile.char) $('#meBtn').innerHTML = meFace();
 }
 function screen(html){
   if (WLD){ WLD.destroy(); WLD = null; }
@@ -439,16 +439,31 @@ function coinCard(){
     '<button class="btn ghost" id="coincopy" style="margin-top:8px">Copy code</button>' +
     '<div class="note">In Math Reinforcement open <b>Home</b>, then <b>Chicken collection, coins and how to earn them</b>, paste this code and press <b>Add Gym Quest coins</b>. Earn more coins here, then copy a new code. Coins are never counted twice.</div></div>';
 }
+/* profile photo: kept on this device only (js/profile-photo.js); shown on the profile button and in the 3D world, never to other players */
+function photoCard(){
+  if (!window.ProfilePhoto) return '';
+  var p = ProfilePhoto.get();
+  return '<div class="card"><h2>📷 My profile picture</h2><div class="photo-row"><div class="photo-big">' + ProfilePhoto.html(96, '<span>No picture yet</span>') + '</div><div><p class="lead">Add a picture of yourself (or anything you like). It stays on this device: only you see it, on your profile button and in the 3D World. Other players see your character.</p>' +
+    '<button class="btn primary" id="phPick">' + (p ? 'Change picture' : 'Upload a picture') + '</button>' + (p ? ' <button class="btn ghost" id="phDel">Remove</button>' : '') + '<div class="note" id="phNote"></div></div></div></div>';
+}
+function bindPhoto(s){
+  var pk = $('#phPick', s), dl = $('#phDel', s);
+  if (pk) pk.addEventListener('click', function(){ ProfilePhoto.pick(function(d, msg){ if (d){ toast('Profile picture saved.'); go('me'); } else if (msg) $('#phNote', s).textContent = msg; }); });
+  if (dl) dl.addEventListener('click', function(){ ProfilePhoto.clear(); toast('Picture removed.'); go('me'); });
+}
+function meFace(){ return window.ProfilePhoto && ProfilePhoto.get() ? ProfilePhoto.html(40) : AV.svg(profile.char, {bust: true, label: 'My character'}); }
+
 function vMe(){
   chrome('My profile', function(){ go('map'); });
   var earned = Object.keys(prog.badges).map(function(id){ return gyms[id]; }).filter(Boolean);
-  var s = screen('<div class="card"><div class="expert"><div class="big" style="width:120px">' + AV.svg(profile.char, {}) + '</div><div class="talk"><div class="tag-line">Student</div><h2>' + esc(profile.name) + '</h2><p class="lead" style="margin:4px 0 8px">' + profile.stream + ' · ' + LV[profile.level] + ' · 🔒 locked</p><button class="btn ghost" id="edit">Edit character</button></div></div></div>' + coinCard() +
+  var s = screen('<div class="card"><div class="expert"><div class="big" style="width:120px">' + AV.svg(profile.char, {}) + '</div><div class="talk"><div class="tag-line">Student</div><h2>' + esc(profile.name) + '</h2><p class="lead" style="margin:4px 0 8px">' + profile.stream + ' · ' + LV[profile.level] + ' · 🔒 locked</p><button class="btn ghost" id="edit">Edit character</button></div></div></div>' + photoCard() + coinCard() +
     '<div class="card"><h2>🏅 My badges (' + earned.length + ')</h2>' + (earned.length ? '<div class="badges" style="margin-top:10px">' + earned.map(function(g){ return '<span class="medal" title="' + esc(g.name) + '">' + badgeSVG(g) + '</span>'; }).join('') + '</div>' : '<p class="lead">No badges yet. Challenge a gym expert to earn your first!</p>') + '</div>' +
     '<div class="card"><h2>🏫 My class</h2><p class="lead">Add your class code so your teacher can see your badges, quiz scores and the questions you missed. Open <b>My Progress</b> in Math Reinforcement to see them too.</p>' +
     '<label class="lbl" for="ccin">Class code</label><input class="inp" id="ccin" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="e.g. 2A-MATH" value="' + esc(profile.classCode || '') + '">' +
     '<div class="note" id="ccnote">' + esc(classNote(profile.classCode ? (window.GQClass && GQClass.status() !== 'idle' ? GQClass.status() : '') : 'no class')) + '</div>' +
     '<button class="btn primary wide" id="ccsave" style="margin-top:10px">Save class code</button></div>');
   $('#edit', s).addEventListener('click', function(){ go('character', {first: false}); });
+  bindPhoto(s);
   var cc = $('#coincopy', s);
   if (cc) cc.addEventListener('click', function(){
     var box = $('#coincode', s); box.focus(); box.select();

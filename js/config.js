@@ -10,7 +10,7 @@ window.GQ_CONFIG = {
      Leave it empty to show only the coin code, which the student pastes into the main app. */
   MAIN_APP_URL: '',
   /* WORLD_SERVER = the wss:// address of tools/world-relay.cjs for the 3D world's multiplayer. Empty = local test mode (tabs on one device). */
-  WORLD_SERVER: '',
+  WORLD_SERVER: 'wss://gym-quest-relay.gym-quest-world.workers.dev',
   ENDPOINT: '',
   KEY: 'gq-change-me',
   CLASS_ENDPOINT: 'https://script.google.com/macros/s/AKfycbw8Dt3F9oG2PXg3pxHV4tdHS6VeNDLPiqYfS_Olt3QNjIKIn3tKrfno3MWC5MiKtr-I/exec',

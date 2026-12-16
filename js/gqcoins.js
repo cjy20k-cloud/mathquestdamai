@@ -46,7 +46,7 @@
     },
     /* the code the student pastes into the main app (and the link that does it for them) */
     code: function (name) { led = load(); return C.makeCode({id: pid(), c: led.earned, n: name}); },
-    link: function (name) { var u = (window.GQ_CONFIG || {}).MAIN_APP_URL; return u ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'gqcoins=' + encodeURIComponent(window.GQCoins.code(name)) : ''; },
+    link: function (name) { var u = (window.GQ_CONFIG || {}).MAIN_APP_URL; return u ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'gqcoins=' + encodeURIComponent(window.GQCoins.code(name)) + (window.ProfilePhoto ? window.ProfilePhoto.hashFor() : '') : ''; },
     recent: function () { led = load(); return led.log.slice(-6).reverse(); }
   };
 })();

@@ -7,6 +7,7 @@ import {toon, toonGrad, inkMat, part, textSprite, disposeSprite, buildCharacter}
 import {Net, cleanName, num} from './net.js';
 import {runQuiz, rich, esc, shuffle} from './quiz.js';
 import {makeStations} from './manips.js';
+import {filterChat, REASONS} from './chatfilter.js';
 import {A, loadAssets, instanceProp, propMesh, fitWidth, fitHeight, modelCharacter, hasStudents} from './assets.js';
 
 const WORLD = window.GQ_WORLD, BANKS = window.GQ_BANKS || {}, AV = window.GQAvatar, PER = window.GQPersona, BE = window.GQBackend;
@@ -79,6 +80,8 @@ const walk = {discs: [], bridges: []};   // where you can stand
 const colliders = [];                     // {x, z, r} you cannot walk through
 const interact = [];                      // {kind, x, z, r, ...}
 const townViews = [];                     // for culling and badge updates
+const islands = [];                       // {L, x, z, r} for map labels
+const pads = [];                          // warp pads: {x, z, big, label, gv}
 let gymIndex = {};
 
 function instanced(geo, items, color, outline = 0.06, opts = {}) {
@@ -205,11 +208,12 @@ function buildWorld() {
     const cols = Math.ceil(Math.sqrt(list.length)), rows = Math.ceil(list.length / cols);
     const IR = Math.hypot(cols * CELL / 2, rows * CELL / 2) + 2;
     const D = HUB_R + BRIDGE + IR, cx = dx * D, cz = dz * D;
-    island(cx, cz, IR, LEVEL_GRASS[L]);
+    island(cx, cz, IR, LEVEL_GRASS[L]); islands.push({L, x: cx, z: cz, r: IR});
     const locked = L > profile.level;
     bridge(dx * (HUB_R - 1.5), dz * (HUB_R - 1.5), dx * (D - IR + 1.5), dz * (D - IR + 1.5), 7, locked, L);
     const lsign = textSprite([{text: LEVELS[L], size: 54}, {text: list.length + ' towns', size: 30, color: '#ffe08a', bold: false}], {height: 1.6});
     lsign.position.set(dx * (D - IR + 6), 6, dz * (D - IR + 6)); scene.add(lsign);
+    if (!locked) addPad(dx * (D - IR + 5) + px * 4.5, dz * (D - IR + 5) + pz * 4.5, true, LEVELS[L]);
     list.forEach((t, i) => {
       const r = Math.floor(i / cols), c = i % cols;
       const u = (r - (rows - 1) / 2) * CELL, v = (c - (cols - 1) / 2) * CELL;
@@ -243,6 +247,9 @@ function buildWorld() {
   scene.add(instanced(new THREE.IcosahedronGeometry(1.3, 0), trees.map(t => ({x: t.x, y: 2.3 * t.s, z: t.z, ry: t.x, s: [t.s, t.s * 1.1, t.s], c: ['#3fae5a', '#4cc06a', '#2f9a52'][Math.abs(Math.round(t.x * 7)) % 3]})), null, 0.06));
   }
   trees.forEach(t => colliders.push({x: t.x, z: t.z, r: 0.5 * t.s}));
+
+  addPad(-6, 15, true, 'Hub');
+  buildPads();
 
   // clouds and floating maths symbols
   const puffs = [];
@@ -287,6 +294,7 @@ function buildTown(t, tx, tz, L, pav) {
     tv.gyms.push(gv); gymIndex[g.id] = gv;
     colliders.push({x: ex, z: ez, r: 0.45});
     interact.push({kind: 'gym', gv, x: ex, z: ez, r: 2.6});
+    gv.pad = addPad(tx + Math.cos(a) * 3, tz + Math.sin(a) * 3, false, '', gv);
   });
   townViews.push(tv);
   refreshTown(tv);
@@ -334,6 +342,7 @@ let busy = false;   // a panel is open: no walking
 addEventListener('keydown', e => {
   if (e.target && /input|select|textarea/i.test(e.target.tagName)) return;
   if (e.key === 'Escape') { closeAll(); return; }
+  if (e.key === 'Enter' && !activeQuiz && $('#hud') && !$('#hud').hidden) { e.preventDefault(); openChat(); return; }
   if (busy) return;
   keys[e.code] = true;
   if (e.code === 'KeyE') doAction('E');
@@ -371,6 +380,8 @@ $('#bJump').onclick = () => { keys.jumpTap = true; };
 $('#bAct').onclick = () => doAction('E');
 $('#bDuel').onclick = () => doAction('F');
 $('#bMap').onclick = () => toggleMap();
+$('#bChat').onclick = () => openChat();
+$('#mini').onclick = () => toggleMap();
 $('#bStyle').onclick = () => setStyle(!style3d);
 $('#bHome').onclick = () => { try { net && net.close(); } catch (e) {} location.href = 'index.html'; };
 $('#emotes').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (b) emote(+b.dataset.e); });
@@ -437,6 +448,7 @@ function findNear() {
   if (!busy) {
     if (near && near.kind === 'gym') { const g = near.gv.g; html += '<span><kbd>E</kbd> ' + (near.gv.hasBank ? 'Challenge ' + esc(near.gv.info.name) + ': ' : 'Coming soon: ') + esc(g.name) + '</span>'; }
     if (near && near.kind === 'station') html += '<span><kbd>E</kbd> Use the ' + esc(near.st.name) + '</span>';
+    if (near && near.kind === 'warp') html += '<span><kbd>E</kbd> ✨ Warp to any gym</span>';
     if (nearPlayer) html += '<span><kbd>F</kbd> Duel ' + esc(nearPlayer.name) + '</span>';
   }
   pr.innerHTML = html; pr.hidden = !html;
@@ -444,7 +456,7 @@ function findNear() {
 }
 function doAction(k) {
   if (busy) return;
-  if (k === 'E' && near) { if (near.kind === 'gym') openGym(near.gv); else openStation(near.st); }
+  if (k === 'E' && near) { if (near.kind === 'gym') openGym(near.gv); else if (near.kind === 'warp') openWarp(); else openStation(near.st); }
   if (k === 'F' && nearPlayer) challenge(nearPlayer);
 }
 const panel = $('#panel');
@@ -482,7 +494,7 @@ function firstName() { return profile.name.split(' ')[0]; }
 function openGym(gv) {
   const g = gv.g; setBusy(true);
   cam.focus = {x: gv.x, z: gv.z, dist: 6};
-  const tv0 = townViews.find(tv => tv.t === g.town); if (tv0) cam.yaw = Math.atan2(tv0.x - gv.x, tv0.z - gv.z);
+  const tv0 = townViews.find(tv => tv.t === g.town); if (tv0) cam.yaw = Math.atan2(tv0.x - gv.x, tv0.z - gv.z) + 0.75;   // off to one side, so a player standing in front does not hide the expert
   panel.hidden = false; panel.className = 'panel gym';
   const badge = prog.badges[g.id], best = prog.best[g.id];
   const say = PER ? PER.say(g.id, 'greet', 'w3d', firstName()) : 'Ready for my challenge?';
@@ -549,10 +561,21 @@ function updateBursts(dt) {
     if (m.userData.t <= 0) { scene.remove(m); bursts.splice(i, 1); }
   }
 }
-function setBubble(holder, text) {
+function wrapLines(text, max = 24, rows = 3) {
+  const out = []; let line = '';
+  for (const w of String(text).split(' ')) {
+    if ((line + ' ' + w).trim().length > max && line) { out.push(line); line = w; } else line = (line + ' ' + w).trim();
+    while (line.length > max) { out.push(line.slice(0, max)); line = line.slice(max); }
+  }
+  if (line) out.push(line);
+  if (out.length > rows) { out.length = rows; out[rows - 1] = out[rows - 1].slice(0, max - 1) + '…'; }
+  return out;
+}
+function setBubble(holder, text, secs = 3) {
   if (holder.bubble) { holder.char.remove(holder.bubble); disposeSprite(holder.bubble); }
-  holder.bubble = textSprite([{text, size: 44, color: '#1b1f4b'}], {bg: '#fffdf8', border: '#1b1f4b', height: 0.6});
-  holder.bubble.position.y = 3.05; holder.char.add(holder.bubble); holder.bubbleT = 3;
+  const lines = wrapLines(text);
+  holder.bubble = textSprite(lines.map(t => ({text: t, size: 40, color: '#1b1f4b'})), {bg: '#fffdf8', border: '#1b1f4b', height: 0.2 + 0.42 * lines.length});
+  holder.bubble.position.y = 2.95 + 0.2 * lines.length; holder.char.add(holder.bubble); holder.bubbleT = secs;
 }
 function emoteSelf(text) { setBubble(player, text); }
 let lastEmote = 0;
@@ -587,6 +610,11 @@ function startNet() {
   });
   net.on('bye', m => dropRemote(m.from));
   net.on('emo', m => { const rp = remotes.get(m.from); if (rp) setBubble(rp, EMOTES[num(m.k, 0, 3)]); });
+  net.on('chat', m => {
+    const rp = remotes.get(m.from); if (!rp || muted.has(m.from) || typeof m.x !== 'string') return;
+    const r = filterChat(m.x); if (r.blocked) return;   // checked again here, so an edited page cannot get past the filter
+    chatLine(rp.name, r.text, '', m.from); setBubble(rp, r.text, 6);
+  });
   net.on('inv', onInvite); net.on('acc', onAccept); net.on('dec', onDecline); net.on('prog', onProg); net.on('fin', onFin);
   net.on('status', () => hud());
   addEventListener('pagehide', () => net.close());
@@ -703,7 +731,8 @@ function duelEnd() {
 /* ---------------- HUD and map ---------------- */
 function hud() {
   const badges = Object.keys(prog.badges).length, coins = !guest && window.GQCoins ? GQCoins.earned() : null;
-  $('#me').innerHTML = '<div class="av">' + AV.svg(profile.char || AV.randomCfg(profile.name), {bust: true, label: profile.name}) + '</div><div><b>' + esc(profile.name) + (guest ? ' <small>(guest)</small>' : '') + '</b><span>' + profile.stream + ' · Sec ' + profile.level + '</span>' +
+  const face = !guest && window.ProfilePhoto && ProfilePhoto.get() ? ProfilePhoto.html(54) : AV.svg(profile.char || AV.randomCfg(profile.name), {bust: true, label: profile.name});
+  $('#me').innerHTML = '<div class="av">' + face + '</div><div><b>' + esc(profile.name) + (guest ? ' <small>(guest)</small>' : '') + '</b><span>' + profile.stream + ' · Sec ' + profile.level + '</span>' +
     '<div class="chips"><i title="Stars from the maths stations">⭐ ' + stats.stars + '</i><i title="Gym badges">🏅 ' + badges + '</i><i title="Duels won">🏆 ' + stats.wins + '</i>' + (coins != null ? '<i title="Coins">🪙 ' + coins + '</i>' : '') + '</div></div>';
   const online = net ? remotes.size : 0;
   $('#online').innerHTML = '<i class="dot ' + (net && net.ok ? 'on' : '') + '"></i>' + (net && net.mode === 'local' ? 'Local test mode' : net && net.ok ? 'Online' : 'Connecting…') + ' · ' + (online + 1) + ' here · room <b>' + esc(net ? net.room : '') + '</b>';
@@ -711,6 +740,7 @@ function hud() {
 const mini = $('#mini'), mctx = mini.getContext('2d'), big = $('#bigmap canvas');
 function drawMap(ctx, w, h, cx, cz, scale, labels) {
   ctx.clearRect(0, 0, w, h);
+  const big = labels;
   const X = x => w / 2 + (x - cx) * scale, Z = z => h / 2 + (z - cz) * scale;
   ctx.fillStyle = 'rgba(27,31,75,.75)'; ctx.fillRect(0, 0, w, h);
   for (const d of walk.discs) { ctx.fillStyle = '#7fcf6e'; ctx.beginPath(); ctx.arc(X(d.x), Z(d.z), d.r * scale, 0, 7); ctx.fill(); }
@@ -718,20 +748,64 @@ function drawMap(ctx, w, h, cx, cz, scale, labels) {
   for (const tv of townViews) {
     const all = tv.gyms.every(gv => prog.badges[gv.g.id]);
     ctx.fillStyle = all ? '#ffc83a' : '#fffdf8'; ctx.beginPath(); ctx.arc(X(tv.x), Z(tv.z), Math.max(2.5, 10 * scale), 0, 7); ctx.fill();
-    if (labels) { ctx.fillStyle = '#1b1f4b'; ctx.font = '700 11px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(tv.t.name.slice(0, 18), X(tv.x), Z(tv.z) + 4); }
+    if (labels) {   // chapter number when zoomed out, the town name once there is room for it
+      ctx.fillStyle = '#1b1f4b'; ctx.textAlign = 'center';
+      if (scale < 2.6) { ctx.font = '800 ' + Math.max(9, Math.min(14, scale * 7)) + 'px Nunito, sans-serif'; ctx.fillText(String(tv.t.chNo), X(tv.x), Z(tv.z) + 4); }
+      else {   // wrap the name into at most two lines that fit the town's own cell
+        const fs = Math.min(15, scale * 3.6), maxW = CELL * scale * 0.92; ctx.font = '800 ' + fs + 'px Nunito, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,253,248,.9)';
+        const rows = []; let ln = '';
+        for (const w of tv.t.name.split(' ')) { const tr = (ln + ' ' + w).trim(); if (ctx.measureText(tr).width > maxW && ln) { rows.push(ln); ln = w; } else ln = tr; }
+        rows.push(ln); if (rows.length > 2) { rows.length = 2; rows[1] += '…'; }
+        rows.forEach((r, i) => { const y = Z(tv.z) + 10 * scale + (fs + 2) * (i + 1); ctx.strokeText(r, X(tv.x), y); ctx.fillText(r, X(tv.x), y); });
+      }
+    }
   }
+  if (big && scale >= 4.5) for (const tv of townViews) for (const gv of tv.gyms) { ctx.fillStyle = prog.badges[gv.g.id] ? '#ffc83a' : gv.hasBank ? '#e5384a' : '#9aa0c0'; ctx.beginPath(); ctx.arc(X(gv.x), Z(gv.z), 3, 0, 7); ctx.fill(); }
+  for (const pd of pads) if (pd.big || (big && scale >= 2.5)) { ctx.fillStyle = '#38d6ff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X(pd.x), Z(pd.z), pd.big ? 5 : 3, 0, 7); ctx.fill(); ctx.stroke(); }
   for (const st of stations) { ctx.fillStyle = '#5b7cff'; ctx.beginPath(); ctx.arc(X(st.x), Z(st.z), Math.max(2.5, 3 * scale), 0, 7); ctx.fill(); }
+  if (big && scale >= 3) { ctx.fillStyle = '#fff'; ctx.font = '700 12px Nunito, sans-serif'; ctx.textAlign = 'center'; for (const st of stations) ctx.fillText(st.name, X(st.x), Z(st.z) - 3 * scale - 4); }
+  if (big) for (const rp of remotes.values()) { ctx.fillStyle = '#ffd2a8'; ctx.font = '800 12px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(rp.name, X(rp.pos.x), Z(rp.pos.z) - 8); }
   for (const rp of remotes.values()) { ctx.fillStyle = '#ff7a1a'; ctx.beginPath(); ctx.arc(X(rp.pos.x), Z(rp.pos.z), 4, 0, 7); ctx.fill(); }
   ctx.save(); ctx.translate(X(player.pos.x), Z(player.pos.z)); ctx.rotate(-player.ry + Math.PI);
   ctx.fillStyle = '#e5384a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(6, 6); ctx.lineTo(-6, 6); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-  if (labels) { ctx.fillStyle = '#fff'; ctx.font = '800 16px Baloo 2, sans-serif'; ctx.textAlign = 'center';
-    for (let L = 1; L <= 4; L++) { const d = walk.discs[L]; if (!d) continue; } }
+  if (labels) {
+    ctx.textAlign = 'center'; ctx.font = '800 20px "Baloo 2", sans-serif'; ctx.lineWidth = 5; ctx.strokeStyle = '#1b1f4b'; ctx.fillStyle = '#fff';
+    const lab = (t, x, z) => { ctx.strokeText(t, x, z); ctx.fillText(t, x, z); };
+    lab('Hub', X(0), Z(0) - HUB_R * scale - 8);
+    for (const isl of islands) lab(LEVELS[isl.L] + (isl.L > profile.level ? ' \uD83D\uDD12' : ''), X(isl.x), Z(isl.z) - isl.r * scale - 8);
+  }
+}
+/* the big world map: fills the screen, live, drag to move, scroll / pinch / buttons to zoom */
+const mapV = {cx: 0, cz: 0, scale: 1, fit: 1};
+function sizeBig() { const dpr = Math.min(2, devicePixelRatio || 1), w = big.clientWidth, h = big.clientHeight; big.width = Math.round(w * dpr); big.height = Math.round(h * dpr); big.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0); }
+function fitMap() { let ext = 0; walk.discs.forEach(d => ext = Math.max(ext, Math.abs(d.x) + d.r, Math.abs(d.z) + d.r)); mapV.cx = 0; mapV.cz = 0; mapV.fit = mapV.scale = Math.min(big.clientWidth, big.clientHeight) / (ext * 2.08); }
+function drawBig() { drawMap(big.getContext('2d'), big.clientWidth, big.clientHeight, mapV.cx, mapV.cz, mapV.scale, true); }
+function zoomAt(k, sx, sy) {
+  const w = big.clientWidth, h = big.clientHeight, s = Math.max(mapV.fit * 0.6, Math.min(16, mapV.scale * k));
+  const wx = mapV.cx + (sx - w / 2) / mapV.scale, wz = mapV.cz + (sy - h / 2) / mapV.scale;
+  mapV.scale = s; mapV.cx = wx - (sx - w / 2) / s; mapV.cz = wz - (sy - h / 2) / s; drawBig();
 }
 function toggleMap() {
   const el = $('#bigmap'); el.hidden = !el.hidden;
-  if (!el.hidden) { const s = Math.min(innerWidth, innerHeight) * 0.86; big.width = big.height = s; let ext = 0; walk.discs.forEach(d => ext = Math.max(ext, Math.abs(d.x) + d.r, Math.abs(d.z) + d.r)); drawMap(big.getContext('2d'), s, s, 0, 0, s / (ext * 2.1), true); }
+  if (!el.hidden) { sizeBig(); fitMap(); drawBig(); }
 }
-$('#bigmap').onclick = () => toggleMap();
+$('#bigmap .mbtns').addEventListener('click', e => {
+  const b = e.target.closest('[data-z]'); if (!b) return; const z = b.dataset.z, w = big.clientWidth, h = big.clientHeight;
+  if (z === 'in') zoomAt(1.5, w / 2, h / 2); else if (z === 'out') zoomAt(1 / 1.5, w / 2, h / 2);
+  else if (z === 'fit') { fitMap(); drawBig(); } else if (z === 'me') { mapV.scale = Math.max(mapV.scale, 4); mapV.cx = player.pos.x; mapV.cz = player.pos.z; drawBig(); } else toggleMap();
+});
+const mapPtr = new Map(); let pinch0 = 0;
+big.addEventListener('pointerdown', e => { big.setPointerCapture(e.pointerId); mapPtr.set(e.pointerId, {x: e.offsetX, y: e.offsetY}); if (mapPtr.size === 2) { const [a, b] = [...mapPtr.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); } });
+big.addEventListener('pointermove', e => {
+  const p = mapPtr.get(e.pointerId); if (!p) return;
+  if (mapPtr.size === 1) { mapV.cx -= (e.offsetX - p.x) / mapV.scale; mapV.cz -= (e.offsetY - p.y) / mapV.scale; p.x = e.offsetX; p.y = e.offsetY; drawBig(); return; }
+  p.x = e.offsetX; p.y = e.offsetY; const [a, b] = [...mapPtr.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+  if (pinch0 > 0) { zoomAt(d / pinch0, (a.x + b.x) / 2, (a.y + b.y) / 2); pinch0 = d; }
+});
+const mapUp = e => { mapPtr.delete(e.pointerId); pinch0 = 0; };
+big.addEventListener('pointerup', mapUp); big.addEventListener('pointercancel', mapUp);
+big.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.offsetX, e.offsetY); }, {passive: false});
+addEventListener('resize', () => { if (!$('#bigmap').hidden) { sizeBig(); drawBig(); } });
 
 /* shift the picture away from the side panel so the station or expert stays in view */
 let lastOff = '';
@@ -755,11 +829,126 @@ function frame() {
   if (clouds) clouds.rotation.y += dt * 0.004;
   if ((cullT -= dt) <= 0) { cullT = 0.5; cullTowns(); }
   if ((nearT -= dt) <= 0) { nearT = 0.1; findNear(); }
-  if ((mapT -= dt) <= 0) { mapT = 0.15; drawMap(mctx, mini.width, mini.height, player.pos.x, player.pos.z, 0.9, false); }
+  if ((mapT -= dt) <= 0) { mapT = 0.15; drawMap(mctx, mini.width, mini.height, player.pos.x, player.pos.z, 0.9, false); if (!$('#bigmap').hidden) drawBig(); }
+  if (padRing) { padRing.material.opacity = 0.55 + Math.sin(t * 3) * 0.3; padRing.rotation.y += dt * 0.6; padBeams.forEach(b => b.material.opacity = 0.16 + Math.sin(t * 2) * 0.06); }
   viewOffset();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
+
+/* ---------------- warp pads ---------------- */
+let padRing = null; const padBeams = [];
+function addPad(x, z, bigPad, label, gv) {
+  const pd = {x, z, big: bigPad, label, gv};
+  pads.push(pd); interact.push({kind: 'warp', pad: pd, x, z, r: bigPad ? 1.9 : 1.15});
+  return pd;
+}
+function buildPads() {
+  const d = new THREE.Object3D(), n = pads.length;
+  const disc = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 0.08, 28), new THREE.MeshBasicMaterial({color: '#38d6ff', transparent: true, opacity: 0.6, depthWrite: false}), n);
+  const ring = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.07, 6, 36), new THREE.MeshBasicMaterial({color: '#e6fbff', transparent: true, opacity: 0.8, depthWrite: false}), n);
+  pads.forEach((p, i) => {
+    const s = p.big ? 1.7 : 0.95;
+    d.position.set(p.x, 0.07, p.z); d.rotation.set(0, 0, 0); d.scale.set(s, 1, s); d.updateMatrix(); disc.setMatrixAt(i, d.matrix);
+    d.position.y = 0.14; d.rotation.set(Math.PI / 2, 0, 0); d.scale.set(s * 0.8, s * 0.8, 1); d.updateMatrix(); ring.setMatrixAt(i, d.matrix);
+    if (p.big) {
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 7, 24, 1, true), new THREE.MeshBasicMaterial({color: '#7fe6ff', transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false}));
+      beam.position.set(p.x, 3.5, p.z); scene.add(beam); padBeams.push(beam);
+      const lab = textSprite([{text: '✨ Warp', size: 46}, {text: 'to any gym', size: 28, color: '#bff4ff', bold: false}], {height: 1.0});
+      lab.position.set(p.x, 4.4, p.z); scene.add(lab);
+    }
+  });
+  [disc, ring].forEach(m => { m.frustumCulled = false; scene.add(m); });
+  padRing = ring;
+}
+function openWarp() {
+  setBusy(true); cam.focus = null;
+  panel.hidden = false; panel.className = 'panel warp';
+  const cont = WORLD.continents.find(c => c.stream === profile.stream) || WORLD.continents[0];
+  panel.innerHTML = '<div class="phead"><h2>✨ Warp</h2><button class="x" aria-label="Close">✕</button></div><div class="pbody">' +
+    '<p class="lead">Pick a gym to jump straight into its challenge.</p>' +
+    '<input class="winp" id="wq" type="search" placeholder="Search a topic, gym or chapter…" autocomplete="off">' +
+    '<div class="wquick"><button class="btn" data-hub="1">🏝️ Hub</button>' + islands.filter(i => i.L <= profile.level).map(i => '<button class="btn" data-isl="' + i.L + '">' + esc(LEVELS[i.L]) + '</button>').join('') + '</div>' +
+    '<div id="wlist"></div></div>';
+  panel.querySelector('.x').onclick = closeAll;
+  const list = panel.querySelector('#wlist'), q = panel.querySelector('#wq');
+  const draw = () => {
+    const term = q.value.trim().toLowerCase(); let html = '';
+    for (let L = 1; L <= 4; L++) {
+      const towns = cont.towns.filter(t => t.level === L).sort((a, b) => (a.chNo || 0) - (b.chNo || 0)); if (!towns.length) continue;
+      if (L > profile.level) { if (!term) html += '<h3>' + esc(LEVELS[L]) + '</h3><p class="muted">🔒 Opens when you reach Sec ' + L + '.</p>'; continue; }
+      let part = '';
+      for (const t of towns) {
+        const hitTown = !term || (t.name + ' ch' + t.chNo + ' chapter ' + t.chNo).toLowerCase().includes(term);
+        const gyms = t.gyms.map(g => gymIndex[g.id]).filter(gv => gv && (hitTown || gv.g.name.toLowerCase().includes(term)));
+        if (!gyms.length) continue;
+        part += '<div class="wtown"><b>Ch ' + t.chNo + ' · ' + esc(t.name) + '</b><div class="wgyms">' + gyms.map(gv => {
+          const st = prog.badges[gv.g.id] ? '🏅' : gv.hasBank ? '❗' : '🔒';
+          return '<button class="wg' + (prog.badges[gv.g.id] ? ' done' : '') + '" data-g="' + esc(gv.g.id) + '"' + (gv.hasBank ? '' : ' disabled title="Questions coming soon"') + '>' + st + ' ' + esc(gv.g.name) + '</button>';
+        }).join('') + '</div></div>';
+      }
+      if (part) html += '<h3>' + esc(LEVELS[L]) + '</h3>' + part;
+    }
+    list.innerHTML = html || '<p class="muted">No gym matches that. Try another word.</p>';
+  };
+  q.addEventListener('input', draw); draw();
+  panel.addEventListener('click', e => {
+    const g = e.target.closest('[data-g]'), hub = e.target.closest('[data-hub]'), isl = e.target.closest('[data-isl]');
+    if (g && !g.disabled) warpTo(gymIndex[g.dataset.g]);
+    else if (hub) warpSpot(pads.find(p => p.label === 'Hub'));
+    else if (isl) warpSpot(pads.find(p => p.label === LEVELS[+isl.dataset.isl]));
+  });
+  if (matchMedia('(pointer:fine)').matches) setTimeout(() => q.focus(), 50);
+}
+function jumpTo(x, z, face) {
+  const fx = document.getElementById('warpfx'); if (fx) { fx.classList.remove('on'); void fx.offsetWidth; fx.classList.add('on'); }
+  player.pos.set(x, 0, z); player.vel.set(0, 0, 0); player.safe.copy(player.pos); player.lastX = x; player.lastZ = z;
+  if (face != null) player.ry = face;
+  cam.yaw = player.ry + Math.PI; cam.target.set(x, 1.7, z);
+  camera.position.set(x + Math.sin(cam.yaw) * cam.dist, 1.7 + cam.dist * 0.4, z + Math.cos(cam.yaw) * cam.dist);
+  cullTowns(); burst(x, 1.5, z); sendState();
+}
+function warpSpot(pd) { if (!pd) return; panel.hidden = true; panel.innerHTML = ''; setBusy(false); jumpTo(pd.x, pd.z + 2.2, Math.PI); toast('✨ Warped to ' + pd.label); }
+function warpTo(gv) {
+  if (!gv) return;
+  if (gv.g.town.level > profile.level) { toast('🔒 That island opens at Sec ' + gv.g.town.level + '.'); return; }
+  panel.hidden = true; panel.innerHTML = ''; setBusy(false);
+  const p = gv.pad || {x: gv.x, z: gv.z};
+  jumpTo(p.x, p.z, Math.atan2(gv.x - p.x, gv.z - p.z));
+  toast('✨ Warped to ' + gv.g.name);
+  setTimeout(() => { openGym(gv); if (gv.hasBank) startGymQuiz(gv); }, 380);
+}
+
+/* ---------------- chat ---------------- */
+const muted = new Set(); let lastChat = 0, lastChatText = '', chatFade = 0;
+function openChat() {
+  if (activeQuiz) { toast('Chat is paused during challenges.'); return; }
+  $('#chatform').hidden = false; $('#chat').classList.add('open'); $('#chatin').focus();
+}
+function closeChat() { $('#chatform').hidden = true; $('#chat').classList.remove('open'); $('#chatin').blur(); }
+function chatFlag(reason, raw) { const fl = load('gq.w3d.flags', []); fl.push({at: Date.now(), reason, text: String(raw).slice(0, 120), room: net ? net.room : ''}); save('gq.w3d.flags', fl.slice(-50)); }
+function chatLine(name, text, cls, id) {
+  const log = $('#chatlog'), d = document.createElement('div');
+  d.className = 'cl ' + (cls || ''); d.dataset.id = id || '';
+  d.innerHTML = (name ? '<b>' + esc(name) + '</b> ' : '') + esc(text) + (id ? ' <button class="mute" title="Mute ' + esc(name) + '">🔇</button>' : '');
+  if (id) d.querySelector('.mute').onclick = () => { muted.add(id); [...log.children].forEach(n => { if (n.dataset.id === id) n.remove(); }); chatLine(null, 'You muted ' + name + '. You will not see their messages.', 'sys'); };
+  log.appendChild(d); while (log.children.length > 40) log.firstChild.remove(); log.scrollTop = log.scrollHeight;
+  $('#chat').classList.add('fresh'); clearTimeout(chatFade); chatFade = setTimeout(() => $('#chat').classList.remove('fresh'), 15000);
+}
+function sendChat(raw) {
+  if (activeQuiz) { toast('Chat is paused during challenges.'); return; }
+  const now = performance.now();
+  if (now - lastChat < 1500) { chatLine(null, 'Slow down a little before your next message.', 'sys'); return; }
+  const r = filterChat(raw);
+  if (r.blocked) { if (r.reason !== 'empty') { chatLine(null, REASONS[r.reason], 'sys'); chatFlag(r.reason, raw); } return; }
+  if (r.text === lastChatText && now - lastChat < 10000) return;
+  if (r.masked) { chatLine(null, 'Some words were hidden. Keep it kind!', 'sys'); chatFlag('masked', raw); }
+  lastChat = now; lastChatText = r.text;
+  chatLine('You', r.text, 'me'); setBubble(player, r.text, 6);
+  net && net.send({t: 'chat', x: r.text});
+}
+$('#chatform').addEventListener('submit', e => { e.preventDefault(); const i = $('#chatin'); const v = i.value; i.value = ''; closeChat(); if (v.trim()) sendChat(v); });
+$('#chatin').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closeChat(); } e.stopPropagation(); });
 
 /* ---------------- boot ---------------- */
 (async function boot() {
@@ -778,6 +967,6 @@ function frame() {
   if (!load('gq.w3d.seenhelp', false)) { $('#help').hidden = false; save('gq.w3d.seenhelp', true); }
   $('#helpBtn').onclick = () => { $('#help').hidden = !$('#help').hidden; };
   $('#help').onclick = () => { $('#help').hidden = true; };
-  window.__gq3d = {player, remotes, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }};
+  window.__gq3d = {player, remotes, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }, pads, warpTo, openWarp, sendChat, toggleMap, mapV, gymIndex};
   frame();
 })();

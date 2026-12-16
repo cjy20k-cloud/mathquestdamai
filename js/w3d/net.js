@@ -42,9 +42,9 @@ export class Net {
     const s = JSON.stringify(m);
     if (s.length > 4000) return;
     if (this.mode === 'ws') { if (this.ws && this.ws.readyState === 1) this.ws.send(s); }
-    else if (this.bc) this.bc.postMessage(m);
+    else if (this.bc && !this.closed) this.bc.postMessage(m);
   }
-  close() { try { this.send({t: 'bye'}); } catch (e) {} if (this.bc) this.bc.close(); if (this.ws) { this.ws.onclose = null; this.ws.close(); } }
+  close() { try { this.send({t: 'bye'}); } catch (e) {} this.closed = true; if (this.bc) this.bc.close(); if (this.ws) { this.ws.onclose = null; this.ws.close(); } }
 }
 
 /* clean what other players send before it reaches the screen */
