@@ -1,0 +1,348 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Matrices — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<style>
+.mfig{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px;margin:12px 0;font-size:1.25rem;font-weight:800}
+.mfig .nm{font-size:1rem;color:var(--muted)}
+td.hl-r{background:#cfe8ff}td.hl-c{background:#ffd8a8}td.hl-x{outline:3px solid #7048e8;background:#e5dbff}
+</style>
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Matrices</h1>
+  </header>
+  <p class="lead">Name a matrix by its order and type, add, subtract and scale, solve matrix equations, multiply row by column (and check the orders), and use matrices for prices and quantities.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="basic" aria-selected="false">Order &amp; elements</button>
+    <button class="tab" role="tab" data-tab="ops" aria-selected="false">Add, subtract, scalar</button>
+    <button class="tab" role="tab" data-tab="combo" aria-selected="false">3A − 2B and 2X + A = B</button>
+    <button class="tab" role="tab" data-tab="eqn" aria-selected="false">Equal matrices</button>
+    <button class="tab" role="tab" data-tab="ord" aria-selected="false">Can I multiply?</button>
+    <button class="tab" role="tab" data-tab="mul" aria-selected="false">Multiply</button>
+    <button class="tab" role="tab" data-tab="prod" aria-selected="false">Find AB and BA</button>
+    <button class="tab" role="tab" data-tab="app" aria-selected="false">Prices &amp; quantities</button>
+  </div>
+
+  <!-- ===== Order and elements ===== -->
+  <section class="panel" data-panel="basic" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="bNew">New matrix</button></div>
+      <div class="mt-qtext mt-hide" id="bQ"></div>
+      <div class="mfig" id="bFig"></div>
+      <div class="msg hint mt-facts" id="bMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="bCoach"></div>
+      <div class="mt-steps" id="bSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="bChk">Check</button><button class="btn" id="bHint">Hint</button><button class="btn" id="bShow">Show the working</button></div>
+      <p class="msg" id="bRes"></p><div class="mt-wk" id="bWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Add, subtract, scalar ===== -->
+  <section class="panel" data-panel="ops" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Operation</span><select id="oK" aria-label="Operation"><option value="add">A + B</option><option value="sub">A − B</option><option value="sc">k × A</option></select>
+        <span class="lbl" id="oKL" hidden>k =</span><input type="number" id="oS" min="-5" max="5" value="3" hidden>
+        <span class="lbl">Order</span><select id="oO" aria-label="Order"><option value="22">2 × 2</option><option value="23">2 × 3</option><option value="32">3 × 2</option></select>
+        <button class="btn pri" id="oNew">New matrices</button></div>
+      <p class="lead" style="margin-top:8px">Tap an entry of the answer to see where it comes from.</p>
+      <div class="mfig" id="oGrid"></div>
+      <div class="msg hint mt-facts" id="oMsg"></div>
+    </div>
+  </section>
+
+  <!-- ===== 3A - 2B and 2X + A = B ===== -->
+  <section class="panel" data-panel="combo" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Type</span><select id="cT" aria-label="Kind"><option value="mix">Mixed</option><option value="lin">Work out kA ± mB</option><option value="sol">Solve 2X + A = B</option></select><button class="btn pri" id="cNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="cQ"></div>
+      <div class="mfig" id="cFig"></div>
+      <div class="msg hint mt-facts" id="cMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="cCoach"></div>
+      <div class="mt-steps" id="cSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="cChk">Check</button><button class="btn" id="cHint">Hint</button><button class="btn" id="cShow">Show the working</button></div>
+      <p class="msg" id="cRes"></p><div class="mt-wk" id="cWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Equal matrices ===== -->
+  <section class="panel" data-panel="eqn" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="eNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="eQ"></div>
+      <div class="mfig" id="eFig"></div>
+      <div class="msg hint mt-facts" id="eMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="eCoach"></div>
+      <div class="mt-steps" id="eSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="eChk">Check</button><button class="btn" id="eHint">Hint</button><button class="btn" id="eShow">Show the working</button></div>
+      <p class="msg" id="eRes"></p><div class="mt-wk" id="eWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Can I multiply? ===== -->
+  <section class="panel" data-panel="ord" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="rNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="rQ"></div>
+      <div class="mfig" id="rFig"></div>
+      <div class="msg hint mt-facts" id="rMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="rCoach"></div>
+      <div class="mt-steps" id="rSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="rChk">Check</button><button class="btn" id="rHint">Hint</button><button class="btn" id="rShow">Show the working</button></div>
+      <p class="msg" id="rRes"></p><div class="mt-wk" id="rWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Multiply ===== -->
+  <section class="panel" data-panel="mul" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Sizes</span><select id="mS" aria-label="Sizes"><option value="22">2×2 times 2×2</option><option value="23">2×2 times 2×3</option><option value="32">2×3 times 3×2</option><option value="21">2×2 times 2×1</option></select>
+        <button class="btn pri" id="mNew">New matrices</button><button class="btn" id="mAuto">Show all</button></div>
+      <p class="lead" style="margin-top:8px">Tap a result entry to see which row of A and which column of B make it.</p>
+      <div class="mfig" id="mGrid"></div>
+      <div class="msg hint mt-facts" id="mMsg"></div>
+    </div>
+  </section>
+
+  <!-- ===== Find AB and BA ===== -->
+  <section class="panel" data-panel="prod" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="pNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="pQ"></div>
+      <div class="mfig" id="pFig"></div>
+      <div class="msg hint mt-facts" id="pMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="pCoach"></div>
+      <div class="mt-steps" id="pSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="pChk">Check</button><button class="btn" id="pHint">Hint</button><button class="btn" id="pShow">Show the working</button></div>
+      <p class="msg" id="pRes"></p><div class="mt-wk" id="pWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Prices and quantities ===== -->
+  <section class="panel" data-panel="app" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="aNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="aQ"></div>
+      <div class="mfig" id="aFig"></div>
+      <div class="msg hint mt-facts" id="aMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="aCoach"></div>
+      <div class="mt-steps" id="aSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="aChk">Check</button><button class="btn" id="aHint">Hint</button><button class="btn" id="aShow">Show the working</button></div>
+      <p class="msg" id="aRes"></p><div class="mt-wk" id="aWork" hidden></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS,pick=MT.pick;
+function mk(r,c,lo,hi){var m=[];for(var i=0;i<r;i++){m.push([]);for(var j=0;j<c;j++)m[i].push(ri(lo,hi));}return m;}
+function mmul(A,B){var C=[];for(var i=0;i<A.length;i++){C.push([]);for(var j=0;j<B[0].length;j++){var s=0;for(var k=0;k<B.length;k++)s+=A[i][k]*B[k][j];C[i].push(s);}}return C;}
+function madd(A,B,s){return A.map(function(r,i){return r.map(function(v,j){return v+(s||1)*B[i][j];});});}
+function msc(k,A){return A.map(function(r){return r.map(function(v){return k*v;});});}
+function f(x){return Math.abs(x-Math.round(x))<1e-9?sg(Math.round(x)):sg(MT.round(x,2));}
+function par(n){return n<0?'('+f(n)+')':f(n);}
+function matEl(M,o){
+  o=o||{};var t=document.createElement('table');t.style.cssText='border-left:3px solid #302e20;border-right:3px solid #302e20;border-radius:8px;padding:2px 6px;border-collapse:separate;border-spacing:6px 2px';
+  M.forEach(function(r,i){var tr=document.createElement('tr');r.forEach(function(v,j){var td=document.createElement('td');td.textContent=(o.mask&&o.mask[i][j])||o.hide?'?':(typeof v==='string'?v:f(v));td.style.cssText='min-width:34px;text-align:center;padding:4px 6px;border-radius:6px';
+    if(o.row===i)td.className='hl-r';if(o.col===j)td.className='hl-c';if(o.cell&&o.cell[0]===i&&o.cell[1]===j)td.className='hl-x';if(o.click)td.onclick=function(){o.click(i,j);};tr.appendChild(td);});t.appendChild(tr);});return t;}
+function sym(s,cls){var e=document.createElement('span');e.textContent=s;e.style.alignSelf='center';if(cls)e.className=cls;return e;}
+function put(id,items){var g=$(id);g.innerHTML='';items.forEach(function(x){g.appendChild(x);});}
+function nm(s){return sym(s,'nm');}
+function order(M){return M.length+' × '+M[0].length;}
+
+/* ================= Order and elements ================= */
+var BQ=null;
+function bGen(){var r=ri(1,3),c=ri(1,3),kind=pick(['plain','plain','zero','ident','diag']),M;
+  if(kind==='zero'){r=c=ri(1,3);M=mk(r,c,0,0);}else if(kind==='ident'){r=c=ri(2,3);M=mk(r,c,0,0);for(var i=0;i<r;i++)M[i][i]=1;}else if(kind==='diag'){r=c=ri(2,3);M=mk(r,c,0,0);for(var i2=0;i2<r;i2++)M[i2][i2]=ri(2,9);}else M=mk(r,c,-9,9);
+  BQ={M:M,rr:ri(1,M.length),cc:ri(1,M[0].length)};}
+function bType(M){var r=M.length,c=M[0].length,all0=M.every(function(x){return x.every(function(v){return v===0;});}),id=r===c&&M.every(function(x,i){return x.every(function(v,j){return v===(i===j?1:0);});}),dg=r===c&&r>1&&M.every(function(x,i){return x.every(function(v,j){return i===j||v===0;});});
+  return all0?'Zero matrix':id?'Identity matrix':r===1&&c===1?'Square matrix':r===1?'Row matrix':c===1?'Column matrix':dg?'Diagonal matrix':r===c?'Square matrix':'Rectangular matrix';}
+function bBuild(){
+  var Q=BQ,M=Q.M,r=M.length,c=M[0].length,G={},ty=bType(M);
+  $('bQ').textContent='State the order of the matrix, name its type, and find the element in row '+Q.rr+', column '+Q.cc+'.';
+  G.steps=[{label:'Number of rows',sub:'count across the horizontal rows',ans:r,tol:1e-9,hint:'Rows go across. Count them.'},{label:'Number of columns',sub:'count the vertical columns',ans:c,tol:1e-9,hint:'Columns go down. Count them.'},
+    {label:'Type of matrix',sub:'row, column, square, zero, identity…',choice:['Row matrix','Column matrix','Square matrix','Rectangular matrix','Diagonal matrix','Zero matrix','Identity matrix'],ans:ty,hint:'Only 1 row = row matrix; only 1 column = column matrix; same number of rows and columns = square. Special squares: all zeros, 1s on the diagonal (identity), non-zero only on the diagonal.'},
+    {label:'Element in row '+Q.rr+', column '+Q.cc,sub:'a'+Q.rr+Q.cc+': row first, then column',ans:M[Q.rr-1][Q.cc-1],tol:1e-9,hint:'Go down to row '+Q.rr+', then across to column '+Q.cc+'. Row first, column second.'}];
+  G.final='The order is '+r+' × '+c+', it is a '+ty.toLowerCase()+', and the element is '+f(M[Q.rr-1][Q.cc-1])+'.';
+  G.facts='The <b>order</b> is rows × columns. An element in row i and column j is called <b>aᵢⱼ</b> (row first).';
+  G.work='<div><b>Order:</b> '+r+' rows and '+c+' columns, so the order is <b>'+r+' × '+c+'</b>.</div><div><b>Type:</b> '+ty+'.</div><div><b>Element:</b> row '+Q.rr+', column '+Q.cc+' = <b>'+f(M[Q.rr-1][Q.cc-1])+'</b>.</div>';
+  G.draw=function(sa){var o={};o.cell=sa?[Q.rr-1,Q.cc-1]:null;put('bFig',[nm('M ='),matEl(M,o)]);};
+  return G;
+}
+var BS=MT.Stepper('b',bBuild);$('bNew').onclick=function(){bGen();BS.go(false);};
+
+/* ================= Add, subtract, scalar ================= */
+var A1,B1,oSel=null;
+function oNew(){var o=$('oO').value,r=+o[0],c=+o[1];A1=mk(r,c,-5,9);B1=mk(r,c,-5,9);oSel=null;oDraw();}
+function oDraw(){
+  var k=$('oK').value,s=+$('oS').value||0,R,sa=MT.showAns();$('oS').hidden=k!=='sc';$('oKL').hidden=k!=='sc';
+  R=k==='sc'?msc(s,A1):madd(A1,B1,k==='add'?1:-1);
+  var click=function(i,j){oSel=[i,j];oDraw();};
+  var mask=R.map(function(r,i){return r.map(function(v,j){return !sa&&!(oSel&&oSel[0]===i&&oSel[1]===j);});});
+  if(k==='sc')put('oGrid',[sym(String(s)),matEl(A1,{cell:oSel}),sym('='),matEl(R,{mask:mask,click:click,cell:oSel})]);
+  else put('oGrid',[matEl(A1,{cell:oSel}),sym(k==='add'?'+':MINUS),matEl(B1,{cell:oSel}),sym('='),matEl(R,{mask:mask,click:click,cell:oSel})]);
+  if(oSel){var i=oSel[0],j=oSel[1];$('oMsg').innerHTML=k==='sc'?'Entry ('+(i+1)+','+(j+1)+'): '+s+' × '+par(A1[i][j])+' = <b>'+f(R[i][j])+'</b>. Multiply <b>every</b> entry by '+s+'.':'Entry ('+(i+1)+','+(j+1)+'): '+par(A1[i][j])+(k==='add'?' + ':' − ')+par(B1[i][j])+' = <b>'+f(R[i][j])+'</b>. Add or subtract the entries in the <b>same position</b>.';}
+  else $('oMsg').innerHTML=k==='sc'?'Multiply <b>every</b> entry of the matrix by '+s+'. Tap an entry of the answer.':'Matrices of the <b>same order</b> can be '+(k==='add'?'added':'subtracted')+': work entry by entry. Tap an entry of the answer.';
+}
+['oK','oS'].forEach(function(i){$(i).oninput=function(){oSel=null;oDraw();};});$('oO').onchange=oNew;$('oNew').onclick=oNew;MT.reveal.push(oDraw);
+
+/* ================= 3A - 2B and 2X + A = B ================= */
+var CQ=null;
+function cGen(){
+  var sel=$('cT').value,t=sel==='mix'?pick(['lin','sol']):sel;
+  if(t==='lin'){CQ={t:t,A:mk(2,2,-4,7),B:mk(2,2,-4,7),k:ri(2,4),m:ri(2,3),sign:pick([1,-1])};}
+  else{var X=mk(2,2,-4,6),A=mk(2,2,-5,8),kk=ri(2,3);CQ={t:t,A:A,X:X,k:kk,B:madd(msc(kk,X),A)};}
+}
+function cBuild(){
+  var Q=CQ,G={},R,name;
+  if(Q.t==='lin'){
+    R=madd(msc(Q.k,Q.A),msc(Q.m,Q.B),Q.sign);
+    name=Q.k+'A '+(Q.sign>0?'+':MINUS)+' '+Q.m+'B';$('cQ').textContent='Find '+name+'.';
+    G.steps=[];var kA=msc(Q.k,Q.A),mB=msc(Q.m,Q.B);
+    for(var i=0;i<2;i++)for(var j=0;j<2;j++)G.steps.push({label:'Row '+(i+1)+', column '+(j+1)+' of '+name,sub:Q.k+'×'+par(Q.A[i][j])+(Q.sign>0?' + ':' − ')+Q.m+'×'+par(Q.B[i][j]),ans:R[i][j],tol:1e-9,hint:Q.k+'A has '+f(kA[i][j])+' here and '+Q.m+'B has '+f(mB[i][j])+'. '+(Q.sign>0?'Add':'Subtract')+': '+f(kA[i][j])+(Q.sign>0?' + ':' − ')+par(mB[i][j])+'.'});
+    G.final=name+' = ['+R.map(function(r){return '['+r.map(f).join(', ')+']';}).join(', ')+'].';G.facts='Multiply <b>each</b> matrix by its number first ('+Q.k+'A and '+Q.m+'B), then '+(Q.sign>0?'add':'subtract')+' entry by entry.';
+    G.work='<div><b>Step 1.</b> '+Q.k+'A = '+JSON.stringify(kA).replace(/-/g,MINUS)+'</div><div><b>Step 2.</b> '+Q.m+'B = '+JSON.stringify(mB).replace(/-/g,MINUS)+'</div><div><b>Step 3.</b> '+Q.k+'A '+(Q.sign>0?'+':MINUS)+' '+Q.m+'B = <b>'+JSON.stringify(R).replace(/-/g,MINUS)+'</b></div>';
+    G.draw=function(sa){put('cFig',[nm('A ='),matEl(Q.A),nm('B ='),matEl(Q.B)]);};
+  }else{
+    $('cQ').textContent='Find the matrix X for which '+Q.k+'X + A = B.';
+    var BA=madd(Q.B,Q.A,-1);G.steps=[];
+    for(var i2=0;i2<2;i2++)for(var j2=0;j2<2;j2++)G.steps.push({label:'Row '+(i2+1)+', column '+(j2+1)+' of X',sub:FR('B − A',Q.k),ans:Q.X[i2][j2],tol:1e-9,hint:Q.k+'X = B − A, so X = '+FR('B − A',Q.k)+'. Here B − A = '+par(Q.B[i2][j2])+' − '+par(Q.A[i2][j2])+' = '+f(BA[i2][j2])+'. Now divide by '+Q.k+'.'});
+    G.final='X = '+JSON.stringify(Q.X).replace(/-/g,MINUS)+'.';G.facts='<b>Rearrange like an equation:</b> '+Q.k+'X = B − A, so X = '+FR('B − A',Q.k)+'. (Subtract A from both sides first, then divide.)';
+    G.work='<div><b>Step 1.</b> '+Q.k+'X = B − A = '+JSON.stringify(BA).replace(/-/g,MINUS)+'</div><div><b>Step 2.</b> X = '+FR('B − A',Q.k)+' = <b>'+JSON.stringify(Q.X).replace(/-/g,MINUS)+'</b></div><div>Check: '+Q.k+'X + A = '+JSON.stringify(madd(msc(Q.k,Q.X),Q.A)).replace(/-/g,MINUS)+' = B ✓</div>';
+    G.draw=function(sa){put('cFig',[nm('A ='),matEl(Q.A),nm('B ='),matEl(Q.B)]);};
+  }
+  return G;
+}
+var CS=MT.Stepper('c',cBuild);$('cNew').onclick=function(){cGen();CS.go(false);};$('cT').onchange=function(){cGen();CS.go(false);};
+
+/* ================= Equal matrices ================= */
+var EQ=null;
+function xs(p,q,v){return (p===1?'':p)+v+(q>0?' + '+q:q<0?' '+MINUS+' '+(-q):'');}
+function eGen(){var x=ri(2,9),y=ri(1,8),p=ri(1,4),q=ri(-6,8),a=ri(1,3),b=ri(-5,7);EQ={x:x,y:y,e:[[ [p,q,'x'],[0,ri(1,9)] ],[[0,ri(-5,9)],[a,b,'y']]]};EQ.v=[[p*x+q,EQ.e[0][1][1]],[EQ.e[1][0][1],a*y+b]];}
+function eBuild(){
+  var Q=EQ,G={},L=[[xs(Q.e[0][0][0],Q.e[0][0][1],'x'),f(Q.e[0][1][1])],[f(Q.e[1][0][1]),xs(Q.e[1][1][0],Q.e[1][1][1],'y')]];
+  $('eQ').textContent='The two matrices are equal. Find x and y.';
+  G.steps=[{label:'x =',sub:'compare the top-left entries: '+L[0][0]+' = '+f(Q.v[0][0]),ans:Q.x,tol:1e-9,hint:'Equal matrices have equal entries in the same positions. Solve '+L[0][0]+' = '+f(Q.v[0][0])+'.'},{label:'y =',sub:'compare the bottom-right entries: '+L[1][1]+' = '+f(Q.v[1][1]),ans:Q.y,tol:1e-9,hint:'Solve '+L[1][1]+' = '+f(Q.v[1][1])+'.'}];
+  G.final='x = '+Q.x+' and y = '+Q.y+'.';G.facts='<b>Equal matrices</b> have the same order and the <b>same entry in every position</b>. Compare position by position; the entries without a letter just agree.';
+  G.work='<div>Top-left: '+L[0][0]+' = '+f(Q.v[0][0])+' → <b>x = '+Q.x+'</b>.</div><div>Bottom-right: '+L[1][1]+' = '+f(Q.v[1][1])+' → <b>y = '+Q.y+'</b>.</div>';
+  G.draw=function(sa){put('eFig',[matEl(L),sym('='),matEl(Q.v.map(function(r){return r.map(f);}))]);};
+  return G;
+}
+var ES=MT.Stepper('e',eBuild);$('eNew').onclick=function(){eGen();ES.go(false);};
+
+/* ================= Can I multiply? ================= */
+var RQ=null;
+function rGen(){var p=ri(1,3),q=ri(1,3),r=Math.random()<0.55?q:pick([1,2,3].filter(function(v){return v!==q;})),s=ri(1,4);RQ={p:p,q:q,r:r,s:s};}
+function rBuild(){
+  var Q=RQ,G={},ab=Q.q===Q.r,ba=Q.s===Q.p;
+  $('rQ').textContent='A is of order '+Q.p+' × '+Q.q+' and B is of order '+Q.r+' × '+Q.s+'. Can AB be found? If so, what is its order? What about BA?';
+  G.steps=[{label:'Can AB be found?',sub:'columns of A = rows of B?',choice:['Yes','No'],ans:ab?'Yes':'No',hint:'AB needs the number of <b>columns of A</b> ('+Q.q+') to equal the number of <b>rows of B</b> ('+Q.r+').'.replace(/<\/?b>/g,'')}];
+  if(ab){G.steps.push({label:'Rows of AB',sub:'same as the rows of A',ans:Q.p,tol:1e-9,hint:'AB has as many rows as A: '+Q.p+'.'});G.steps.push({label:'Columns of AB',sub:'same as the columns of B',ans:Q.s,tol:1e-9,hint:'AB has as many columns as B: '+Q.s+'.'});}
+  G.steps.push({label:'Can BA be found?',sub:'columns of B = rows of A?',choice:['Yes','No'],ans:ba?'Yes':'No',hint:'BA needs the columns of B ('+Q.s+') to equal the rows of A ('+Q.p+').'});
+  if(ba){G.steps.push({label:'Rows of BA',sub:'same as the rows of B',ans:Q.r,tol:1e-9,hint:'BA has as many rows as B: '+Q.r+'.'});G.steps.push({label:'Columns of BA',sub:'same as the columns of A',ans:Q.q,tol:1e-9,hint:'BA has as many columns as A: '+Q.q+'.'});}
+  G.final='AB '+(ab?'has order '+Q.p+' × '+Q.s:'cannot be found')+'; BA '+(ba?'has order '+Q.r+' × '+Q.q:'cannot be found')+'.';
+  G.facts='<b>Rule:</b> (p × q)(q × s) = (p × s). The two <b>middle numbers must match</b>; the <b>outer numbers</b> give the order of the answer.';
+  G.work='<div><b>AB:</b> '+Q.p+' × <b>'+Q.q+'</b> times <b>'+Q.r+'</b> × '+Q.s+' → '+(ab?'middle numbers match, so AB has order <b>'+Q.p+' × '+Q.s+'</b>.':'<b>'+Q.q+' ≠ '+Q.r+'</b>, so AB cannot be found.')+'</div><div><b>BA:</b> '+Q.r+' × <b>'+Q.s+'</b> times <b>'+Q.p+'</b> × '+Q.q+' → '+(ba?'middle numbers match, so BA has order <b>'+Q.r+' × '+Q.q+'</b>.':'<b>'+Q.s+' ≠ '+Q.p+'</b>, so BA cannot be found.')+'</div>';
+  G.draw=function(sa){function box(name,r,c){var d=document.createElement('div');d.style.cssText='border:3px solid #385943;border-radius:10px;background:#eef2de;padding:10px 18px;text-align:center';d.innerHTML='<div style="font-size:1.4rem">'+name+'</div><div style="font-size:.95rem;color:#52563e">'+r+' rows, '+c+' columns</div>';return d;}put('rFig',[box('A',Q.p,Q.q),box('B',Q.r,Q.s)]);};
+  return G;
+}
+var RS=MT.Stepper('r',rBuild);$('rNew').onclick=function(){rGen();RS.go(false);};
+
+/* ================= Multiply ================= */
+var A2,B2,C2,msel=null;
+function mNew(){var s=$('mS').value,dims={22:[2,2,2],23:[2,2,3],32:[2,3,2],21:[2,2,1]}[s];A2=mk(dims[0],dims[1],-4,6);B2=mk(dims[1],dims[2],-4,6);C2=mmul(A2,B2);msel=null;mDraw();}
+function mDraw(){
+  var sa=MT.showAns(),all=msel==='all'&&sa,cell=msel&&msel!=='all'?msel:null;
+  var R=C2.map(function(r,i){return r.map(function(v,j){return (all||cell&&cell[0]===i&&cell[1]===j)||sa&&msel==='all'?f(v):'?';});});
+  put('mGrid',[matEl(A2,{row:cell?cell[0]:undefined}),sym('×'),matEl(B2,{col:cell?cell[1]:undefined}),sym('='),matEl(R,{click:function(i,j){msel=[i,j];mDraw();},cell:cell})]);
+  if(cell){var i=cell[0],j=cell[1],parts=A2[i].map(function(a,k){return par(a)+' × '+par(B2[k][j]);});$('mMsg').innerHTML='Row '+(i+1)+' of A × column '+(j+1)+' of B: '+parts.join(' + ')+' = <b>'+f(C2[i][j])+'</b>. Multiply along the row and down the column, then add up.';}
+  else if(msel==='all')$('mMsg').innerHTML='A is '+order(A2)+' and B is '+order(B2)+', so AB is <b>'+order(C2)+'</b>.';
+  else $('mMsg').innerHTML='Tap a “?” to see how that entry is made. Columns of A ('+A2[0].length+') = rows of B ('+B2.length+'), so AB can be found.';
+}
+$('mS').onchange=mNew;$('mNew').onclick=mNew;$('mAuto').onclick=function(){msel='all';mDraw();};MT.reveal.push(mDraw);
+
+/* ================= Find AB and BA ================= */
+var PQ=null;
+function pGen(){var A=mk(2,2,-4,6),B=mk(2,2,-4,6);PQ={A:A,B:B};}
+function pBuild(){
+  var Q=PQ,AB=mmul(Q.A,Q.B),BA=mmul(Q.B,Q.A),same=JSON.stringify(AB)===JSON.stringify(BA),G={};
+  $('pQ').textContent='Find AB and BA, and state whether AB = BA.';G.steps=[];
+  for(var i=0;i<2;i++)for(var j=0;j<2;j++)G.steps.push({label:'AB: row '+(i+1)+', column '+(j+1),sub:'row '+(i+1)+' of A × column '+(j+1)+' of B',ans:AB[i][j],tol:1e-9,hint:'Row '+(i+1)+' of A is ('+Q.A[i].map(f).join(', ')+') and column '+(j+1)+' of B is ('+Q.B.map(function(r){return f(r[j]);}).join(', ')+'): '+par(Q.A[i][0])+'×'+par(Q.B[0][j])+' + '+par(Q.A[i][1])+'×'+par(Q.B[1][j])+'.'});
+  for(var i2=0;i2<2;i2++)for(var j2=0;j2<2;j2++)G.steps.push({label:'BA: row '+(i2+1)+', column '+(j2+1),sub:'row '+(i2+1)+' of B × column '+(j2+1)+' of A',ans:BA[i2][j2],tol:1e-9,hint:'Now B comes first: '+par(Q.B[i2][0])+'×'+par(Q.A[0][j2])+' + '+par(Q.B[i2][1])+'×'+par(Q.A[1][j2])+'.'});
+  G.steps.push({label:'Is AB = BA?',sub:'compare every entry',choice:['Yes','No'],ans:same?'Yes':'No',hint:'Compare AB and BA entry by entry. They are equal only if <b>every</b> entry matches.'.replace(/<\/?b>/g,'')});
+  G.final='AB = '+JSON.stringify(AB).replace(/-/g,MINUS)+', BA = '+JSON.stringify(BA).replace(/-/g,MINUS)+', so AB '+(same?'=':'≠')+' BA.';
+  G.facts='<b>Order matters:</b> in general AB ≠ BA. For each entry, multiply a <b>row</b> of the first matrix by a <b>column</b> of the second.';
+  G.work='<div><b>AB</b> = '+JSON.stringify(AB).replace(/-/g,MINUS)+'</div><div><b>BA</b> = '+JSON.stringify(BA).replace(/-/g,MINUS)+'</div><div>'+(same?'The two answers are equal here (a special case).':'They are different, so <b>AB ≠ BA</b>: matrix multiplication is not commutative.')+'</div>';
+  G.draw=function(sa){put('pFig',[nm('A ='),matEl(Q.A),nm('B ='),matEl(Q.B)]);};
+  return G;
+}
+var PS=MT.Stepper('p',pBuild);$('pNew').onclick=function(){pGen();PS.go(false);};
+
+/* ================= Prices and quantities ================= */
+var AQ=null;
+function aGen(){var rows=pick([['Stall A','Stall B'],['Class 4E1','Class 4E2'],['Saturday','Sunday']]),items=pick([['drinks','muffins','keychains'],['curry puffs','kueh','cupcakes'],['files','pens','notebooks']]),price=[ri(1,4),ri(2,5),ri(1,6)];
+  AQ={rows:rows,items:items,N:mk(2,3,5,30),P:price};}
+function aBuild(){
+  var Q=AQ,G={},NP=mmul(Q.N,Q.P.map(function(p){return [p];}));
+  $('aQ').textContent='The matrix N gives the number of '+Q.items.join(', ')+' sold (columns, in that order) by '+Q.rows[0]+' and '+Q.rows[1]+' (rows). The prices are $'+Q.P.join(', $')+' respectively, written as the column matrix P. Find NP.';
+  G.steps=[{label:'Order of NP',sub:'rows: ',ans:2,tol:1e-9,hint:'N is 2 × 3 and P is 3 × 1. The outer numbers give the order of NP: 2 rows.'},{label:'Columns of NP',sub:'',ans:1,tol:1e-9,hint:'The outer numbers of (2 × 3)(3 × 1) are 2 and 1, so NP has 1 column.'},
+    {label:Q.rows[0]+': takings ($)',sub:'row 1 of N × P',ans:NP[0][0],tol:1e-9,hint:'Multiply each quantity by its price and add: '+Q.N[0].map(function(n,i){return n+'×'+Q.P[i];}).join(' + ')+'.'},
+    {label:Q.rows[1]+': takings ($)',sub:'row 2 of N × P',ans:NP[1][0],tol:1e-9,hint:Q.N[1].map(function(n,i){return n+'×'+Q.P[i];}).join(' + ')+'.'},
+    {label:'What does each entry of NP show?',sub:'think about the units',choice:['the total takings of each seller','the total number of items sold','the price of each item'],ans:'the total takings of each seller',hint:'Each entry is (number sold × price) added over all items: money, one amount for each seller.'}];
+  G.final='NP = ['+NP.map(function(r){return '['+r[0]+']';}).join(', ')+']: '+Q.rows[0]+' takes $'+NP[0][0]+' and '+Q.rows[1]+' takes $'+NP[1][0]+'.';
+  G.facts='<b>Quantities × prices:</b> each row of N is one seller, each column of N is an item, and P lines up with those columns. Row × column gives total money.';
+  G.work='<div><b>Order:</b> (2 × 3)(3 × 1) = 2 × 1.</div><div>'+Q.rows[0]+': '+Q.N[0].map(function(n,i){return n+' × '+Q.P[i];}).join(' + ')+' = <b>'+NP[0][0]+'</b></div><div>'+Q.rows[1]+': '+Q.N[1].map(function(n,i){return n+' × '+Q.P[i];}).join(' + ')+' = <b>'+NP[1][0]+'</b></div>';
+  G.draw=function(sa){put('aFig',[nm('N ='),matEl(Q.N),nm('P ='),matEl(Q.P.map(function(p){return [p];})),nm('NP ='),matEl([[sa?NP[0][0]:'?'],[sa?NP[1][0]:'?']])]);};
+  return G;
+}
+var AS=MT.Stepper('a',aBuild);$('aNew').onclick=function(){aGen();AS.go(false);};
+
+/* ================= questions that open this tool ================= */
+MT.onQ=function(q){
+  if(q.tab==='ops'){A1=q.A;B1=q.B||q.A;$('oK').value=q.op;if(q.k!==undefined)$('oS').value=q.k;oSel=null;oDraw();}
+  else if(q.tab==='mul'){A2=q.A;B2=q.B;C2=mmul(A2,B2);msel=null;mDraw();['mAuto','mS','mNew'].forEach(function(i){var e=$(i);if(e)e.style.display='none';});}
+  else if(q.tab==='basic'){BQ={M:q.A,rr:q.r||1,cc:q.c||1};BS.go(false);}
+  else if(q.tab==='combo'){if(q.kind==='sol'){var X=q.X||msc(1/q.k,madd(q.B,q.A,-1));CQ={t:'sol',A:q.A,B:q.B,X:X,k:q.k};}else CQ={t:'lin',A:q.A,B:q.B,k:q.k,m:q.m,sign:q.sign||1};CS.go(false);}
+  else if(q.tab==='prod'){PQ={A:q.A,B:q.B};PS.go(false);}
+  else if(q.tab==='ord'){RQ={p:q.p,q:q.q,r:q.r,s:q.s};RS.go(false);}
+};
+bGen();BS.go(false);oNew();cGen();CS.go(false);eGen();ES.go(false);rGen();RS.go(false);mNew();pGen();PS.go(false);aGen();AS.go(false);
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

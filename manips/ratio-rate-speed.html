@@ -1,0 +1,515 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ratio, Rate &amp; Speed — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Ratio, Rate &amp; Speed</h1>
+  </header>
+  <p class="lead">Share amounts in a ratio, group counters to simplify, and use the speed-distance-time triangle; then work step by step: simplify ratios with units, decimals and fractions, share in a ratio (totals, differences, three parts), combine and change ratios, unit rates and rate conversions, and speed problems (minutes, average speed, m/s and km/h).</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="bars" aria-selected="false">Share in a ratio</button>
+    <button class="tab" role="tab" data-tab="simp" aria-selected="false">Simplify a ratio</button>
+    <button class="tab" role="tab" data-tab="spd" aria-selected="false">Speed, distance, time</button>
+    <button class="tab" role="tab" data-tab="rsimp" aria-selected="false">Simplify step by step</button>
+    <button class="tab" role="tab" data-tab="share" aria-selected="false">Share and find the whole</button>
+    <button class="tab" role="tab" data-tab="comb" aria-selected="false">Combine &amp; change ratios</button>
+    <button class="tab" role="tab" data-tab="rate" aria-selected="false">Rates</button>
+    <button class="tab" role="tab" data-tab="dst" aria-selected="false">Speed problems</button>
+    <button class="tab" role="tab" data-tab="prac" aria-selected="false">Practice</button>
+  </div>
+
+  <!-- ===== explorers ===== -->
+  <section class="panel" data-panel="bars" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Ratio</span><input type="number" id="bA" min="1" max="12" value="3"><b>:</b><input type="number" id="bB" min="1" max="12" value="5">
+        <span class="lbl">Total</span><input type="number" id="bT" min="1" max="100000" value="240"><button class="btn pri" id="bNew">New question</button></div>
+      <svg class="fig" id="bSvg" viewBox="0 0 900 200" role="img" aria-label="Bar model for sharing in a ratio"></svg>
+      <div class="big" id="bEq"></div>
+      <p class="msg hint" id="bMsg"></p>
+      <div class="row"><span class="lbl">Find the larger share</span><input type="number" id="bAns" step="any"><button class="btn pri" id="bChk">Check</button><span class="msg" id="bRes" style="margin:0"></span></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="simp" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Ratio</span><input type="number" id="sA" min="1" max="60" value="12"><b>:</b><input type="number" id="sB" min="1" max="60" value="18">
+        <button class="btn pri" id="sNew">New ratio</button><button class="btn" id="sGo">Group them</button></div>
+      <svg class="fig" id="sSvg" viewBox="0 0 900 260" role="img" aria-label="Counters grouped to simplify a ratio"></svg>
+      <div class="big" id="sEq"></div>
+      <p class="msg hint" id="sMsg"></p>
+      <div class="row"><span class="lbl">Simplest form</span><input type="number" id="sAnsA" min="1"><b>:</b><input type="number" id="sAnsB" min="1"><button class="btn pri" id="sChk">Check</button><span class="msg" id="sRes" style="margin:0"></span></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="spd" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Find</span><select id="vF"><option value="d">Distance</option><option value="s">Speed</option><option value="t">Time</option></select>
+        <span class="lbl">Speed (km/h)</span><input type="number" id="vS" min="1" max="200" value="60"><span class="lbl">Time (h)</span><input type="number" id="vT" min="0.25" max="12" step="0.25" value="2.5">
+        <button class="btn pri" id="vNew">New question</button></div>
+      <svg class="fig" id="vSvg" viewBox="0 0 900 260" role="img" aria-label="Speed distance time triangle and road"></svg>
+      <div class="big" id="vEq"></div>
+      <p class="msg hint" id="vMsg"></p>
+      <div class="row"><span class="lbl">Your answer</span><input type="number" id="vAns" step="any"><span id="vU" class="lbl"></span><button class="btn pri" id="vChk">Check</button><span class="msg" id="vRes" style="margin:0"></span></div>
+    </div>
+  </section>
+
+  <!-- ===== Simplify step by step ===== -->
+  <section class="panel" data-panel="rsimp" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Ratio</span><select id="qT" aria-label="Kind of ratio"><option value="mix">Mixed</option><option value="plain">Whole numbers</option><option value="three">Three terms</option><option value="units">Different units</option><option value="dec">Decimals</option><option value="frac">Fractions</option></select><button class="btn pri" id="qNew">New ratio</button></div>
+      <div class="mt-qtext mt-hide" id="qQ"></div>
+      <svg class="fig" id="qSvg" viewBox="0 0 900 190" role="img" aria-label="Ratio bar"></svg>
+      <div class="msg hint mt-facts" id="qMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="qCoach"></div>
+      <div class="mt-steps" id="qSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="qChk">Check</button><button class="btn" id="qHint">Hint</button><button class="btn" id="qShow">Show the working</button></div>
+      <p class="msg" id="qRes"></p><div class="mt-wk" id="qWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Share and find the whole ===== -->
+  <section class="panel" data-panel="share" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="hT" aria-label="Sharing problem"><option value="mix">Mixed</option><option value="two">Share a total between two</option><option value="three">Share a total between three</option><option value="one">One share is known</option><option value="diff">The difference is known</option><option value="units">Total in kg, answer in g</option><option value="angles">Angles of a triangle</option></select><button class="btn pri" id="hNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="hQ"></div>
+      <svg class="fig" id="hSvg" viewBox="0 0 900 190" role="img" aria-label="Bar model"></svg>
+      <div class="msg hint mt-facts" id="hMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="hCoach"></div>
+      <div class="mt-steps" id="hSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="hChk">Check</button><button class="btn" id="hHint">Hint</button><button class="btn" id="hShow">Show the working</button></div>
+      <p class="msg" id="hRes"></p><div class="mt-wk" id="hWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Combine and change ratios ===== -->
+  <section class="panel" data-panel="comb" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="cT" aria-label="Combine or change"><option value="mix">Mixed</option><option value="chain">Combine x : y and y : z</option><option value="chainv">Combine, then use a known value</option><option value="give">Give some, then equal</option><option value="spend">Spend some, then equal</option></select><button class="btn pri" id="cNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="cQ"></div>
+      <svg class="fig" id="cSvg" viewBox="0 0 900 190" role="img" aria-label="Bar model"></svg>
+      <div class="msg hint mt-facts" id="cMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="cCoach"></div>
+      <div class="mt-steps" id="cSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="cChk">Check</button><button class="btn" id="cHint">Hint</button><button class="btn" id="cShow">Show the working</button></div>
+      <p class="msg" id="cRes"></p><div class="mt-wk" id="cWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Rates ===== -->
+  <section class="panel" data-panel="rate" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="rT" aria-label="Rate problem"><option value="mix">Mixed</option><option value="unit">Find the rate</option><option value="cost">Use the rate for the cost</option><option value="time">Use the rate for the time</option><option value="conv1">Convert $ per hour to cents per minute</option><option value="conv2">Convert cents per gram to $ per kg</option></select><button class="btn pri" id="rNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="rQ"></div>
+      <svg class="fig" id="rSvg" viewBox="0 0 900 190" role="img" aria-label="Rate table"></svg>
+      <div class="msg hint mt-facts" id="rMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="rCoach"></div>
+      <div class="mt-steps" id="rSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="rChk">Check</button><button class="btn" id="rHint">Hint</button><button class="btn" id="rShow">Show the working</button></div>
+      <p class="msg" id="rRes"></p><div class="mt-wk" id="rWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Speed problems ===== -->
+  <section class="panel" data-panel="dst" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="dT" aria-label="Speed problem"><option value="mix">Mixed</option><option value="sp">Find the speed (hours and minutes)</option><option value="di">Find the distance (minutes)</option><option value="ti">Find the time in minutes</option><option value="avg">Average speed over two stages</option><option value="k2m">Convert km/h to m/s</option><option value="m2k">Convert m/s to km/h</option></select><button class="btn pri" id="dNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="dQ"></div>
+      <svg class="fig" id="dSvg" viewBox="0 0 900 190" role="img" aria-label="Journey"></svg>
+      <div class="msg hint mt-facts" id="dMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="dCoach"></div>
+      <div class="mt-steps" id="dSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="dChk">Check</button><button class="btn" id="dHint">Hint</button><button class="btn" id="dShow">Show the working</button></div>
+      <p class="msg" id="dRes"></p><div class="mt-wk" id="dWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Practice ===== -->
+  <section class="panel" data-panel="prac" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Topic</span><select id="pT" aria-label="Topic"><option value="mix">Mixed</option><option value="rsimp">Simplify a ratio</option><option value="share">Share in a ratio</option><option value="comb">Combine and change ratios</option><option value="rate">Rates</option><option value="dst">Speed</option></select><button class="btn pri" id="pNew">New question</button></div>
+      <div class="mt-qtext" id="pQ"></div>
+      <svg class="fig" id="pSvg" viewBox="0 0 900 190" role="img" aria-label="Figure"></svg>
+      <p class="mt-ask" id="pAsk"></p>
+      <div class="row" style="justify-content:center"><input type="number" id="pAns" step="any" style="width:150px" aria-label="Your answer"><button class="btn pri" id="pChk">Check</button><button class="btn" id="pHint">Hint</button><button class="btn" id="pShow">Show working</button></div>
+      <p class="msg" id="pRes"></p><div class="mt-wk" id="pWork" hidden></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS,pick=MT.pick,FR=MT.fr;
+function nn(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):String(MT.round(x,4));}
+function g2(a,b){return b?g2(b,a%b):a;}
+function gA(a){return a.reduce(g2);}
+function lcm(a,b){return a/g2(a,b)*b;}
+var gcd=g2;
+function tx(svg,x,y,s,o){o=o||{};svg.appendChild(el('text',{x:x,y:y,'text-anchor':o.a||'middle','font-size':o.s||16,'font-weight':900,fill:o.f||'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3},s));}
+var TGT=null;function tg(id){return TGT||$(id);}
+var COL=['#a5d8ff','#ffd8a8','#b2f2bb','#ffc9c9'];
+
+/* ---------- ratio bars explorer ---------- */
+function bDraw(){
+  var a=Math.round(MT.num('bA',1,12,3)),b=Math.round(MT.num('bB',1,12,5)),T=MT.num('bT',1,100000,240),svg=$('bSvg'),sa=MT.showAns();MT.clear(svg);
+  var n=a+b,x0=30,w=840,seg=w/n,u=T/n;
+  for(var i=0;i<n;i++)svg.appendChild(el('rect',{x:x0+i*seg,y:60,width:seg,height:60,fill:i<a?'#a5d8ff':'#ffd8a8',stroke:'#302e20','stroke-width':2}));
+  svg.appendChild(el('text',{x:x0+a*seg/2,y:95,'text-anchor':'middle','font-size':20,'font-weight':900},a+' parts'));
+  svg.appendChild(el('text',{x:x0+a*seg+b*seg/2,y:95,'text-anchor':'middle','font-size':20,'font-weight':900},b+' parts'));
+  svg.appendChild(el('text',{x:x0+w/2,y:45,'text-anchor':'middle','font-size':17,'font-weight':800},'Total = '+T+'  ('+n+' parts)'));
+  svg.appendChild(el('text',{x:x0+a*seg/2,y:155,'text-anchor':'middle','font-size':18,'font-weight':800,fill:'#1c6fb8'},sa?MT.round(a*u,2):'?'));
+  svg.appendChild(el('text',{x:x0+a*seg+b*seg/2,y:155,'text-anchor':'middle','font-size':18,'font-weight':800,fill:'#c2570a'},sa?MT.round(b*u,2):'?'));
+  $('bEq').textContent=sa?a+' : '+b+'  →  '+MT.round(a*u,2)+' : '+MT.round(b*u,2):a+' : '+b+'  →  ? : ?';
+  $('bMsg').innerHTML=sa?'Total parts = '+a+' + '+b+' = '+n+'. One part = '+FR(T,n)+' = '+MT.round(u,3)+'. Shares: '+a+' × '+MT.round(u,3)+' = '+MT.round(a*u,2)+' and '+b+' × '+MT.round(u,3)+' = '+MT.round(b*u,2)+'.':'Add the parts, divide the total by that to find one part, then multiply.';
+  $('bRes').textContent='';$('bRes').className='msg';
+}
+['bA','bB','bT'].forEach(function(i){$(i).oninput=bDraw;});MT.reveal.push(bDraw);
+$('bNew').onclick=function(){var a=ri(1,7),b=ri(2,9);while(a===b)b=ri(2,9);$('bA').value=a;$('bB').value=b;$('bT').value=(a+b)*ri(2,30);$('bAns').value='';bDraw();};
+MT.checker('bAns','bChk','bRes',function(){var a=Math.round(MT.num('bA',1,12,3)),b=Math.round(MT.num('bB',1,12,5)),T=MT.num('bT',1,100000,240),m=Math.max(a,b)*T/(a+b);return {v:m,tol:0.01,show:MT.round(m,2),hint:'Not yet. Add the parts, divide the total by that to find one part, then multiply.'};});
+/* ---------- simplify explorer ---------- */
+var grouped=false;
+function sDraw(){
+  var a=Math.round(MT.num('sA',1,60,12)),b=Math.round(MT.num('sB',1,60,18)),g=gcd(a,b),svg=$('sSvg'),sa=MT.showAns();MT.clear(svg);
+  var r=11,gap=4,x0=30;
+  function dots(y,n,col,label){
+    svg.appendChild(el('text',{x:x0,y:y-10,'font-size':15,'font-weight':800,fill:'#52563e'},label));
+    for(var grp=0;grp<(grouped?g:1);grp++){
+      var cnt=grouped?n/g:n,gx=x0+(grouped?grp*((n/g)*(r*2+gap)+14):0);
+      if(grouped)svg.appendChild(el('rect',{x:gx-6,y:y-2,width:cnt*(r*2+gap)+8,height:r*2+8,rx:10,fill:'none',stroke:'#7048e8','stroke-width':2.5}));
+      for(var i=0;i<cnt;i++)svg.appendChild(el('circle',{cx:gx+i*(r*2+gap)+r,cy:y+r+2,r:r,fill:col,stroke:'#fff'}));
+    }
+  }
+  dots(60,a,'#4c9aff',a+' blue');dots(150,b,'#ff922b',b+' orange');
+  $('sEq').textContent=sa?a+' : '+b+(g>1?'  =  '+(a/g)+' : '+(b/g):'  (already simplest)'):a+' : '+b+'  =  ?';
+  $('sMsg').textContent=grouped?(sa?(g>1?'Make '+g+' equal groups. Each group has '+(a/g)+' blue and '+(b/g)+' orange. The ratio of one group is '+(a/g)+' : '+(b/g)+'.':'The only common factor is 1, so the ratio cannot be simplified.'):'Share the counters into equal groups: the biggest number of groups is the HCF.'):'Press "Group them" to share the counters into equal groups. The biggest number of groups is the HCF'+(sa?' = '+g:'')+'.';
+  $('sRes').textContent='';$('sRes').className='msg';
+}
+['sA','sB'].forEach(function(i){$(i).oninput=function(){grouped=false;sDraw();};});MT.reveal.push(sDraw);
+$('sGo').onclick=function(){grouped=true;sDraw();};
+$('sNew').onclick=function(){var g=ri(2,6),a=ri(1,9),b=ri(1,9);while(a===b||gcd(a,b)>1){a=ri(1,9);b=ri(1,9);}$('sA').value=a*g;$('sB').value=b*g;$('sAnsA').value='';$('sAnsB').value='';grouped=false;sDraw();};
+$('sChk').onclick=function(){
+  var a=Math.round(MT.num('sA',1,60,12)),b=Math.round(MT.num('sB',1,60,18)),g=gcd(a,b),r=$('sRes'),x=+$('sAnsA').value,y=+$('sAnsB').value;
+  if(!x||!y){r.textContent='Type both numbers first.';r.className='msg warn';return;}
+  if(x===a/g&&y===b/g){r.textContent='Correct! '+(a/g)+' : '+(b/g);r.className='msg ok';}
+  else if(x*b===y*a){r.textContent='Equal, but not in simplest form yet. Divide again.';r.className='msg warn';}
+  else{r.textContent='Not yet. Divide both numbers by their HCF.';r.className='msg warn';}
+};
+/* ---------- speed explorer ---------- */
+var pr=null;
+function vDraw(){
+  var f=$('vF').value,S=MT.num('vS',1,200,60),T=MT.num('vT',0.25,12,2.5),sa=MT.showAns();
+  if(pr){S=pr.S;T=pr.T;f=pr.f;}
+  var D=S*T,svg=$('vSvg');MT.clear(svg);
+  var hidS=pr&&f==='s',hidT=pr&&f==='t',hidD=pr&&f==='d';
+  svg.appendChild(el('polygon',{points:'120,20 30,170 210,170',fill:'#fffdf7',stroke:'#302e20','stroke-width':3}));
+  svg.appendChild(el('line',{x1:60,y1:110,x2:180,y2:110,stroke:'#302e20','stroke-width':3}));
+  svg.appendChild(el('line',{x1:120,y1:110,x2:120,y2:170,stroke:'#302e20','stroke-width':3}));
+  function lab(x,y,t,sel){svg.appendChild(el('text',{x:x,y:y,'text-anchor':'middle','font-size':34,'font-weight':900,fill:sel?'#d6336c':'#302e20'},t));}
+  lab(120,92,'D',f==='d');lab(78,152,'S',f==='s');lab(162,152,'T',f==='t');
+  var x0=270,w=600;svg.appendChild(el('rect',{x:x0,y:120,width:w,height:36,fill:'#8d99ae',rx:6}));
+  for(var i=0;i<=10;i++)svg.appendChild(el('rect',{x:x0+i*w/10-2,y:127,width:4,height:22,fill:'#fff'}));
+  var px=x0+Math.max(0.1,Math.min(1,D/600))*w*0.92;
+  svg.appendChild(el('text',{x:px,y:112,'text-anchor':'middle','font-size':34},'🚗'));
+  var hs=hidS&&!sa,ht=hidT&&!sa,hd=hidD&&!sa;
+  svg.appendChild(el('text',{x:x0+w/2,y:60,'text-anchor':'middle','font-size':18,'font-weight':800},'Speed '+(hs?'?':S)+' km/h for '+(ht?'?':T)+' h'));
+  svg.appendChild(el('text',{x:x0+w/2,y:200,'text-anchor':'middle','font-size':18,'font-weight':800,fill:'#256536'},(hd||(!sa&&!pr))?'Distance = ? km':'Distance = '+S+' × '+T+' = '+MT.round(D,2)+' km'));
+  if(hidS||hidT||hidD)svg.appendChild(el('text',{x:x0+w/2,y:230,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#52563e'},hidS?'The car travelled '+MT.round(D,2)+' km in '+T+' h':hidT?'The car travelled '+MT.round(D,2)+' km at '+S+' km/h':''));
+  var show={d:'Distance = Speed × Time = '+S+' × '+T+' = '+MT.round(D,2)+' km',s:'Speed = '+FR('Distance','Time')+' = '+FR(MT.round(D,2),T)+' = '+S+' km/h',t:'Time = '+FR('Distance','Speed')+' = '+FR(MT.round(D,2),S)+' = '+T+' h'};
+  $('vEq').innerHTML=pr?'Find the '+{d:'distance',s:'speed',t:'time'}[f]+'.':(sa?show[f]:'Find the '+{d:'distance',s:'speed',t:'time'}[f]+' from the triangle.');
+  $('vMsg').innerHTML='Cover the letter you want in the triangle: D on top means S × T; S or T at the bottom means '+FR('D','the other letter')+'.';
+  $('vU').textContent={d:'km',s:'km/h',t:'h'}[f];
+}
+function vEdit(){pr=null;$('vRes').textContent='';$('vRes').className='msg';vDraw();}
+['vF','vS','vT'].forEach(function(i){$(i).oninput=vEdit;});MT.reveal.push(vDraw);
+$('vNew').onclick=function(){
+  var S=ri(2,16)*5,T=ri(1,12)*0.5,f=['d','s','t'][ri(0,2)];
+  pr={S:S,T:T,f:f};$('vF').value=f;$('vS').value=S;$('vT').value=T;$('vAns').value='';$('vRes').textContent='';$('vRes').className='msg';vDraw();
+};
+MT.checker('vAns','vChk','vRes',function(){var S,T,f;if(pr){S=pr.S;T=pr.T;f=pr.f;}else{f=$('vF').value;S=MT.num('vS',1,200,60);T=MT.num('vT',0.25,12,2.5);}var D=S*T,v=f==='d'?D:f==='s'?S:T;return {v:v,tol:0.01,show:MT.round(v,2)+' '+{d:'km',s:'km/h',t:'h'}[f],hint:'Not yet. Use the triangle: D = S × T.'};});
+
+/* ================= drawing helpers ================= */
+function tape(svg,parts,top,note){ /* parts: [{n,label,val,col}] */
+  MT.clear(svg);var N=parts.reduce(function(s,p){return s+p.n;},0),x0=30,w=840,seg=w/N,x=x0;
+  if(top)tx(svg,x0+w/2,30,top,{s:16});
+  parts.forEach(function(p,pi){for(var i=0;i<p.n;i++)svg.appendChild(el('rect',{x:x+i*seg,y:50,width:seg,height:56,fill:p.col||COL[pi%4],stroke:'#302e20','stroke-width':2}));
+    tx(svg,x+p.n*seg/2,84,p.label,{s:17});tx(svg,x+p.n*seg/2,138,p.val,{s:17,f:'#256536'});x+=p.n*seg;});
+  if(note)tx(svg,x0+w/2,172,note,{s:13,f:'#52563e'});
+}
+function plain(svg,lines){MT.clear(svg);lines.forEach(function(l,i){tx(svg,450,40+i*38,l,{s:i?17:20});});}
+
+/* ================= Simplify step by step ================= */
+var QQ=null;
+function qGen(sel){
+  sel=sel||$('qT').value;var t=sel==='mix'?pick(['plain','three','units','dec','frac']):sel,q={t:t},A,B,C,g;
+  if(t==='plain'){do{A=ri(1,12);B=ri(1,12);}while(A===B||g2(A,B)>1);g=ri(2,9);q.a=A*g;q.b=B*g;}
+  else if(t==='three'){do{A=ri(1,9);B=ri(1,9);C=ri(1,9);}while(gA([A,B,C])>1||(A===B&&B===C));g=ri(2,8);q.a=A*g;q.b=B*g;q.c=C*g;}
+  else if(t==='units'){var u=pick([{s:'g',b:'kg',f:1000},{s:'cm',b:'m',f:100},{s:'ml',b:'L',f:1000},{s:'min',b:'h',f:60}]);var y=pick(u.f===60?[1,2,3,1.5]:[1,2,1.5,0.5,0.8,2.5,3]),x=ri(2,40)*5;while(x===y*u.f)x=ri(2,40)*5;q.u=u;q.x=x;q.y=y;q.big=Math.random()<0.4;}
+  else if(t==='dec'){var dp=pick([1,1,2]);do{A=ri(1,dp===1?30:99);B=ri(1,dp===1?30:99);}while(A===B);q.a=A;q.b=B;q.dp=dp;}
+  else{var qs=[2,3,4,5,6,8,10,12];do{q.p=ri(1,7);q.q=pick(qs);q.r=ri(1,7);q.s=pick(qs);}while(q.p*q.s===q.r*q.q);}
+  return q;
+}
+function qMake(Q){
+  var t=Q.t,G={},steps=[],a,b,c,A,B,C,g,wk='',txt;
+  function finish(ints,pre,startText){ /* ints: whole-number terms; pre: steps already pushed */
+    var h=gA(ints),S=ints.map(function(v){return v/h;});
+    steps.push({label:'HCF of the numbers',sub:'the biggest number that divides all of them',ans:h,tol:1e-9,hint:'Find the biggest number that divides '+ints.join(', ')+' exactly.'});
+    ints.forEach(function(v,i){steps.push({label:'Term '+(i+1)+' in simplest form',sub:FR(v,h),ans:S[i],tol:1e-9,hint:'Divide '+v+' by '+h+'.'});});
+    G.final=S.join(' : ')+'.';G.ints=ints;G.S=S;G.h=h;
+    return {h:h,S:S};
+  }
+  if(t==='plain'||t==='three'){var ints=t==='plain'?[Q.a,Q.b]:[Q.a,Q.b,Q.c];txt=ints.join(' : ');G.text='Write '+txt+' in its simplest form.';var f=finish(ints);wk='<div>HCF of '+ints.join(', ')+' = '+f.h+'.</div><div>'+ints.join(' : ')+' = (divide by '+f.h+') = <b>'+f.S.join(' : ')+'</b>.</div>';G.pr={ask:'Find the first term of the simplest form.',idx:1};}
+  else if(t==='units'){var u=Q.u,ys=Q.y*u.f,first=Q.big?Q.y:Q.x,second=Q.big?Q.x:Q.y,fu=Q.big?u.b:u.s,su=Q.big?u.s:u.b;txt=nn(first)+' '+fu+' : '+nn(second)+' '+su;G.text='Write '+txt+' in its simplest form.';
+    var ia=Q.big?ys:Q.x,ib=Q.big?Q.x:ys;
+    steps.push({label:'Convert to the same unit ('+u.s+'): first term',sub:nn(first)+' '+fu+' in '+u.s,ans:ia,tol:1e-9,hint:Q.big?'1 '+u.b+' = '+u.f+' '+u.s+', so multiply by '+u.f+'.':'Already in '+u.s+'.'});
+    steps.push({label:'Same unit ('+u.s+'): second term',sub:nn(second)+' '+su+' in '+u.s,ans:ib,tol:1e-9,hint:Q.big?'Already in '+u.s+'.':'1 '+u.b+' = '+u.f+' '+u.s+', so multiply by '+u.f+'.'});
+    var f2=finish([ia,ib]);wk='<div>Same unit: '+ia+' '+u.s+' : '+ib+' '+u.s+'.</div><div>HCF = '+f2.h+', so the ratio is <b>'+f2.S.join(' : ')+'</b>.</div>';G.pr={ask:'Find the first term of the simplest form.',idx:3};}
+  else if(t==='dec'){var dpx=Q.dp,m=Math.pow(10,dpx),x=Q.a/m,y=Q.b/m,xs=x.toFixed(dpx),ys2=y.toFixed(dpx);txt=xs+' : '+ys2;G.text='Write '+txt+' in its simplest form.';
+    steps.push({label:'Multiply both terms by',sub:'to remove the decimal points',ans:m,tol:1e-9,hint:'The terms have '+dpx+' decimal place'+(dpx>1?'s':'')+', so multiply by '+m+'.'});
+    steps.push({label:'First term (whole number)',sub:xs+' × '+m,ans:Q.a,tol:1e-9,hint:xs+' × '+m+'.'});steps.push({label:'Second term (whole number)',sub:ys2+' × '+m,ans:Q.b,tol:1e-9,hint:ys2+' × '+m+'.'});
+    var f3=finish([Q.a,Q.b]);wk='<div>× '+m+': '+Q.a+' : '+Q.b+'.</div><div>HCF = '+f3.h+', so the ratio is <b>'+f3.S.join(' : ')+'</b>.</div>';G.pr={ask:'Find the first term of the simplest form.',idx:4};}
+  else{var L=lcm(Q.q,Q.s),fa=Q.p*L/Q.q,fb=Q.r*L/Q.s;txt=Q.p+'/'+Q.q+' : '+Q.r+'/'+Q.s;G.text='Write '+txt+' in its simplest form.';
+    steps.push({label:'Common denominator (LCM)',sub:'of '+Q.q+' and '+Q.s,ans:L,tol:1e-9,hint:'The smallest number that both '+Q.q+' and '+Q.s+' divide into.'});
+    steps.push({label:'First term × '+L,sub:Q.p+'/'+Q.q+' × '+L,ans:fa,tol:1e-9,hint:FR(L,Q.q)+' = '+(L/Q.q)+', then × '+Q.p+'.'});steps.push({label:'Second term × '+L,sub:Q.r+'/'+Q.s+' × '+L,ans:fb,tol:1e-9,hint:FR(L,Q.s)+' = '+(L/Q.s)+', then × '+Q.r+'.'});
+    var f4=finish([fa,fb]);wk='<div>Multiply both by '+L+': '+fa+' : '+fb+'.</div><div>HCF = '+f4.h+', so the ratio is <b>'+f4.S.join(' : ')+'</b>.</div>';G.pr={ask:'Find the first term of the simplest form.',idx:4};}
+  G.steps=steps;G.work=wk;
+  G.facts='<b>Simplifying a ratio:</b> make every term a whole number in the same unit (multiply to clear decimals or fractions; change units first), then divide all the terms by their HCF.';
+  G.draw=function(sa){var svg=tg('qSvg'),S=G.S;if(sa)tape(svg,S.map(function(v,i){return {n:Math.min(v,12),label:String(v),val:'',col:COL[i%4]};}),txt+'  =  '+S.join(' : '),'the simplest form: no common factor left');else plain(svg,['Ratio: '+txt,'Make the terms whole numbers in the same unit,','then divide by the HCF.']);};
+  return G;
+}
+function qBuild(){var G=qMake(QQ);$('qQ').textContent=G.text;return G;}
+var QS=MT.Stepper('q',qBuild);$('qNew').onclick=function(){QQ=qGen();QS.go(false);};$('qT').onchange=function(){QQ=qGen();QS.go(false);};
+
+/* ================= Share and find the whole ================= */
+var HQ=null;
+function cop(n,maxv){var a;for(;;){a=[];for(var i=0;i<n;i++)a.push(ri(1,maxv));if(gA(a)===1&&!a.every(function(v){return v===a[0];}))return a;}}
+function hGen(sel){
+  sel=sel||$('hT').value;var t=sel==='mix'?pick(['two','three','one','diff','units','angles']):sel,q={t:t},a;
+  if(t==='two'){a=cop(2,9);q.r=a;q.k=ri(3,30);}
+  else if(t==='three'){a=cop(3,8);q.r=a;q.k=ri(3,25);}
+  else if(t==='one'){a=cop(2,9);q.r=a;q.k=ri(3,20);}
+  else if(t==='diff'){do{a=cop(2,9);}while(a[0]===a[1]);if(a[0]<a[1])a=[a[1],a[0]];q.r=a;q.k=ri(3,25);}
+  else if(t==='units'){a=cop(3,8);q.r=a;q.k=ri(5,60)*10;}
+  else{q.r=pick([[2,3,7],[1,2,3],[2,3,4],[3,4,5],[1,3,5],[2,3,10],[1,1,2]]);}
+  return q;
+}
+function hMake(Q){
+  var t=Q.t,G={},r=Q.r,n=r.reduce(function(s,v){return s+v;},0),k=Q.k,rs=r.join(' : '),steps=[],wk,names=['A','B','C'];
+  function bars(vals,top,note){return function(sa){tape(tg('hSvg'),r.map(function(v,i){return {n:v,label:String(v),val:(sa||vals[i]==null?String(vals[i]==null?'':nn(vals[i])):(vals[i]===undefined?'':'?')),col:COL[i%4]};}),top,note);};}
+  function tp(vals,top){return function(sa){tape(tg('hSvg'),r.map(function(v,i){return {n:v,label:v+' part'+(v>1?'s':''),val:sa?nn(vals[i]):'?',col:COL[i%4]};}),top,'Total parts = '+n);};}
+  if(t==='two'||t==='three'){var T=n*k;G.text=(t==='two'?'Aisha and Kumar share $'+T+' in the ratio '+rs+'. Find how much each receives.':'Three friends share $'+T+' in the ratio '+rs+'. Find how much each receives.');
+    steps.push({label:'Total number of parts',sub:r.join(' + '),ans:n,tol:1e-9,hint:'Add the terms of the ratio: '+r.join(' + ')+'.'});steps.push({label:'Value of 1 part ($)',sub:FR(T,n),ans:k,tol:1e-9,hint:FR('Total','total parts')+' = '+FR(T,n)+'.'});
+    r.forEach(function(v,i){steps.push({label:'Share '+(i+1)+' ($)',sub:v+' × '+k,ans:v*k,tol:1e-9,hint:v+' parts × $'+k+' per part.'});});
+    G.final=r.map(function(v){return '$'+v*k;}).join(', ')+'.';wk='<div>Total parts = '+r.join(' + ')+' = '+n+'. 1 part = '+FR(T,n)+' = $'+k+'.</div><div>Shares: '+r.map(function(v){return v+' × '+k+' = <b>$'+v*k+'</b>';}).join('; ')+'.</div>';
+    G.draw=tp(r.map(function(v){return v*k;}),'$'+T+' shared in the ratio '+rs);G.pr={ask:'Find the largest share ($).',idx:n>0?steps.length-1:0};
+    var big=r.indexOf(Math.max.apply(null,r));G.pr.idx=2+big;}
+  else if(t==='one'){var X=r[0]*k;G.text='A delivery of rice is shared between two shops in the ratio '+rs+'. Shop A receives '+X+' kg. Find the mass that Shop B receives, and the total mass.';
+    steps.push({label:'Value of 1 part (kg)',sub:FR(X,r[0]),ans:k,tol:1e-9,hint:'Shop A has '+r[0]+' parts = '+X+' kg, so 1 part = '+FR(X,r[0])+'.'});steps.push({label:'Shop B (kg)',sub:r[1]+' × 1 part',ans:r[1]*k,tol:1e-9,hint:r[1]+' × '+k+'.'});steps.push({label:'Total mass (kg)',sub:'A + B',ans:n*k,tol:1e-9,hint:X+' + '+r[1]*k+', or '+n+' parts × '+k+'.'});
+    G.final='Shop B gets '+r[1]*k+' kg; the total is '+n*k+' kg.';wk='<div>'+r[0]+' parts = '+X+' kg, so 1 part = '+k+' kg.</div><div>Shop B = '+r[1]+' × '+k+' = <b>'+r[1]*k+' kg</b>; total = '+X+' + '+r[1]*k+' = <b>'+n*k+' kg</b>.</div>';
+    G.draw=function(sa){tape(tg('hSvg'),[{n:r[0],label:'A: '+X+' kg',val:'',col:COL[0]},{n:r[1],label:'B',val:sa?r[1]*k+' kg':'?',col:COL[1]}],'ratio '+rs,'1 part = ?');};G.pr={ask:'Find the mass Shop B receives (kg).',idx:1};}
+  else if(t==='diff'){var d=(r[0]-r[1])*k;G.text='Money is shared between Alan and Ben in the ratio '+rs+'. Alan receives $'+d+' more than Ben. Find the total amount.';
+    steps.push({label:'Difference in parts',sub:r[0]+' − '+r[1],ans:r[0]-r[1],tol:1e-9,hint:'Alan has '+r[0]+' parts and Ben '+r[1]+'.'});steps.push({label:'Value of 1 part ($)',sub:FR(d,(r[0]-r[1])),ans:k,tol:1e-9,hint:'The difference of '+(r[0]-r[1])+' parts is $'+d+'.'});steps.push({label:'Total number of parts',sub:r[0]+' + '+r[1],ans:n,tol:1e-9,hint:'Add both parts.'});steps.push({label:'Total amount ($)',sub:n+' × '+k,ans:n*k,tol:1e-9,hint:n+' parts × $'+k+'.'});
+    G.final='The total is $'+n*k+'.';wk='<div>Difference = '+r[0]+' − '+r[1]+' = '+(r[0]-r[1])+' parts = $'+d+', so 1 part = $'+k+'.</div><div>Total = '+n+' × '+k+' = <b>$'+n*k+'</b>.</div>';
+    G.draw=function(sa){tape(tg('hSvg'),[{n:r[0],label:'Alan',val:'',col:COL[0]},{n:r[1],label:'Ben',val:'',col:COL[1]}],'ratio '+rs+'; difference = $'+d,sa?'Total = $'+n*k:'Total = ?');};G.pr={ask:'Find the total amount ($).',idx:3};}
+  else if(t==='units'){var Tk=n*k/1000,g0=n*k;G.text=nn(Tk)+' kg of trail mix is shared among three bowls in the ratio '+rs+'. Find, in grams, the mass in the largest bowl.';
+    steps.push({label:'Total mass (g)',sub:nn(Tk)+' kg × 1000',ans:g0,tol:1e-9,hint:'1 kg = 1000 g.'});steps.push({label:'Total number of parts',sub:r.join(' + '),ans:n,tol:1e-9,hint:'Add the terms.'});steps.push({label:'Value of 1 part (g)',sub:FR(g0,n),ans:k,tol:1e-9,hint:FR(g0,n)+'.'});steps.push({label:'Largest bowl (g)',sub:Math.max.apply(null,r)+' × 1 part',ans:Math.max.apply(null,r)*k,tol:1e-9,hint:'The largest term is '+Math.max.apply(null,r)+'.'});
+    G.final=Math.max.apply(null,r)*k+' g.';wk='<div>'+nn(Tk)+' kg = '+g0+' g. Parts = '+n+'; 1 part = '+k+' g.</div><div>Largest = '+Math.max.apply(null,r)+' × '+k+' = <b>'+Math.max.apply(null,r)*k+' g</b>.</div>';
+    G.draw=tp(r.map(function(v){return v*k;}),nn(Tk)+' kg shared in the ratio '+rs);G.pr={ask:'Find the mass in the largest bowl (g).',idx:3};}
+  else{var k2=180/n,mx=Math.max.apply(null,r);G.text='The three angles of a triangle are in the ratio '+rs+'. Find the largest angle.';
+    steps.push({label:'Total number of parts',sub:r.join(' + '),ans:n,tol:1e-9,hint:'Add the terms.'});steps.push({label:'Value of 1 part (°)',sub:FR(180,n),ans:k2,tol:1e-9,hint:'The angles of a triangle add up to 180°: '+FR(180,n)+'.'});steps.push({label:'Largest angle (°)',sub:mx+' × 1 part',ans:mx*k2,tol:1e-9,hint:'The largest term is '+mx+'.'});
+    G.final=mx*k2+'°.';wk='<div>Angle sum = 180°, parts = '+n+', so 1 part = '+k2+'°.</div><div>Largest angle = '+mx+' × '+k2+' = <b>'+mx*k2+'°</b>.</div>';
+    G.draw=tp(r.map(function(v){return v*k2;}),'angles in the ratio '+rs+' (sum 180°)');G.pr={ask:'Find the largest angle (°).',idx:2};}
+  G.steps=steps;G.work=wk;
+  G.facts='<b>Ratio problems:</b> draw a bar with one block per part. Find the <b>value of 1 part</b> (from the total, from one known share, or from a difference), then multiply by each term.';
+  return G;
+}
+function hBuild(){var G=hMake(HQ);$('hQ').textContent=G.text;return G;}
+var HS=MT.Stepper('h',hBuild);$('hNew').onclick=function(){HQ=hGen();HS.go(false);};$('hT').onchange=function(){HQ=hGen();HS.go(false);};
+
+/* ================= Combine and change ratios ================= */
+var CQ=null;
+function cGen(sel){
+  sel=sel||$('cT').value;var t=sel==='mix'?pick(['chain','chainv','give','spend']):sel,q={t:t},a,b,c,d;
+  if(t==='chain'||t==='chainv'){do{a=ri(1,9);b=ri(2,9);c=ri(1,9);d=ri(2,9);}while(a===b||c===d||b===c||gA([a,b])>1||gA([c,d])>1||lcm(b,c)>40);q.a=a;q.b=b;q.c=c;q.d=d;if(t==='chainv')q.mult=ri(2,6);}
+  else{var pr=pick([[1,3],[3,5],[3,7],[5,7],[1,5],[5,9],[1,7]]);q.a=pr[0];q.b=pr[1];q.u=ri(2,15);}
+  return q;
+}
+function cMake(Q){
+  var t=Q.t,G={},steps=[],wk;
+  if(t==='chain'||t==='chainv'){var L=lcm(Q.b,Q.c),X=Q.a*L/Q.b,Z=Q.d*L/Q.c,h=gA([X,L,Z]),S=[X/h,L/h,Z/h];
+    G.text='Given that x : y = '+Q.a+' : '+Q.b+' and y : z = '+Q.c+' : '+Q.d+', find x : y : z'+(t==='chainv'?' and, given that x = '+Q.a*L/Q.b*Q.mult/(X/h)*(X/h)/1+', find the value of z.':' in its simplest form.');
+    if(t==='chainv'){var xv=S[0]*Q.mult;G.text='Given that x : y = '+Q.a+' : '+Q.b+' and y : z = '+Q.c+' : '+Q.d+', and that x = '+xv+', find the value of z.';}
+    steps.push({label:'Common value of y',sub:'LCM of '+Q.b+' and '+Q.c,ans:L,tol:1e-9,hint:'Make the y-terms equal: the smallest number both '+Q.b+' and '+Q.c+' divide into.'});
+    steps.push({label:'x : y with y = '+L+' — the x term',sub:Q.a+' × '+(L/Q.b),ans:X,tol:1e-9,hint:'Multiply x : y = '+Q.a+' : '+Q.b+' by '+(L/Q.b)+'.'});
+    steps.push({label:'y : z with y = '+L+' — the z term',sub:Q.d+' × '+(L/Q.c),ans:Z,tol:1e-9,hint:'Multiply y : z = '+Q.c+' : '+Q.d+' by '+(L/Q.c)+'.'});
+    steps.push({label:'HCF of '+X+', '+L+', '+Z,sub:'to simplify x : y : z',ans:h,tol:1e-9,hint:'Divide all three by their HCF (1 if none).'});
+    if(t==='chain'){
+      steps.push({label:'z in the simplest ratio',sub:FR(Z,h),ans:S[2],tol:1e-9,hint:FR(Z,h)+'.'});G.final='x : y : z = '+S.join(' : ')+'.';G.pr={ask:'Find the z-term of x : y : z in simplest form.',idx:4};
+      wk='<div>y-terms: LCM of '+Q.b+' and '+Q.c+' = '+L+'.</div><div>x : y = '+X+' : '+L+'; y : z = '+L+' : '+Z+'.</div><div>So x : y : z = '+X+' : '+L+' : '+Z+(h>1?' = <b>'+S.join(' : ')+'</b>':'')+'.</div>';}
+    else{steps.push({label:'Value of 1 unit',sub:'x = '+xv+' is the first term of the simplest ratio',ans:Q.mult,tol:1e-9,hint:'In the simplest ratio '+S.join(' : ')+', x is '+S[0]+' parts. 1 part = '+FR(xv,S[0])+'.'});
+      steps.push({label:'z',sub:S[2]+' × 1 unit',ans:S[2]*Q.mult,tol:1e-9,hint:S[2]+' × '+Q.mult+'.'});G.final='z = '+S[2]*Q.mult+'.';G.pr={ask:'Find the value of z.',idx:5};
+      wk='<div>x : y : z = '+X+' : '+L+' : '+Z+(h>1?' = '+S.join(' : '):'')+'.</div><div>x = '+xv+' ↔ '+S[0]+' parts, so 1 part = '+Q.mult+'. z = '+S[2]+' × '+Q.mult+' = <b>'+S[2]*Q.mult+'</b>.</div>';}
+    G.draw=function(sa){var svg=tg('cSvg');plain(svg,['x : y = '+Q.a+' : '+Q.b+'    y : z = '+Q.c+' : '+Q.d,'Make the y-terms equal, then join the ratios.',sa?'x : y : z = '+X+' : '+L+' : '+Z:'x : y : z = ? : ? : ?']);};}
+  else{var a=Q.a,b=Q.b,u=Q.u,give=t==='give',tot;
+    if(give){var tr=(b-a)/2*u;G.text='Ali and Ben have marbles in the ratio '+a+' : '+b+'. Ben gives '+tr+' marbles to Ali and they then have the same number. How many marbles did Ali have at first?';
+      steps.push({label:'Ben\'s units that he gives away',sub:b+' − (equal share '+(a+b)/2+')',ans:(b-a)/2,tol:1e-9,hint:'The total stays the same, so each ends with '+FR((a+b),2)+' = '+(a+b)/2+' units. Ben goes from '+b+' units to '+(a+b)/2+'.'});
+      steps.push({label:'Value of 1 unit',sub:FR(tr,(b-a)/2),ans:u,tol:1e-9,hint:'Those '+(b-a)/2+' units are '+tr+' marbles.'});steps.push({label:'Ali at first',sub:a+' × 1 unit',ans:a*u,tol:1e-9,hint:a+' × '+u+'.'});steps.push({label:'Ben at first',sub:b+' × 1 unit',ans:b*u,tol:1e-9,hint:b+' × '+u+'.'});
+      G.final='Ali had '+a*u+' and Ben had '+b*u+'.';G.pr={ask:'How many marbles did Ali have at first?',idx:2};wk='<div>Total = '+(a+b)+' units. Equal: '+(a+b)/2+' units each. Ben gives '+b+' − '+(a+b)/2+' = '+(b-a)/2+' units = '+tr+' marbles.</div><div>1 unit = '+u+'. Ali = '+a+' × '+u+' = <b>'+a*u+'</b>; Ben = '+b+' × '+u+' = <b>'+b*u+'</b>.</div>';
+      G.draw=function(sa){tape(tg('cSvg'),[{n:a,label:'Ali',val:sa?String(a*u):'?',col:COL[0]},{n:b,label:'Ben',val:sa?String(b*u):'?',col:COL[1]}],'ratio '+a+' : '+b+'; Ben gives '+tr+' to Ali, then they are equal','');};}
+    else{var sp=(b-a)*u;G.text='Sam and Tim have money in the ratio '+b+' : '+a+'. Sam spends $'+sp+' and then they have equal amounts. How much did each have at first?';
+      steps.push({label:'Units Sam spends',sub:b+' − '+a,ans:b-a,tol:1e-9,hint:'Sam must come down from '+b+' units to Tim\'s '+a+' units.'});steps.push({label:'Value of 1 unit ($)',sub:FR(sp,(b-a)),ans:u,tol:1e-9,hint:(b-a)+' units are $'+sp+'.'});steps.push({label:'Sam at first ($)',sub:b+' × 1 unit',ans:b*u,tol:1e-9,hint:b+' × '+u+'.'});steps.push({label:'Tim at first ($)',sub:a+' × 1 unit',ans:a*u,tol:1e-9,hint:a+' × '+u+'.'});
+      G.final='Sam had $'+b*u+' and Tim had $'+a*u+'.';G.pr={ask:'How much did Sam have at first ($)?',idx:2};wk='<div>Sam spends '+b+' − '+a+' = '+(b-a)+' units = $'+sp+', so 1 unit = $'+u+'.</div><div>Sam = '+b+' × '+u+' = <b>$'+b*u+'</b>; Tim = '+a+' × '+u+' = <b>$'+a*u+'</b>.</div>';
+      G.draw=function(sa){tape(tg('cSvg'),[{n:b,label:'Sam',val:sa?'$'+b*u:'?',col:COL[0]},{n:a,label:'Tim',val:sa?'$'+a*u:'?',col:COL[1]}],'ratio '+b+' : '+a+'; Sam spends $'+sp+' then they are equal','');};}}
+  G.steps=steps;G.work=wk;
+  G.facts='<b>Combining ratios:</b> make the common term equal first. <b>Changing ratios:</b> when something is given or spent between two people the total stays the same; when only one share changes, the other share stays the same. Work in units.';
+  return G;
+}
+function cBuild(){var G=cMake(CQ);$('cQ').textContent=G.text;return G;}
+var CS=MT.Stepper('c',cBuild);$('cNew').onclick=function(){CQ=cGen();CS.go(false);};$('cT').onchange=function(){CQ=cGen();CS.go(false);};
+
+/* ================= Rates ================= */
+var RQ=null;
+function rGen(sel){
+  sel=sel||$('rT').value;var t=sel==='mix'?pick(['unit','cost','time','conv1','conv2']):sel,q={t:t};
+  if(t==='unit'){var T=pick([{s:'A car travels {t} km on {n} litres of petrol.',q:'litres',q1:'litre',r:'kilometres per litre'},{s:'A part-time helper is paid $\{t} for {n} hours of work.',q:'hours',q1:'hour',r:'dollars per hour'},{s:'A machine seals {t} packets in {n} minutes.',q:'minutes',q1:'minute',r:'packets per minute'}]);q.T=T;q.n=pick([4,6,8,9,11,12]);q.r=pick([12,15,17,18,20,24,25]);}
+  else if(t==='cost'){q.n=pick([2,4,5,6,8,10]);q.p=pick([1.2,1.5,1.8,2.2,2.5,3.2,0.8,4.5]);q.m=pick([3,7,8,12,15]);}
+  else if(t==='time'){q.r=ri(3,9)*10;q.t0=ri(2,8);q.t1=ri(3,15);while(q.t1===q.t0)q.t1=ri(3,15);}
+  else if(t==='conv1'){q.d=pick([3,6,9,12,15,18]);}
+  else{q.c=pick([2,3,4,5,6,8]);}
+  return q;
+}
+function rMake(Q){
+  var t=Q.t,G={},steps=[],wk;
+  if(t==='unit'){var T=Q.T,tot=Q.n*Q.r;G.text=T.s.replace('{t}',tot).replace('{n}',Q.n)+' Find the rate in '+T.r+'.';
+    steps.push({label:'Rate ('+T.r+')',sub:FR(tot,Q.n),ans:Q.r,tol:1e-9,hint:'A rate "per one" means divide by the quantity: '+FR(tot,Q.n)+'.'});
+    G.final=Q.r+' '+T.r+'.';G.pr={ask:'Find the rate ('+T.r+').',idx:0};wk='<div>Rate = '+FR(tot,Q.n)+' = <b>'+Q.r+' '+T.r+'</b>.</div>';
+    G.draw=function(sa){plain(tg('rSvg'),[Q.n+' '+T.q+' → '+tot,'1 '+T.q1+' → '+(sa?Q.r:'?')]);};}
+  else if(t==='cost'){var C=Q.n*Q.p,tc=Q.m*Q.p;G.text=Q.n+' kg of '+(Q.item||'rice')+' costs $'+nn(C)+'. Find the cost of '+Q.m+' kg of '+(Q.item||'rice')+'.';
+    steps.push({label:'Cost of 1 kg ($)',sub:FR(nn(C),Q.n),ans:Q.p,tol:0.006,hint:'Divide the cost by the mass: '+FR(nn(C),Q.n)+'.'});steps.push({label:'Cost of '+Q.m+' kg ($)',sub:Q.m+' × cost of 1 kg',ans:tc,tol:0.006,hint:Q.m+' × '+nn(Q.p)+'.'});
+    G.final='$'+nn(tc)+'.';G.pr={ask:'Find the cost of '+Q.m+' kg ($).',idx:1};wk='<div>1 kg costs '+FR(nn(C),Q.n)+' = $'+nn(Q.p)+'.</div><div>'+Q.m+' kg cost '+Q.m+' × '+nn(Q.p)+' = <b>$'+nn(tc)+'</b>.</div>';
+    G.draw=function(sa){plain(tg('rSvg'),[Q.n+' kg → $'+nn(C),'1 kg → $'+(sa?nn(Q.p):'?'),Q.m+' kg → $'+(sa?nn(tc):'?')]);};}
+  else if(t==='time'){var N0=Q.r*Q.t0,N1=Q.r*Q.t1;G.text='A photocopier makes '+N0+' copies in '+Q.t0+' minutes at a steady rate. How long does it take to make '+N1+' copies?';
+    steps.push({label:'Copies per minute',sub:FR(N0,Q.t0),ans:Q.r,tol:1e-9,hint:FR(N0,Q.t0)+'.'});steps.push({label:'Time for '+N1+' copies (min)',sub:FR(N1,'rate'),ans:Q.t1,tol:1e-9,hint:'Time = '+FR('copies','rate')+' = '+FR(N1,Q.r)+'.'});
+    G.final=Q.t1+' minutes.';G.pr={ask:'Find the time (minutes).',idx:1};wk='<div>Rate = '+FR(N0,Q.t0)+' = '+Q.r+' copies per minute.</div><div>Time = '+FR(N1,Q.r)+' = <b>'+Q.t1+' minutes</b>.</div>';
+    G.draw=function(sa){plain(tg('rSvg'),[Q.t0+' min → '+N0+' copies','1 min → '+(sa?Q.r:'?')+' copies',(sa?Q.t1:'?')+' min → '+N1+' copies']);};}
+  else if(t==='conv1'){G.text='A study room costs $'+Q.d+' per hour. Find the cost in cents per minute.';
+    steps.push({label:'Cost per hour (cents)',sub:'$'+Q.d+' × 100',ans:Q.d*100,tol:1e-9,hint:'$1 = 100 cents.'});steps.push({label:'Cost per minute (cents)',sub:FR(Q.d*100,60),ans:Q.d*100/60,tol:0.006,hint:'1 hour = 60 minutes: divide by 60.'});
+    G.final=nn(Q.d*100/60)+' cents per minute.';G.pr={ask:'Find the cost in cents per minute.',idx:1};wk='<div>$'+Q.d+' = '+Q.d*100+' cents per hour.</div><div>'+FR(Q.d*100,60)+' = <b>'+nn(Q.d*100/60)+' cents per minute</b>.</div>';
+    G.draw=function(sa){plain(tg('rSvg'),['$'+Q.d+' per hour','= '+Q.d*100+' cents per 60 minutes','= '+(sa?nn(Q.d*100/60):'?')+' cents per minute']);};}
+  else{G.text='Dried mango costs '+Q.c+' cents per gram. Find the cost in dollars per kilogram.';
+    steps.push({label:'Cost per kilogram (cents)',sub:Q.c+' × 1000',ans:Q.c*1000,tol:1e-9,hint:'1 kg = 1000 g.'});steps.push({label:'Cost per kilogram ($)',sub:FR(Q.c*1000,100),ans:Q.c*10,tol:1e-9,hint:'100 cents = $1: divide by 100.'});
+    G.final='$'+Q.c*10+' per kilogram.';G.pr={ask:'Find the cost in dollars per kilogram.',idx:1};wk='<div>'+Q.c+' cents/g × 1000 = '+Q.c*1000+' cents/kg.</div><div>'+FR(Q.c*1000,100)+' = <b>$'+Q.c*10+' per kg</b>.</div>';
+    G.draw=function(sa){plain(tg('rSvg'),[Q.c+' cents per gram','= '+Q.c*1000+' cents per kilogram','= $'+(sa?Q.c*10:'?')+' per kilogram']);};}
+  G.steps=steps;G.work=wk;
+  G.facts='<b>Rates:</b> a unit rate is "per 1": divide the total by the quantity. To use it, multiply for the amount or divide for the time. When converting a rate, change the top unit and the bottom unit one at a time.';
+  return G;
+}
+function rBuild(){var G=rMake(RQ);$('rQ').textContent=G.text;return G;}
+var RS=MT.Stepper('r',rBuild);$('rNew').onclick=function(){RQ=rGen();RS.go(false);};$('rT').onchange=function(){RQ=rGen();RS.go(false);};
+
+/* ================= Speed problems ================= */
+var DQ=null;
+function dGen(sel){
+  sel=sel||$('dT').value;var t=sel==='mix'?pick(['sp','di','ti','avg','k2m','m2k']):sel,q={t:t};
+  if(t==='sp'){var hm=pick([[2,30],[1,15],[3,45],[1,30],[2,15]]);q.h=hm[0];q.m=hm[1];q.S=pick([40,48,60,64,72,80,96]);}
+  else if(t==='di'){q.S=pick([24,30,36,40,45,48,60]);q.m=pick([15,30,45,12,24,36,48]);}
+  else if(t==='ti'){q.S=pick([24,30,36,40,45,48,60]);q.m=pick([15,30,45,12,24,36,48]);}
+  else if(t==='avg'){q.d1=ri(10,40);q.m1=pick([30,45,60,90]);q.d2=ri(10,40);q.m2=pick([30,45,60,90]);}
+  else if(t==='k2m')q.v=pick([18,36,54,72,90,108]);
+  else q.v=pick([1.5,2,2.5,3,4,5,8,10,12]);
+  return q;
+}
+function dMake(Q){
+  var t=Q.t,G={},steps=[],wk;
+  function road(sa,l1,l2){plain(tg('dSvg'),[l1,l2]);}
+  if(t==='sp'){var T=Q.h+Q.m/60,D=Q.S*T;G.text='A train travels '+nn(D)+' km in '+Q.h+' hour'+(Q.h>1?'s':'')+' '+Q.m+' minutes. Find its speed in km/h.';
+    steps.push({label:'Time in hours',sub:Q.h+' h + '+FR(Q.m+' min',60),ans:T,tol:0.0006,hint:Q.m+' minutes = '+FR(Q.m,60)+' = '+nn(Q.m/60)+' hours, so the time is '+Q.h+' + '+nn(Q.m/60)+'.'});steps.push({label:'Speed (km/h)',sub:FR('distance','time'),ans:Q.S,tol:0.011,hint:'Speed = '+FR('distance','time')+' = '+FR(nn(D),nn(T))+'.'});
+    G.final=Q.S+' km/h.';G.pr={ask:'Find the speed (km/h).',idx:1};wk='<div>Time = '+Q.h+' + '+Q.m+'/60 = '+nn(T)+' h.</div><div>Speed = '+FR(nn(D),nn(T))+' = <b>'+Q.S+' km/h</b>.</div>';
+    G.draw=function(sa){road(sa,nn(D)+' km in '+Q.h+' h '+Q.m+' min','Speed = '+(sa?Q.S:'?')+' km/h');};}
+  else if(t==='di'){var Th=Q.m/60,D2=Q.S*Th;G.text='A ferry travels at '+Q.S+' km/h. The crossing takes '+Q.m+' minutes. How far is the crossing?';
+    steps.push({label:'Time in hours',sub:FR(Q.m,60),ans:Th,tol:0.0006,hint:'Speed is in km per HOUR, so change minutes to hours: '+FR(Q.m,60)+'.'});steps.push({label:'Distance (km)',sub:'speed × time',ans:D2,tol:0.011,hint:'Distance = speed × time = '+Q.S+' × '+nn(Th)+'.'});
+    G.final=nn(D2)+' km.';G.pr={ask:'Find the distance (km).',idx:1};wk='<div>'+Q.m+' min = '+nn(Th)+' h.</div><div>Distance = '+Q.S+' × '+nn(Th)+' = <b>'+nn(D2)+' km</b>.</div>';
+    G.draw=function(sa){road(sa,'Speed '+Q.S+' km/h for '+Q.m+' minutes','Distance = '+(sa?nn(D2):'?')+' km');};}
+  else if(t==='ti'){var Th2=Q.m/60,D3=Q.S*Th2;G.text='A cyclist rides '+nn(D3)+' km at '+Q.S+' km/h. How many minutes does the ride take?';
+    steps.push({label:'Time in hours',sub:FR('distance','speed'),ans:Th2,tol:0.0006,hint:'Time = '+FR('distance','speed')+' = '+FR(nn(D3),Q.S)+'.'});steps.push({label:'Time in minutes',sub:'hours × 60',ans:Q.m,tol:0.051,hint:'1 hour = 60 minutes: multiply by 60.'});
+    G.final=Q.m+' minutes.';G.pr={ask:'Find the time (minutes).',idx:1};wk='<div>Time = '+FR(nn(D3),Q.S)+' = '+nn(Th2)+' h.</div><div>'+nn(Th2)+' × 60 = <b>'+Q.m+' minutes</b>.</div>';
+    G.draw=function(sa){road(sa,nn(D3)+' km at '+Q.S+' km/h','Time = '+(sa?Q.m:'?')+' minutes');};}
+  else if(t==='avg'){var TD=Q.d1+Q.d2,TT=(Q.m1+Q.m2)/60,av=TD/TT;G.text='A bus travels '+Q.d1+' km in '+Q.m1+' minutes and then another '+Q.d2+' km in '+Q.m2+' minutes. Find its average speed for the whole journey in km/h, correct to 1 decimal place.';
+    steps.push({label:'Total distance (km)',sub:Q.d1+' + '+Q.d2,ans:TD,tol:1e-9,hint:'Add the two distances.'});steps.push({label:'Total time (hours)',sub:FR('('+Q.m1+' + '+Q.m2+')',60),ans:TT,tol:0.0006,hint:'Add the minutes first: '+(Q.m1+Q.m2)+' minutes, then divide by 60.'});steps.push({label:'Average speed (km/h)',sub:FR('total distance','total time'),ans:av,tol:0.0501,hint:'Average speed = '+FR('total distance','total time')+' = '+FR(TD,nn(TT))+'. Do NOT average the two speeds.'});
+    G.final=nn(MT.round(av,1))+' km/h.';G.pr={ask:'Find the average speed (km/h, 1 d.p.).',idx:2};wk='<div>Total distance = '+TD+' km; total time = '+(Q.m1+Q.m2)+' min = '+nn(TT)+' h.</div><div>Average speed = '+FR(TD,nn(TT))+' = <b>'+nn(MT.round(av,1))+' km/h</b>.</div>';
+    G.draw=function(sa){road(sa,Q.d1+' km in '+Q.m1+' min, then '+Q.d2+' km in '+Q.m2+' min','Average speed = '+(sa?nn(MT.round(av,1)):'?')+' km/h');};}
+  else if(t==='k2m'){var ms=Q.v/3.6;G.text='A car travels at '+Q.v+' km/h. Find its speed in metres per second.';
+    steps.push({label:'Metres per hour',sub:Q.v+' × 1000',ans:Q.v*1000,tol:1e-9,hint:'1 km = 1000 m.'});steps.push({label:'Metres per second',sub:FR(Q.v*1000,3600),ans:ms,tol:0.0006,hint:'1 hour = 3600 seconds: divide by 3600.'});
+    G.final=nn(ms)+' m/s.';G.pr={ask:'Find the speed in m/s.',idx:1};wk='<div>'+Q.v+' km/h = '+Q.v*1000+' m per hour.</div><div>'+FR(Q.v*1000,3600)+' = <b>'+nn(ms)+' m/s</b>. (Shortcut: divide by 3.6.)</div>';
+    G.draw=function(sa){road(sa,Q.v+' km/h','= '+(sa?nn(ms):'?')+' m/s');};}
+  else{var kmh=Q.v*3.6;G.text='A shopper walks along a mall at '+Q.v+' m/s. Find this speed in kilometres per hour.';
+    steps.push({label:'Metres per hour',sub:Q.v+' × 3600',ans:Q.v*3600,tol:1e-9,hint:'1 hour = 3600 seconds, so in 1 hour you go 3600 times as far.'});steps.push({label:'Kilometres per hour',sub:FR(Q.v*3600,1000),ans:kmh,tol:0.006,hint:'1 km = 1000 m: divide by 1000.'});
+    G.final=nn(MT.round(kmh,2))+' km/h.';G.pr={ask:'Find the speed in km/h.',idx:1};wk='<div>'+Q.v+' m/s = '+Q.v*3600+' m per hour.</div><div>'+FR(Q.v*3600,1000)+' = <b>'+nn(MT.round(kmh,2))+' km/h</b>. (Shortcut: × 3.6.)</div>';
+    G.draw=function(sa){road(sa,Q.v+' m/s','= '+(sa?nn(MT.round(kmh,2)):'?')+' km/h');};}
+  G.steps=steps;G.work=wk;
+  G.facts='<b>Speed = '+FR('distance','time')+'</b> (D = S × T; T = '+FR('D','S')+'). Keep units matching: minutes must be turned into hours for km/h. Average speed = '+FR('total distance','total time')+'. m/s to km/h: × 3.6; km/h to m/s: divide by 3.6.';
+  return G;
+}
+function dBuild(){var G=dMake(DQ);$('dQ').textContent=G.text;return G;}
+var DS=MT.Stepper('d',dBuild);$('dNew').onclick=function(){DQ=dGen();DS.go(false);};$('dT').onchange=function(){DQ=dGen();DS.go(false);};
+
+/* ================= Practice ================= */
+var PQ=null,hn=0;
+function pNew(){
+  var sel=$('pT').value,g=sel==='mix'?pick(['rsimp','share','comb','rate','dst']):sel,G;
+  if(g==='rsimp')G=qMake(qGen('mix'));else if(g==='share')G=hMake(hGen('mix'));else if(g==='comb')G=cMake(cGen('mix'));else if(g==='rate')G=rMake(rGen('mix'));else G=dMake(dGen('mix'));
+  TGT=$('pSvg');MT.clear(TGT);if(G.draw)G.draw(false);TGT=null;
+  PQ={G:G,st:G.steps[G.pr.idx]};hn=0;$('pQ').textContent=G.text;$('pAsk').textContent=G.pr.ask;$('pAns').value='';MT.msg('pRes','');$('pWork').hidden=true;
+}
+$('pNew').onclick=pNew;$('pT').onchange=pNew;
+$('pChk').onclick=function(){var x=MT.parse($('pAns').value);if($('pAns').value.trim()===''){MT.msg('pRes','Type your answer first.','warn');return;}if(x===null){MT.msg('pRes','Type a number.','warn');return;}
+  if(Math.abs(x-PQ.st.ans)<=PQ.st.tol+1e-9){MT.msg('pRes','','ok');$('pRes').className='msg ok';$('pRes').textContent='Correct! '+PQ.G.final;}else MT.msg('pRes','Not yet. '+PQ.st.hint,'warn');};
+$('pHint').onclick=function(){var s=PQ.G.steps,i=Math.min(hn,s.length-1);hn++;MT.msg('pRes','Hint '+hn+': '+s[i].hint,'warn');};
+$('pShow').onclick=function(){$('pWork').innerHTML=PQ.G.work;$('pWork').hidden=false;};
+
+/* ================= questions that open this tool ================= */
+MT.onQ=function(q){
+  if(q.tab==='bars'||q.tab==='simp'||q.tab==='spd')document.body.classList.add('mt-hidetext');
+  if(q.tab==='bars'){$('bA').value=q.a;$('bB').value=q.b;$('bT').value=q.T;bDraw();}
+  else if(q.tab==='simp'){$('sA').value=q.a;$('sB').value=q.b;grouped=false;sDraw();}
+  else if(q.tab==='spd'){pr=null;$('vF').value=q.f;$('vS').value=q.S;$('vT').value=q.T;vDraw();}
+  else if(q.tab==='rsimp'){QQ=q.q;QS.go(false);}
+  else if(q.tab==='share'){HQ=q.q;HS.go(false);}
+  else if(q.tab==='comb'){CQ=q.q;CS.go(false);}
+  else if(q.tab==='rate'){RQ=q.q;RS.go(false);}
+  else if(q.tab==='dst'){DQ=q.q;DS.go(false);}
+};
+bDraw();sDraw();vDraw();QQ=qGen();QS.go(false);HQ=hGen();HS.go(false);CQ=cGen();CS.go(false);RQ=rGen();RS.go(false);DQ=dGen();DS.go(false);pNew();
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

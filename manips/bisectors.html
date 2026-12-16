@@ -1,0 +1,1464 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Angle &amp; Perpendicular Bisectors — Math Reinforcement</title>
+    <meta name="theme-color" content="#fff7d9">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+        .step-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* embedded inside a lesson page: no big header, tighter layout */
+        body.is-embed { min-height: 0; }
+        body.is-embed .bis-brand, body.is-embed .bis-home { display: none; }
+        body.is-embed header { padding-top: 8px; padding-bottom: 8px; }
+        .pulse-ring {
+            animation: pulse-ring 2s infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-4 shadow-sm z-10">
+        <div class="flex items-center gap-3">
+            <a class="bis-home px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition" href="math-tools.html">&larr; Math Tools</a>
+            <div class="bis-brand w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-7 14m7-14l7 14M5 17h14" />
+                </svg>
+            </div>
+            <div class="bis-brand">
+                <h1 class="text-lg sm:text-xl font-bold text-slate-800 leading-tight">Bisector Constructions</h1>
+                <p class="text-xs text-slate-500 hidden sm:block">Interactive Compass & Straightedge Bisector Manipulative</p>
+            </div>
+        </div>
+
+        <!-- Mode Selector -->
+        <div id="modeBar" class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button id="btnModePerp" onclick="setMode('perpendicular')" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm">
+                Perpendicular Bisector
+            </button>
+            <button id="btnModeAngle" onclick="setMode('angle')" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                Angle Bisector
+            </button>
+        </div>
+
+        <!-- Global Actions -->
+        <div class="flex items-center gap-2">
+            <button onclick="resetConstruction()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Reset</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+        
+        <!-- Interactive Canvas Area -->
+        <div class="relative flex-1 bg-white flex flex-col min-h-[420px] lg:min-h-0" id="canvasContainer">
+            <!-- Canvas Top Floating Toolbar -->
+            <div class="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-10">
+                <div class="bg-white/90 backdrop-blur-md border border-slate-200/80 shadow-sm rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-4">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                        <span class="text-xs font-medium text-slate-600">Drag blue vertices to test dynamically</span>
+                    </div>
+                    <label class="flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-700 border-l border-slate-200 pl-3">
+                        <input type="checkbox" id="chkMeasurements" checked onchange="draw()" class="rounded text-indigo-600 focus:ring-indigo-500">
+                        <span>Show Measurements</span>
+                    </label>
+                    <label class="hidden sm:flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-700 border-l border-slate-200 pl-3">
+                        <input type="checkbox" id="chkGrid" checked onchange="draw()" class="rounded text-indigo-600 focus:ring-indigo-500">
+                        <span>Grid</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-700 border-l border-slate-200 pl-3">
+                        <input type="checkbox" id="chkTools" checked onchange="draw()" class="rounded text-indigo-600 focus:ring-indigo-500">
+                        <span>Compass & Ruler</span>
+                    </label>
+                </div>
+
+                <!-- Compass Radius Slider (Contextual) -->
+                <div id="compassControlBox" class="bg-white/95 backdrop-blur-md border border-indigo-200 shadow-md rounded-xl px-4 py-2 pointer-events-auto flex items-center gap-3 transition-opacity">
+                    <div class="flex items-center gap-1.5 text-indigo-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>
+                            <circle cx="12" cy="12" r="2"/>
+                        </svg>
+                        <span class="text-xs font-bold uppercase tracking-wider">Compass Radius</span>
+                    </div>
+                    <input type="range" id="radiusSlider" min="80" max="280" value="180" oninput="updateCompassRadius(this.value)" class="w-24 sm:w-32 accent-indigo-600 cursor-pointer">
+                    <span id="radiusValueDisplay" class="text-xs font-mono font-semibold text-slate-700 w-12 text-right">180px</span>
+                </div>
+            </div>
+
+            <!-- The HTML5 Canvas -->
+            <canvas id="geoCanvas" class="w-full h-full block"></canvas>
+
+            <!-- Bottom Status Pill -->
+            <div class="absolute bottom-4 left-4 right-4 flex justify-center pointer-events-none">
+                <div id="statusToast" class="bg-slate-900/85 backdrop-blur text-white text-xs sm:text-sm px-4 py-2 rounded-full shadow-lg transition-all duration-300 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="statusText">Adjust points A and B or use the construction steps on the right.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Control & Step-by-Step Construction Sidebar -->
+        <aside class="w-full lg:w-96 bg-slate-50 border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col justify-between p-4 sm:p-5 overflow-y-auto max-h-[55vh] lg:max-h-none">
+            
+            <div class="space-y-4">
+                <!-- Mode Title & Concept Summary -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">Construction Guide</span>
+                        <span id="stepCounter" class="text-xs font-mono font-semibold text-slate-500">Step 0 / 4</span>
+                    </div>
+                    <h2 id="guideTitle" class="text-base font-bold text-slate-800 mt-1">Perpendicular Bisector of Segment AB</h2>
+                    <p id="guideDesc" class="text-xs text-slate-600 mt-1 leading-relaxed">
+                        Divides a line segment into two equal halves at a 90° right angle using two intersecting circles of equal radius.
+                    </p>
+                </div>
+
+                <!-- Step-by-Step Interactive Checklist -->
+                <div id="stepsContainer" class="space-y-2.5">
+                    <!-- Populated dynamically via JS -->
+                </div>
+
+                <!-- Navigation Controls for Steps -->
+                <div class="flex items-center gap-2 pt-1">
+                    <button id="btnPrevStep" onclick="prevStep()" class="flex-1 py-2.5 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed">
+                        ← Previous
+                    </button>
+                    <button id="btnNextStep" onclick="nextStep()" class="flex-[2] py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-200 transition flex items-center justify-center gap-1.5">
+                        <span id="btnNextText">Start Step 1</span>
+                        <span>→</span>
+                    </button>
+                </div>
+
+                <button onclick="completeAllSteps()" class="w-full py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition">
+                    ⚡ Complete Full Construction Instantly
+                </button>
+            </div>
+
+            <!-- Live Geometric Verification Card -->
+            <div class="mt-5 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-2.5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-500" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                        </svg>
+                        Geometric Proof & Live Data
+                    </h3>
+                </div>
+                <div id="liveMetrics" class="grid grid-cols-2 gap-2 text-xs">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+        /**
+         * Interactive Geometry Bisector Manipulative
+         * Supports Perpendicular Bisector & Angle Bisector constructions
+         * with live draggable vertices, compass radius adjustment, and geometric proofs.
+         */
+
+        const canvas = document.getElementById('geoCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('canvasContainer');
+
+        // Application State
+        const state = {
+            mode: 'perpendicular', // 'perpendicular' | 'angle'
+            step: 0,
+            maxSteps: 4,
+            draggingPoint: null,
+            hoverPoint: null,
+            animProgress: 1, // 0 to 1 for smooth arc drawing animation
+            
+            // Perpendicular Bisector Points (normalized or pixel coordinates updated on init)
+            perp: {
+                A: { x: 240, y: 300, label: 'A' },
+                B: { x: 560, y: 300, label: 'B' },
+                radiusRatio: 0.68 // Compass radius relative to |AB| (must be > 0.5)
+            },
+
+            // Angle Bisector Points
+            angle: {
+                O: { x: 220, y: 340, label: 'O' }, // Vertex
+                A: { x: 560, y: 170, label: 'A' }, // Ray 1 control
+                B: { x: 580, y: 420, label: 'B' }, // Ray 2 control
+                arc1Radius: 130, // First arc centered at O
+                arc2Radius: 140  // Intersecting arcs centered at P and Q
+            }
+        };
+
+        // Step definitions for both modes
+        const stepDefinitions = {
+            perpendicular: [
+                {
+                    title: "Initial Line Segment AB",
+                    desc: "Drag endpoints A or B anywhere on the canvas. Notice how the segment length changes dynamically.",
+                    actionLabel: "Step 1: Set Compass & Draw Arc from A"
+                },
+                {
+                    title: "Arc Centered at A",
+                    desc: "Open the compass to a radius strictly greater than half of AB. Swing an arc above and below the segment from point A.",
+                    actionLabel: "Step 2: Draw Equal Arc from B"
+                },
+                {
+                    title: "Equal Arc Centered at B",
+                    desc: "Keeping the exact same compass width, place the needle on B and swing an arc intersecting the first arc at points P and Q.",
+                    actionLabel: "Step 3: Mark Intersections P & Q"
+                },
+                {
+                    title: "Identify Intersection Points P & Q",
+                    desc: "Because AP = BP and AQ = BQ, both P and Q are equidistant from endpoints A and B.",
+                    actionLabel: "Step 4: Draw Bisector Line PQ"
+                },
+                {
+                    title: "Construct Perpendicular Bisector",
+                    desc: "Connect P and Q with a straightedge. Line PQ intersects AB at midpoint M at an exact 90° right angle!",
+                    actionLabel: "Construction Complete ✓"
+                }
+            ],
+            angle: [
+                {
+                    title: "Initial Angle ∠AOB",
+                    desc: "Drag vertex O or ray points A and B to create any acute, right, or obtuse angle.",
+                    actionLabel: "Step 1: Swing Arc from Vertex O"
+                },
+                {
+                    title: "Arc Centered at Vertex O",
+                    desc: "Place the compass needle on vertex O and draw an arc that intersects both rays OA and OB at points P and Q.",
+                    actionLabel: "Step 2: Draw Arc from Point P"
+                },
+                {
+                    title: "Interior Arc from Point P",
+                    desc: "Place the compass needle on intersection P and swing an arc inside the interior of ∠AOB.",
+                    actionLabel: "Step 3: Draw Equal Arc from Point Q"
+                },
+                {
+                    title: "Equal Interior Arc from Point Q",
+                    desc: "Using the exact same compass radius, place the needle on Q and intersect the previous arc at point R.",
+                    actionLabel: "Step 4: Draw Bisector Ray OR"
+                },
+                {
+                    title: "Construct Angle Bisector Ray OR",
+                    desc: "Draw a ray from vertex O through intersection R. By SSS congruence (△OPR ≅ △OQR), ∠AOR = ∠BOR!",
+                    actionLabel: "Construction Complete ✓"
+                }
+            ]
+        };
+
+        // Initialize Canvas Size & Default Coordinates
+        function initCanvas() {
+            // Place the points once the container has a real size (the styles may arrive a moment after load,
+            // and a lesson page can show this inside an iframe); after that, scale them with the container.
+            let placed = false;
+            const onSize = () => {
+                const r = container.getBoundingClientRect();
+                if (r.width < 120 || r.height < 120) return;
+                resizeCanvas(!placed);
+                placed = true;
+            };
+            if (window.ResizeObserver) new ResizeObserver(onSize).observe(container);
+            window.addEventListener('resize', onSize);
+            onSize();
+            setupPointerEvents();
+            updateUI();
+            draw();
+        }
+
+        function resizeCanvas(isInitial) {
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            
+            const prevW = canvas.width / dpr || rect.width;
+            const prevH = canvas.height / dpr || rect.height;
+
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const w = rect.width;
+            const h = rect.height;
+
+            if (isInitial) {
+                // Set balanced initial positions based on viewport
+                state.perp.A = { x: w * 0.28, y: h * 0.54, label: 'A' };
+                state.perp.B = { x: w * 0.72, y: h * 0.54, label: 'B' };
+
+                state.angle.O = { x: w * 0.24, y: h * 0.62, label: 'O' };
+                state.angle.A = { x: w * 0.72, y: h * 0.28, label: 'A' };
+                state.angle.B = { x: w * 0.75, y: h * 0.74, label: 'B' };
+                
+                state.angle.arc1Radius = Math.min(w, h) * 0.26;
+                state.angle.arc2Radius = Math.min(w, h) * 0.28;
+            } else if (prevW > 0 && prevH > 0) {
+                // Scale points proportionally on window resize
+                const sx = w / prevW;
+                const sy = h / prevH;
+                [state.perp.A, state.perp.B, state.angle.O, state.angle.A, state.angle.B].forEach(pt => {
+                    pt.x = Math.max(40, Math.min(w - 40, pt.x * sx));
+                    pt.y = Math.max(70, Math.min(h - 50, pt.y * sy));
+                });
+            }
+            syncSliderWithState();
+            draw();
+        }
+
+        // Mode Switching
+        function setMode(newMode) {
+            if (state.mode === newMode) return;
+            state.mode = newMode;
+            state.step = 0;
+            state.animProgress = 1;
+
+            // Update toggle buttons styling
+            const btnPerp = document.getElementById('btnModePerp');
+            const btnAngle = document.getElementById('btnModeAngle');
+            if (newMode === 'perpendicular') {
+                btnPerp.className = "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm";
+                btnAngle.className = "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+                document.getElementById('guideTitle').textContent = "Perpendicular Bisector of Segment AB";
+                document.getElementById('guideDesc').textContent = "Divides a line segment into two equal halves at a 90° right angle using two intersecting circles of equal radius.";
+            } else {
+                btnAngle.className = "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm";
+                btnPerp.className = "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+                document.getElementById('guideTitle').textContent = "Angle Bisector of ∠AOB";
+                document.getElementById('guideDesc').textContent = "Divides an angle into two congruent angles using equidistant arcs from the vertex and rays.";
+            }
+
+            syncSliderWithState();
+            updateUI();
+            draw();
+        }
+
+        // Step Navigation
+        function nextStep() {
+            if (state.step < state.maxSteps) {
+                state.step++;
+                triggerStepAnimation();
+                updateUI();
+            }
+        }
+
+        function prevStep() {
+            if (state.step > 0) {
+                state.step--;
+                state.animProgress = 1;
+                updateUI();
+                draw();
+            }
+        }
+
+        function goToStep(stepIdx) {
+            state.step = stepIdx;
+            triggerStepAnimation();
+            updateUI();
+        }
+
+        function completeAllSteps() {
+            state.step = state.maxSteps;
+            state.animProgress = 1;
+            updateUI();
+            draw();
+        }
+
+        function resetConstruction() {
+            state.step = 0;
+            state.animProgress = 1;
+            resizeCanvas(true);
+            updateUI();
+            draw();
+        }
+
+        function triggerStepAnimation() {
+            state.animProgress = 0;
+            const startTime = performance.now();
+            const duration = 420; // ms
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                state.animProgress = Math.min(1, elapsed / duration);
+                // Ease-out cubic
+                state.animProgress = 1 - Math.pow(1 - state.animProgress, 3);
+                draw();
+                if (elapsed < duration) {
+                    requestAnimationFrame(animate);
+                } else {
+                    state.animProgress = 1;
+                    draw();
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        // Compass Radius Slider Logic
+        function syncSliderWithState() {
+            const slider = document.getElementById('radiusSlider');
+            const display = document.getElementById('radiusValueDisplay');
+            if (state.mode === 'perpendicular') {
+                const d = dist(state.perp.A, state.perp.B);
+                const minR = Math.round(d * 0.54);
+                const maxR = Math.max(minR + 80, Math.round(d * 1.15));
+                const currentR = Math.round(d * state.perp.radiusRatio);
+                slider.min = minR;
+                slider.max = maxR;
+                slider.value = Math.max(minR, Math.min(maxR, currentR));
+                display.textContent = `${slider.value}px`;
+            } else {
+                slider.min = 70;
+                slider.max = 240;
+                slider.value = Math.round(state.angle.arc2Radius);
+                display.textContent = `${slider.value}px`;
+            }
+        }
+
+        function updateCompassRadius(val) {
+            const numVal = parseFloat(val);
+            document.getElementById('radiusValueDisplay').textContent = `${Math.round(numVal)}px`;
+            if (state.mode === 'perpendicular') {
+                const d = dist(state.perp.A, state.perp.B);
+                if (d > 10) {
+                    state.perp.radiusRatio = Math.max(0.53, numVal / d);
+                }
+            } else {
+                state.angle.arc2Radius = numVal;
+            }
+            if (state.step === 0) {
+                state.step = 1;
+                updateUI();
+            }
+            draw();
+        }
+
+        // Update Sidebar Steps & Status
+        function updateUI() {
+            const steps = stepDefinitions[state.mode];
+            const containerEl = document.getElementById('stepsContainer');
+            containerEl.innerHTML = '';
+
+            steps.forEach((s, idx) => {
+                if (idx === 0) return; // Step 0 is initial state
+                const isCompleted = state.step >= idx;
+                const isCurrent = state.step === idx;
+
+                const card = document.createElement('div');
+                card.onclick = () => goToStep(idx);
+                card.className = `step-card cursor-pointer p-3 rounded-xl border text-left ${
+                    isCurrent 
+                        ? 'bg-indigo-50/90 border-indigo-400 shadow-sm' 
+                        : isCompleted 
+                            ? 'bg-white border-emerald-200 opacity-95' 
+                            : 'bg-white/60 border-slate-200/80 opacity-65 hover:opacity-100'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center ${
+                                isCurrent 
+                                    ? 'bg-indigo-600 text-white' 
+                                    : isCompleted 
+                                        ? 'bg-emerald-500 text-white' 
+                                        : 'bg-slate-200 text-slate-600'
+                            }">
+                                ${isCompleted && !isCurrent ? '✓' : idx}
+                            </span>
+                            <span class="text-xs font-bold ${isCurrent ? 'text-indigo-900' : 'text-slate-800'}">${s.title}</span>
+                        </div>
+                    </div>
+                    ${isCurrent ? `<p class="text-[11px] text-slate-600 mt-1.5 pl-7 leading-relaxed">${s.desc}</p>` : ''}
+                `;
+                containerEl.appendChild(card);
+            });
+
+            document.getElementById('stepCounter').textContent = `Step ${state.step} / ${state.maxSteps}`;
+            document.getElementById('btnPrevStep').disabled = state.step === 0;
+            
+            const btnNext = document.getElementById('btnNextStep');
+            const btnNextText = document.getElementById('btnNextText');
+            if (state.step < state.maxSteps) {
+                btnNext.disabled = false;
+                btnNext.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                btnNext.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+                btnNextText.textContent = steps[state.step].actionLabel;
+            } else {
+                btnNext.disabled = true;
+                btnNext.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                btnNext.classList.add('bg-emerald-600');
+                btnNextText.textContent = "Construction Complete ✓";
+            }
+
+            document.getElementById('statusText').textContent = steps[state.step].desc;
+        }
+
+        // Geometry Helper Math Functions
+        function dist(p1, p2) {
+            return Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        }
+
+        function angleBetween(p1, p2) {
+            return Math.atan2(p2.y - p1.y, p2.x - p1.x);
+        }
+
+        // Circle-Circle Intersection
+        function getCircleIntersections(c1, r1, c2, r2) {
+            const d = dist(c1, c2);
+            if (d > r1 + r2 || d < Math.abs(r1 - r2) || d === 0) return null;
+
+            const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d);
+            const h = Math.sqrt(Math.max(0, r1 * r1 - a * a));
+            const x2 = c1.x + (a * (c2.x - c1.x)) / d;
+            const y2 = c1.y + (a * (c2.y - c1.y)) / d;
+
+            return [
+                {
+                    x: x2 + (h * (c2.y - c1.y)) / d,
+                    y: y2 - (h * (c2.x - c1.x)) / d
+                },
+                {
+                    x: x2 - (h * (c2.y - c1.y)) / d,
+                    y: y2 + (h * (c2.x - c1.x)) / d
+                }
+            ];
+        }
+
+        // Main Drawing Loop
+        function draw() {
+            const dpr = window.devicePixelRatio || 1;
+            const w = canvas.width / dpr;
+            const h = canvas.height / dpr;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // 1. Optional Subtle Engineering Grid
+            if (document.getElementById('chkGrid').checked) {
+                drawGrid(w, h);
+            }
+
+            // 2. Render Active Construction Mode
+            if (state.mode === 'perpendicular') {
+                drawPerpendicularConstruction(w, h);
+            } else {
+                drawAngleConstruction(w, h);
+            }
+        }
+
+        function drawGrid(w, h) {
+            const step = 32;
+            ctx.save();
+            ctx.strokeStyle = '#f1f5f9';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < w; x += step) {
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, h);
+            }
+            for (let y = 0; y < h; y += step) {
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // ==========================================
+        // PERPENDICULAR BISECTOR RENDERER
+        // ==========================================
+        function drawPerpendicularConstruction(w, h) {
+            const { A, B, radiusRatio } = state.perp;
+            const segLen = dist(A, B);
+            const R = Math.max(segLen * 0.54, segLen * radiusRatio);
+            const thetaAB = angleBetween(A, B);
+            const thetaBA = angleBetween(B, A);
+            const M = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2, label: 'M' };
+
+            const intersections = getCircleIntersections(A, R, B, R);
+            const P = intersections ? intersections[0] : null;
+            const Q = intersections ? intersections[1] : null;
+
+            const showMeas = document.getElementById('chkMeasurements').checked;
+            const showTools = document.getElementById('chkTools').checked;
+            let activeTool = null;
+
+            // Step 1: Arc centered at A
+            if (state.step >= 1) {
+                const prog = state.step === 1 ? state.animProgress : 1;
+                const sweep = 1.25 * prog;
+                const startA = thetaAB - sweep;
+                const endA = thetaAB + sweep;
+                drawCompassArc(A, R, startA, endA, '#6366f1', 1.8, [6, 4]);
+                if (state.step === 1) {
+                    activeTool = {
+                        type: 'compass',
+                        center: A,
+                        pencil: { x: A.x + R * Math.cos(endA), y: A.y + R * Math.sin(endA) },
+                        color: '#6366f1'
+                    };
+                }
+            }
+
+            // Step 2: Arc centered at B
+            if (state.step >= 2) {
+                const prog = state.step === 2 ? state.animProgress : 1;
+                const sweep = 1.25 * prog;
+                const startB = thetaBA - sweep;
+                const endB = thetaBA + sweep;
+                drawCompassArc(B, R, startB, endB, '#0ea5e9', 1.8, [6, 4]);
+                if (state.step === 2) {
+                    activeTool = {
+                        type: 'compass',
+                        center: B,
+                        pencil: { x: B.x + R * Math.cos(endB), y: B.y + R * Math.sin(endB) },
+                        color: '#0ea5e9'
+                    };
+                }
+            }
+
+            // Step 3: Highlight Intersection Points P & Q + Dashed Equidistant Radii
+            if (state.step >= 3 && P && Q) {
+                const prog = state.step === 3 ? state.animProgress : 1;
+                ctx.save();
+                ctx.globalAlpha = 0.35 * prog;
+                ctx.strokeStyle = '#64748b';
+                ctx.setLineDash([3, 3]);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(A.x, A.y); ctx.lineTo(P.x, P.y); ctx.lineTo(B.x, B.y);
+                ctx.moveTo(A.x, A.y); ctx.lineTo(Q.x, Q.y); ctx.lineTo(B.x, B.y);
+                ctx.stroke();
+                ctx.restore();
+
+                drawConstructedPoint(P, 'P', '#ec4899', prog);
+                drawConstructedPoint(Q, 'Q', '#ec4899', prog);
+            }
+
+            // Step 4: Perpendicular Bisector Line through P and Q
+            if (state.step >= 4 && P && Q) {
+                const prog = state.step === 4 ? state.animProgress : 1;
+                const dirX = P.x - Q.x;
+                const dirY = P.y - Q.y;
+                const len = Math.hypot(dirX, dirY);
+                const ux = dirX / len;
+                const uy = dirY / len;
+
+                const ext = 90 * prog;
+                const startPt = { x: Q.x - ux * ext, y: Q.y - uy * ext };
+                const endPt = {
+                    x: Q.x + (P.x - Q.x + ux * 90) * prog,
+                    y: Q.y + (P.y - Q.y + uy * 90) * prog
+                };
+
+                ctx.save();
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(startPt.x, startPt.y);
+                ctx.lineTo(endPt.x, endPt.y);
+                ctx.stroke();
+                ctx.restore();
+
+                if (state.step === 4) {
+                    activeTool = {
+                        type: 'ruler',
+                        p1: { x: Q.x - ux * 95, y: Q.y - uy * 95 },
+                        p2: { x: P.x + ux * 95, y: P.y + uy * 95 },
+                        pencilPos: endPt
+                    };
+                }
+
+                // Right-angle symbol at Midpoint M
+                if (prog > 0.6) {
+                    drawRightAngleMark(M, thetaAB, angleBetween(M, P), 15);
+                    drawConstructedPoint(M, 'M', '#10b981', 1);
+                    
+                    // Congruency tick marks on AM and MB
+                    drawSegmentTick(A, M, 1, '#10b981');
+                    drawSegmentTick(M, B, 1, '#10b981');
+                }
+            }
+
+            // Base Segment AB (Always visible)
+            ctx.save();
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(A.x, A.y);
+            ctx.lineTo(B.x, B.y);
+            ctx.stroke();
+            ctx.restore();
+
+            // Measurement Labels on Canvas
+            if (showMeas) {
+                if (state.step >= 4) {
+                    drawLabelBadge(`AM = ${(segLen / 2).toFixed(0)}`, (A.x + M.x) / 2, (A.y + M.y) / 2 + 22, '#047857', '#ecfdf5');
+                    drawLabelBadge(`MB = ${(segLen / 2).toFixed(0)}`, (M.x + B.x) / 2, (M.y + B.y) / 2 + 22, '#047857', '#ecfdf5');
+                    drawLabelBadge(`90°`, M.x + 24, M.y - 20, '#047857', '#ecfdf5');
+                } else {
+                    drawLabelBadge(`AB = ${segLen.toFixed(0)} px`, M.x, M.y + 24, '#334155', '#f8fafc');
+                }
+            }
+
+            // Draggable Endpoints A and B
+            drawDraggableVertex(A);
+            drawDraggableVertex(B);
+
+            // Render Drafting Compass or Straightedge Ruler Overlay
+            if (showTools && activeTool) {
+                if (activeTool.type === 'compass') {
+                    drawDraftingCompass(activeTool.center, activeTool.pencil, activeTool.color);
+                } else if (activeTool.type === 'ruler') {
+                    drawStraightedgeRuler(activeTool.p1, activeTool.p2, activeTool.pencilPos);
+                }
+            }
+
+            // Update Live Proof Card
+            updatePerpMetrics(segLen, R);
+        }
+
+        function updatePerpMetrics(segLen, R) {
+            const metricsEl = document.getElementById('liveMetrics');
+            const half = (segLen / 2).toFixed(1);
+            const isComplete = state.step >= 4;
+            metricsEl.innerHTML = `
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200/70">
+                    <div class="text-[10px] text-slate-500">Segment AB</div>
+                    <div class="font-mono font-bold text-slate-800">${segLen.toFixed(1)} px</div>
+                </div>
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200/70">
+                    <div class="text-[10px] text-slate-500">Compass Radius</div>
+                    <div class="font-mono font-bold text-indigo-600">${R.toFixed(1)} px</div>
+                </div>
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200/70">
+                    <div class="text-[10px] text-slate-500">Halves (AM = MB)</div>
+                    <div class="font-mono font-bold ${isComplete ? 'text-emerald-600' : 'text-slate-400'}">
+                        ${isComplete ? `${half} = ${half}` : 'Pending...'}
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200/70">
+                    <div class="text-[10px] text-slate-500">Intersection ∠</div>
+                    <div class="font-mono font-bold ${isComplete ? 'text-emerald-600' : 'text-slate-400'}">
+                        ${isComplete ? '90.0° (⊥)' : 'Pending...'}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // ANGLE BISECTOR RENDERER
+        // ==========================================
+        function drawAngleConstruction(w, h) {
+            const { O, A, B, arc1Radius, arc2Radius } = state.angle;
+            const showMeas = document.getElementById('chkMeasurements').checked;
+            const showTools = document.getElementById('chkTools').checked;
+            let activeTool = null;
+
+            const angA = angleBetween(O, A);
+            const angB = angleBetween(O, B);
+
+            // Compute shortest angular difference
+            let diff = angB - angA;
+            while (diff <= -Math.PI) diff += Math.PI * 2;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+
+            const totalAngleDeg = Math.abs(diff * 180 / Math.PI);
+            const bisectorAngle = angA + diff / 2;
+
+            // Points P and Q on rays OA and OB at distance arc1Radius
+            const P = { x: O.x + arc1Radius * Math.cos(angA), y: O.y + arc1Radius * Math.sin(angA) };
+            const Q = { x: O.x + arc1Radius * Math.cos(angB), y: O.y + arc1Radius * Math.sin(angB) };
+
+            // Ensure arc2Radius is large enough to intersect
+            const pqDist = dist(P, Q);
+            const safeR2 = Math.max(pqDist * 0.56, arc2Radius);
+
+            const intersections = getCircleIntersections(P, safeR2, Q, safeR2);
+            // Pick intersection further from O (in the interior of the angle)
+            let R = null;
+            if (intersections) {
+                R = dist(O, intersections[0]) > dist(O, intersections[1]) ? intersections[0] : intersections[1];
+            }
+
+            // Step 1: Arc centered at Vertex O intersecting both rays
+            if (state.step >= 1) {
+                const prog = state.step === 1 ? state.animProgress : 1;
+                const pad = 0.18;
+                const startA = diff >= 0 ? angA - pad : angB - pad;
+                const endA = diff >= 0 ? angB + pad : angA + pad;
+                const currentEnd = startA + (endA - startA) * prog;
+                drawCompassArc(O, arc1Radius, startA, currentEnd, '#6366f1', 2, [6, 4]);
+
+                if (state.step === 1) {
+                    activeTool = {
+                        type: 'compass',
+                        center: O,
+                        pencil: { x: O.x + arc1Radius * Math.cos(currentEnd), y: O.y + arc1Radius * Math.sin(currentEnd) },
+                        color: '#6366f1'
+                    };
+                }
+
+                if (prog > 0.7) {
+                    drawConstructedPoint(P, 'P', '#6366f1', 1);
+                    drawConstructedPoint(Q, 'Q', '#6366f1', 1);
+                }
+            }
+
+            // Step 2: Arc centered at P in interior
+            if (state.step >= 2 && R) {
+                const prog = state.step === 2 ? state.animProgress : 1;
+                const angPR = angleBetween(P, R);
+                const sweep = 0.65 * prog;
+                const endP = angPR + sweep;
+                drawCompassArc(P, safeR2, angPR - sweep, endP, '#0ea5e9', 1.8, [6, 4]);
+
+                if (state.step === 2) {
+                    activeTool = {
+                        type: 'compass',
+                        center: P,
+                        pencil: { x: P.x + safeR2 * Math.cos(endP), y: P.y + safeR2 * Math.sin(endP) },
+                        color: '#0ea5e9'
+                    };
+                }
+            }
+
+            // Step 3: Equal Arc centered at Q intersecting at R
+            if (state.step >= 3 && R) {
+                const prog = state.step === 3 ? state.animProgress : 1;
+                const angQR = angleBetween(Q, R);
+                const sweep = 0.65 * prog;
+                const endQ = angQR + sweep;
+                drawCompassArc(Q, safeR2, angQR - sweep, endQ, '#f59e0b', 1.8, [6, 4]);
+
+                if (state.step === 3) {
+                    activeTool = {
+                        type: 'compass',
+                        center: Q,
+                        pencil: { x: Q.x + safeR2 * Math.cos(endQ), y: Q.y + safeR2 * Math.sin(endQ) },
+                        color: '#f59e0b'
+                    };
+                }
+
+                if (prog > 0.75) {
+                    drawConstructedPoint(R, 'R', '#ec4899', 1);
+                }
+            }
+
+            // Step 4: Angle Bisector Ray OR
+            if (state.step >= 4 && R) {
+                const prog = state.step === 4 ? state.animProgress : 1;
+                const rayLen = Math.max(w, h) * 0.65 * prog;
+                const endR = {
+                    x: O.x + rayLen * Math.cos(bisectorAngle),
+                    y: O.y + rayLen * Math.sin(bisectorAngle)
+                };
+
+                ctx.save();
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(O.x, O.y);
+                ctx.lineTo(endR.x, endR.y);
+                ctx.stroke();
+                ctx.restore();
+
+                if (state.step === 4) {
+                    activeTool = {
+                        type: 'ruler',
+                        p1: O,
+                        p2: { x: O.x + Math.max(w, h) * 0.65 * Math.cos(bisectorAngle), y: O.y + Math.max(w, h) * 0.65 * Math.sin(bisectorAngle) },
+                        pencilPos: endR
+                    };
+                }
+
+                // Draw congruent angle arcs
+                if (prog > 0.5) {
+                    const smallR = 46;
+                    const s1 = diff >= 0 ? angA : bisectorAngle;
+                    const e1 = diff >= 0 ? bisectorAngle : angA;
+                    const s2 = diff >= 0 ? bisectorAngle : angB;
+                    const e2 = diff >= 0 ? angB : bisectorAngle;
+
+                    drawCompassArc(O, smallR, s1, e1, '#10b981', 2, []);
+                    drawCompassArc(O, smallR + 5, s2, e2, '#10b981', 2, []);
+                }
+            }
+
+            // Base Rays OA and OB (extended past control points)
+            drawRay(O, A, Math.max(w, h) * 0.65, '#1e293b', 3.5);
+            drawRay(O, B, Math.max(w, h) * 0.65, '#1e293b', 3.5);
+
+            // Angle Label Badge
+            if (showMeas) {
+                const labelDist = state.step >= 4 ? 76 : 58;
+                if (state.step >= 4) {
+                    const halfAng = (totalAngleDeg / 2).toFixed(1);
+                    const a1 = angA + diff * 0.25;
+                    const a2 = angA + diff * 0.75;
+                    drawLabelBadge(`${halfAng}°`, O.x + labelDist * Math.cos(a1), O.y + labelDist * Math.sin(a1), '#047857', '#ecfdf5');
+                    drawLabelBadge(`${halfAng}°`, O.x + labelDist * Math.cos(a2), O.y + labelDist * Math.sin(a2), '#047857', '#ecfdf5');
+                } else {
+                    drawLabelBadge(`∠AOB = ${totalAngleDeg.toFixed(1)}°`, O.x + labelDist * Math.cos(bisectorAngle), O.y + labelDist * Math.sin(bisectorAngle), '#334155', '#f8fafc');
+                }
+            }
+
+            // Draggable Vertices O, A, B
+            drawDraggableVertex(O);
+            drawDraggableVertex(A);
+            drawDraggableVertex(B);
+
+            // Render Drafting Compass or Straightedge Ruler Overlay
+            if (showTools && activeTool) {
+                if (activeTool.type === 'compass') {
+                    drawDraftingCompass(activeTool.center, activeTool.pencil, activeTool.color);
+                } else if (activeTool.type === 'ruler') {
+                    drawStraightedgeRuler(activeTool.p1, activeTool.p2, activeTool.pencilPos);
+                }
+            }
+
+            updateAngleMetrics(totalAngleDeg, safeR2);
+        }
+
+        function updateAngleMetrics(totalAngleDeg, r2) {
+            const metricsEl = document.getElementById('liveMetrics');
+            const half = (totalAngleDeg / 2).toFixed(1);
+            const isComplete = state.step >= 4;
+            metricsEl.innerHTML = `
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200/70">
+                    <div class="text-[10px] text-slate-500">Total ∠AOB</div>
+                    <div class="font-mono font-bold text-slate-800">${totalAngleDeg.toFixed(1)}°</div>
+                </div>
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200/70">
+                    <div class="text-[10px] text-slate-500">Interior Arc R</div>
+                    <div class="font-mono font-bold text-indigo-600">${r2.toFixed(0)} px</div>
+                </div>
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200/70">
+                    <div class="text-[10px] text-slate-500">∠AOR Measure</div>
+                    <div class="font-mono font-bold ${isComplete ? 'text-emerald-600' : 'text-slate-400'}">
+                        ${isComplete ? `${half}°` : 'Pending...'}
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200/70">
+                    <div class="text-[10px] text-slate-500">∠BOR Measure</div>
+                    <div class="font-mono font-bold ${isComplete ? 'text-emerald-600' : 'text-slate-400'}">
+                        ${isComplete ? `${half}°` : 'Pending...'}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // PRIMITIVE DRAWING HELPERS
+        // ==========================================
+        function drawCompassArc(center, radius, startAngle, endAngle, color, width, dash) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.setLineDash(dash);
+            ctx.beginPath();
+            ctx.arc(center.x, center.y, radius, startAngle, endAngle);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawRay(origin, through, length, color, width) {
+            const ang = angleBetween(origin, through);
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(origin.x, origin.y);
+            ctx.lineTo(origin.x + length * Math.cos(ang), origin.y + length * Math.sin(ang));
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawDraggableVertex(pt) {
+            const isHovered = state.hoverPoint === pt || state.draggingPoint === pt;
+            ctx.save();
+            
+            // Outer glow ring
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, isHovered ? 15 : 11, 0, Math.PI * 2);
+            ctx.fillStyle = isHovered ? 'rgba(79, 70, 229, 0.22)' : 'rgba(79, 70, 229, 0.1)';
+            ctx.fill();
+
+            // Main handle circle
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 7, 0, Math.PI * 2);
+            ctx.fillStyle = '#4f46e5';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+
+            // Point Label
+            ctx.font = 'bold 14px Inter, sans-serif';
+            ctx.fillStyle = '#1e293b';
+            ctx.fillText(pt.label, pt.x - 18, pt.y - 12);
+            ctx.restore();
+        }
+
+        function drawConstructedPoint(pt, label, color, alpha) {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+
+            ctx.font = 'bold 13px Inter, sans-serif';
+            ctx.fillStyle = color;
+            ctx.fillText(label, pt.x + 9, pt.y - 7);
+            ctx.restore();
+        }
+
+        function drawRightAngleMark(vertex, ang1, ang2, size) {
+            const u1 = { x: Math.cos(ang1) * size, y: Math.sin(ang1) * size };
+            const u2 = { x: Math.cos(ang2) * size, y: Math.sin(ang2) * size };
+            ctx.save();
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(vertex.x + u1.x, vertex.y + u1.y);
+            ctx.lineTo(vertex.x + u1.x + u2.x, vertex.y + u1.y + u2.y);
+            ctx.lineTo(vertex.x + u2.x, vertex.y + u2.y);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawSegmentTick(p1, p2, count, color) {
+            const mx = (p1.x + p2.x) / 2;
+            const my = (p1.y + p2.y) / 2;
+            const ang = angleBetween(p1, p2) + Math.PI / 2;
+            const len = 7;
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(mx - len * Math.cos(ang), my - len * Math.sin(ang));
+            ctx.lineTo(mx + len * Math.cos(ang), my + len * Math.sin(ang));
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawLabelBadge(text, x, y, textColor, bgColor) {
+            ctx.save();
+            ctx.font = '600 11px "JetBrains Mono", monospace';
+            const metrics = ctx.measureText(text);
+            const padX = 7;
+            const padY = 4;
+            const bw = metrics.width + padX * 2;
+            const bh = 20;
+
+            ctx.fillStyle = bgColor;
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+            ctx.lineWidth = 1;
+            
+            ctx.beginPath();
+            ctx.roundRect(x - bw / 2, y - bh / 2, bw, bh, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y + 0.5);
+            ctx.restore();
+        }
+
+        // ==========================================
+        // REALISTIC DRAFTING COMPASS & RULER RENDERER
+        // ==========================================
+        function drawDraftingCompass(anchor, pencil, accentColor) {
+            const dx = pencil.x - anchor.x;
+            const dy = pencil.y - anchor.y;
+            const span = Math.hypot(dx, dy);
+            if (span < 10) return;
+
+            const midX = (anchor.x + pencil.x) / 2;
+            const midY = (anchor.y + pencil.y) / 2;
+            const baseAngle = Math.atan2(dy, dx);
+
+            // Compute hinge apex above the two tips in 2.5D perspective
+            const legLength = Math.max(span * 0.78, 135);
+            const halfSpan = span / 2;
+            const h = Math.sqrt(Math.max(400, legLength * legLength - halfSpan * halfSpan));
+
+            // Point hinge upward relative to screen (negative Y bias for natural upright look)
+            let perpAngle = baseAngle - Math.PI / 2;
+            if (Math.sin(perpAngle) > 0.25) {
+                perpAngle = baseAngle + Math.PI / 2;
+            }
+
+            const hingeX = midX + h * Math.cos(perpAngle);
+            const hingeY = midY + h * Math.sin(perpAngle);
+
+            ctx.save();
+            // Soft drop shadow for 3D depth
+            ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
+            ctx.shadowBlur = 12;
+            ctx.shadowOffsetX = 4;
+            ctx.shadowOffsetY = 8;
+
+            // 1. Anchor Needle Leg (Metal Point)
+            const needleTipRatio = 0.84;
+            const needleJointX = hingeX + (anchor.x - hingeX) * needleTipRatio;
+            const needleJointY = hingeY + (anchor.y - hingeY) * needleTipRatio;
+
+            // Steel needle tip
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(needleJointX, needleJointY);
+            ctx.lineTo(anchor.x, anchor.y);
+            ctx.stroke();
+
+            // Upper metallic leg (Anchor side)
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 7.5;
+            ctx.beginPath();
+            ctx.moveTo(hingeX, hingeY);
+            ctx.lineTo(needleJointX, needleJointY);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(hingeX, hingeY);
+            ctx.lineTo(needleJointX, needleJointY);
+            ctx.stroke();
+
+            // 2. Pencil Leg (Drawing Side)
+            const pencilHolderRatio = 0.78;
+            const pencilJointX = hingeX + (pencil.x - hingeX) * pencilHolderRatio;
+            const pencilJointY = hingeY + (pencil.y - hingeY) * pencilHolderRatio;
+
+            // Upper metallic leg (Pencil side)
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 7.5;
+            ctx.beginPath();
+            ctx.moveTo(hingeX, hingeY);
+            ctx.lineTo(pencilJointX, pencilJointY);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(hingeX, hingeY);
+            ctx.lineTo(pencilJointX, pencilJointY);
+            ctx.stroke();
+
+            // Colored Pencil Barrel & Graphite Tip
+            ctx.strokeStyle = accentColor;
+            ctx.lineWidth = 5.5;
+            ctx.beginPath();
+            ctx.moveTo(pencilJointX, pencilJointY);
+            ctx.lineTo(
+                pencilJointX + (pencil.x - pencilJointX) * 0.72,
+                pencilJointY + (pencil.y - pencilJointY) * 0.72
+            );
+            ctx.stroke();
+
+            // Wood cone & lead tip
+            ctx.strokeStyle = '#fde68a';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(
+                pencilJointX + (pencil.x - pencilJointX) * 0.72,
+                pencilJointY + (pencil.y - pencilJointY) * 0.72
+            );
+            ctx.lineTo(pencil.x, pencil.y);
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(pencil.x, pencil.y, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Pencil clamp screw
+            ctx.fillStyle = '#475569';
+            ctx.beginPath();
+            ctx.arc(pencilJointX, pencilJointY, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 3. Adjustment Wheel & Crossbar
+            const barRatio = 0.46;
+            const bar1X = hingeX + (anchor.x - hingeX) * barRatio;
+            const bar1Y = hingeY + (anchor.y - hingeY) * barRatio;
+            const bar2X = hingeX + (pencil.x - hingeX) * barRatio;
+            const bar2Y = hingeY + (pencil.y - hingeY) * barRatio;
+
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(bar1X, bar1Y);
+            ctx.lineTo(bar2X, bar2Y);
+            ctx.stroke();
+
+            // Center knurled thumbwheel
+            const wheelX = (bar1X + bar2X) / 2;
+            const wheelY = (bar1Y + bar2Y) / 2;
+            ctx.fillStyle = accentColor;
+            ctx.beginPath();
+            ctx.roundRect(wheelX - 5, wheelY - 7, 10, 14, 3);
+            ctx.fill();
+
+            // 4. Top Grip Handle & Pivot Hinge
+            const handleLen = 28;
+            const handleEndX = hingeX + handleLen * Math.cos(perpAngle);
+            const handleEndY = hingeY + handleLen * Math.sin(perpAngle);
+
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 7;
+            ctx.beginPath();
+            ctx.moveTo(hingeX, hingeY);
+            ctx.lineTo(handleEndX, handleEndY);
+            ctx.stroke();
+
+            // Pivot Head Circle
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.arc(hingeX, hingeY, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = accentColor;
+            ctx.beginPath();
+            ctx.arc(hingeX, hingeY, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Anchor Pulse Ring on Vertex
+            ctx.shadowColor = 'transparent';
+            ctx.strokeStyle = accentColor;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(anchor.x, anchor.y, 11, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawStraightedgeRuler(p1, p2, pencilPos) {
+            const ang = angleBetween(p1, p2);
+            const length = dist(p1, p2);
+            const rulerWidth = 34;
+
+            ctx.save();
+            ctx.translate(p1.x, p1.y);
+            ctx.rotate(ang);
+
+            // Translucent acrylic straightedge body offset slightly below the line
+            ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
+            ctx.shadowBlur = 10;
+            ctx.shadowOffsetY = 4;
+
+            ctx.fillStyle = 'rgba(248, 250, 252, 0.86)';
+            ctx.strokeStyle = 'rgba(99, 102, 241, 0.55)';
+            ctx.lineWidth = 1.5;
+
+            ctx.beginPath();
+            ctx.roundRect(-12, 3, length + 24, rulerWidth, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            // Ruler centimeter/millimeter tick marks along the drawing edge
+            ctx.shadowColor = 'transparent';
+            ctx.strokeStyle = 'rgba(71, 85, 105, 0.55)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x <= length; x += 10) {
+                const isMajor = x % 50 === 0;
+                const tickH = isMajor ? 10 : 5;
+                ctx.beginPath();
+                ctx.moveTo(x, 3);
+                ctx.lineTo(x, 3 + tickH);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // Draw angled drafting pencil tip tracing the line
+            if (pencilPos) {
+                ctx.save();
+                ctx.translate(pencilPos.x, pencilPos.y);
+                ctx.rotate(-Math.PI / 4);
+
+                ctx.shadowColor = 'rgba(15, 23, 42, 0.2)';
+                ctx.shadowBlur = 6;
+
+                // Wood tip
+                ctx.fillStyle = '#fde68a';
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(14, -4.5);
+                ctx.lineTo(14, 4.5);
+                ctx.closePath();
+                ctx.fill();
+
+                // Lead point
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(5, -1.6);
+                ctx.lineTo(5, 1.6);
+                ctx.closePath();
+                ctx.fill();
+
+                // Emerald pencil body
+                ctx.fillStyle = '#10b981';
+                ctx.fillRect(14, -4.5, 46, 9);
+
+                // Eraser cap
+                ctx.fillStyle = '#f43f5e';
+                ctx.beginPath();
+                ctx.roundRect(60, -4.5, 9, 9, [0, 3, 3, 0]);
+                ctx.fill();
+
+                ctx.restore();
+            }
+        }
+
+        // ==========================================
+        // POINTER / TOUCH INTERACTION HANDLERS
+        // ==========================================
+        function getDraggablePoints() {
+            if (state.mode === 'perpendicular') {
+                return [state.perp.A, state.perp.B];
+            } else {
+                return [state.angle.O, state.angle.A, state.angle.B];
+            }
+        }
+
+        function getPointerCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function setupPointerEvents() {
+            const hitRadius = 24;
+
+            const onDown = (e) => {
+                const pos = getPointerCoords(e);
+                const points = getDraggablePoints();
+                for (let pt of points) {
+                    if (dist(pos, pt) <= hitRadius) {
+                        state.draggingPoint = pt;
+                        canvas.style.cursor = 'grabbing';
+                        draw();
+                        if (e.cancelable) e.preventDefault();
+                        return;
+                    }
+                }
+            };
+
+            const onMove = (e) => {
+                const pos = getPointerCoords(e);
+                const dpr = window.devicePixelRatio || 1;
+                const w = canvas.width / dpr;
+                const h = canvas.height / dpr;
+
+                if (state.draggingPoint) {
+                    if (e.cancelable) e.preventDefault();
+                    state.draggingPoint.x = Math.max(30, Math.min(w - 30, pos.x));
+                    state.draggingPoint.y = Math.max(65, Math.min(h - 45, pos.y));
+                    if (state.mode === 'perpendicular') {
+                        syncSliderWithState();
+                    }
+                    draw();
+                    return;
+                }
+
+                // Hover detection
+                const points = getDraggablePoints();
+                let foundHover = null;
+                for (let pt of points) {
+                    if (dist(pos, pt) <= hitRadius) {
+                        foundHover = pt;
+                        break;
+                    }
+                }
+                if (state.hoverPoint !== foundHover) {
+                    state.hoverPoint = foundHover;
+                    canvas.style.cursor = foundHover ? 'grab' : 'crosshair';
+                    draw();
+                }
+            };
+
+            const onUp = () => {
+                if (state.draggingPoint) {
+                    state.draggingPoint = null;
+                    canvas.style.cursor = state.hoverPoint ? 'grab' : 'crosshair';
+                    draw();
+                }
+            };
+
+            canvas.addEventListener('mousedown', onDown);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+
+            canvas.addEventListener('touchstart', onDown, { passive: false });
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onUp);
+        }
+
+        // Embedded in a lesson (?embed=1): ?qp={"tab":"perp"|"angle"} or ?tabs=perp|angle opens that construction only
+        function applyEmbed() {
+            const p = new URLSearchParams(location.search);
+            if (p.get('embed') === '1') document.body.classList.add('is-embed');
+            let qp = null;
+            try { qp = JSON.parse(p.get('qp') || 'null'); } catch (e) {}
+            const tabs = (p.get('tabs') || '').split(',').filter(Boolean);
+            const want = (qp && qp.tab) || (tabs.length === 1 ? tabs[0] : '');
+            const mode = want === 'angle' ? 'angle' : (want === 'perp' || want === 'perpendicular') ? 'perpendicular' : null;
+            if (mode) {
+                setMode(mode);
+                document.getElementById('modeBar').style.display = 'none';
+            }
+        }
+
+        // Start Application on Load
+        window.addEventListener('load', function () { initCanvas(); applyEmbed(); });
+    </script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

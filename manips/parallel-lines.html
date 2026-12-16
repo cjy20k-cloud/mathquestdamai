@@ -1,0 +1,383 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Angles in Parallel Lines — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Angles &amp; Parallel Lines</h1>
+  </header>
+  <p class="lead">Explore corresponding, alternate, co-interior and vertically opposite angles, use angle facts to find x, find angles and give reasons, and test whether lines are parallel.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="exp" aria-selected="false">Explore</button>
+    <button class="tab" role="tab" data-tab="fact" aria-selected="false">Angle facts &amp; x</button>
+    <button class="tab" role="tab" data-tab="xpar" aria-selected="false">Parallel lines &amp; x</button>
+    <button class="tab" role="tab" data-tab="reason" aria-selected="false">Find angles, give reasons</button>
+    <button class="tab" role="tab" data-tab="test" aria-selected="false">Are the lines parallel?</button>
+    <button class="tab" role="tab" data-tab="prac" aria-selected="false">Practice</button>
+  </div>
+
+  <!-- ===== Explore ===== -->
+  <section class="panel" data-panel="exp" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Angle of the transversal</span><input type="range" id="eT" min="30" max="150" value="65" aria-label="Angle"><b id="eTt"></b>
+        <span class="lbl">Show</span><select id="eRel"><option value="cor">Corresponding angles</option><option value="alt">Alternate angles</option><option value="co">Co-interior angles</option><option value="vo">Vertically opposite angles</option></select>
+        <button class="btn" id="eNext">Next pair</button></div>
+      <div class="row" style="margin-top:8px"><label class="mt-tog"><input type="checkbox" id="eVal" checked> Show sizes</label><label class="mt-tog"><input type="checkbox" id="eShape" checked> Trace the F, Z or C shape</label><label class="mt-tog"><input type="checkbox" id="eAll"> Show all eight angles</label></div>
+      <svg class="fig" id="eSvg" viewBox="0 0 900 340" role="img" aria-label="Two parallel lines cut by a transversal"></svg>
+      <div class="big" id="eEq"></div>
+      <div class="msg hint mt-facts" id="eMsg"></div>
+    </div>
+  </section>
+
+  <!-- ===== Angle facts and x ===== -->
+  <section class="panel" data-panel="fact" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Fact</span>
+        <select id="aT" aria-label="Which angle fact"><option value="mix">Mixed</option><option value="line">Angles on a straight line</option><option value="point">Angles at a point</option><option value="vo">Vertically opposite angles</option><option value="comp">Complementary angles (right angle)</option></select>
+        <button class="btn pri" id="aNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="aQ"></div>
+      <svg class="fig" id="aSvg" viewBox="0 0 900 300" role="img" aria-label="Angles around a point"></svg>
+      <div class="msg hint mt-facts" id="aMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="aCoach"></div>
+      <div class="mt-steps" id="aSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="aChk">Check my working</button><button class="btn" id="aHint">Hint</button><button class="btn" id="aShow">Show the working</button></div>
+      <p class="msg" id="aRes"></p>
+      <div class="mt-wk" id="aWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Parallel lines and x ===== -->
+  <section class="panel" data-panel="xpar" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Angles</span>
+        <select id="xT" aria-label="Which pair"><option value="mix">Mixed</option><option value="cor">Corresponding</option><option value="alt">Alternate</option><option value="co">Co-interior</option></select>
+        <button class="btn pri" id="xNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="xQ"></div>
+      <svg class="fig" id="xSvg" viewBox="0 0 900 340" role="img" aria-label="Parallel lines with two angles in terms of x"></svg>
+      <div class="msg hint mt-facts" id="xMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="xCoach"></div>
+      <div class="mt-steps" id="xSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="xChk">Check my working</button><button class="btn" id="xHint">Hint</button><button class="btn" id="xShow">Show the working</button></div>
+      <p class="msg" id="xRes"></p>
+      <div class="mt-wk" id="xWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Find angles, give reasons ===== -->
+  <section class="panel" data-panel="reason" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="rNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="rQ"></div>
+      <svg class="fig" id="rSvg" viewBox="0 0 900 340" role="img" aria-label="Parallel lines with one angle given"></svg>
+      <div class="msg hint mt-facts" id="rMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="rCoach"></div>
+      <div class="mt-steps" id="rSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="rChk">Check my working</button><button class="btn" id="rHint">Hint</button><button class="btn" id="rShow">Show the working</button></div>
+      <p class="msg" id="rRes"></p>
+      <div class="mt-wk" id="rWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Are the lines parallel? ===== -->
+  <section class="panel" data-panel="test" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="tNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="tQ"></div>
+      <svg class="fig" id="tSvg" viewBox="0 0 900 340" role="img" aria-label="Two lines cut by a transversal"></svg>
+      <div class="msg hint mt-facts" id="tMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="tCoach"></div>
+      <div class="mt-steps" id="tSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="tChk">Check my working</button><button class="btn" id="tHint">Hint</button><button class="btn" id="tShow">Show the working</button></div>
+      <p class="msg" id="tRes"></p>
+      <div class="mt-wk" id="tWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Practice ===== -->
+  <section class="panel" data-panel="prac" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Angles</span><select id="qT" aria-label="Kind of angles"><option value="mix">Mixed</option><option value="cor">Corresponding</option><option value="alt">Alternate</option><option value="co">Co-interior</option><option value="vo">Vertically opposite</option></select><button class="btn pri" id="qNew">New question</button></div>
+      <svg class="fig" id="qSvg" viewBox="0 0 900 340" role="img" aria-label="Parallel lines question"></svg>
+      <div class="mt-qtext" id="qQ"></div>
+      <p class="mt-ask" id="qAsk"></p>
+      <div class="row" style="justify-content:center"><input type="number" id="qAns" style="width:110px" aria-label="Angle"><b>°</b><select id="qWhy" aria-label="Reason"><option value="">Reason…</option><option>corresponding angles</option><option>alternate angles</option><option>co-interior angles</option><option>vertically opposite angles</option><option>angles on a straight line</option></select><button class="btn pri" id="qChk">Check</button><button class="btn" id="qHint">Hint</button></div>
+      <p class="msg" id="qRes"></p>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS,pick=MT.pick,msg=MT.msg;
+function inQ(){return MT.inQ();}
+function expr(p,q){if(p===0)return String(q);var s=(p===1?'':p)+'x';if(q>0)s+=' + '+q;else if(q<0)s+=' '+MINUS+' '+(-q);return s;}
+
+/* Angles at each intersection: a NW, b NE, c SW, d SE (top line); e NW, f NE, g SW, h SE (bottom line).
+   NW and SE are theta, NE and SW are 180 - theta. */
+var LET=['a','b','c','d','e','f','g','h'];
+var PAIRS={cor:[['a','e'],['b','f'],['c','g'],['d','h']],alt:[['c','f'],['d','e']],co:[['c','e'],['d','f']],vo:[['a','d'],['b','c'],['e','h'],['f','g']],
+  adj:[['a','b'],['a','c'],['b','d'],['c','d'],['e','f'],['e','g'],['f','h'],['g','h']]};
+var NAME={cor:'corresponding angles',alt:'alternate angles',co:'co-interior angles',vo:'vertically opposite angles',adj:'angles on a straight line'};
+var RULE={cor:'are equal',alt:'are equal',co:'add up to 180°',vo:'are equal',adj:'add up to 180°'};
+function val(l,t){var i=LET.indexOf(l)%4;return (i===0||i===3)?t:180-t;}
+function relOf(x,y){for(var k in PAIRS){var found=PAIRS[k].some(function(p){return (p[0]===x&&p[1]===y)||(p[0]===y&&p[1]===x);});if(found)return k;}return null;}
+/* the F, Z or C drawn on the figure for a pair */
+function shapeFor(P1,P2,l1,l2,rel){
+  var arm=90,s1=(LET.indexOf(l1)%2===0)?-1:1,s2=(LET.indexOf(l2)%2===0)?-1:1;
+  return {pts:[[P1[0]+s1*arm,P1[1]],P1,P2,[P2[0]+s2*arm,P2[1]]],name:rel==='alt'?'Z':rel==='cor'?'F':rel==='co'?'C':''};
+}
+/* opts: {labels:{letter:text}, shape:bool, all:bool, noArrows:bool, tick:{letter:true}} */
+function drawFig(svg,t,hi,showVal,known,opts){
+  opts=opts||{};MT.clear(svg);
+  var ty=90,by=250,L=60,R=840,cx1=450-(by-ty)/2/Math.tan(t*Math.PI/180),cx2=cx1+(by-ty)/Math.tan(t*Math.PI/180);
+  var P1=[cx1,ty],P2=[cx2,by];
+  if(opts.shape&&hi.length===2){var sh=shapeFor(P1,P2,hi[0],hi[1],relOf(hi[0],hi[1]));if(sh.name){svg.appendChild(el('polyline',{points:sh.pts.map(function(p){return p.join(',');}).join(' '),fill:'none',stroke:'#7048e8','stroke-width':9,'stroke-opacity':0.2,'stroke-linejoin':'round','stroke-linecap':'round'}));svg.appendChild(el('text',{x:450,y:305,'text-anchor':'middle','font-size':16,'font-weight':900,fill:'#7048e8'},'the '+sh.name+' shape'));}}
+  svg.appendChild(el('line',{x1:L,y1:ty,x2:R,y2:ty,stroke:'#302e20','stroke-width':3}));
+  svg.appendChild(el('line',{x1:L,y1:by,x2:R,y2:by,stroke:'#302e20','stroke-width':3}));
+  if(!opts.noArrows)[[L+20,ty],[L+34,ty],[L+20,by],[L+34,by]].forEach(function(p){svg.appendChild(el('path',{d:'M'+p[0]+' '+(p[1]-8)+' l10 8 l-10 8',fill:'none',stroke:'#302e20','stroke-width':2.5}));});
+  var dx=Math.cos(t*Math.PI/180),dy=Math.sin(t*Math.PI/180),ext=95;
+  svg.appendChild(el('line',{x1:cx1-dx*ext,y1:ty-dy*ext,x2:cx2+dx*ext,y2:by+dy*ext,stroke:'#1c6fb8','stroke-width':3}));
+  var r=46;
+  function wedge(px,py,a0,a1,col,lab,v){
+    var s=a0*Math.PI/180,e=a1*Math.PI/180,m=(s+e)/2,hl=col!=='none';
+    var d='M'+px+' '+py+' L'+(px+r*Math.cos(s))+' '+(py+r*Math.sin(s))+' A'+r+' '+r+' 0 '+((a1-a0)>180?1:0)+' 1 '+(px+r*Math.cos(e))+' '+(py+r*Math.sin(e))+' Z';
+    if(hl)svg.appendChild(el('path',{d:d,fill:col,'fill-opacity':0.55,stroke:'#d6336c','stroke-width':1.5}));
+    var txt=opts.labels&&opts.labels[lab]!=null?opts.labels[lab]:lab+(showVal&&(known===undefined||known.indexOf(lab)>=0||hi.indexOf(lab)>=0)?' '+v+'°':'');
+    if(!hl&&!opts.all&&!(opts.labels&&opts.labels[lab]!=null))txt=lab;
+    var tx=px+(r+28)*Math.cos(m),ty2=py+(r+28)*Math.sin(m)+5;
+    svg.appendChild(el('text',{x:tx,y:ty2,'text-anchor':'middle','font-size':hl?17:14,'font-weight':900,fill:hl?'#d6336c':'#52563e','paint-order':'stroke',stroke:'#fff','stroke-width':3},txt));
+  }
+  [1,2].forEach(function(k){
+    var P=k===1?P1:P2,o=(k-1)*4,ang=[[180,180+t],[180+t,360],[t,180],[0,t]];
+    for(var i=0;i<4;i++){var l=LET[o+i];wedge(P[0],P[1],ang[i][0],ang[i][1],hi.indexOf(l)>=0?'#ff8fab':'none',l,val(l,t));}
+  });
+}
+
+/* ================= Explore ================= */
+var pi=0;
+function eDraw(){
+  var t=+$('eT').value,rel=$('eRel').value,list=PAIRS[rel],sa=MT.showAns();$('eTt').textContent=t+'°';
+  if(pi>=list.length)pi=0;
+  var pr=list[pi];drawFig($('eSvg'),t,pr,$('eVal').checked&&sa,undefined,{shape:$('eShape').checked&&rel!=='vo',all:$('eAll').checked&&sa});
+  var a=val(pr[0],t),b=val(pr[1],t);
+  $('eEq').textContent=pr[0]+' = '+a+'° and '+pr[1]+' = '+b+'°';
+  var why={cor:'Same position at each crossing (the F shape).',alt:'Opposite sides of the transversal, between the lines (the Z shape).',co:'Same side of the transversal, between the lines (the C shape).',vo:'Opposite each other where two lines cross.'}[rel];
+  $('eMsg').innerHTML='<b>Angles '+pr[0]+' and '+pr[1]+' are '+NAME[rel]+'</b>. '+why+'<br>'+(rel==='co'?'They add up to 180°: '+a+'° + '+b+'° = '+(a+b)+'°.':'They are equal: both are '+a+'°.')+'<br>'+(rel==='vo'?'This works for any two crossing lines, parallel or not.':'This works <b>only because the two lines are parallel</b> (the arrowheads).');
+}
+$('eT').oninput=eDraw;$('eRel').onchange=function(){pi=0;eDraw();};['eVal','eShape','eAll'].forEach(function(i){$(i).onchange=eDraw;});$('eNext').onclick=function(){pi++;eDraw();};MT.reveal.push(eDraw);
+
+/* ================= Angle facts and x ================= */
+/* rays from O: angles in degrees, drawn as a fan */
+function drawFan(svg,angles,labels,total,sa,oneLine){
+  MT.clear(svg);var cx=450,cy=total===180?240:150,r=105,start=total===180?180:0,acc=start,i;
+  if(total===180){svg.appendChild(el('line',{x1:60,y1:cy,x2:840,y2:cy,stroke:'#302e20','stroke-width':3}));}
+  var dirs=[start];angles.forEach(function(a){acc+=a;dirs.push(acc);});
+  /* angles go anticlockwise on screen: use negative y */
+  dirs.forEach(function(d,k){if(k===0&&total===180)return;if(k===dirs.length-1&&total===360)return;svg.appendChild(el('line',{x1:cx,y1:cy,x2:cx+170*Math.cos(d*Math.PI/180),y2:cy-170*Math.sin(d*Math.PI/180),stroke:'#1c6fb8','stroke-width':3}));});
+  if(total===360){svg.appendChild(el('line',{x1:cx,y1:cy,x2:cx+170,y2:cy,stroke:'#1c6fb8','stroke-width':3}));}
+  var cols=['#ffd8a8','#d0ebff','#d3f9d8','#ffdeeb'];
+  angles.forEach(function(a,k){var a0=dirs[k],a1=dirs[k+1],s=a0*Math.PI/180,e=a1*Math.PI/180,m=(s+e)/2;
+    svg.appendChild(el('path',{d:'M'+cx+' '+cy+' L'+(cx+r*Math.cos(s))+' '+(cy-r*Math.sin(s))+' A'+r+' '+r+' 0 '+(a>180?1:0)+' 0 '+(cx+r*Math.cos(e))+' '+(cy-r*Math.sin(e))+' Z',fill:cols[k%4],'fill-opacity':0.8,stroke:'#fff'}));
+    var lr=r*0.62,txt=labels[k]+(sa?' = '+a+'°':'');svg.appendChild(el('text',{x:cx+Math.max(lr,r*0.55+txt.length*2.2)*Math.cos(m),y:cy-Math.max(lr,r*0.55+txt.length*2.2)*Math.sin(m)+5,'text-anchor':'middle','font-size':15,'font-weight':900,fill:'#302e20'},txt));});
+  svg.appendChild(el('circle',{cx:cx,cy:cy,r:5,fill:'#302e20'}));
+}
+function drawCross(svg,labs,vals,sa){
+  MT.clear(svg);var cx=450,cy=150,t=62,r=100;
+  [t,t+180,0].forEach(function(){});
+  svg.appendChild(el('line',{x1:cx-210*Math.cos(t*Math.PI/180),y1:cy+210*Math.sin(t*Math.PI/180),x2:cx+210*Math.cos(t*Math.PI/180),y2:cy-210*Math.sin(t*Math.PI/180),stroke:'#1c6fb8','stroke-width':3}));
+  svg.appendChild(el('line',{x1:cx-210,y1:cy,x2:cx+210,y2:cy,stroke:'#302e20','stroke-width':3}));
+  var wedges=[[0,t,labs[0]],[180,180+t,labs[1]],[t,180,''],[180+t,360,'']];
+  wedges.forEach(function(w,k){if(!w[2])return;var s=w[0]*Math.PI/180,e=w[1]*Math.PI/180,m=(s+e)/2;svg.appendChild(el('path',{d:'M'+cx+' '+cy+' L'+(cx+r*Math.cos(s))+' '+(cy-r*Math.sin(s))+' A'+r+' '+r+' 0 0 0 '+(cx+r*Math.cos(e))+' '+(cy-r*Math.sin(e))+' Z',fill:k===0?'#ffd8a8':'#d0ebff','fill-opacity':0.85,stroke:'#fff'}));
+    var txt=w[2]+(sa?' = '+vals[k]+'°':'');svg.appendChild(el('text',{x:cx+(r*0.55+txt.length*2.4)*Math.cos(m),y:cy-(r*0.55+txt.length*2.4)*Math.sin(m)+5,'text-anchor':'middle','font-size':15,'font-weight':900},txt));});
+  svg.appendChild(el('circle',{cx:cx,cy:cy,r:5,fill:'#302e20'}));
+}
+var AQ=null;
+function aGen(){
+  var sel=$('aT').value,t=sel==='mix'?pick(['line','point','vo','comp']):sel;
+  for(var tries=0;tries<400;tries++){
+    var x=ri(8,30),n=t==='line'?3:t==='point'?4:2,total=t==='line'?180:t==='point'?360:t==='comp'?90:0,p=[],q=[],i;
+    if(t==='vo'){var p1=ri(2,7),p2=ri(1,6);if(p1===p2)continue;var q1=ri(-8,22),v=p1*x+q1,q2=v-p2*x;if(Math.abs(q2)>40||v<10||v>170)continue;AQ={t:t,x:x,p:[p1,p2],q:[q1,q2],ang:[v,v]};return;}
+    var psum=0;for(i=0;i<n;i++){p.push(ri(1,4));psum+=p[i];}
+    var qs=total-psum*x;if(t==='comp')n=2;
+    /* split the constants: all but the last random, the last takes the rest */
+    var qq=[],rem=qs;for(i=0;i<n-1;i++){var qv=ri(-10,24);qq.push(qv);rem-=qv;}qq.push(rem);
+    var ang=qq.map(function(c,k){return p[k]*x+c;});
+    if(qq.some(function(c){return Math.abs(c)>45;})||ang.some(function(a){return a<12||a>(t==='point'?200:t==='line'?140:75);}))continue;
+    AQ={t:t,x:x,p:p.slice(0,n),q:qq,ang:ang,total:total};return;
+  }
+}
+function aBuild(){
+  var Q=AQ,t=Q.t,G={},names=({line:'Angles on a straight line',point:'Angles at a point',vo:'Vertically opposite angles',comp:'Complementary angles'})[t],labs=Q.p.map(function(p,i){return '('+expr(p,Q.q[i])+')°';});
+  var fact={line:'Angles on a straight line add up to 180°',point:'Angles at a point add up to 360°',vo:'Vertically opposite angles are equal',comp:'Complementary angles add up to 90°'}[t];
+  var qtxt=t==='vo'?'Two straight lines cross. Two vertically opposite angles are '+labs[0]+' and '+labs[1]+'. Find x and the size of the angles.':t==='line'?'The angles '+labs.join(', ')+' lie on a straight line. Find x and the largest angle.':t==='point'?'The angles '+labs.join(', ')+' meet at a point. Find x and the largest angle.':'The two angles '+labs.join(' and ')+' make a right angle. Find x and the larger angle.';
+  $('aQ').textContent=qtxt;
+  var big=Math.max.apply(null,Q.ang),total=t==='vo'?null:Q.total;
+  var eqL=t==='vo'?expr(Q.p[0],Q.q[0])+' = '+expr(Q.p[1],Q.q[1]):Q.p.map(function(p,i){return '('+expr(p,Q.q[i])+')';}).join(' + ')+' = '+total;
+  G.steps=[
+    {label:'Which angle fact?',sub:'look at the diagram',choice:['Angles on a straight line','Angles at a point','Vertically opposite angles','Complementary angles'],ans:names,hint:'Look at the figure: '+({line:'the angles sit on one straight line',point:'the angles go all the way round a point',vo:'two straight lines cross and the angles are opposite each other',comp:'the angles together make a right angle'})[t]+'.'},
+    {label:'x =',sub:'solve the equation',ans:Q.x,tol:1e-9,hint:t==='vo'?'Vertically opposite angles are equal, so '+expr(Q.p[0],Q.q[0])+' = '+expr(Q.p[1],Q.q[1])+'. Collect the x terms on one side.':fact+'. Add the angles: '+eqL+'. Collect the x terms and the numbers, then divide.'},
+    {label:t==='vo'?'Size of the angle (°)':(t==='comp'?'The larger angle (°)':'The largest angle (°)'),sub:'put x back into the expression',ans:big,tol:1e-9,hint:'x = '+Q.x+'. Work out each angle and pick the '+(t==='vo'?'(equal) one':'largest')+'.'}
+  ];
+  G.final='x = '+Q.x+' and the '+(t==='vo'?'angles are':'largest angle is')+' '+big+'°.';
+  G.facts='<b>'+fact+'.</b> Write an equation, solve it for x, then find the angles.';
+  var sumP=Q.p.reduce(function(a,b){return a+b;},0),sumQ=Q.q.reduce(function(a,b){return a+b;},0);
+  G.work=t==='vo'?'<div><b>Fact:</b> vertically opposite angles are equal.</div><div>'+expr(Q.p[0],Q.q[0])+' = '+expr(Q.p[1],Q.q[1])+' → '+(Q.p[0]-Q.p[1])+'x = '+(Q.q[1]-Q.q[0])+' → <b>x = '+Q.x+'</b>.</div><div>Angle = '+Q.p[0]+' × '+Q.x+' '+(Q.q[0]<0?MINUS+' '+(-Q.q[0]):'+ '+Q.q[0])+' = <b>'+Q.ang[0]+'°</b>. Check: '+Q.p[1]+' × '+Q.x+' '+(Q.q[1]<0?MINUS+' '+(-Q.q[1]):'+ '+Q.q[1])+' = '+Q.ang[1]+'° ✓</div>'
+    :'<div><b>Fact:</b> '+fact+'.</div><div>'+eqL+' → '+sumP+'x '+(sumQ<0?MINUS+' '+(-sumQ):'+ '+sumQ)+' = '+total+' → '+sumP+'x = '+(total-sumQ)+' → <b>x = '+Q.x+'</b>.</div><div>The angles are '+Q.ang.map(function(a){return a+'°';}).join(', ')+' (they add up to '+Q.ang.reduce(function(a,b){return a+b;},0)+'°). The '+(t==='comp'?'larger':'largest')+' is <b>'+big+'°</b>.</div>';
+  G.draw=function(sa){var svg=$('aSvg');if(t==='vo')drawCross(svg,[labs[0],labs[1]],[Q.ang[0],Q.ang[1]],sa);else drawFan(svg,t==='comp'?[Q.ang[0],Q.ang[1]]:Q.ang,labs,t==='line'?180:t==='point'?360:90,sa);};
+  return G;
+}
+/* a right angle needs its own picture: reuse the fan from 0 to 90 */
+var _df=drawFan;drawFan=function(svg,angles,labels,total,sa){if(total===90){MT.clear(svg);var cx=300,cy=240,r=110,acc=0;svg.appendChild(el('line',{x1:cx,y1:cy,x2:cx+190,y2:cy,stroke:'#302e20','stroke-width':3}));svg.appendChild(el('line',{x1:cx,y1:cy,x2:cx,y2:cy-190,stroke:'#302e20','stroke-width':3}));svg.appendChild(el('path',{d:'M'+(cx+14)+' '+cy+' v-14 h-14',fill:'none',stroke:'#302e20','stroke-width':2}));
+  var d1=angles[0]*Math.PI/180;svg.appendChild(el('line',{x1:cx,y1:cy,x2:cx+190*Math.cos(d1),y2:cy-190*Math.sin(d1),stroke:'#1c6fb8','stroke-width':3}));
+  [[0,angles[0],'#ffd8a8',labels[0],angles[0]],[angles[0],90,'#d0ebff',labels[1],angles[1]]].forEach(function(w){var s=w[0]*Math.PI/180,e=w[1]*Math.PI/180,m=(s+e)/2;svg.appendChild(el('path',{d:'M'+cx+' '+cy+' L'+(cx+r*Math.cos(s))+' '+(cy-r*Math.sin(s))+' A'+r+' '+r+' 0 0 0 '+(cx+r*Math.cos(e))+' '+(cy-r*Math.sin(e))+' Z',fill:w[2],'fill-opacity':0.8,stroke:'#fff'}));var txt=w[3]+(sa?' = '+w[4]+'°':'');svg.appendChild(el('text',{x:cx+(r*0.45+txt.length*3)*Math.cos(m)+6,y:cy-(r*0.45+txt.length*3)*Math.sin(m)+5,'text-anchor':'middle','font-size':15,'font-weight':900},txt));});return;}
+  _df(svg,angles,labels,total,sa);};
+var AS=MT.Stepper('a',aBuild);
+$('aNew').onclick=function(){aGen();AS.go(false);};$('aT').onchange=function(){aGen();AS.go(false);};
+
+/* ================= Parallel lines and x ================= */
+var XQ=null;
+function xGen(){
+  var sel=$('xT').value,rel=sel==='mix'?pick(['cor','alt','co']):sel;
+  for(var tries=0;tries<400;tries++){
+    var pr=pick(PAIRS[rel]);if(Math.random()<0.5)pr=[pr[1],pr[0]];
+    var x=ri(8,30),p1=ri(2,7),p2=ri(1,6),q1=ri(-12,30),a1=p1*x+q1;
+    var a2=rel==='co'?180-a1:a1,q2=a2-p2*x;
+    if(rel!=='co'&&p1===p2)continue;
+    if(rel==='co'&&p1+p2<2)continue;
+    if(a1<20||a1>160||a2<20||a2>160||Math.abs(q2)>60)continue;
+    /* t: theta of the figure so that the pair has these relations: the angle at letter pr[0] has value a1 */
+    var i0=LET.indexOf(pr[0])%4,t=(i0===0||i0===3)?a1:180-a1;if(t<30||t>150)continue;
+    XQ={rel:rel,pr:pr,x:x,p:[p1,p2],q:[q1,q2],a:[a1,a2],t:t};return;
+  }
+}
+function xBuild(){
+  var Q=XQ,G={},e1=expr(Q.p[0],Q.q[0]),e2=expr(Q.p[1],Q.q[1]),rel=Q.rel;
+  $('xQ').textContent='The lines are parallel. Angle '+Q.pr[0]+' = ('+e1+')° and angle '+Q.pr[1]+' = ('+e2+')°. Find x and the size of each angle.';
+  var eq=rel==='co'?'('+e1+') + ('+e2+') = 180':e1+' = '+e2;
+  G.steps=[
+    {label:'What are angles '+Q.pr[0]+' and '+Q.pr[1]+'?',sub:'look at the F, Z or C shape',choice:['corresponding angles','alternate angles','co-interior angles','vertically opposite angles'],ans:NAME[rel],hint:'Angles on the same side of the transversal in the same position are corresponding; opposite sides between the lines are alternate; same side between the lines are co-interior.'},
+    {label:'x =',sub:rel==='co'?'co-interior angles add to 180°':'these angles are equal',ans:Q.x,tol:1e-9,hint:rel==='co'?'Co-interior angles add up to 180°: ('+e1+') + ('+e2+') = 180. Collect like terms, then solve.':NAME[rel].charAt(0).toUpperCase()+NAME[rel].slice(1)+' are equal, so '+e1+' = '+e2+'. Move the x terms to one side.'},
+    {label:'Angle '+Q.pr[0]+' (°)',sub:'put x into '+e1,ans:Q.a[0],tol:1e-9,hint:'Angle '+Q.pr[0]+' = '+Q.p[0]+' × '+Q.x+' '+(Q.q[0]<0?MINUS+' '+(-Q.q[0]):'+ '+Q.q[0])+'.'},
+    {label:'Angle '+Q.pr[1]+' (°)',sub:'put x into '+e2,ans:Q.a[1],tol:1e-9,hint:'Angle '+Q.pr[1]+' = '+Q.p[1]+' × '+Q.x+' '+(Q.q[1]<0?MINUS+' '+(-Q.q[1]):'+ '+Q.q[1])+'.'}
+  ];
+  G.final='x = '+Q.x+', angle '+Q.pr[0]+' = '+Q.a[0]+'°, angle '+Q.pr[1]+' = '+Q.a[1]+'°.';
+  G.facts='<b>Reason:</b> '+NAME[rel]+' '+RULE[rel]+' (the lines are parallel).';
+  var sp=rel==='co'?Q.p[0]+Q.p[1]:Q.p[0]-Q.p[1],sq=rel==='co'?180-Q.q[0]-Q.q[1]:Q.q[1]-Q.q[0];
+  G.work='<div><b>Step 1.</b> The angles are <b>'+NAME[rel]+'</b>, which '+RULE[rel].replace('are','are')+'.</div><div><b>Step 2.</b> '+eq+' → '+sp+'x = '+sq+' → <b>x = '+Q.x+'</b>.</div><div><b>Step 3.</b> Angle '+Q.pr[0]+' = '+Q.p[0]+' × '+Q.x+' '+(Q.q[0]<0?MINUS+' '+(-Q.q[0]):'+ '+Q.q[0])+' = <b>'+Q.a[0]+'°</b>.</div><div><b>Step 4.</b> Angle '+Q.pr[1]+' = '+Q.p[1]+' × '+Q.x+' '+(Q.q[1]<0?MINUS+' '+(-Q.q[1]):'+ '+Q.q[1])+' = <b>'+Q.a[1]+'°</b>'+(rel==='co'?'. Check: '+Q.a[0]+' + '+Q.a[1]+' = 180 ✓':'. Check: both '+Q.a[0]+'° ✓')+'</div>';
+  G.draw=function(sa){var labels={};labels[Q.pr[0]]=Q.pr[0]+' = ('+e1+')°'+(sa?' = '+Q.a[0]+'°':'');labels[Q.pr[1]]=Q.pr[1]+' = ('+e2+')°'+(sa?' = '+Q.a[1]+'°':'');drawFig($('xSvg'),Q.t,Q.pr,false,undefined,{labels:labels,shape:true});};
+  return G;
+}
+var XS=MT.Stepper('x',xBuild);
+$('xNew').onclick=function(){xGen();XS.go(false);};$('xT').onchange=function(){xGen();XS.go(false);};
+
+/* ================= Find angles, give reasons ================= */
+var RQ=null;
+function rGen(){
+  var t=ri(7,16)*5,known=pick(LET),cand=LET.filter(function(l){return l!==known&&relOf(known,l);}),targets=[];
+  while(targets.length<2&&cand.length){var c=cand.splice(ri(0,cand.length-1),1)[0];targets.push(c);}
+  /* make the figure's theta so that the given letter has a nice value */
+  var i0=LET.indexOf(known)%4,v=ri(5,16)*8+pick([0,4,0,6]);if(v>150||v<30)v=104;var th=(i0===0||i0===3)?v:180-v;
+  RQ={known:known,v:v,t:th,targets:targets};
+}
+function rBuild(){
+  var Q=RQ,G={},steps=[],work='';
+  $('rQ').textContent='AB and CD are parallel lines cut by a transversal. Angle '+Q.known+' = '+Q.v+'°. Find angles '+Q.targets.join(' and ')+', giving a reason each time.';
+  Q.targets.forEach(function(l){
+    var rel=relOf(Q.known,l),v=val(l,Q.t),names=['corresponding angles','alternate angles','co-interior angles','vertically opposite angles','angles on a straight line'];
+    steps.push({label:'Angle '+l+' (°)',sub:'relationship to angle '+Q.known,ans:v,tol:1e-9,hint:'Angles '+Q.known+' and '+l+' are '+NAME[rel]+', which '+RULE[rel]+(RULE[rel]==='are equal'?': '+Q.v+'°.':': 180° − '+Q.v+'° = '+(180-Q.v)+'°.')});
+    steps.push({label:'Reason for angle '+l,sub:'name the angle property',choice:names,ans:NAME[rel],hint:'Look at the position of '+Q.known+' and '+l+': '+({cor:'the F shape (same position at each crossing)',alt:'the Z shape (opposite sides, between the lines)',co:'the C shape (same side, between the lines)',vo:'they are opposite each other where two lines cross',adj:'they are next to each other on a straight line'})[rel]+'.'});
+    work+='<div><b>Angle '+l+'</b> = '+v+'°, because angles '+Q.known+' and '+l+' are <b>'+NAME[rel]+'</b> ('+RULE[rel]+(RULE[rel]==='are equal'?'':': 180° − '+Q.v+'° = '+v+'°')+').</div>';
+  });
+  G.steps=steps;G.final=Q.targets.map(function(l){return l+' = '+val(l,Q.t)+'°';}).join(', ')+'.';
+  G.facts='Name the relationship <b>before</b> you calculate: equal angles, or angles adding to 180°.';G.work=work;
+  G.draw=function(sa){drawFig($('rSvg'),Q.t,[Q.known].concat(sa?Q.targets:[]),true,[Q.known].concat(sa?Q.targets:[]),{shape:false,all:false});};
+  return G;
+}
+var RS=MT.Stepper('r',rBuild);
+$('rNew').onclick=function(){rGen();RS.go(false);};
+
+/* ================= Are the lines parallel? ================= */
+var TQ=null;
+function tGen(){
+  var rel=pick(['cor','alt','co']),pr=pick(PAIRS[rel]),par=Math.random()<0.5,a1=ri(5,16)*8+pick([0,2,4]);if(a1>150)a1=112;if(a1<30)a1=48;
+  var a2=rel==='co'?180-a1:a1;if(!par){var d=pick([3,4,5,6,7,8,9]);a2+=pick([1,-1])*d;}
+  var i0=LET.indexOf(pr[0])%4,th=(i0===0||i0===3)?a1:180-a1;
+  TQ={rel:rel,pr:pr,a:[a1,a2],par:par,t:th};
+}
+function tBuild(){
+  var Q=TQ,G={},rel=Q.rel,sum=Q.a[0]+Q.a[1],want=rel==='co'?'add up to 180°':'are equal';
+  $('tQ').textContent='A straight line crosses lines AB and CD. Angle '+Q.pr[0]+' = '+Q.a[0]+'° and angle '+Q.pr[1]+' = '+Q.a[1]+'°. Is AB parallel to CD? Give a reason.';
+  G.steps=[
+    {label:'What are angles '+Q.pr[0]+' and '+Q.pr[1]+'?',sub:'look at the F, Z or C shape',choice:['corresponding angles','alternate angles','co-interior angles','vertically opposite angles'],ans:NAME[rel],hint:'Same position at each crossing = corresponding; opposite sides between the lines = alternate; same side between the lines = co-interior.'},
+    {label:rel==='co'?'Sum of the two angles (°)':'Difference of the two angles (°)',sub:rel==='co'?'co-interior angles should add to 180° if the lines are parallel':'these should be equal if the lines are parallel',ans:rel==='co'?sum:Math.abs(Q.a[0]-Q.a[1]),tol:1e-9,hint:rel==='co'?Q.a[0]+' + '+Q.a[1]+' = ?':'Subtract the smaller from the larger: '+Math.max(Q.a[0],Q.a[1])+' − '+Math.min(Q.a[0],Q.a[1])+'.'},
+    {label:'Is AB parallel to CD?',sub:'compare with what parallel lines give',choice:['Yes','No'],ans:Q.par?'Yes':'No',hint:rel==='co'?'Parallel lines give co-interior angles that add to 180°. Your sum is '+sum+'°.':'Parallel lines give '+NAME[rel]+' that are equal. Your angles differ by '+Math.abs(Q.a[0]-Q.a[1])+'°.'}
+  ];
+  G.final=Q.par?'Yes, AB ∥ CD: the '+NAME[rel]+' '+(rel==='co'?'add up to 180°':'are equal')+'.':'No: the '+NAME[rel]+' '+(rel==='co'?'add up to '+sum+'°, not 180°':'are '+Q.a[0]+'° and '+Q.a[1]+'°, not equal')+', so the lines are not parallel.';
+  G.facts='<b>Test:</b> the lines are parallel only if the angles have the property that parallel lines give ('+NAME[rel]+' '+want+').';
+  G.work='<div><b>Step 1.</b> Angles '+Q.pr[0]+' and '+Q.pr[1]+' are <b>'+NAME[rel]+'</b>.</div><div><b>Step 2.</b> '+(rel==='co'?Q.a[0]+'° + '+Q.a[1]+'° = <b>'+sum+'°</b>':'|'+Q.a[0]+'° − '+Q.a[1]+'°| = <b>'+Math.abs(Q.a[0]-Q.a[1])+'°</b>')+'.</div><div><b>Step 3.</b> '+G.final+'</div>';
+  G.draw=function(sa){drawFig($('tSvg'),Q.t,Q.pr,true,Q.pr,{noArrows:true,shape:true,labels:(function(){var o={};o[Q.pr[0]]=Q.pr[0]+' = '+Q.a[0]+'°';o[Q.pr[1]]=Q.pr[1]+' = '+Q.a[1]+'°';return o;})()});
+    if(sa&&Q.par)[[80,90],[94,90],[80,250],[94,250]].forEach(function(p){$('tSvg').appendChild(el('path',{d:'M'+p[0]+' '+(p[1]-8)+' l10 8 l-10 8',fill:'none',stroke:'#2f9e55','stroke-width':2.5}));});};
+  return G;
+}
+var TS=MT.Stepper('t',tBuild);
+$('tNew').onclick=function(){tGen();TS.go(false);};
+
+/* ================= Practice ================= */
+var q=null,qh=0;
+function qNew(){
+  var sel=$('qT').value,rel=sel==='mix'?pick(['cor','alt','co','vo']):sel,t=ri(4,16)*5,pr=pick(PAIRS[rel]);if(Math.random()<0.5)pr=[pr[1],pr[0]];
+  q={t:t,rel:rel,from:pr[0],to:pr[1]};qh=0;
+  drawFig($('qSvg'),t,[q.to],false,[q.from],{shape:false});
+  $('qQ').textContent='Angle '+q.from+' = '+val(q.from,t)+'°.';$('qAsk').textContent='Find angle '+q.to+', and choose the reason.';
+  $('qAns').value='';$('qWhy').value='';msg('qRes','');
+}
+$('qNew').onclick=qNew;$('qT').onchange=qNew;
+$('qChk').onclick=function(){var x=$('qAns').value,why=$('qWhy').value;if(x===''){msg('qRes','Type the angle first.','warn');return;}
+  var a=val(q.to,q.t),okA=+x===a,okR=why===NAME[q.rel];
+  if(okA&&okR){msg('qRes','','ok');$('qRes').className='msg ok';$('qRes').textContent='Correct! '+q.from+' and '+q.to+' are '+NAME[q.rel]+', which '+RULE[q.rel]+'.';drawFig($('qSvg'),q.t,[q.to,q.from],true,undefined,{shape:true});}
+  else if(okA)msg('qRes','The angle is right. Now name the property: are they in the F, Z or C shape, or opposite each other?','warn');
+  else if(+x===180-a||+x===a&&false)msg('qRes','Not yet. Check whether the angles are equal or add up to 180°.','warn');
+  else msg('qRes','Not yet. '+(why&&why!==NAME[q.rel]?'Look again at the shape the two angles make. ':'')+'Are they equal, or do they add up to 180°?','warn');};
+$('qHint').onclick=function(){qh++;msg('qRes',qh===1?'Hint: look at where the two angles are. Same position at each crossing (F), opposite sides between the lines (Z), same side between the lines (C), or opposite at one crossing?':'Hint: '+NAME[q.rel]+' '+RULE[q.rel]+'.','warn');};
+
+/* questions that open this tool */
+MT.onQ=function(o){
+  if(o.tab==='exp'||o.t!=null&&!o.tab){$('eT').value=o.t;if(o.rel)$('eRel').value=o.rel;pi=0;$('eVal').checked=true;eDraw();}
+  else if(o.tab==='fact'){AQ={t:o.kind,x:o.x,p:o.p,q:o.q,ang:o.p.map(function(p,i){return p*o.x+o.q[i];}),total:o.kind==='line'?180:o.kind==='point'?360:o.kind==='comp'?90:0};AS.go(false);}
+  else if(o.tab==='test'){var tr=o.rel||'co',tp=pick(PAIRS[tr]),ti=LET.indexOf(tp[0])%4,tt=(ti===0||ti===3)?o.a[0]:180-o.a[0];TQ={rel:tr,pr:tp,a:o.a,par:tr==='co'?o.a[0]+o.a[1]===180:o.a[0]===o.a[1],t:Math.max(30,Math.min(150,tt))};TS.go(false);}
+  else if(o.tab==='xpar'){var rel=o.rel,pr=o.pr||pick(PAIRS[rel]),a1=o.p[0]*o.x+o.q[0],a2=o.p[1]*o.x+o.q[1],i0=LET.indexOf(pr[0])%4,t=(i0===0||i0===3)?a1:180-a1;XQ={rel:rel,pr:pr,x:o.x,p:o.p,q:o.q,a:[a1,a2],t:t};XS.go(false);}
+};
+eDraw();aGen();AS.go(false);xGen();XS.go(false);rGen();RS.go(false);tGen();TS.go(false);qNew();
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

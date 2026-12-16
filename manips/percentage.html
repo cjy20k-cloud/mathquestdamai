@@ -1,0 +1,276 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Percentage — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Percentage</h1>
+  </header>
+  <p class="lead">Shade a hundred square, convert between fractions, decimals and percentages, then solve percentage problems step by step: percentage of an amount, one quantity as a percentage of another, increase and decrease, percentage change, reverse percentages, discount, GST, profit and loss.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="grid" aria-selected="false">Hundred square</button>
+    <button class="tab" role="tab" data-tab="amt" aria-selected="false">Percentage of an amount</button>
+    <button class="tab" role="tab" data-tab="chg" aria-selected="false">Increase &amp; decrease</button>
+    <button class="tab" role="tab" data-tab="conv" aria-selected="false">Fraction · decimal · %</button>
+    <button class="tab" role="tab" data-tab="solve" aria-selected="false">Solve problems</button>
+    <button class="tab" role="tab" data-tab="ch" aria-selected="false">Challenge problems</button>
+    <button class="tab" role="tab" data-tab="prac" aria-selected="false">Practice</button>
+  </div>
+  <section class="panel" data-panel="grid" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Shaded</span><input type="range" id="gR" min="0" max="100" value="35" aria-label="Number of shaded squares"><b id="gT"></b>
+        <button class="btn" id="gClr">Clear</button><button class="btn pri" id="gNew">Shade a percentage</button></div>
+      <div class="row" style="margin-top:8px;align-items:flex-start;gap:20px">
+        <svg class="fig" id="gSvg" viewBox="0 0 330 330" style="max-width:340px" role="img" aria-label="Hundred square"></svg>
+        <div style="flex:1;min-width:220px"><div class="big" id="gEq" style="text-align:left"></div><table class="cmp" id="gTab"></table>
+          <p class="msg hint" id="gMsg"></p></div>
+      </div>
+      <p class="lead" style="margin-top:8px">Tap squares to shade them. The whole square is 100 small squares, so 1 square = 1%.</p>
+    </div>
+  </section>
+  <section class="panel" data-panel="amt" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Amount</span><input type="number" id="aA" min="1" max="100000" value="240"><span class="lbl">Percentage</span><input type="number" id="aP" min="0" max="100" value="35"><b>%</b>
+        <button class="btn pri" id="aNew">New question</button></div>
+      <svg class="fig" id="aSvg" viewBox="0 0 900 170" role="img" aria-label="Bar model showing a percentage of an amount"></svg>
+      <div class="big" id="aEq"></div>
+      <p class="msg hint" id="aMsg"></p>
+      <div class="row"><span class="lbl">Your answer</span><input type="number" id="aAns" step="any"><button class="btn pri" id="aChk">Check</button><span class="msg" id="aRes" style="margin:0"></span></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="chg" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Original</span><input type="number" id="cO" min="1" max="100000" value="80"><select id="cM"><option value="up">Increase by</option><option value="down">Decrease by</option></select><input type="number" id="cP" min="0" max="100" value="25"><b>%</b>
+        <button class="btn pri" id="cNew">New question</button></div>
+      <svg class="fig" id="cSvg" viewBox="0 0 900 190" role="img" aria-label="Bars for the original and new amount"></svg>
+      <div class="big" id="cEq"></div>
+      <p class="msg hint" id="cMsg"></p>
+      <div class="row"><span class="lbl">New amount</span><input type="number" id="cAns" step="any"><button class="btn pri" id="cChk">Check</button><span class="msg" id="cRes" style="margin:0"></span></div>
+    </div>
+  </section>
+
+  <!-- ===== Convert ===== -->
+  <section class="panel" data-panel="conv" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Start from</span><select id="vT" aria-label="Start from"><option value="mix">Mixed</option><option value="pct">a percentage</option><option value="dec">a decimal</option><option value="frac">a fraction</option></select><button class="btn pri" id="vNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="vQ"></div>
+      <svg class="fig" id="vSvg" viewBox="0 0 900 120" role="img" aria-label="Bar showing the part shaded"></svg>
+      <div class="msg hint mt-facts" id="vMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="vCoach"></div>
+      <div class="mt-steps" id="vSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="vChk">Check</button><button class="btn" id="vHint">Hint</button><button class="btn" id="vShow">Show the working</button></div>
+      <p class="msg" id="vRes"></p><div class="mt-wk" id="vWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Solve percentage problems ===== -->
+  <section class="panel" data-panel="solve" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span>
+        <select id="sT" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="part">Percentage of an amount</option><option value="express">One quantity as a percentage of another</option><option value="up">Increase an amount</option><option value="down">Decrease an amount</option><option value="chg">Find the percentage change</option><option value="rev">Reverse percentage (find the original)</option><option value="whole">Find the whole from a part</option><option value="disc">Discount (sale price)</option><option value="gst">GST and service charge</option><option value="profit">Percentage profit or loss</option></select>
+        <button class="btn pri" id="sNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="sQ"></div>
+      <svg class="fig" id="sSvg" viewBox="0 0 900 170" role="img" aria-label="Bar model for the problem"></svg>
+      <div class="msg hint mt-facts" id="sMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="sCoach"></div>
+      <div class="mt-steps" id="sSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="sChk">Check</button><button class="btn" id="sHint">Hint</button><button class="btn" id="sShow">Show the working</button></div>
+      <p class="msg" id="sRes"></p><div class="mt-wk" id="sWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Practice ===== -->
+  <section class="panel" data-panel="ch" hidden></section>
+  <section class="panel" data-panel="prac" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span>
+        <select id="pT" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="part">Percentage of an amount</option><option value="express">One quantity as a percentage</option><option value="up">Increase</option><option value="down">Decrease</option><option value="chg">Percentage change</option><option value="rev">Reverse percentage</option><option value="whole">Find the whole</option><option value="disc">Discount</option><option value="gst">GST</option><option value="profit">Profit or loss</option></select>
+        <button class="btn pri" id="pNew">New question</button></div>
+      <div class="mt-qtext" id="pQ"></div>
+      <p class="mt-ask" id="pAsk"></p>
+      <div class="row" style="justify-content:center"><input type="number" id="pAns" step="any" style="width:150px" aria-label="Your answer"><button class="btn pri" id="pChk">Check</button><button class="btn" id="pHint">Hint</button><button class="btn" id="pShow">Show working</button></div>
+      <p class="msg" id="pRes"></p><div class="mt-wk" id="pWork" hidden></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script src="challenge.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS,FR=MT.fr;
+
+function gcd(a,b){return b?gcd(b,a%b):a;}
+/* ---------- grid ---------- */
+var cells=[];for(var i=0;i<100;i++)cells.push(false);
+var gTarget=null;
+function gDraw(){
+  var svg=$('gSvg');MT.clear(svg);var n=0;
+  cells.forEach(function(on,i){if(on)n++;
+    var r=el('rect',{x:10+(i%10)*31,y:10+Math.floor(i/10)*31,width:29,height:29,rx:3,fill:on?'#3ec28f':'#fff',stroke:on?'#2f9e55':'#b9bba8',tabindex:0,role:'button','aria-label':'square '+(i+1)});
+    r.style.cursor='pointer';
+    function tog(){cells[i]=!cells[i];gDraw();}
+    r.onclick=tog;r.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();}};
+    svg.appendChild(r);});
+  $('gR').value=n;$('gT').textContent=n+' squares';
+  var g=gcd(n,100)||1;
+  $('gEq').textContent=n+'%';
+  $('gTab').innerHTML='<tr><th>Percentage</th><td>'+n+'%</td></tr><tr><th>Fraction</th><td>'+n+'/100'+(n&&g>1?' = '+(n/g)+'/'+(100/g):'')+'</td></tr><tr><th>Decimal</th><td>'+MT.round(n/100,2)+'</td></tr>';
+  if(gTarget!==null)$('gMsg').textContent=n===gTarget?'Correct! '+gTarget+'% means '+gTarget+' out of 100 squares shaded.':'Shade '+gTarget+'%: you have '+n+'%.';
+  else $('gMsg').textContent='Percent means "out of 100".';
+  $('gMsg').className=(gTarget!==null&&n===gTarget)?'msg ok':'msg hint';
+}
+$('gR').oninput=function(){var n=+$('gR').value;cells=cells.map(function(_,i){return i<n;});gDraw();};
+$('gClr').onclick=function(){cells=cells.map(function(){return false;});gDraw();};
+$('gNew').onclick=function(){gTarget=ri(1,19)*5;cells=cells.map(function(){return false;});gDraw();};
+/* ---------- amount ---------- */
+function aDraw(){
+  var A=MT.num('aA',1,100000,240),P=MT.num('aP',0,100,35),svg=$('aSvg');MT.clear(svg);
+  var x0=30,w=840,seg=w/10;
+  for(var i=0;i<10;i++){
+    var fill=(i+1)*10<=P?'#3ec28f':(i*10<P?'#b8ecd3':'#fff');
+    svg.appendChild(el('rect',{x:x0+i*seg,y:40,width:seg,height:50,fill:fill,stroke:'#302e20','stroke-width':2}));
+    svg.appendChild(el('text',{x:x0+i*seg+seg/2,y:70,'text-anchor':'middle','font-size':15,'font-weight':800,fill:'#302e20'},'10%'));
+    svg.appendChild(el('text',{x:x0+i*seg+seg/2,y:112,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#52563e'},MT.round(A/10,2)));
+  }
+  svg.appendChild(el('rect',{x:x0,y:40,width:w*P/100,height:50,fill:'none',stroke:'#d6336c','stroke-width':4}));
+  svg.appendChild(el('text',{x:x0+w/2,y:28,'text-anchor':'middle','font-size':16,'font-weight':800},'whole amount = '+A+'  (100%)'));
+  var res=A*P/100,sa=MT.showAns();
+  $('aEq').textContent=P+'% of '+A+' = '+(sa?MT.round(res,2):'?');
+  $('aMsg').textContent=sa?'10% of '+A+' = '+MT.round(A/10,2)+'; 1% of '+A+' = '+MT.round(A/100,3)+'. So '+P+'% = '+P+' × '+MT.round(A/100,3)+' = '+MT.round(res,2)+'.':'Find 10% (divide by 10) or 1% (divide by 100) first.';
+  $('aRes').textContent='';$('aRes').className='msg';
+}
+['aA','aP'].forEach(function(i){$(i).oninput=aDraw;});
+$('aNew').onclick=function(){$('aA').value=ri(2,40)*10;$('aP').value=ri(1,19)*5;$('aAns').value='';aDraw();};
+MT.checker('aAns','aChk','aRes',function(){var A=MT.num('aA',1,100000,240),P=MT.num('aP',0,100,35),r=A*P/100;return {v:r,tol:0.01,show:P+'% of '+A+' = '+MT.round(r,2),hint:'Not yet. Find 10% (divide by 10) or 1% (divide by 100) first.'};});
+/* ---------- change ---------- */
+function cDraw(){
+  var O=MT.num('cO',1,100000,80),P=MT.num('cP',0,100,25),up=$('cM').value==='up',svg=$('cSvg');MT.clear(svg);
+  var N=O*(up?1+P/100:1-P/100),max=Math.max(O,N),w=700,x0=150;
+  function bar(y,val,col,label){svg.appendChild(el('rect',{x:x0,y:y,width:w*val/max,height:46,fill:col,stroke:'#302e20','stroke-width':2}));svg.appendChild(el('text',{x:x0-10,y:y+30,'text-anchor':'end','font-size':16,'font-weight':800},label));svg.appendChild(el('text',{x:x0+w*val/max+8,y:y+30,'font-size':16,'font-weight':800},MT.round(val,2)));}
+  bar(25,O,'#cfe8ff','Original 100%');
+  bar(105,MT.showAns()?N:O,up?'#b8ecd3':'#ffd8a8','New '+(up?100+P:100-P)+'%');
+  var ch=Math.abs(N-O);
+  var sa=MT.showAns();
+  $('cEq').textContent=O+(up?' + ':' '+MINUS+' ')+P+'% of '+O+' = '+(sa?MT.round(N,2):'?');
+  $('cMsg').textContent=sa?P+'% of '+O+' = '+MT.round(ch,2)+'. So '+(up?O+' + '+MT.round(ch,2):O+' '+MINUS+' '+MT.round(ch,2))+' = '+MT.round(N,2)+'. (Or multiply by '+((up?100+P:100-P)/100)+'.)':'Find the percentage of the original, then add it (increase) or subtract it (decrease).';
+  $('cRes').textContent='';$('cRes').className='msg';
+}
+['cO','cM','cP'].forEach(function(i){$(i).oninput=cDraw;});
+$('cNew').onclick=function(){$('cO').value=ri(2,40)*10;$('cP').value=ri(1,12)*5;$('cM').value=Math.random()<.5?'up':'down';$('cAns').value='';cDraw();};
+MT.checker('cAns','cChk','cRes',function(){var O=MT.num('cO',1,100000,80),P=MT.num('cP',0,100,25),up=$('cM').value==='up',N=O*(up?1+P/100:1-P/100);return {v:N,tol:0.01,show:MT.round(N,2),hint:'Not yet. Find the percentage of the original, then add it (increase) or subtract it (decrease).'};});
+
+/* ================= helpers for the guided tabs ================= */
+var pick=MT.pick;
+function nn(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):String(MT.round(x,4));}
+function tx(svg,x,y,s,o){o=o||{};svg.appendChild(el('text',{x:x,y:y,'text-anchor':o.a||'middle','font-size':o.s||16,'font-weight':o.w||800,fill:o.f||'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3},s));}
+function gcd2(a,b){return b?gcd2(b,a%b):a;}
+function barModel(svg,rows,sa){
+  MT.clear(svg);var x0=190,w=640;
+  rows.forEach(function(r,i){var y=20+i*70,f=Math.min(1.25,r.frac);
+    svg.appendChild(el('rect',{x:x0,y:y,width:w,height:40,fill:'#fff',stroke:'#302e20','stroke-width':2}));
+    svg.appendChild(el('rect',{x:x0,y:y,width:w*f,height:40,fill:r.col,stroke:'#302e20','stroke-width':2,'fill-opacity':0.85}));
+    tx(svg,x0-10,y+26,r.label,{a:'end',s:14});tx(svg,x0+w*f/2,y+26,(!sa&&r.unk)?'?':r.text,{s:15});});
+}
+/* ================= Convert ================= */
+var VQ=null;
+function vGen(){var sel=$('vT').value,t=sel==='mix'?pick(['pct','dec','frac']):sel,fr=pick([[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,8],[3,8],[5,8],[7,10],[9,20],[3,20],[7,25],[11,20],[13,50],[17,25],[7,5],[3,2]]);VQ={t:t,n:fr[0],d:fr[1]};}
+function vBuild(){
+  var Q=VQ,G={},dec=Q.n/Q.d,p=dec*100;
+  if(Q.t==='pct'){$('vQ').textContent='Write '+nn(p)+'% as a decimal and as a fraction in its simplest form.';
+    G.steps=[{label:'As a decimal',sub:FR(nn(p),100),ans:dec,tol:1e-9,hint:'Percent means out of 100: divide by 100. '+FR(nn(p),100)+'.'},{label:'Numerator of the fraction',sub:'simplest form',ans:Q.n,tol:1e-9,hint:'Write '+nn(p)+'/100 (clear any decimal point), then divide top and bottom by their HCF.'},{label:'Denominator of the fraction',sub:'simplest form',ans:Q.d,tol:1e-9,hint:'Divide the bottom by the same HCF.'}];}
+  else if(Q.t==='dec'){$('vQ').textContent='Write '+nn(dec)+' as a percentage and as a fraction in its simplest form.';
+    G.steps=[{label:'As a percentage (%)',sub:nn(dec)+' × 100',ans:p,tol:1e-9,hint:'Multiply by 100: '+nn(dec)+' × 100.'},{label:'Numerator of the fraction',sub:'simplest form',ans:Q.n,tol:1e-9,hint:'Write it over 100 ('+nn(p)+'/100) and simplify.'},{label:'Denominator of the fraction',sub:'simplest form',ans:Q.d,tol:1e-9,hint:'Divide the bottom by the same HCF.'}];}
+  else{$('vQ').textContent='Write '+Q.n+'/'+Q.d+' as a decimal and as a percentage.';
+    G.steps=[{label:'As a decimal',sub:FR(Q.n,Q.d),ans:dec,tol:1e-9,hint:'Divide the top by the bottom: '+FR(Q.n,Q.d)+'.'},{label:'As a percentage (%)',sub:'decimal × 100',ans:p,tol:1e-9,hint:'Multiply the decimal by 100: '+nn(dec)+' × 100.'}];}
+  G.final=nn(p)+'% = '+nn(dec)+' = '+Q.n+'/'+Q.d+'.';
+  G.facts='<b>Percent means “out of 100”.</b> '+FR('Percentage',100)+' = decimal. Decimal × 100 = percentage. A fraction: '+FR('top','bottom')+' gives the decimal. Percentages over 100% are bigger than the whole.';
+  G.work='<div>'+nn(p)+'% = '+nn(p)+'/100 = '+nn(dec)+'.</div><div>In simplest form this is <b>'+Q.n+'/'+Q.d+'</b>.</div>';
+  G.draw=function(sa){var s=$('vSvg');MT.clear(s);var x0=60,w=640,f=Math.min(1.25,dec);s.appendChild(el('rect',{x:x0,y:30,width:w,height:46,fill:'#fff',stroke:'#302e20','stroke-width':2}));s.appendChild(el('rect',{x:x0,y:30,width:w*f,height:46,fill:'#b8ecd3',stroke:'#302e20','stroke-width':2}));tx(s,x0+w/2,100,'the whole bar is 100%',{s:13,f:'#52563e',w:700});tx(s,x0+w*f/2,59,(sa||Q.t==='pct'||Q.t==='dec')?(Q.t==='frac'&&!sa?Q.n+'/'+Q.d:nn(p)+'%'):Q.n+'/'+Q.d,{s:17});};
+  return G;
+}
+var VS=MT.Stepper('v',vBuild);$('vNew').onclick=function(){vGen();VS.go(false);};$('vT').onchange=function(){vGen();VS.go(false);};
+
+/* ================= Solve percentage problems ================= */
+function genQ(sel){
+  var t=sel==='mix'?pick(['part','express','up','down','chg','rev','whole','disc','gst','profit']):sel,q={t:t},O,P,x,y;
+  if(t==='part'){O=ri(2,40)*10;P=pick([5,8,12,15,20,25,30,35,40,45,60,75]);q.O=O;q.P=P;}
+  else if(t==='express'){y=pick([20,25,40,50,60,80,120,150,200,250]);x=ri(2,Math.floor(y*0.9));q.x=x;q.y=y;}
+  else if(t==='up'||t==='down'){O=ri(2,40)*10;P=pick([5,8,10,12,15,20,25,30]);q.O=O;q.P=P;}
+  else if(t==='chg'){O=ri(3,40)*10;P=pick([5,8,10,12,15,20,25,30,40]);var inc=Math.random()<0.5;q.O=O;q.N=Math.round(O*(inc?1+P/100:1-P/100)*100)/100;}
+  else if(t==='rev'){P=pick([5,8,10,15,20,25,30]);q.P=P;q.inc=Math.random()<0.5;var orig=ri(4,40)*10;q.F=Math.round(orig*(q.inc?1+P/100:1-P/100)*100)/100;}
+  else if(t==='whole'){P=pick([5,8,12,15,20,25,30,40,45,60,75]);var or2=ri(4,40)*10;q.P=P;q.F=Math.round(or2*P)/100;}
+  else if(t==='disc'){O=ri(3,40)*10;P=pick([10,15,20,25,30,40,50]);q.O=O;q.P=P;}
+  else if(t==='gst'){O=ri(2,50)*10;P=pick([8,9]);q.O=O;q.P=P;}
+  else{var C=ri(4,40)*10,pr=pick([-30,-20,-10,10,15,20,25,30,40]);q.C=C;q.S=Math.round(C*(1+pr/100)*100)/100;}
+  return q;
+}
+function qBuild(Q){
+  var t=Q.t,G={};
+  if(t==='part'){var one=Q.O/100,ans=Q.O*Q.P/100;G.text='Find '+nn(Q.P)+'% of $'+nn(Q.O)+'.';G.steps=[{label:'1% of $'+nn(Q.O),sub:FR('$'+nn(Q.O),100),ans:one,tol:0.006,hint:'Divide by 100: '+FR(nn(Q.O),100)+'.'},{label:nn(Q.P)+'% of $'+nn(Q.O),sub:'1% × '+nn(Q.P),ans:ans,tol:0.006,hint:nn(Q.P)+' × '+nn(one)+'.'}];G.ans=ans;G.final='$'+nn(ans)+'.';G.work='<div>1% = '+FR(nn(Q.O),100)+' = '+nn(one)+'.</div><div>'+nn(Q.P)+'% = '+nn(Q.P)+' × '+nn(one)+' = <b>$'+nn(ans)+'</b>.</div>';G.rows=[{label:'whole (100%)',frac:1,col:'#cfe8ff',text:'$'+nn(Q.O)},{label:nn(Q.P)+'%',frac:Q.P/100,col:'#b8ecd3',text:'$'+nn(ans),unk:1}];}
+  else if(t==='express'){var dec=Q.x/Q.y,ans2=MT.round(dec*100,1);G.text=nn(Q.x)+' out of '+nn(Q.y)+' is what percentage? (1 d.p. if needed)';G.steps=[{label:'As a fraction',sub:FR(nn(Q.x),nn(Q.y)),ans:dec,tol:0.0006,hint:FR('Part','whole')+' = '+FR(nn(Q.x),nn(Q.y))+'.'},{label:'As a percentage (%)',sub:'× 100',ans:dec*100,tol:0.0501,hint:'Multiply by 100: '+MT.round(dec,4)+' × 100.'}];G.ans=dec*100;G.final=nn(ans2)+'%.';G.work='<div>'+nn(Q.x)+'/'+nn(Q.y)+' = '+MT.round(dec,4)+'. × 100 = <b>'+nn(ans2)+'%</b>.</div>';G.rows=[{label:'whole (100%)',frac:1,col:'#cfe8ff',text:nn(Q.y)},{label:'part',frac:dec,col:'#b8ecd3',text:nn(Q.x)+' = '+nn(ans2)+'%',unk:1}];}
+  else if(t==='up'||t==='down'){var up=t==='up',ch=Q.O*Q.P/100,N=Q.O+(up?ch:-ch),np=100+(up?Q.P:-Q.P);G.text=(up?'Increase':'Decrease')+' $'+nn(Q.O)+' by '+nn(Q.P)+'%.';G.steps=[{label:nn(Q.P)+'% of $'+nn(Q.O),sub:'the change',ans:ch,tol:0.006,hint:'Find '+nn(Q.P)+'% of '+nn(Q.O)+': '+FR(nn(Q.O),100)+' × '+nn(Q.P)+'.'},{label:'New amount ($)',sub:'original '+(up?'+':'−')+' change',ans:N,tol:0.006,hint:(up?'Add':'Subtract')+' the change: '+nn(Q.O)+(up?' + ':' − ')+nn(ch)+'.'}];G.ans=N;G.final='$'+nn(N)+'.';G.work='<div>'+nn(Q.P)+'% of '+nn(Q.O)+' = '+nn(ch)+'.</div><div>New = '+nn(Q.O)+(up?' + ':' − ')+nn(ch)+' = <b>$'+nn(N)+'</b>. (Quick way: × '+nn(np/100)+'.)</div>';G.rows=[{label:'original (100%)',frac:1,col:'#cfe8ff',text:'$'+nn(Q.O)},{label:'new ('+nn(np)+'%)',frac:np/100,col:up?'#b8ecd3':'#ffd8a8',text:'$'+nn(N),unk:1}];}
+  else if(t==='chg'){var d=Q.N-Q.O,pc=d/Q.O*100,inc=d>0,ad=Math.abs(d),ap=MT.round(Math.abs(pc),1);G.text='A quantity changes from '+nn(Q.O)+' to '+nn(Q.N)+'. Find the percentage '+(inc?'increase':'decrease')+'.';G.steps=[{label:'Change',sub:'bigger − smaller',ans:ad,tol:0.006,hint:'Subtract: '+nn(Math.max(Q.O,Q.N))+' − '+nn(Math.min(Q.O,Q.N))+'.'},{label:FR('Change','original'),sub:FR(nn(ad),nn(Q.O)),ans:ad/Q.O,tol:0.0006,hint:'Always divide by the ORIGINAL amount ('+nn(Q.O)+'), not the new one.'},{label:'Percentage '+(inc?'increase':'decrease')+' (%)',sub:'× 100',ans:Math.abs(pc),tol:0.0501,hint:'Multiply by 100.'}];G.ans=Math.abs(pc);G.final=nn(ap)+'% '+(inc?'increase':'decrease')+'.';G.work='<div>Change = '+nn(ad)+'.</div><div>'+FR(nn(ad),nn(Q.O))+' = '+MT.round(ad/Q.O,4)+'; × 100 = <b>'+nn(ap)+'%</b> '+(inc?'increase':'decrease')+'.</div>';G.rows=[{label:'original (100%)',frac:1,col:'#cfe8ff',text:nn(Q.O)},{label:'new',frac:Q.N/Q.O,col:inc?'#b8ecd3':'#ffd8a8',text:nn(Q.N)+' ('+nn(ap)+'% '+(inc?'up':'down')+')',unk:1}];}
+  else if(t==='rev'){var pct=100+(Q.inc?Q.P:-Q.P),one2=Q.F/pct,orig=one2*100;G.text=(Q.inc?'After a '+nn(Q.P)+'% increase, a price is $'+nn(Q.F):'After a '+nn(Q.P)+'% decrease, a price is $'+nn(Q.F))+'. Find the original price.';G.steps=[{label:'Percent of the original',sub:'$'+nn(Q.F)+' is this percent of the original',ans:pct,tol:1e-9,hint:Q.inc?'100% + '+nn(Q.P)+'% = '+nn(pct)+'% of the original.':'100% − '+nn(Q.P)+'% = '+nn(pct)+'% of the original.'},{label:'1% of the original ($)',sub:FR(nn(Q.F),nn(pct)),ans:one2,tol:Math.max(0.0006,one2*0.003),hint:'If '+nn(pct)+'% is '+nn(Q.F)+', then 1% is '+FR(nn(Q.F),nn(pct))+'.'},{label:'Original price ($)',sub:'1% × 100',ans:orig,tol:Math.max(0.011,orig*0.003),hint:'100% = 100 × 1%.'}];G.ans=orig;G.final='The original was $'+nn(MT.round(orig,2))+'.';G.work='<div>New amount = '+nn(pct)+'% of the original, so '+nn(pct)+'% = $'+nn(Q.F)+'.</div><div>1% = '+FR(nn(Q.F),nn(pct))+' = '+nn(MT.round(one2,4))+'.</div><div>100% = '+nn(MT.round(one2,4))+' × 100 = <b>$'+nn(MT.round(orig,2))+'</b>.</div><div>(Do <b>not</b> take '+nn(Q.P)+'% of the new amount.)</div>';G.rows=[{label:'original (100%)',frac:1,col:'#cfe8ff',text:'$'+nn(MT.round(orig,2)),unk:1},{label:'new ('+nn(pct)+'%)',frac:pct/100,col:Q.inc?'#b8ecd3':'#ffd8a8',text:'$'+nn(Q.F)}];}
+  else if(t==='whole'){var one3=Q.F/Q.P,wh=one3*100;G.text=nn(Q.P)+'% of a quantity is '+nn(Q.F)+'. Find the whole quantity.';G.steps=[{label:'1% of the whole',sub:FR(nn(Q.F),nn(Q.P)),ans:one3,tol:Math.max(0.0006,one3*0.003),hint:'If '+nn(Q.P)+'% is '+nn(Q.F)+', then 1% is '+FR(nn(Q.F),nn(Q.P))+'.'},{label:'The whole (100%)',sub:'1% × 100',ans:wh,tol:Math.max(0.011,wh*0.003),hint:'100% = 100 × 1%.'}];G.ans=wh;G.final='The whole is '+nn(MT.round(wh,2))+'.';G.work='<div>'+nn(Q.P)+'% = '+nn(Q.F)+', so 1% = '+FR(nn(Q.F),nn(Q.P))+' = '+nn(MT.round(one3,4))+'.</div><div>100% = '+nn(MT.round(one3,4))+' × 100 = <b>'+nn(MT.round(wh,2))+'</b>.</div>';G.rows=[{label:'whole (100%)',frac:1,col:'#cfe8ff',text:nn(MT.round(wh,2)),unk:1},{label:nn(Q.P)+'%',frac:Q.P/100,col:'#b8ecd3',text:nn(Q.F)}];}
+  else if(t==='disc'){var da=Q.O*Q.P/100,sale=Q.O-da;G.text='A jacket costs $'+nn(Q.O)+'. It is sold at a '+nn(Q.P)+'% discount. Find the sale price.';G.steps=[{label:'Discount ($)',sub:nn(Q.P)+'% of $'+nn(Q.O),ans:da,tol:0.006,hint:nn(Q.P)+'% of '+nn(Q.O)+' = '+FR(nn(Q.O),100)+' × '+nn(Q.P)+'.'},{label:'Sale price ($)',sub:'price − discount',ans:sale,tol:0.006,hint:'Subtract: '+nn(Q.O)+' − '+nn(da)+'.'}];G.ans=sale;G.final='$'+nn(sale)+'.';G.work='<div>Discount = '+nn(da)+'. Sale price = '+nn(Q.O)+' − '+nn(da)+' = <b>$'+nn(sale)+'</b>. (Or × '+nn((100-Q.P)/100)+'.)</div>';G.rows=[{label:'marked price (100%)',frac:1,col:'#cfe8ff',text:'$'+nn(Q.O)},{label:'sale ('+nn(100-Q.P)+'%)',frac:(100-Q.P)/100,col:'#ffd8a8',text:'$'+nn(sale),unk:1}];}
+  else if(t==='gst'){var ga=Q.O*Q.P/100,tot=Q.O+ga;G.text='A meal costs $'+nn(Q.O)+' before GST. GST is '+nn(Q.P)+'%. Find the amount to pay.';G.steps=[{label:'GST ($)',sub:nn(Q.P)+'% of $'+nn(Q.O),ans:ga,tol:0.006,hint:nn(Q.P)+'% of '+nn(Q.O)+' = '+FR(nn(Q.O),100)+' × '+nn(Q.P)+'.'},{label:'Amount to pay ($)',sub:'price + GST',ans:tot,tol:0.006,hint:'Add: '+nn(Q.O)+' + '+nn(ga)+'.'}];G.ans=tot;G.final='$'+nn(tot)+'.';G.work='<div>GST = '+nn(ga)+'. Total = '+nn(Q.O)+' + '+nn(ga)+' = <b>$'+nn(tot)+'</b>. (Or × '+nn((100+Q.P)/100)+'.)</div>';G.rows=[{label:'price (100%)',frac:1,col:'#cfe8ff',text:'$'+nn(Q.O)},{label:'with GST ('+nn(100+Q.P)+'%)',frac:(100+Q.P)/100,col:'#b8ecd3',text:'$'+nn(tot),unk:1}];}
+  else{var pr=Q.S-Q.C,pp=pr/Q.C*100,isP=pr>0,ap2=MT.round(Math.abs(pp),1),apr=Math.abs(pr);G.text='A shop buys an item for $'+nn(Q.C)+' and sells it for $'+nn(Q.S)+'. Find the percentage '+(isP?'profit':'loss')+'.';G.steps=[{label:(isP?'Profit':'Loss')+' ($)',sub:'selling price − cost price',ans:apr,tol:0.006,hint:'Subtract the smaller from the larger: '+nn(Math.max(Q.C,Q.S))+' − '+nn(Math.min(Q.C,Q.S))+'.'},{label:FR((isP?'Profit':'Loss'),'cost'),sub:FR(nn(apr),nn(Q.C)),ans:apr/Q.C,tol:0.0006,hint:'Percentage profit or loss is based on the COST price: divide by '+nn(Q.C)+'.'},{label:'Percentage '+(isP?'profit':'loss')+' (%)',sub:'× 100',ans:Math.abs(pp),tol:0.0501,hint:'Multiply by 100.'}];G.ans=Math.abs(pp);G.final=nn(ap2)+'% '+(isP?'profit':'loss')+'.';G.work='<div>'+(isP?'Profit':'Loss')+' = '+nn(apr)+'.</div><div>'+FR(nn(apr),nn(Q.C))+' = '+MT.round(apr/Q.C,4)+'; × 100 = <b>'+nn(ap2)+'%</b>.</div>';G.rows=[{label:'cost price (100%)',frac:1,col:'#cfe8ff',text:'$'+nn(Q.C)},{label:'selling price',frac:Q.S/Q.C,col:isP?'#b8ecd3':'#ffd8a8',text:'$'+nn(Q.S)+' ('+nn(ap2)+'% '+(isP?'profit':'loss')+')',unk:1}];}
+  G.facts={part:'<b>Percentage of an amount:</b> find 1% (divide by 100), then multiply.',express:'<b>One quantity as a percentage of another:</b> '+FR('part','whole')+' × 100.',up:'<b>Increase:</b> find the percentage of the ORIGINAL, then add it.',down:'<b>Decrease:</b> find the percentage of the ORIGINAL, then subtract it.',chg:'<b>Percentage change = '+FR('change','ORIGINAL')+' × 100.</b>',rev:'<b>Reverse percentage:</b> the new amount is 100% ± the change. Divide to get 1%, then multiply by 100 for the original.',whole:'<b>Finding the whole:</b> if a percentage of it is known, divide to get 1%, then multiply by 100.',disc:'<b>Discount:</b> take the percentage off the marked price. The sale price is the remaining percentage.',gst:'<b>GST</b> is added: you pay 100% + GST%.',profit:'<b>Percentage profit or loss</b> is a percentage of the COST price.'}[t];
+  return G;
+}
+var SQ=null;
+function sGen(){SQ=genQ($('sT').value);}
+function sBuild(){var G=qBuild(SQ);$('sQ').textContent=G.text;G.draw=function(sa){barModel($('sSvg'),G.rows,sa);};return G;}
+var SS=MT.Stepper('s',sBuild);$('sNew').onclick=function(){sGen();SS.go(false);};$('sT').onchange=function(){sGen();SS.go(false);};
+
+/* ================= Practice ================= */
+var PQ=null,hn=0,PCT_T=['express','chg','profit'];
+function pNew(){PQ=genQ($('pT').value);var G=qBuild(PQ);PQ.G=G;hn=0;$('pQ').textContent=G.text;$('pAsk').textContent=PCT_T.indexOf(PQ.t)>=0?'Give your answer as a percentage, correct to 1 decimal place (type the number only).':'Give your answer in dollars (type the number only).';$('pAns').value='';MT.msg('pRes','');$('pWork').hidden=true;}
+$('pNew').onclick=pNew;$('pT').onchange=pNew;
+$('pChk').onclick=function(){var x=MT.parse($('pAns').value);if($('pAns').value.trim()===''){MT.msg('pRes','Type your answer first.','warn');return;}if(x===null){MT.msg('pRes','Type a number.','warn');return;}
+  var tol=PCT_T.indexOf(PQ.t)>=0?0.0501:Math.max(0.011,Math.abs(PQ.G.ans)*0.002);if(Math.abs(x-PQ.G.ans)<=tol){MT.msg('pRes','','ok');$('pRes').className='msg ok';$('pRes').textContent='Correct! '+PQ.G.final;}else MT.msg('pRes','Not yet. '+PQ.G.steps[0].hint,'warn');};
+$('pHint').onclick=function(){var h=PQ.G.steps[Math.min(hn,PQ.G.steps.length-1)].hint;hn++;MT.msg('pRes','Hint '+hn+': '+h,'warn');};
+$('pShow').onclick=function(){$('pWork').innerHTML=PQ.G.work;$('pWork').hidden=false;};
+
+MT.reveal.push(function(){aDraw();cDraw();});
+MT.onQ=function(q){
+  if(q.tab==='amt'||q.tab==='grid'||q.tab==='chg')document.body.classList.add('mt-hidetext');
+  if(q.tab==='solve'){SQ=q.q;SS.go(false);}
+  else if(q.tab==='conv'){VQ=q.q;VS.go(false);}
+  else if(q.tab==='amt'){$('aA').value=q.A;$('aP').value=q.P;aDraw();}
+  else if(q.tab==='grid'){var n=Math.max(0,Math.min(100,Math.round(q.N)));cells=cells.map(function(_,i){return i<n;});gTarget=null;gDraw();}
+  else if(q.tab==='chg'){$('cO').value=q.O;$('cP').value=q.P;$('cM').value=q.M;cDraw();}
+};
+gDraw();aDraw();cDraw();vGen();VS.go(false);sGen();SS.go(false);pNew();
+
+if(window.CH){var CHM=CH.mount(document.querySelector('[data-panel="ch"]'),'pct');CH.hook(CHM);window.__CH=CHM;}else{var chb=document.querySelector('[data-tab="ch"]');if(chb)chb.style.display='none';}
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

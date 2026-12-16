@@ -1,0 +1,1691 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Properties of Circles — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<style>
+.sech{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sech b{font-size:1.02rem}
+.tog{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.88rem;cursor:pointer}
+.tog input{width:17px;height:17px;accent-color:var(--worked)}
+.tblwrap{overflow-x:auto;padding-bottom:4px}
+table.cmp td.k{background:#fffbe8}
+table.cmp td.g{background:#e6f7ea}
+table.cmp td.r{background:#ffe8e8}
+table.cmp th.l{text-align:left}
+sup,sub{font-size:.72em;line-height:0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:6px 0}
+.ctl .v{font-weight:900;min-width:44px;display:inline-block}
+.ctl input[type=range]{min-width:150px}
+.verdict{border-radius:12px;padding:10px 14px;font-weight:800;margin-top:8px}
+.verdict.good{background:var(--good-bg);color:var(--good)}
+.verdict.bad{background:#fdecec;color:var(--bad)}
+.verdict.mid{background:var(--gold-bg);color:#8a4b00}
+/* step questions */
+.qe .dots{margin-bottom:6px}
+.qe .dot{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;margin-right:5px;font-weight:800;font-size:.82rem;background:#fff;border:1px solid var(--line);color:#8a8d78}
+.qe .dot.done{background:#2b8a3e;color:#fff;border-color:#2b8a3e}
+.qe .dot.now{background:#a76b00;color:#fff;border-color:#a76b00}
+.qe .stem{font-weight:800;font-size:1.04rem;margin:4px 0 8px}
+.qe .done-step{font-weight:700;color:var(--good);background:var(--good-bg);border-radius:10px;padding:6px 12px;margin:5px 0}
+.qe .cur{border:2px solid #e8c56a;background:#fffdf3;border-radius:14px;padding:12px 14px;margin:8px 0}
+.qe .cur .q{font-weight:800;margin-bottom:8px}
+.qe .row input[type=text]{width:110px}
+.qe .rt input[type=text]{width:74px;text-align:center}
+.qe .nrrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qe .nrrow input[type=text]{width:84px;text-align:center}
+.qe .row .lbl,.qe .nrrow .lbl{text-transform:none;letter-spacing:0;font-size:.92rem}
+.qe .nrrow select{max-width:100%;min-width:200px}
+.qe .mcq{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.qe .mcq label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;cursor:pointer;font-weight:700}
+.qe .mcq label.ok{background:var(--good-bg);border-color:#2b8a3e}
+.qe .mcq label.bad{background:#ffe3e3;border-color:#c92a2a}
+.qe .mcq input{margin-top:4px;accent-color:var(--worked)}
+.qe .work{margin-top:8px;line-height:1.7}
+.qe .fin{font-weight:800}
+.tabsub{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font-weight:800;font-size:.9rem;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--worked);color:#fff;border-color:var(--worked)}
+.fnote{font-size:.84rem;font-weight:700;color:var(--muted);text-align:center;margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;font-weight:700;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+details.reasons{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fffefa}
+details.reasons summary{cursor:pointer;font-weight:800}
+details.reasons table{margin-top:6px}
+details.reasons td{padding:3px 8px;vertical-align:top;font-size:.92rem}
+details.reasons td:first-child{font-weight:800}
+details.reasons{overflow-x:auto}
+.sech .row{max-width:100%;flex-wrap:wrap}
+.sech select{max-width:100%}
+@media(max-width:560px){details.reasons table{display:block}details.reasons td{display:block;padding:1px 4px}details.reasons tr{display:block;padding:5px 0;border-bottom:1px solid var(--line)}}
+body.mt-q .emb-hide,body.mt-q .card:has(.qe){display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Properties of Circles</h1>
+  </header>
+  <p class="lead">Explore chords, the angle at the centre, the semicircle, angles in segments, cyclic quadrilaterals and tangents; then give the angles and lengths step by step, each with its reason, in the same layout as the textbook working.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="chord" aria-selected="false">Chords</button>
+    <button class="tab" role="tab" data-tab="cen" aria-selected="false">Angle at the centre</button>
+    <button class="tab" role="tab" data-tab="semi" aria-selected="false">Semicircle</button>
+    <button class="tab" role="tab" data-tab="seg" aria-selected="false">Same &amp; opposite segments</button>
+    <button class="tab" role="tab" data-tab="cyc" aria-selected="false">Cyclic quadrilateral</button>
+    <button class="tab" role="tab" data-tab="tan" aria-selected="false">Tangents</button>
+    <button class="tab" role="tab" data-tab="chase" aria-selected="false">Angles with reasons</button>
+    <button class="tab" role="tab" data-tab="simc" aria-selected="false">Similar triangles &amp; two circles</button>
+    <button class="tab" role="tab" data-tab="cg" aria-selected="false">Mixed problems</button>
+  </div>
+
+  <!-- ============ chords ============ -->
+  <section class="panel" data-panel="chord" hidden>
+    <div class="card">
+      <div class="sech"><b>Explore: chords and the centre</b></div>
+      <div class="tabsub" id="ch_modes"></div>
+      <div class="ctl" id="ch_ctl"></div>
+      <svg class="fig" id="ch_svg" viewBox="0 0 900 380" role="img" aria-label="Circle with chords"></svg>
+      <div class="tblwrap"><table class="cmp" id="ch_tbl" style="margin-top:10px"></table></div>
+      <p class="msg hint" id="ch_msg"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Problems on chords</b>
+        <span class="row"><select id="ch_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="len">Length of a chord</option><option value="dist">Distance from the centre</option><option value="rad">Radius of the circle</option><option value="par">Two parallel chords</option><option value="eq">Equal chords (area of a triangle)</option><option value="right">Chords at a right angle</option></select>
+        <button class="btn pri" id="ch_new">New question</button></span></div>
+      <svg class="fig" id="ch_psvg" viewBox="0 0 900 340" role="img" aria-label="Diagram for the problem"></svg>
+      <div class="fnote">Lengths are in cm. Not drawn to scale.</div>
+      <div id="ch_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ angle at the centre ============ -->
+  <section class="panel" data-panel="cen" hidden>
+    <div class="card">
+      <div class="sech"><b>Explore: angle at the centre and at the circumference</b></div>
+      <div class="ctl">
+        <span class="lbl">Arc AB (angle at the centre)</span><input type="range" id="ce_A" min="20" max="340" step="5" value="110" aria-label="Angle at the centre"><b class="v" id="ce_At"></b>
+        <span class="lbl">Move P</span><input type="range" id="ce_P" min="0" max="100" value="50" aria-label="Position of P"></div>
+      <svg class="fig" id="ce_svg" viewBox="0 0 900 380" role="img" aria-label="Angle at the centre and angle at the circumference"></svg>
+      <div class="tblwrap"><table class="cmp" id="ce_tbl" style="margin-top:10px"></table></div>
+      <p class="msg hint" id="ce_msg"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Problems on the angle at the centre</b>
+        <span class="row"><select id="ce_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="c2c">Centre and circumference</option><option value="back">Circumference from the centre (and back)</option><option value="refl">Reflex angle at the centre</option><option value="alg">With algebra</option><option value="isos">Radii and an isosceles triangle</option><option value="is">Is Q the centre?</option></select>
+        <button class="btn pri" id="ce_new">New question</button></span></div>
+      <svg class="fig" id="ce_psvg" viewBox="0 0 900 340" role="img" aria-label="Diagram for the problem"></svg>
+      <div class="fnote">O is the centre of the circle where marked. Not drawn to scale.</div>
+      <div id="ce_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ semicircle ============ -->
+  <section class="panel" data-panel="semi" hidden>
+    <div class="card">
+      <div class="sech"><b>Explore: the angle in a semicircle</b></div>
+      <div class="tabsub" id="sm_modes"></div>
+      <div class="ctl" id="sm_ctl"></div>
+      <svg class="fig" id="sm_svg" viewBox="0 0 900 380" role="img" aria-label="Angle in a semicircle"></svg>
+      <div class="tblwrap"><table class="cmp" id="sm_tbl" style="margin-top:10px"></table></div>
+      <p class="msg hint" id="sm_msg"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Problems on the semicircle</b>
+        <span class="row"><select id="sm_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="tri">Triangle in a semicircle</option><option value="two">Two angles at the circumference</option><option value="alg">With algebra</option><option value="notd">Is AC a diameter?</option></select>
+        <button class="btn pri" id="sm_new">New question</button></span></div>
+      <svg class="fig" id="sm_psvg" viewBox="0 0 900 340" role="img" aria-label="Diagram for the problem"></svg>
+      <div class="fnote">Not drawn to scale.</div>
+      <div id="sm_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ same / opposite segments ============ -->
+  <section class="panel" data-panel="seg" hidden>
+    <div class="card">
+      <div class="sech"><b>Explore: angles in the same segment and in opposite segments</b></div>
+      <div class="ctl">
+        <span class="lbl">Chord AB (arc)</span><input type="range" id="sg_A" min="60" max="300" step="5" value="120" aria-label="Size of the arc cut off by the chord AB"><b class="v" id="sg_At"></b>
+        <span class="lbl">Move C</span><input type="range" id="sg_C" min="0" max="100" value="30" aria-label="Position of C">
+        <span class="lbl">Move D</span><input type="range" id="sg_D" min="0" max="100" value="75" aria-label="Position of D"></div>
+      <svg class="fig" id="sg_svg" viewBox="0 0 900 380" role="img" aria-label="Chord AB with two points on the circle"></svg>
+      <div class="tblwrap"><table class="cmp" id="sg_tbl" style="margin-top:10px"></table></div>
+      <div class="verdict mid" id="sg_verdict"></div>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Problems on segments</b>
+        <span class="row"><select id="sg_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="same">Angles in the same segment</option><option value="opp">Angles in opposite segments</option><option value="which">Which angle is equal?</option><option value="alg">With algebra</option></select>
+        <button class="btn pri" id="sg_new">New question</button></span></div>
+      <svg class="fig" id="sg_psvg" viewBox="0 0 900 340" role="img" aria-label="Diagram for the problem"></svg>
+      <div class="fnote">Not drawn to scale.</div>
+      <div id="sg_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ cyclic quadrilateral ============ -->
+  <section class="panel" data-panel="cyc" hidden>
+    <div class="card">
+      <div class="sech"><b>Explore: a cyclic quadrilateral</b></div>
+      <div class="ctl">
+        <span class="lbl">Angle at A</span><input type="range" id="cy_A" min="30" max="150" step="5" value="75" aria-label="Angle at A"><b class="v" id="cy_At"></b>
+        <span class="lbl">Move C</span><input type="range" id="cy_C" min="0" max="100" value="50" aria-label="Position of C">
+        <span class="lbl">Move B</span><input type="range" id="cy_B" min="0" max="100" value="50" aria-label="Position of B">
+        <label class="tog"><input type="checkbox" id="cy_ext"> Extend side BC (exterior angle)</label></div>
+      <svg class="fig" id="cy_svg" viewBox="0 0 900 380" role="img" aria-label="Cyclic quadrilateral ABCD"></svg>
+      <div class="tblwrap"><table class="cmp" id="cy_tbl" style="margin-top:10px"></table></div>
+      <p class="msg hint" id="cy_msg"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Problems on cyclic quadrilaterals</b>
+        <span class="row"><select id="cy_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="opp">Opposite angles</option><option value="ext">Exterior angle</option><option value="alg">With algebra</option><option value="conv">Can a circle pass through all four corners?</option></select>
+        <button class="btn pri" id="cy_new">New question</button></span></div>
+      <svg class="fig" id="cy_psvg" viewBox="0 0 900 340" role="img" aria-label="Diagram for the problem"></svg>
+      <div class="fnote">Not drawn to scale.</div>
+      <div id="cy_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ tangents ============ -->
+  <section class="panel" data-panel="tan" hidden>
+    <div class="card">
+      <div class="sech"><b>Explore: tangents</b></div>
+      <div class="tabsub" id="tn_modes"></div>
+      <div class="ctl" id="tn_ctl"></div>
+      <svg class="fig" id="tn_svg" viewBox="0 0 900 380" role="img" aria-label="Tangent to a circle"></svg>
+      <div class="tblwrap"><table class="cmp" id="tn_tbl" style="margin-top:10px"></table></div>
+      <p class="msg hint" id="tn_msg"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Problems on tangents</b>
+        <span class="row"><select id="tn_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="perp">Tangent and radius</option><option value="tt">Two tangents from a point</option><option value="len">Length of a tangent</option><option value="rad">Find the radius (OBT a straight line)</option><option value="area">Kite OAEC: angles, length and area</option></select>
+        <button class="btn pri" id="tn_new">New question</button></span></div>
+      <svg class="fig" id="tn_psvg" viewBox="0 0 900 340" role="img" aria-label="Diagram for the problem"></svg>
+      <div class="fnote">O is the centre. Not drawn to scale.</div>
+      <div id="tn_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ angles with reasons ============ -->
+  <section class="panel" data-panel="chase" hidden>
+    <div class="card">
+      <div class="sech"><b>Find the angles, giving a reason for each line</b>
+        <span class="row"><select id="cz_sel" aria-label="Kind of diagram"><option value="mix">Mixed</option><option value="ci">Centre, circumference and an isosceles triangle</option><option value="sd">Diameter and the same segment</option><option value="cq">Cyclic quadrilateral and a triangle</option><option value="tr">Tangent, radius and the angle at the circumference</option><option value="tt">Two tangents</option><option value="ch">Crossing chords</option><option value="d2">Diameter and a cyclic quadrilateral</option><option value="ex">Exterior angle and a cyclic quadrilateral</option></select>
+        <button class="btn pri" id="cz_new">New diagram</button></span></div>
+      <svg class="fig" id="cz_svg" viewBox="0 0 900 340" role="img" aria-label="Circle diagram"></svg>
+      <div class="fnote">O is the centre where marked. The diagram fills in as you answer. Not drawn to scale.</div>
+      <div id="cz_box" class="qe"></div>
+      <details class="reasons"><summary>Reasons you can use</summary><table id="cz_reasons"></table></details>
+    </div>
+  </section>
+
+  <!-- ============ similar triangles and two circles ============ -->
+  <section class="panel" data-panel="simc" hidden>
+    <div class="card">
+      <div class="sech"><b>Similar triangles and two circles</b>
+        <span class="row"><select id="sc_sel" aria-label="Kind of diagram"><option value="mix">Mixed</option><option value="chords">Crossing chords</option><option value="secant">Two secants from a point</option><option value="two">Two circles meeting at two points</option></select>
+        <button class="btn pri" id="sc_new">New diagram</button></span></div>
+      <svg class="fig" id="sc_svg" viewBox="0 0 900 340" role="img" aria-label="Circle diagram"></svg>
+      <div class="fnote">Lengths are in cm. Not drawn to scale.</div>
+      <div id="sc_box" class="qe"></div>
+      <details class="reasons"><summary>Reasons you can use</summary><table id="sc_reasons"></table></details>
+    </div>
+  </section>
+
+  <!-- ============ mixed problems ============ -->
+  <section class="panel" data-panel="cg" hidden>
+    <div class="card">
+      <div class="sech emb-hide"><b>Mixed circle problems</b>
+        <span class="row"><select id="cg_sel" aria-label="Problem"><option value="mix">Mixed</option><option value="cen">Angle at the circumference</option><option value="cenr">Angle at the centre</option><option value="semi">Angle in a semicircle</option><option value="cyc">Cyclic quadrilateral</option><option value="seg">Angles in the same segment</option><option value="tt">Two tangents from a point</option><option value="iso">Isosceles triangle with two radii</option><option value="chord">Distance of a chord from the centre</option><option value="chordr">Length of a chord</option><option value="tanl">Length of a tangent</option></select>
+        <button class="btn pri" id="cg_new">New problem</button></span></div>
+      <svg class="fig" id="cg_svg" viewBox="0 0 900 340" role="img" aria-label="Circle diagram"></svg>
+      <div class="mt-wk mt-rv" id="cg_wk" style="margin-top:8px"></div>
+      <div class="msg hint mt-facts" id="cg_facts"></div>
+    </div>
+    <div class="card">
+      <div id="cg_box" class="qe"></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script defer src="mp-track.js"></script>
+<script>
+/* ================= Shared engine: circle geometry, marked diagrams, step-by-step questions with reasons ================= */
+(function(){
+'use strict';
+var el=MT.el,$=MT.$,MINUS=MT.MINUS,D=Math.PI/180;
+var CP=window.CP={D:D};
+CP.pick=function(a){return a[Math.floor(Math.random()*a.length)];};
+CP.ri=MT.ri;
+CP.shuffle=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;};
+CP.gcd=function(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;};
+CP.f=function(n,d){d=d==null?2:d;var p=Math.pow(10,d);n=Math.round(n*p)/p;if(n===0)n=0;return n<0?MINUS+(-n):n;};
+CP.nn=function(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):String(Math.round(x*100)/100);};
+CP.sg=function(n){return n<0?MINUS+(-n):n;};
+/* a typed number: 12, -3.5, 3/4, "24 cm", "50°", "x = 50" */
+CP.num=function(s){
+  s=String(s).replace(/[−–]/g,'-').replace(/,/g,'').trim();
+  s=s.replace(/^[a-zA-Z∠]+\s*=\s*/,'');
+  s=s.replace(/\s*(?:cm[²³23]?|mm|km|m[²³23]?|degrees|°|%|rad)\s*$/i,'').trim();
+  if(s==='')return null;
+  var m=s.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  if(m)return +m[2]===0?null:(+m[1])/(+m[2]);
+  if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s))return null;
+  return parseFloat(s);
+};
+CP.tol=function(a){return Math.max(0.011,Math.abs(a)*0.005);};
+CP.dist=function(P,Q){return Math.hypot(P[0]-Q[0],P[1]-Q[1]);};
+CP.lerp=function(P,Q,t){return [P[0]+(Q[0]-P[0])*t,P[1]+(Q[1]-P[1])*t];};
+CP.mid=function(P,Q){return [(P[0]+Q[0])/2,(P[1]+Q[1])/2];};
+/* point on a circle: maths angle in degrees (anticlockwise from the right), screen coordinates */
+CP.P=function(O,r,deg){return [O[0]+r*Math.cos(deg*D),O[1]-r*Math.sin(deg*D)];};
+CP.bear=function(P,Q){var a=Math.atan2(-(Q[1]-P[1]),Q[0]-P[0])/D;return (a+360)%360;};
+/* angle PVQ in degrees (0 to 180) */
+CP.ang=function(P,V,Q){var a1=Math.atan2(P[1]-V[1],P[0]-V[0]),a2=Math.atan2(Q[1]-V[1],Q[0]-V[0]),d=Math.abs(a1-a2);if(d>Math.PI)d=2*Math.PI-d;return d/D;};
+CP.norm=function(a){a%=360;return a<0?a+360:a;};
+/* Pythagorean triples [a,b,c] */
+CP.TRIP=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29],[6,8,10],[9,12,15],[12,16,20],[15,20,25],[10,24,26],[9,40,41],[12,35,37]];
+
+/* ---------- drawing ---------- */
+CP.text=function(svg,x,y,t,o){
+  o=o||{};var a={x:x,y:y,'text-anchor':o.anchor||'middle','font-size':o.size||15,'font-weight':o.weight||800,fill:o.fill||'#302e20'};
+  if(o.halo!==false){a['paint-order']='stroke';a.stroke='#fff';a['stroke-width']=3.4;}
+  var e=el('text',a,t);svg.appendChild(e);return e;
+};
+CP.seg=function(svg,P,Q,col,w,dash){
+  var a={x1:P[0],y1:P[1],x2:Q[0],y2:Q[1],stroke:col||'#302e20','stroke-width':w||2.6,'stroke-linecap':'round'};if(dash)a['stroke-dasharray']=dash;
+  svg.appendChild(el('line',a));
+};
+CP.dot=function(svg,P,r,col){svg.appendChild(el('circle',{cx:P[0],cy:P[1],r:r||4.5,fill:col||'#302e20',stroke:'#fff','stroke-width':1.4}));};
+CP.circle=function(svg,O,r,fill,stroke){svg.appendChild(el('circle',{cx:O[0],cy:O[1],r:r,fill:fill||'#fffdf7',stroke:stroke||'#385943','stroke-width':2.8}));};
+CP.poly=function(svg,pts,fill,op){svg.appendChild(el('polygon',{points:pts.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' '),fill:fill||'#cfe8ff','fill-opacity':op==null?.5:op,stroke:'none'}));};
+CP.tick=function(svg,P,Q,n,col){
+  var mx=(P[0]+Q[0])/2,my=(P[1]+Q[1])/2,dx=Q[0]-P[0],dy=Q[1]-P[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,nx=-uy,ny=ux,i;
+  for(i=0;i<n;i++){var o=(i-(n-1)/2)*6;
+    svg.appendChild(el('line',{x1:mx+ux*o-nx*7,y1:my+uy*o-ny*7,x2:mx+ux*o+nx*7,y2:my+uy*o+ny*7,stroke:col||'#d6336c','stroke-width':2.6,'stroke-linecap':'round'}));}
+};
+CP.right=function(svg,V,P,Q,s){
+  s=s||12;var a=Math.hypot(P[0]-V[0],P[1]-V[1])||1,b=Math.hypot(Q[0]-V[0],Q[1]-V[1])||1,
+    ux=(P[0]-V[0])/a,uy=(P[1]-V[1])/a,vx=(Q[0]-V[0])/b,vy=(Q[1]-V[1])/b;
+  svg.appendChild(el('path',{d:'M'+(V[0]+ux*s)+' '+(V[1]+uy*s)+' L'+(V[0]+(ux+vx)*s)+' '+(V[1]+(uy+vy)*s)+' L'+(V[0]+vx*s)+' '+(V[1]+vy*s),fill:'none',stroke:'#302e20','stroke-width':2}));
+};
+/* sector from maths angle a1 anticlockwise to a2 (degrees) */
+CP.wedge=function(svg,O,r,a1,a2,col,op){
+  a2=CP.norm(a2);a1=CP.norm(a1);while(a2<a1)a2+=360;var sp=a2-a1,p1=CP.P(O,r,a1),p2=CP.P(O,r,a2);
+  svg.appendChild(el('path',{d:'M'+O[0]+' '+O[1]+' L'+p1[0]+' '+p1[1]+' A'+r+' '+r+' 0 '+(sp>180?1:0)+' 0 '+p2[0]+' '+p2[1]+' Z',fill:col,'fill-opacity':op==null?.35:op,stroke:col,'stroke-width':1.6}));
+};
+/* angle at V between rays to P and Q: filled pie plus arc; big = take the reflex way round. Returns the screen direction of the bisector */
+CP.pie=function(svg,V,P,Q,r,col,big,thick){
+  var a1=Math.atan2(P[1]-V[1],P[0]-V[0]),a2=Math.atan2(Q[1]-V[1],Q[0]-V[0]),d=a2-a1;
+  while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  if(big)d=d>0?d-2*Math.PI:d+2*Math.PI;
+  var s=[V[0]+r*Math.cos(a1),V[1]+r*Math.sin(a1)],e=[V[0]+r*Math.cos(a1+d),V[1]+r*Math.sin(a1+d)];
+  svg.appendChild(el('path',{d:'M'+V[0]+' '+V[1]+' L'+s[0]+' '+s[1]+' A'+r+' '+r+' 0 '+(Math.abs(d)>Math.PI?1:0)+' '+(d>0?1:0)+' '+e[0]+' '+e[1]+' Z',fill:col,'fill-opacity':.22,stroke:col,'stroke-width':thick?3.2:2}));
+  return a1+d/2;
+};
+CP.angLab=function(svg,V,dir,r,t,col,size){
+  return CP.text(svg,V[0]+r*Math.cos(dir),V[1]+r*Math.sin(dir)+5,t,{size:size||14,fill:col||'#c2570a',weight:900});
+};
+
+/* ---------- a marked circle diagram that fills in as the steps are answered ----------
+   F={circles:[{c,r}],pts:{A:[x,y]},lines:[[A,B,{col,w,dash}]],ticks:[[A,B,n]],rights:[[V,P,Q]],
+      angs:[{V,P,Q,t,a,q,st,r,big}],lens:[{P,Q,t,a,q,st,off}],lab:{A:[dx,dy]},nolab:['M'],ref:[x,y],shade:[{pts:[..],fill}]}
+   st: -1 given, k answered by step k, shown when idx>k as the answer, as ? when idx===k, hidden when idx<k */
+CP.fig=function(svg,F,idx){
+  MT.clear(svg);
+  var ref=F.ref||(F.circles&&F.circles[0]?F.circles[0].c:[450,170]);
+  (F.circles||[]).forEach(function(c){CP.circle(svg,c.c,c.r);});
+  (F.shade||[]).forEach(function(s){CP.poly(svg,s.pts.map(function(n){return typeof n==='string'?F.pts[n]:n;}),s.fill,s.op);});
+  (F.lines||[]).forEach(function(l){var o=l[2]||{};CP.seg(svg,F.pts[l[0]],F.pts[l[1]],o.col,o.w,o.dash);});
+  (F.ticks||[]).forEach(function(t){CP.tick(svg,F.pts[t[0]],F.pts[t[1]],t[2],'#d6336c');});
+  (F.rights||[]).forEach(function(r){CP.right(svg,F.pts[r[0]],F.pts[r[1]],F.pts[r[2]],r[3]||12);});
+  var ai=0;
+  (F.angs||[]).forEach(function(a){
+    var st=a.st==null?-1:a.st;if(st>idx)return;
+    var state=st<0?'given':(st<idx?'known':'now'),col=state==='given'?'#e8590c':state==='known'?'#2b8a3e':'#d6336c';
+    var r=a.r||(26+(ai++%3)*0);
+    var dir=CP.pie(svg,F.pts[a.V],F.pts[a.P],F.pts[a.Q],r,col,a.big,state==='now');
+    var t=state==='given'?a.t:state==='known'?(a.a!=null?a.a:a.t):(a.q||'?');
+    CP.angLab(svg,F.pts[a.V],dir,r+(a.lr==null?15:a.lr),t,col,state==='now'?17:14);
+  });
+  (F.lens||[]).forEach(function(L){
+    var st=L.st==null?-1:L.st;if(st>idx)return;
+    var state=st<0?'given':(st<idx?'known':'now'),col=state==='given'?'#2f9e55':state==='known'?'#2b8a3e':'#d6336c';
+    var P=F.pts[L.P],Q=F.pts[L.Q],ps=L.pos==null?.5:L.pos,mx=P[0]+(Q[0]-P[0])*ps,my=P[1]+(Q[1]-P[1])*ps,dx=Q[0]-P[0],dy=Q[1]-P[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
+    if(L.flip){nx=-nx;ny=-ny;}
+    var off=L.off==null?14:L.off;
+    CP.text(svg,mx+nx*off,my+ny*off+5,state==='given'?L.t:state==='known'?(L.a!=null?L.a:L.t):(L.q||'?'),{size:state==='now'?16:14,fill:col,weight:900});
+  });
+  (F.texts||[]).forEach(function(T){CP.text(svg,T.x,T.y,T.t,{size:T.size||14,fill:T.fill||'#302e20',anchor:T.anchor});});
+  Object.keys(F.pts).forEach(function(n){
+    if(F.nolab&&F.nolab.indexOf(n)>=0)return;
+    var P=F.pts[n];CP.dot(svg,P,4.5);
+    var o=F.lab&&F.lab[n],dx,dy;
+    if(o){dx=o[0];dy=o[1];}
+    else{var vx=P[0]-ref[0],vy=P[1]-ref[1],l=Math.hypot(vx,vy);
+      if(l<6){dx=-14;dy=20;}else{dx=vx/l*17;dy=vy/l*17+6;}}
+    CP.text(svg,P[0]+dx,P[1]+dy,n==='Dd'?'D':n,{size:17,weight:900});
+  });
+};
+
+/* ---------- reasons ---------- */
+var R=CP.R={
+  cen:'∠ at centre = 2 ∠ at circumference',
+  semi:'∠ in a semicircle',
+  same:'∠s in the same segment',
+  opp:'∠s in opposite segments',
+  tanrad:'tangent ⟂ radius',
+  tanext:'tangents from ext. point',
+  radii:'radii of the same circle',
+  isos:'base ∠s of isos. Δ',
+  sumT:'∠ sum of Δ',
+  st:'adj. ∠s on a st. line',
+  pt:'∠s at a point',
+  ext:'ext. ∠ of Δ',
+  vert:'vert. opp. ∠s',
+  quad:'∠ sum of quad.',
+  bis:'⟂ from centre bisects chord',
+  pyth:'Pythagoras’ Theorem',
+  eqch:'equal chords, equidistant from centre',
+  aa:'AA similarity test',
+  alt:'alt. ∠s, AB // CD',
+  cointl:'co-int. ∠s, AB // CD'
+};
+CP.why=function(k){return '<span style="color:#1c7a8a;font-weight:700;margin-left:12px">('+(R[k]||k)+')</span>';};
+CP.REASONLIST=[
+  ['∠ at centre = 2 ∠ at circumference','The angle at the centre is twice the angle at the circumference standing on the same arc.'],
+  ['∠ in a semicircle','An angle in a semicircle is 90° (the chord is a diameter).'],
+  ['∠s in the same segment','Angles in the same segment standing on the same chord are equal.'],
+  ['∠s in opposite segments','Angles in opposite segments add up to 180° (opposite angles of a cyclic quadrilateral).'],
+  ['tangent ⟂ radius','A tangent is perpendicular to the radius at the point of contact.'],
+  ['tangents from ext. point','Two tangents from a point are equal and make equal angles with the line to the centre.'],
+  ['⟂ from centre bisects chord','The perpendicular from the centre to a chord bisects the chord.'],
+  ['equal chords, equidistant from centre','Equal chords are the same distance from the centre.'],
+  ['radii of the same circle','OA = OB, so triangle OAB is isosceles.'],
+  ['base ∠s of isos. Δ','The base angles of an isosceles triangle are equal.'],
+  ['∠ sum of Δ  /  ∠ sum of quad.','Angles of a triangle add to 180°; of a quadrilateral to 360°.'],
+  ['ext. ∠ of Δ','An exterior angle of a triangle = the sum of the two interior opposite angles.'],
+  ['adj. ∠s on a st. line  /  ∠s at a point','Add to 180° on a straight line; to 360° round a point.'],
+  ['vert. opp. ∠s','Vertically opposite angles are equal.']
+];
+CP.reasonsTable=function(id){var t=$(id);if(!t)return;t.innerHTML=CP.REASONLIST.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');};
+/* options for a reason drop-down: the right one plus three others */
+CP.reasonOpts=function(key,extra,pool){
+  var all=(pool||Object.keys(R).filter(function(k){return k!=='aa'&&k!=='alt'&&k!=='cointl'&&k!=='pyth'&&k!=='eqch'&&k!=='bis';})).filter(function(k){return k!==key;});
+  var pool=CP.shuffle(all),out=[key];
+  (extra||[]).forEach(function(k){if(out.indexOf(k)<0&&k!==key&&out.length<4)out.push(k);});
+  for(var i=0;out.length<4&&i<pool.length;i++)if(out.indexOf(pool[i])<0)out.push(pool[i]);
+  return CP.shuffle(out).map(function(k){return R[k];});
+};
+/* step builders */
+CP.NR=function(q,ans,key,w,hints,o){o=o||{};
+  return {kind:'nr',q:q,ans:ans,tol:o.tol!=null?o.tol:0.011,unit:o.unit==null?'°':o.unit,rs:CP.reasonOpts(key,o.extra,o.pool),reason:R[key],w:w,hint:hints,rhint:o.rhint,pre:o.pre,sample:null};
+};
+CP.NUM=function(q,ans,w,hint,o){o=o||{};
+  var s={kind:'num',q:q,ans:ans,w:w,hint:hint,unit:o.unit==null?'':o.unit,tol:o.tol,pre:o.pre};
+  if(o.done)s.done=o.done;return s;};
+CP.RAD=function(q,opts,ci,w,hint,o){o=o||{};return {kind:'radio',q:q,opts:opts,ci:ci,w:w,hint:hint,bad:o.bad};};
+
+/* ---------- step-by-step question engine ----------
+   spec:{stem,steps:[...],work:[html],fin:html,onStep(idx)}
+   step kinds: num | text | radio | two | sel | nr (a value and the reason for it) */
+CP.QE=function(host,spec){
+  host.classList.add('qe');
+  var steps=spec.steps,idx=0,doneHtml=[],hintN=0,showWork=false,inst={steps:steps};
+  if(!spec.work)spec.work=steps.filter(function(s){return s.w;}).map(function(s){return s.w+(s.kind==='nr'?CP.why(s.reason):'');});
+  function btn(txt,cls,fn){var b=document.createElement('button');b.type='button';b.className='btn'+(cls?' '+cls:'');b.textContent=txt;b.onclick=fn;return b;}
+  function mkInput(w,label){var i=document.createElement('input');i.type='text';i.autocomplete='off';i.style.width=(w||110)+'px';i.setAttribute('aria-label',label||'answer');return i;}
+  function render(){
+    if(spec.onStep){try{spec.onStep(idx);}catch(e){}}
+    host.innerHTML='';
+    var d=document.createElement('div');d.className='dots';
+    steps.forEach(function(s,i){var sp=document.createElement('span');sp.className='dot'+(i<idx?' done':i===idx?' now':'');sp.textContent=i<idx?'✓':(i+1);d.appendChild(sp);});
+    host.appendChild(d);
+    if(spec.stem){var st=document.createElement('div');st.className='stem';st.innerHTML=spec.stem;host.appendChild(st);}
+    doneHtml.forEach(function(h){var e=document.createElement('div');e.className='done-step';e.innerHTML='✔ '+h;host.appendChild(e);});
+    if(idx<steps.length)renderStep(steps[idx]);
+    else{
+      var f=document.createElement('div');f.className='msg ok fin';f.innerHTML=spec.fin||'All done — well done!';host.appendChild(f);
+      if(spec.onDone&&!inst.fired){inst.fired=true;try{spec.onDone();}catch(e){}}
+    }
+    if(spec.work&&spec.work.length){
+      var row=document.createElement('div');row.className='row';row.style.marginTop='8px';
+      row.appendChild(btn(showWork?'Hide the working':'Show the working','',function(){showWork=!showWork;render();}));host.appendChild(row);
+      if(showWork){var w=document.createElement('div');w.className='msg hint work';w.innerHTML=spec.work.join('<br>');host.appendChild(w);}
+    }
+  }
+  function renderStep(s){
+    var c=document.createElement('div');c.className='cur';
+    var q=document.createElement('div');q.className='q';q.innerHTML=s.q;c.appendChild(q);
+    var get,msg=document.createElement('p');msg.className='msg';msg.style.marginTop='8px';
+    if(s.kind==='radio'){
+      var box=document.createElement('div');box.className='mcq';var inputs=[];
+      s.opts.forEach(function(o,i){var l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='qe'+Math.random();r.value=i;var sp=document.createElement('span');sp.innerHTML=o;l.appendChild(r);l.appendChild(sp);box.appendChild(l);inputs.push(r);});
+      c.appendChild(box);
+      get=function(){for(var i=0;i<inputs.length;i++)if(inputs[i].checked)return i;return -1;};
+      s._mark=function(ok){inputs.forEach(function(r){r.parentNode.className=r.checked?(ok?'ok':'bad'):'';});};
+      s._set=function(i){inputs[i].checked=true;};
+    }else if(s.kind==='nr'){
+      var nr=document.createElement('div');nr.className='nrrow';
+      var ni=mkInput(84,'value');
+      if(s.pre){var pl=document.createElement('span');pl.className='lbl';pl.innerHTML=s.pre;nr.appendChild(pl);}
+      nr.appendChild(ni);
+      if(s.unit){var un=document.createElement('span');un.className='lbl';un.innerHTML=s.unit;nr.appendChild(un);}
+      var rl=document.createElement('span');rl.className='lbl';rl.textContent='Reason:';nr.appendChild(rl);
+      var rse=document.createElement('select');rse.setAttribute('aria-label','reason');
+      var o0=document.createElement('option');o0.value='';o0.textContent='— choose the reason —';rse.appendChild(o0);
+      s.rs.forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=o;rse.appendChild(op);});
+      nr.appendChild(rse);c.appendChild(nr);
+      get=function(){return [CP.num(ni.value),rse.value];};
+      s._set=function(v){ni.value=v[0];rse.value=v[1];};
+      ni.onkeydown=function(e){if(e.key==='Enter')check();};
+    }else if(s.kind==='sel'){
+      var sr=document.createElement('div');sr.className='nrrow';var sels=[];
+      s.selects.forEach(function(sd){var wrap=document.createElement('span');if(sd.l){var lb=document.createElement('span');lb.className='lbl';lb.innerHTML=sd.l+' ';wrap.appendChild(lb);}
+        var se=document.createElement('select');se.setAttribute('aria-label',sd.l||'choice');var oz=document.createElement('option');oz.value='';oz.textContent='— choose —';se.appendChild(oz);
+        sd.opts.forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=o;se.appendChild(op);});wrap.appendChild(se);sr.appendChild(wrap);sels.push(se);});
+      c.appendChild(sr);get=function(){return sels.map(function(x){return x.value;});};s._set=function(v){sels.forEach(function(x,i){x.value=v[i];});};
+    }else if(s.kind==='two'){
+      var rw=document.createElement('div');rw.className='row';var ins=[];
+      s.fields.forEach(function(f){var l=document.createElement('span');l.className='lbl';l.innerHTML=f.l;rw.appendChild(l);var i=mkInput(f.w||90,f.l);rw.appendChild(i);ins.push(i);if(f.unit){var u=document.createElement('span');u.className='lbl';u.innerHTML=f.unit;rw.appendChild(u);}});
+      c.appendChild(rw);get=function(){return ins.map(function(i){return CP.num(i.value);});};s._set=function(v){ins.forEach(function(i,k){i.value=v[k];});};
+    }else{ /* num | text */
+      var rw2=document.createElement('div');rw2.className='row';
+      if(s.pre){var p=document.createElement('span');p.className='lbl';p.innerHTML=s.pre;rw2.appendChild(p);}
+      var inp=mkInput(s.w2||(s.kind==='text'?200:110),'answer');rw2.appendChild(inp);
+      if(s.unit){var u2=document.createElement('span');u2.className='lbl';u2.innerHTML=s.unit;rw2.appendChild(u2);}
+      c.appendChild(rw2);
+      get=function(){return s.kind==='text'?inp.value:CP.num(inp.value);};s._set=function(v){inp.value=v;};
+      inp.onkeydown=function(e){if(e.key==='Enter')check();};
+    }
+    var row=document.createElement('div');row.className='row';row.style.marginTop='8px';
+    function advance(v){
+      var dh=typeof s.done==='function'?s.done(v):(s.done||s.w||'Step '+(idx+1)+' complete.');
+      if(s.kind==='nr')dh+=CP.why(s.reason);
+      doneHtml.push(dh);idx++;hintN=0;render();
+    }
+    function check(){
+      var v=get(),res;
+      if(s.kind==='radio'){if(v<0){show('Choose an answer first.','warn');return;}res=v===s.ci;}
+      else if(s.kind==='nr'){
+        if(v[0]===null&&String(c.querySelector('input').value).trim()===''){show('Type the value first.','warn');return;}
+        if(v[0]===null){show('Type a number.','warn');return;}
+        if(v[1]===''){show('Choose the reason too.','warn');return;}
+        var vok=Math.abs(v[0]-s.ans)<=s.tol,rok=v[1]===s.reason;
+        if(vok&&rok){advance(v);return;}
+        if(vok&&!rok){show('The value is right, but that is not the reason. '+(s.rhint||'Which circle property or angle fact gives it?'),'warn');return;}
+        if(!vok&&rok){show('That reason fits, but the value is not right yet. Press Hint.','warn');return;}
+        show(s.bad||'Not yet. Press Hint for a nudge.','warn');return;
+      }
+      else if(s.kind==='sel'){
+        if(v.some(function(x){return x==='';})){show('Choose from every list first.','warn');return;}
+        var r2=s.check(v);if(r2===true)res=true;else{show(typeof r2==='string'?r2:(s.bad||'Not yet.'),'warn');return;}
+      }
+      else if(s.kind==='two'){
+        if(v.some(function(x){return x===null;})){show('Fill in every box with a number.','warn');return;}
+        res=s.fields.every(function(f,i){return Math.abs(v[i]-f.ans)<=(f.tol!=null?f.tol:CP.tol(f.ans));});
+      }
+      else if(s.kind==='text'){
+        if(String(v).trim()===''){show('Type your answer first.','warn');return;}
+        var r=s.check(v);if(r===true)res=true;else{show(typeof r==='string'?r:(s.bad||'Not yet.'),'warn');return;}
+      }
+      else{
+        if(v===null){show('Type a number (a fraction such as 5/2 is fine).','warn');return;}
+        res=Math.abs(v-s.ans)<=(s.tol!=null?s.tol:CP.tol(s.ans));
+        if(!res&&s.near&&s.near(v)){show(s.near(v),'warn');return;}
+      }
+      if(s._mark)s._mark(res);
+      if(res)advance(v);
+      else show(s.bad||'Not yet. Press Hint for a nudge.','warn');
+    }
+    function show(t,cls){msg.className='msg'+(cls?' '+cls:'');msg.innerHTML=t;}
+    row.appendChild(btn('Check','pri',check));
+    var hints=s.hint==null?[]:[].concat(s.hint);
+    if(hints.length)row.appendChild(btn('Hint','',function(){msg.className='msg hint';msg.innerHTML=hints[Math.min(hintN,hints.length-1)];hintN++;}));
+    c.appendChild(row);c.appendChild(msg);host.appendChild(c);
+  }
+  /* test helper: fills the current step correctly and presses Check */
+  inst.solve=function(){
+    if(idx>=steps.length)return false;var s=steps[idx];
+    if(s.kind==='radio')s._set(s.ci);
+    else if(s.kind==='nr')s._set([String(Math.round(s.ans*1e4)/1e4),s.reason]);
+    else if(s.kind==='two')s._set(s.fields.map(function(f){return f.ans;}));
+    else if(s.kind==='text'||s.kind==='sel')s._set(s.sample);
+    else s._set(String(Math.round(s.ans*1e4)/1e4));
+    host.querySelector('.cur .btn.pri').click();return true;
+  };
+  inst.done=function(){return idx>=steps.length;};
+  inst.index=function(){return idx;};
+  render();
+  return inst;
+};
+})();
+</script>
+<script>
+/* ================= UI helpers + CHORDS tab ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,CP=window.CP,pick=CP.pick,ri=CP.ri,f=CP.f,nn=CP.nn,NR=CP.NR,NUM=CP.NUM,RAD=CP.RAD,D=CP.D;
+CP.LP=['pyth','bis','eqch','radii','tanrad','tanext'];
+CP.slider=function(host,o){
+  var wrap=document.createElement('span');wrap.style.cssText='display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap';
+  var l=document.createElement('span');l.className='lbl';l.innerHTML=o.l;
+  var i=document.createElement('input');i.type='range';i.min=o.min;i.max=o.max;i.step=o.step||1;i.value=o.val;if(o.id)i.id=o.id;i.setAttribute('aria-label',o.l.replace(/<[^>]*>/g,''));
+  var v=document.createElement('b');v.className='v';
+  function upd(){v.textContent=o.fmt?o.fmt(+i.value):i.value;}
+  i.oninput=function(){upd();if(o.on)o.on();};upd();
+  wrap.appendChild(l);wrap.appendChild(i);wrap.appendChild(v);host.appendChild(wrap);
+  return {el:i,get:function(){return +i.value;},set:function(x){i.value=x;upd();}};
+};
+CP.check=function(host,o){
+  var l=document.createElement('label');l.className='tog';var i=document.createElement('input');i.type='checkbox';i.checked=!!o.val;
+  l.appendChild(i);l.appendChild(document.createTextNode(' '+o.l));i.onchange=function(){if(o.on)o.on();};host.appendChild(l);
+  return {el:i,get:function(){return i.checked;}};
+};
+CP.modes=function(host,list,cb,start){
+  var cur=start||list[0][0],btns={};
+  function paint(){Object.keys(btns).forEach(function(k){btns[k].setAttribute('aria-pressed',k===cur);});}
+  list.forEach(function(m){var b=document.createElement('button');b.type='button';b.className='pill';b.textContent=m[1];b.onclick=function(){cur=m[0];paint();cb(cur);};btns[m[0]]=b;host.appendChild(b);});
+  paint();
+  return {get:function(){return cur;},set:function(k){cur=k;paint();cb(cur);}};
+};
+CP.tbl=function(t,head,rows){
+  var h='<tr>'+head.map(function(x,i){return '<th'+(i===0?' class="l"':'')+'>'+x+'</th>';}).join('')+'</tr>';
+  rows.forEach(function(r){h+='<tr>'+r.map(function(c){return typeof c==='object'?'<td class="'+(c.c||'')+'">'+c.t+'</td>':'<td>'+c+'</td>';}).join('')+'</tr>';});
+  t.innerHTML=h;
+};
+CP.rot=function(P,O,deg){var a=-deg*D,c=Math.cos(a),s=Math.sin(a),x=P[0]-O[0],y=P[1]-O[1];return [O[0]+x*c-y*s,O[1]+x*s+y*c];};
+
+/* ---------- explorer ---------- */
+var CO=[450,190],RP=150,SC=15,RC=10; /* 1 cm = 15 px, radius 10 cm */
+var chMode='perp',chS={};
+function chordAt(phi,d){ /* chord perpendicular to direction phi (maths degrees) at distance d cm from O */
+  var ux=Math.cos(phi*D),uy=-Math.sin(phi*D),tx=-uy,ty=ux,h=Math.sqrt(Math.max(0,RC*RC-d*d)),
+      M=[CO[0]+ux*d*SC,CO[1]+uy*d*SC];
+  return {M:M,A:[M[0]-tx*h*SC,M[1]-ty*h*SC],B:[M[0]+tx*h*SC,M[1]+ty*h*SC],h:h,len:2*h};
+}
+var chModes=CP.modes($('ch_modes'),[['perp','Perpendicular from the centre'],['eq','Equal chords'],['par','Parallel chords']],function(m){chMode=m;chBuild();},'perp');
+function chBuild(){
+  var c=$('ch_ctl');c.innerHTML='';chS={};
+  if(chMode==='perp'){
+    chS.d=CP.slider(c,{l:'Distance OM',min:0,max:9.5,step:0.5,val:6,fmt:function(v){return v+' cm';},on:chDraw});
+    chS.r=CP.slider(c,{l:'Turn the chord',min:0,max:345,step:15,val:60,fmt:function(v){return v+'°';},on:chDraw});
+  }else if(chMode==='eq'){
+    chS.d=CP.slider(c,{l:'Distance OM',min:0,max:9.5,step:0.5,val:6,fmt:function(v){return v+' cm';},on:chDraw});
+    chS.e=CP.slider(c,{l:'Distance ON',min:0,max:9.5,step:0.5,val:6,fmt:function(v){return v+' cm';},on:chDraw});
+    chS.r=CP.slider(c,{l:'Turn',min:0,max:345,step:15,val:75,fmt:function(v){return v+'°';},on:chDraw});
+  }else{
+    chS.d=CP.slider(c,{l:'Distance OM',min:0,max:9.5,step:0.5,val:6,fmt:function(v){return v+' cm';},on:chDraw});
+    chS.e=CP.slider(c,{l:'Distance ON',min:0,max:9.5,step:0.5,val:3,fmt:function(v){return v+' cm';},on:chDraw});
+    chS.o=CP.check(c,{l:'On opposite sides of the centre',val:true,on:chDraw});
+  }
+  chDraw();
+}
+function chDraw(){
+  var svg=$('ch_svg'),F={circles:[{c:CO,r:RP}],pts:{O:CO},lines:[],ticks:[],rights:[],lens:[],angs:[],nolab:[]},rows,msg,hd;
+  var ctr=function(a,b,c2){return [a[0],b[0],c2[0]];};
+  if(chMode==='perp'){
+    var d=chS.d.get(),ch=chordAt(chS.r.get(),d);F.pts.A=ch.A;F.pts.B=ch.B;F.pts.M=ch.M;
+    F.lines.push(['A','B',{col:'#1c6fb8',w:3}],['O','A',{col:'#385943',w:2}],['O','B',{col:'#385943',w:2}]);
+    if(d>0.01){F.lines.push(['O','M',{col:'#d6336c',w:2.6,dash:'6 4'}]);F.rights.push(['M','O','A']);F.ticks.push(['A','M',1],['M','B',1]);}
+    else F.nolab.push('M');
+    F.lens.push({P:'O',Q:'A',t:RC+' cm',off:-14,col:'#385943'});
+    if(d>0.3)F.lens.push({P:'O',Q:'M',t:d+' cm',off:10});
+    F.lens.push({P:'A',Q:'M',t:f(ch.h,2)+' cm',off:-13},{P:'M',Q:'B',t:f(ch.h,2)+' cm',off:-13});
+    rows=[['OM (the distance from the centre)',{t:d+' cm',c:'k'}],['AM = MB (half the chord)',{t:f(ch.h,2)+' cm',c:'g'}],['AB (the chord)',{t:f(ch.len,2)+' cm',c:'g'}],['OM² + AM²',f(d*d,2)+' + '+f(ch.h*ch.h,2)+' = '+f(d*d+ch.h*ch.h,2)],['OA² (radius²)',RC*RC]];
+    hd=['What is measured','Value'];
+    msg='The perpendicular from the centre to a chord <b>bisects</b> the chord: AM = MB. In right-angled triangle OMA, <b>OM² + AM² = OA²</b>, so '+d+'² + '+f(ch.h*ch.h,2)+' = '+RC+'². The nearer the chord is to the centre, the longer it is; at distance 0 it is a diameter.';
+  }else if(chMode==='eq'){
+    var d1=chS.d.get(),d2=chS.e.get(),rt=chS.r.get(),c1=chordAt(rt,d1),c2=chordAt(rt+120,d2);
+    F.pts.A=c1.A;F.pts.B=c1.B;F.pts.M=c1.M;F.pts.C=c2.A;F.pts.Dd=c2.B;F.pts.N=c2.M;
+    F.lab={Dd:[12,14]};
+    F.lines.push(['A','B',{col:'#1c6fb8',w:3}],['C','Dd',{col:'#d6336c',w:3}]);
+    if(d1>0.01){F.lines.push(['O','M',{col:'#1c6fb8',w:2,dash:'6 4'}]);F.rights.push(['M','O','A']);}else F.nolab.push('M');
+    if(d2>0.01){F.lines.push(['O','N',{col:'#d6336c',w:2,dash:'6 4'}]);F.rights.push(['N','O','C']);}else F.nolab.push('N');
+    var same=Math.abs(d1-d2)<1e-9;
+    if(same){F.ticks.push(['A','B',2],['C','Dd',2],['O','M',1],['O','N',1]);}
+    F.lens.push({P:'A',Q:'B',t:'AB = '+f(c1.len,2),off:-16,col:'#1c6fb8',pos:.2},{P:'C',Q:'Dd',t:'CD = '+f(c2.len,2),off:-16,col:'#d6336c',pos:.2});
+    rows=[['Chord AB',{t:f(c1.len,2)+' cm',c:'k'},'Distance OM',{t:d1+' cm',c:'k'}],['Chord CD',{t:f(c2.len,2)+' cm',c:'k'},'Distance ON',{t:d2+' cm',c:'k'}]];
+    hd=['','Length','','Distance from O'];
+    var rel=same?'AB = CD and OM = ON':(c1.len>c2.len?'AB is longer and OM is shorter':'CD is longer and ON is shorter');
+    msg=same?'<b>Equal chords are equidistant from the centre</b> (and chords equidistant from the centre are equal). Slide one distance away and the chords stop being equal.':'The chords are <b>not equal</b>: '+rel+'. A longer chord is always nearer to the centre.';
+  }else{
+    var e1=chS.d.get(),e2=chS.e.get(),opp=chS.o.get();
+    var ca=chordAt(270,e1),cb=chordAt(opp?90:270,e2);
+    F.pts.A=ca.B;F.pts.B=ca.A;F.pts.M=ca.M;F.pts.C=cb.B;F.pts.Dd=cb.A;F.pts.N=cb.M;
+    F.lab={A:[-16,16],B:[14,16],C:[-16,-6],Dd:[14,-6],M:[14,18],N:[14,-8]};
+    F.lines.push(['A','B',{col:'#1c6fb8',w:3}],['C','Dd',{col:'#d6336c',w:3}]);
+    var gap=opp?e1+e2:Math.abs(e1-e2);
+    if(gap>0.01){F.lines.push(['M','N',{col:'#385943',w:2,dash:'6 4'}]);}
+    F.lens.push({P:'A',Q:'B',t:'AB = '+f(ca.len,2),off:16,col:'#1c6fb8',pos:.22},{P:'C',Q:'Dd',t:'CD = '+f(cb.len,2),off:-16,col:'#d6336c',pos:.22});
+    F.lens.push({P:'M',Q:'N',t:'MN = '+f(gap,1)+' cm',off:-46,col:'#385943'});
+    if(e1<0.01)F.nolab.push('M');if(e2<0.01)F.nolab.push('N');
+    rows=[['OM',{t:e1+' cm',c:'k'}],['ON',{t:e2+' cm',c:'k'}],['MN = '+(opp?'OM + ON':'|OM − ON|'),{t:f(gap,1)+' cm',c:'g'}],['AB',f(ca.len,2)+' cm'],['CD',f(cb.len,2)+' cm']];
+    hd=['What is measured','Value'];
+    msg='Parallel chords have the <b>same perpendicular through O</b> (the line through O perpendicular to both bisects both chords). The distance between them is '+(opp?'<b>OM + ON</b> when they are on opposite sides of the centre':'<b>the difference |OM − ON|</b> when they are on the same side')+'. Try both.';
+  }
+  CP.fig(svg,F,0);
+  CP.tbl($('ch_tbl'),hd,rows);
+  $('ch_msg').innerHTML=msg;
+}
+window.__CH=function(m){chModes.set(m);return {mode:chMode};};
+
+/* ---------- problems ---------- */
+var chQ=null,chInst=null;
+var chF; /* diagram being drawn */
+function pickT(maxc,mult){var t=pick(CP.TRIP.filter(function(x){return x[2]<=maxc;})),s=pick(mult||[1,1,2]);while(t[2]*s>50)s=1;t=[t[0]*s,t[1]*s,t[2]*s];return Math.random()<.5?[t[0],t[1],t[2]]:[t[1],t[0],t[2]];}
+function chGen(sel){
+  var kinds=['len','dist','rad','par','eq','right'],k=sel==='mix'||!sel?pick(kinds):sel,q={k:k};
+  if(k==='len'||k==='dist'||k==='rad'){q.t=pickT(29);}
+  else if(k==='par'){
+    var set=pick([[25,[[15,20],[7,24]]],[50,[[30,40],[14,48]]],[65,[[25,60],[39,52]]],[65,[[16,63],[33,56]]]]);
+    var pr=pick(set[1]);
+    q.r=set[0];q.a=pr[0];q.b=pr[1];if(Math.random()<.5){q.a=pr[1];q.b=pr[0];}q.opp=Math.random()<.65;
+  }
+  else if(k==='eq'){q.t=pickT(29,[1]);var t=q.t;q.c=2*t[0];q.d=t[1];}
+  else{var tr=pick(CP.TRIP.filter(function(x){return x[2]<=25;}));var s2=pick([1,1,2]);if(tr[2]*s2>40)s2=1;q.a=tr[0]*s2;q.b=tr[1]*s2;q.r=tr[2]*s2;if(Math.random()<.5){var z=q.a;q.a=q.b;q.b=z;}}
+  return q;
+}
+/* helper: a horizontal chord at distance d below the centre for a diagram of radius rr cm drawn with radius RPX */
+function chBase(rr,RPX,cx,cy){return {s:RPX/rr,O:[cx,cy],RPX:RPX};}
+function chMake(Q){
+  var k=Q.k,G={},steps=[],F={circles:[],pts:{},lines:[],ticks:[],rights:[],lens:[],angs:[],nolab:[],lab:{}},O=[450,170],RPX=125;
+  if(k==='len'||k==='dist'||k==='rad'){
+    var h=Q.t[0],d=Q.t[1],r=Q.t[2],s=RPX/r,M=[O[0],O[1]+d*s],A=[O[0]-h*s,M[1]],B=[O[0]+h*s,M[1]];
+    F.circles=[{c:O,r:RPX}];F.pts={O:O,A:A,B:B,M:M};F.lab={O:[12,-8],A:[-16,14],B:[14,14],M:[0,22]};
+    F.lines=[['A','B',{col:'#1c6fb8',w:3}],['O','A',{col:'#385943',w:2}],['O','M',{col:'#d6336c',w:2.4,dash:'6 4'}]];F.rights=[['M','O','A']];F.ticks=[['A','M',1],['M','B',1]];
+    if(k==='len'){
+      G.text='The radius of a circle with centre O is '+r+' cm and a chord AB is '+d+' cm from O. Find the length of AB.';
+      steps=[NR('Triangle OMA has a right angle at M. Find AM² (cm²).',r*r-d*d,'pyth','AM² = OA² − OM² = '+r+'² − '+d+'² = '+(r*r-d*d),['OA = '+r+' cm is the hypotenuse of triangle OMA, and OM = '+d+' cm.',r+'² − '+d+'² = '+r*r+' − '+d*d+'.'],{unit:' cm²',pool:CP.LP,tol:1e-9}),
+        NUM('Find AM (cm).',h,'AM = √'+(r*r-h*h*0-d*d)+' = '+h,'AM is the square root of '+(r*r-d*d)+'.',{unit:' cm',tol:1e-9}),
+        NR('M is the mid-point of AB. Find the length of the chord AB (cm).',2*h,'bis','AB = 2 × AM = 2 × '+h+' = '+2*h+' cm',['The perpendicular from the centre bisects the chord, so AB = 2 × AM.'],{unit:' cm',pool:CP.LP,tol:1e-9})];
+      F.lens=[{P:'O',Q:'A',t:r+' cm',off:-14,col:'#385943'},{P:'O',Q:'M',t:d+' cm',off:-13},{P:'A',Q:'M',t:'?',a:h+' cm',st:1,off:14},{P:'A',Q:'B',t:'?',a:2*h+' cm',st:2,off:-110}];
+      G.fin='The chord AB is '+2*h+' cm long.';
+    }else if(k==='dist'){
+      G.text='The radius of a circle with centre O is '+r+' cm and a chord AB is '+2*h+' cm long. Find the distance of the chord from O.';
+      steps=[NR('M is the foot of the perpendicular from O. Find AM (cm).',h,'bis','AM = ½ × AB = ½ × '+2*h+' = '+h+' cm',['The perpendicular from the centre bisects the chord.'],{unit:' cm',pool:CP.LP,tol:1e-9}),
+        NR('Triangle OMA has a right angle at M. Find OM² (cm²).',r*r-h*h,'pyth','OM² = OA² − AM² = '+r+'² − '+h+'² = '+(r*r-h*h),[r+'² − '+h+'² = '+r*r+' − '+h*h+'.'],{unit:' cm²',pool:CP.LP,tol:1e-9}),
+        NUM('Find the distance OM (cm).',d,'OM = √'+(r*r-h*h)+' = '+d,'OM is the square root of '+(r*r-h*h)+'.',{unit:' cm',tol:1e-9})];
+      F.lens=[{P:'O',Q:'A',t:r+' cm',off:-14,col:'#385943'},{P:'A',Q:'B',t:2*h+' cm',off:20},{P:'A',Q:'M',t:'?',a:h+' cm',st:0,off:14},{P:'O',Q:'M',t:'?',a:d+' cm',st:2,off:-13}];
+      G.fin='The chord is '+d+' cm from O.';
+    }else{
+      G.text='A chord AB of a circle with centre O is '+2*h+' cm long and is '+d+' cm from O. Find the radius of the circle.';
+      steps=[NR('M is the foot of the perpendicular from O. Find AM (cm).',h,'bis','AM = ½ × AB = ½ × '+2*h+' = '+h+' cm',['The perpendicular from the centre bisects the chord.'],{unit:' cm',pool:CP.LP,tol:1e-9}),
+        NR('Triangle OMA has a right angle at M. Find OA² (cm²).',r*r,'pyth','OA² = OM² + AM² = '+d+'² + '+h+'² = '+r*r,['OA is the hypotenuse: add the squares of the other two sides.'],{unit:' cm²',pool:CP.LP,tol:1e-9}),
+        NUM('Find the radius OA (cm).',r,'r = √'+r*r+' = '+r+' cm','The radius is the square root of '+r*r+'.',{unit:' cm',tol:1e-9})];
+      F.lens=[{P:'O',Q:'M',t:d+' cm',off:-13},{P:'A',Q:'B',t:2*h+' cm',off:20},{P:'A',Q:'M',t:'?',a:h+' cm',st:0,off:14},{P:'O',Q:'A',t:'?',a:r+' cm',st:2,off:-14,col:'#385943'}];
+      G.fin='The radius is '+r+' cm.';
+    }
+    /* label placement for AB below the chord */
+    F.lens.forEach(function(L){if(L.P==='A'&&L.Q==='B'){L.flip=false;L.off=18;L.pos=.8;}});
+  }
+  else if(k==='par'){
+    var r2=Q.r,a=Q.a,b=Q.b,opp=Q.opp,s2=RPX/r2; /* AB half a at distance b ; CD half b at distance a  => a²+b²=r² */
+    var d1=b,h1=a,d2=a,h2=b,gap=opp?d1+d2:Math.abs(d1-d2);
+    var Mx=[O[0],O[1]+d1*s2],Nx=[O[0],opp?O[1]-d2*s2:O[1]+d2*s2];
+    F.circles=[{c:O,r:RPX}];
+    F.pts={O:O,A:[O[0]-h1*s2,Mx[1]],B:[O[0]+h1*s2,Mx[1]],C:[O[0]-h2*s2,Nx[1]],Dd:[O[0]+h2*s2,Nx[1]],M:Mx,N:Nx};
+    F.lab={O:[14,-8],A:[-16,16],B:[14,16],C:[-16,-6],Dd:[14,-6],M:[12,16],N:[12,-8]};
+    F.lines=[['A','B',{col:'#1c6fb8',w:3}],['C','Dd',{col:'#d6336c',w:3}],['O','A',{col:'#385943',w:2,dash:'5 4'}],['M','N',{col:'#385943',w:2,dash:'6 4'}]];
+    F.rights=[['M','O','A']];
+    if(Math.abs(d2)>0.01)F.rights.push(['N','O','C']);
+    var sw=opp?'opposite sides':'the same side';
+    G.text='AB and CD are two parallel chords of a circle with centre O, on '+sw+' of O. AB = '+2*h1+' cm, CD = '+2*h2+' cm and the perpendicular distance from O to AB is '+d1+' cm. Find (a) the radius of the circle, (b) the distance between AB and CD.';
+    steps=[NR('M is the mid-point of AB. Find AM (cm).',h1,'bis','AM = ½ × AB = ½ × '+2*h1+' = '+h1+' cm',['The perpendicular from the centre bisects the chord.'],{unit:' cm',pool:CP.LP,tol:1e-9}),
+      NUM('(a) Use triangle OMA. Find the radius OA (cm).',r2,'OA² = OM² + AM² = '+d1+'² + '+h1+'² = '+r2*r2+', so r = '+r2+' cm','OA² = '+d1+'² + '+h1+'². Then take the square root.',{unit:' cm',tol:1e-9}),
+      NR('N is the mid-point of CD. Find CN (cm).',h2,'bis','CN = ½ × CD = ½ × '+2*h2+' = '+h2+' cm',['The perpendicular from the centre bisects the chord.'],{unit:' cm',pool:CP.LP,tol:1e-9}),
+      NUM('Use triangle OCN. Find ON (cm).',d2,'ON² = OC² − CN² = '+r2+'² − '+h2+'² = '+d2*d2+', so ON = '+d2+' cm','ON² = '+r2+'² − '+h2+'². Then take the square root.',{unit:' cm',tol:1e-9}),
+      NUM('(b) Find the distance MN between the chords (cm).',gap,'MN = '+(opp?'OM + ON = '+d1+' + '+d2:'OM − ON = '+Math.max(d1,d2)+' − '+Math.min(d1,d2))+' = '+gap+' cm',opp?'The chords are on opposite sides of O, so add OM and ON.':'The chords are on the same side of O, so subtract.',{unit:' cm',tol:1e-9})];
+    F.lens=[{P:'A',Q:'B',t:2*h1+' cm',off:18,col:'#1c6fb8',pos:.8},{P:'C',Q:'Dd',t:2*h2+' cm',off:-16,col:'#d6336c',pos:.8},{P:'O',Q:'M',t:d1+' cm',off:-14},
+      {P:'O',Q:'A',t:'?',a:r2+' cm',st:1,off:-14,col:'#385943'},{P:'O',Q:'N',t:'?',a:d2+' cm',st:3,off:-14},{P:'M',Q:'N',t:'?',a:gap+' cm',st:4,off:34,col:'#385943'}];
+    if(!opp)F.lens[2].off=-14;
+    G.fin='(a) The radius is '+r2+' cm. (b) The chords are '+gap+' cm apart.';
+  }
+  else if(k==='eq'){
+    var c=Q.c,dd=Q.d,rr=Q.t[2],s3=RPX/rr,Mm=[O[0],O[1]+dd*s3],A3=[O[0]-c/2*s3,Mm[1]],B3=[O[0]+c/2*s3,Mm[1]];
+    var C3=CP.rot(A3,O,120),D3=CP.rot(B3,O,120),N3=CP.rot(Mm,O,120);
+    F.circles=[{c:O,r:RPX}];F.pts={O:O,A:A3,B:B3,C:C3,Dd:D3,M:Mm,N:N3};
+    F.lab={O:[14,-8],A:[-16,16],B:[14,16],C:[-14,-6],Dd:[10,-12],M:[12,16],N:[-14,14]};
+    F.lines=[['A','B',{col:'#1c6fb8',w:3}],['C','Dd',{col:'#d6336c',w:3}],['O','M',{col:'#1c6fb8',w:2,dash:'6 4'}],['O','N',{col:'#d6336c',w:2,dash:'6 4'}],['O','A',{col:'#385943',w:2}],['O','B',{col:'#385943',w:2}]];
+    F.rights=[['M','O','A'],['N','O','C']];F.ticks=[['A','B',2],['C','Dd',2]];
+    G.text='O is the centre of the circle. AB = CD = '+c+' cm and ON = '+dd+' cm, where M and N are the feet of the perpendiculars from O to AB and CD. Find the area of triangle OAB.';
+    steps=[NR('Chords AB and CD are equal. Find OM (cm).',dd,'eqch','OM = ON = '+dd+' cm',['Equal chords are the same distance from the centre.'],{unit:' cm',pool:CP.LP,tol:1e-9}),
+      NUM('Triangle OAB has base AB and height OM. Find its area (cm²).',c*dd/2,'Area = ½ × base × height = ½ × '+c+' × '+dd+' = '+c*dd/2+' cm²','Area of a triangle = ½ × base × height.',{unit:' cm²',tol:1e-9})];
+    F.lens=[{P:'A',Q:'B',t:c+' cm',off:18,pos:.8},{P:'O',Q:'N',t:dd+' cm',off:12,col:'#d6336c'},{P:'O',Q:'M',t:'?',a:dd+' cm',st:0,off:-13,col:'#1c6fb8'}];
+    G.fin='The area of triangle OAB is '+c*dd/2+' cm².';
+  }
+  else{ /* right: chords AB and BC at a right angle */
+    var ha=Q.a,hb=Q.b,rr2=Q.r,s4=RPX/rr2;
+    /* A and C ends of a diameter; B with AB = 2ha, BC = 2hb */
+    var bx=(2*ha*ha-rr2*rr2)/rr2,by=Math.sqrt(Math.max(0,rr2*rr2-bx*bx));
+    var Ap=[O[0]-rr2*s4,O[1]],Cp=[O[0]+rr2*s4,O[1]],Bp=[O[0]+bx*s4,O[1]-by*s4];
+    var Mp=CP.mid(Ap,Bp),Np=CP.mid(Bp,Cp);
+    F.circles=[{c:O,r:RPX}];F.pts={O:O,A:Ap,B:Bp,C:Cp,M:Mp,N:Np};F.nolab=[];
+    F.lab={O:[2,22],A:[-16,14],C:[16,14],B:[0,-14],M:[-14,-6],N:[14,-6]};
+    F.lines=[['A','B',{col:'#1c6fb8',w:3}],['B','C',{col:'#d6336c',w:3}],['O','M',{col:'#1c6fb8',w:2,dash:'6 4'}],['O','N',{col:'#d6336c',w:2,dash:'6 4'}],['O','B',{col:'#385943',w:2}]];
+    F.rights=[['B','A','C'],['M','O','B'],['N','O','B']];
+    G.text='AB and BC are two chords of a circle with centre O. AB = '+2*ha+' cm, BC = '+2*hb+' cm and ∠ABC = 90°. M and N are the mid-points of AB and BC. Find (a) the distance of AB from O, (b) the distance of BC from O, (c) the radius.';
+    steps=[NR('Find MB (cm).',ha,'bis','MB = ½ × AB = ½ × '+2*ha+' = '+ha+' cm',['OM ⟂ AB, so M is the mid-point of AB.'],{unit:' cm',pool:CP.LP,tol:1e-9}),
+      NR('Find NB (cm).',hb,'bis','NB = ½ × BC = ½ × '+2*hb+' = '+hb+' cm',['ON ⟂ BC, so N is the mid-point of BC.'],{unit:' cm',pool:CP.LP,tol:1e-9}),
+      {kind:'two',q:'OMBN has four right angles, so it is a rectangle. Find (a) OM and (b) ON (cm).',fields:[{l:'OM',ans:hb,tol:1e-9,unit:'cm',w:70},{l:'ON',ans:ha,tol:1e-9,unit:'cm',w:70}],w:'OMBN is a rectangle, so OM = NB = '+hb+' cm and ON = MB = '+ha+' cm',hint:['In a rectangle opposite sides are equal: OM = NB and ON = MB.']},
+      NR('(c) Triangle OMB has a right angle at M. Find the radius OB (cm).',rr2,'pyth','OB² = OM² + MB² = '+hb+'² + '+ha+'² = '+rr2*rr2+', so OB = '+rr2+' cm',['OB² = OM² + MB².','OB² = '+hb+'² + '+ha+'² = '+rr2*rr2+'.'],{unit:' cm',pool:CP.LP,tol:1e-9})];
+    F.lens=[{P:'A',Q:'B',t:2*ha+' cm',off:16,pos:.25},{P:'B',Q:'C',t:2*hb+' cm',off:16,pos:.75},{P:'O',Q:'M',t:'?',a:hb+' cm',st:2,off:-12,col:'#1c6fb8'},{P:'O',Q:'N',t:'?',a:ha+' cm',st:2,off:12,col:'#d6336c'},{P:'O',Q:'B',t:'?',a:rr2+' cm',st:3,off:-12,col:'#385943'}];
+    G.fin='OM = '+hb+' cm, ON = '+ha+' cm and the radius is '+rr2+' cm.';
+  }
+  G.F=F;G.steps=steps;return G;
+}
+CP.chMake=chMake;
+function chNew(sel){
+  chQ=chGen(sel||$('ch_sel').value);var G=chMake(chQ);
+  chInst=CP.QE($('ch_box'),{stem:G.text,steps:G.steps,fin:G.fin,onStep:function(i){CP.fig($('ch_psvg'),G.F,i);}});
+  return chInst;
+}
+$('ch_new').onclick=function(){chNew();};
+$('ch_sel').onchange=function(){chNew();};
+window.__CHP=function(k){var q=chNew(k);return q;};
+chBuild();chNew('len');
+})();
+</script>
+<script>
+/* ================= ANGLE AT THE CENTRE and SEMICIRCLE tabs ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,CP=window.CP,pick=CP.pick,ri=CP.ri,f=CP.f,nn=CP.nn,NR=CP.NR,NUM=CP.NUM,RAD=CP.RAD,D=CP.D,P=CP.P,R=CP.R;
+var O0=[450,190],RP=150;
+
+/* ======== angle at the centre: explorer ======== */
+function ceDraw(){
+  var th=+$('ce_A').value,pp=+$('ce_P').value,svg=$('ce_svg');MT.clear(svg);$('ce_At').textContent=th+'°';
+  var a0=90-th/2,b0=90+th/2;
+  CP.circle(svg,O0,RP);
+  var A=P(O0,RP,a0),B=P(O0,RP,b0);
+  var rest=360-th,mar=Math.min(18,rest/4),pa=b0+mar+(pp/100)*(rest-2*mar),Pp=P(O0,RP,pa);
+  CP.wedge(svg,O0,40,a0,b0,'#ff922b',.35);
+  CP.seg(svg,O0,A,'#e8590c',2.6);CP.seg(svg,O0,B,'#e8590c',2.6);
+  CP.seg(svg,Pp,A,'#1c6fb8',2.8);CP.seg(svg,Pp,B,'#1c6fb8',2.8);
+  var d2=CP.pie(svg,Pp,A,B,34,'#1c6fb8',false);
+  CP.angLab(svg,Pp,d2,52,String(f(th/2,1)).replace(/\.0$/,'')+'°','#1c6fb8',16);
+  CP.text(svg,O0[0],O0[1]-56,th+'°',{size:17,fill:'#c2570a',weight:900});
+  [['A',A,[a0<90?14:-16,-8]],['B',B,[b0>90?-14:16,-8]]].forEach(function(p){CP.dot(svg,p[1]);CP.text(svg,p[1][0]+p[2][0],p[1][1]+p[2][1],p[0],{size:17,weight:900});});
+  CP.dot(svg,Pp);CP.text(svg,Pp[0]+(Pp[0]-O0[0])*.14,Pp[1]+(Pp[1]-O0[1])*.14+8,'P',{size:17,weight:900});
+  CP.dot(svg,O0);CP.text(svg,O0[0]+14,O0[1]+22,'O',{size:17,weight:900});
+  var ref=th>180;
+  CP.tbl($('ce_tbl'),['Angle','Size','Where'],[
+    [ref?'Reflex ∠AOB':'∠AOB',{t:th+'°',c:'k'},'at the centre, standing on arc AB'],
+    ['∠APB',{t:String(f(th/2,1)).replace(/\.0$/,'')+'°',c:'g'},'at the circumference, standing on the same arc AB'],
+    ['How many times as big is ∠AOB as ∠APB?',{t:'2',c:'g'},'always the same, wherever P is']]);
+  $('ce_msg').innerHTML='The angle at the centre is <b>twice</b> the angle at the circumference on the same arc: '+th+' = 2 × '+String(f(th/2,1)).replace(/\.0$/,'')+'. Slide P round the other arc: ∠APB never changes (angles in the same segment are equal).'+(th===180?' Here AB is a diameter, so ∠APB = 90° (the angle in a semicircle).':'')+(th>180?' When the arc is more than a semicircle, the angle at the centre is a <b>reflex</b> angle, still double ∠APB.':'');
+}
+['ce_A','ce_P'].forEach(function(i){$(i).oninput=ceDraw;});
+ceDraw();
+
+/* ======== angle at the centre: problems ======== */
+var CEO=[450,170],CER=130;
+function ceFig(th,onMinor,names){ /* ends at 90∓th/2, P on the far arc (or the near/minor arc) */
+  var a0=90-th/2,b0=90+th/2,n=names||['A','B','P'];
+  var pts={},lines=[],F;
+  pts.O=CEO;pts[n[0]]=P(CEO,CER,a0);pts[n[1]]=P(CEO,CER,b0);
+  pts[n[2]]=P(CEO,CER,onMinor?90:270);
+  F={circles:[{c:CEO,r:CER}],pts:pts,lines:[['O',n[0],{col:'#e8590c'}],['O',n[1],{col:'#e8590c'}],[n[2],n[0],{col:'#1c6fb8'}],[n[2],n[1],{col:'#1c6fb8'}]],angs:[],lab:{O:[12,24]}};
+  F.lab[n[0]]=[-16,-6];F.lab[n[1]]=[16,-6];F.lab[n[2]]=[0,onMinor?-16:22];F.nm=n;
+  return F;
+}
+function ceGen(sel){
+  var kinds=['c2c','back','refl','alg','isos','is'],k=!sel||sel==='mix'?pick(kinds):sel,q={k:k};
+  if(k==='c2c')q.a=ri(5,16)*10;
+  else if(k==='back')q.a=ri(15,70);
+  else if(k==='refl')q.a=ri(55,85)*2;
+  else if(k==='alg'){
+    for(var t=0;t<400;t++){var x=ri(8,40),c=ri(2,8),th=c*x;if(th<40||th>170||th%2)continue;var beta=(360-th)/2,a=ri(2,5),b=a*x-beta;if(b<4||b>40)continue;q.x=x;q.c=c;q.a=a;q.b=b;q.th=th;q.beta=beta;break;}
+    if(!q.x){q.x=30;q.c=4;q.a=5;q.b=5;q.th=120;q.beta=120;q.b=5*30-120;}
+  }
+  else if(k==='isos')q.a=ri(8,16)*10;
+  else{q.yes=Math.random()<.4;q.p=ri(30,60);q.o=q.yes?2*q.p:2*q.p+pick([-1,1])*ri(1,5)*10;if(q.o<30)q.o=2*q.p+ri(1,5)*10;}
+  return q;
+}
+function ceMake(Q){
+  var k=Q.k,G={},steps=[],F;
+  var cenRad=RAD('Which angle at the centre stands on the same arc AB as ∠APB?',['∠AOB','∠OAB','∠AOP'],0,'∠AOB stands on arc AB','∠APB is at the circumference on arc AB; the angle at the centre on the same arc is ∠AOB.');
+  if(k==='c2c'){
+    var h=Q.a/2;F=ceFig(Q.a,false);
+    F.angs=[{V:'O',P:'A',Q:'B',t:Q.a+'°',st:-1,r:30},{V:'P',P:'A',Q:'B',t:'?',a:nn(h)+'°',st:1,r:34}];
+    G.text='O is the centre of the circle and P lies on the major arc AB. ∠AOB = '+Q.a+'°. Find ∠APB.';
+    steps=[cenRad,NR('Find ∠APB (°).',h,'cen','∠APB = ½ × ∠AOB = ½ × '+Q.a+'° = '+nn(h)+'°',['The angle at the circumference is half the angle at the centre.','Halve '+Q.a+'.'],{rhint:'The angle at the centre and the angle at the circumference on the same arc are related by a circle theorem.'})];
+    G.fin='∠APB = '+nn(h)+'°.';
+  }
+  else if(k==='back'){
+    var c2=2*Q.a,rf=360-c2;F=ceFig(c2,false);
+    F.angs=[{V:'P',P:'A',Q:'B',t:Q.a+'°',st:-1,r:34},{V:'O',P:'A',Q:'B',t:'?',a:c2+'°',st:0,r:30}];
+    G.text='O is the centre of the circle and P lies on the major arc AB. ∠APB = '+Q.a+'°. Find ∠AOB, and then the reflex angle AOB.';
+    steps=[NR('Find ∠AOB (°).',c2,'cen','∠AOB = 2 × ∠APB = 2 × '+Q.a+'° = '+c2+'°',['The angle at the centre is double the angle at the circumference.','Double '+Q.a+'.'],{}),
+      NR('Find the reflex angle AOB (°).',rf,'pt','Reflex ∠AOB = 360° − '+c2+'° = '+rf+'°',['The angles round the point O add up to 360°.','360 − '+c2+'.'],{extra:['st']})];
+    G.fin='∠AOB = '+c2+'° and reflex ∠AOB = '+rf+'°.';
+  }
+  else if(k==='refl'){
+    var rf2=360-Q.a,h2=rf2/2;F=ceFig(Q.a,true);
+    F.angs=[{V:'O',P:'A',Q:'B',t:Q.a+'°',st:-1,r:30},{V:'O',P:'A',Q:'B',big:true,t:'?',a:rf2+'°',st:0,r:46,lr:12},{V:'P',P:'A',Q:'B',t:'?',a:nn(h2)+'°',st:1,r:30}];
+    G.text='O is the centre of the circle passing through A, B and P, and ∠AOB = '+Q.a+'°. P lies on the minor arc AB. Find ∠APB.';
+    steps=[NR('Find the reflex angle AOB (°). It stands on the same arc as ∠APB.',rf2,'pt','Reflex ∠AOB = 360° − '+Q.a+'° = '+rf2+'°',['P is on the minor arc, so the angle at the centre standing on the same arc as ∠APB is the REFLEX angle.','360 − '+Q.a+'.'],{extra:['st']}),
+      NR('Find ∠APB (°).',h2,'cen','∠APB = ½ × reflex ∠AOB = ½ × '+rf2+'° = '+nn(h2)+'°',['The angle at the circumference is half the angle at the centre.','Halve '+rf2+'.'],{})];
+    G.fin='∠APB = '+nn(h2)+'°.';
+  }
+  else if(k==='alg'){
+    var x=Q.x,c=Q.c,a=Q.a,b=Q.b;
+    F=ceFig(Q.th,true,['A','C','B']);
+    F.angs=[{V:'O',P:'A',Q:'C',t:'('+c+'x)°',st:-1,r:30},{V:'B',P:'A',Q:'C',t:'('+a+'x − '+b+')°',st:-1,r:30,lr:30}];
+    var eqs=['360 − '+c+'x = 2('+a+'x − '+b+')','360 − '+c+'x = '+a+'x − '+b,'('+c+'x) + ('+a+'x − '+b+') = 180','2(360 − '+c+'x) = '+a+'x − '+b];
+    var perm=CP.shuffle([0,1,2,3]),opts=perm.map(function(i){return eqs[i];}),ci=perm.indexOf(0);
+    G.text='O is the centre of the circle through A, B and C. ∠AOC = ('+c+'x)° and ∠ABC = ('+a+'x − '+b+')°, with B on the minor arc AC. Find the value of x.';
+    steps=[RAD('The angle at the centre that stands on the same arc as ∠ABC is the reflex angle AOC = (360 − '+c+'x)°. Which equation is right?',opts,ci,'Reflex ∠AOC = 2∠ABC: 360 − '+c+'x = 2('+a+'x − '+b+')','Reflex ∠AOC (angle at the centre) = 2 × ∠ABC (angle at the circumference).'),
+      NUM('Solve the equation to find x.',x,'360 − '+c+'x = '+2*a+'x − '+2*b+', so '+(2*a+c)+'x = '+(360+2*b)+' and x = '+x,['Expand the bracket, collect the x terms on one side and the numbers on the other.','360 + '+2*b+' = ('+(2*a+c)+')x.'],{}),
+      NUM('Find ∠ABC (°).',Q.beta,'∠ABC = '+a+'('+x+') − '+b+' = '+Q.beta+'°','Put x = '+x+' into ('+a+'x − '+b+').',{unit:'°'})];
+    G.fin='x = '+x+' and ∠ABC = '+Q.beta+'°.';
+  }
+  else if(k==='isos'){
+    var ob=(180-Q.a)/2,hh=Q.a/2;F=ceFig(Q.a,false);
+    F.lines.push(['A','B',{col:'#1c6fb8',w:2,dash:'6 4'}]);
+    F.angs=[{V:'O',P:'A',Q:'B',t:Q.a+'°',st:-1,r:30},{V:'A',P:'O',Q:'B',t:'?',a:nn(ob)+'°',st:0,r:30,lr:14},{V:'P',P:'A',Q:'B',t:'?',a:nn(hh)+'°',st:1,r:34}];
+    G.text='O is the centre of the circle and ∠AOB = '+Q.a+'°. P lies on the major arc AB. Find (a) ∠OAB, (b) ∠APB.';
+    steps=[NR('(a) Triangle OAB has OA = OB. Find ∠OAB (°).',ob,'isos','∠OAB = '+FR('180° − '+Q.a+'°',2)+' = '+nn(ob)+'°',['OA and OB are radii, so triangle OAB is isosceles with ∠OAB = ∠OBA.','The three angles add up to 180°: '+FR('180 − '+Q.a,2)+'.'],{extra:['radii','sumT'],rhint:'OA = OB because they are radii, so the base angles are equal.'}),
+      NR('(b) Find ∠APB (°).',hh,'cen','∠APB = ½ × '+Q.a+'° = '+nn(hh)+'°',['Angle at the circumference = ½ × angle at the centre.'],{})];
+    G.fin='(a) ∠OAB = '+nn(ob)+'°. (b) ∠APB = '+nn(hh)+'°.';
+  }
+  else{ /* is Q the centre */
+    var twice=2*Q.p;F=ceFig(Q.o,false,['A','B','P']);
+    var qx=Q.yes?CEO:[CEO[0]+16,CEO[1]-34];F.pts.Q=qx;delete F.pts.O;
+    F.lines=[['Q','A',{col:'#e8590c'}],['Q','B',{col:'#e8590c'}],['P','A',{col:'#1c6fb8'}],['P','B',{col:'#1c6fb8'}]];
+    F.lab.Q=[12,24];
+    F.angs=[{V:'Q',P:'A',Q:'B',t:Q.o+'°',st:-1,r:30},{V:'P',P:'A',Q:'B',t:Q.p+'°',st:-1,r:34}];
+    G.text='A, B and P are points on a circle, and Q is a point inside it. ∠AQB = '+Q.o+'° and ∠APB = '+Q.p+'°, where P is on the major arc AB. Explain whether Q is the centre of the circle.';
+    steps=[NUM('If Q were the centre, ∠AQB would be twice ∠APB. What would it be? (°)',twice,'2 × ∠APB = 2 × '+Q.p+'° = '+twice+'°','The angle at the centre is double the angle at the circumference.',{unit:'°'}),
+      RAD('The actual angle AQB is '+Q.o+'°. Is Q the centre?',['Yes: '+Q.o+'° = 2 × '+Q.p+'°','No: '+Q.o+'° is not equal to 2 × '+Q.p+'° = '+twice+'°'],Q.yes?0:1,Q.yes?'∠AQB = 2∠APB, so Q can be the centre.':'∠AQB ≠ 2∠APB, so Q is not the centre.','Compare '+Q.o+'° with '+twice+'°.')];
+    G.fin=Q.yes?'Yes: ∠AQB is twice ∠APB, so Q is the centre.':'No: ∠AQB is not twice ∠APB, so Q is not the centre.';
+  }
+  G.F=F;G.steps=steps;return G;
+}
+var ceInst=null;
+function ceNew(sel){
+  var Q=ceGen(sel||$('ce_sel').value),G=ceMake(Q);
+  ceInst=CP.QE($('ce_box'),{stem:G.text,steps:G.steps,fin:G.fin,onStep:function(i){CP.fig($('ce_psvg'),G.F,i);}});return ceInst;
+}
+$('ce_new').onclick=function(){ceNew();};$('ce_sel').onchange=function(){ceNew();};
+window.__CEP=ceNew;
+ceNew('c2c');
+
+/* ======== semicircle: explorer ======== */
+var smMode='any',smS={};
+var smModes=CP.modes($('sm_modes'),[['any','Angle in a semicircle'],['conv','Is it a diameter? (the converse)']],function(m){smMode=m;smBuild();},'any');
+function smBuild(){
+  var c=$('sm_ctl');c.innerHTML='';smS={};
+  if(smMode==='any')smS.p=CP.slider(c,{l:'Move P',min:0,max:100,step:1,val:30,fmt:function(v){return '';},on:smDraw});
+  else smS.c=CP.slider(c,{l:'Move C away from the diameter',min:0,max:80,step:5,val:30,fmt:function(v){return v+'°';},on:smDraw});
+  smDraw();
+}
+function smDraw(){
+  var svg=$('sm_svg');MT.clear(svg);CP.circle(svg,O0,RP);
+  var A=P(O0,RP,180),B=P(O0,RP,0),rows,msg;
+  if(smMode==='any'){
+    var t=smS.p.get(),pa=t<50?10+t*3.2:190+(t-50)*3.2,Pp=P(O0,RP,pa);
+    CP.seg(svg,A,B,'#385943',3);CP.seg(svg,A,Pp,'#1c6fb8',3);CP.seg(svg,B,Pp,'#1c6fb8',3);
+    CP.right(svg,Pp,A,B,15);
+    var dA=CP.pie(svg,A,B,Pp,34,'#e8590c',false),dB=CP.pie(svg,B,A,Pp,34,'#2f9e55',false);
+    var aA=CP.ang(B,A,Pp),aB=CP.ang(A,B,Pp),aP=CP.ang(A,Pp,B);
+    CP.angLab(svg,A,dA,54,f(aA,0)+'°','#e8590c',15);CP.angLab(svg,B,dB,54,f(aB,0)+'°','#2f9e55',15);
+    CP.dot(svg,A);CP.dot(svg,B);CP.dot(svg,Pp);CP.dot(svg,O0);
+    CP.text(svg,A[0]-16,A[1]+6,'A',{size:17,weight:900});CP.text(svg,B[0]+16,B[1]+6,'B',{size:17,weight:900});
+    CP.text(svg,Pp[0]+(Pp[0]-O0[0])*.12,Pp[1]+(Pp[1]-O0[1])*.12+(pa>180?14:-4),'P',{size:17,weight:900});CP.text(svg,O0[0]+2,O0[1]+22,'O',{size:15,weight:900});
+    CP.text(svg,Pp[0],Pp[1]+(pa<180?30:-20),'90°',{size:16,fill:'#d6336c',weight:900});
+    rows=[['∠PAB',{t:f(aA,1)+'°',c:'k'}],['∠PBA',{t:f(aB,1)+'°',c:'k'}],['∠PAB + ∠PBA',{t:f(aA+aB,1)+'°',c:'g'}],['∠APB (the angle in the semicircle)',{t:f(aP,1)+'°',c:'g'}]];
+    msg='AB is a <b>diameter</b>, so the angle at P is always <b>90°</b> (it is half of the 180° at the centre: angle at centre = 2 × angle at circumference). Move P anywhere: ∠PAB and ∠PBA change, but they always add up to 90°.';
+  }else{
+    var cg=smS.c.get(),Bp=P(O0,RP,90),Cp=P(O0,RP,cg);
+    CP.seg(svg,A,Cp,cg===0?'#385943':'#1c6fb8',3);CP.seg(svg,A,Bp,'#1c6fb8',3);CP.seg(svg,Bp,Cp,'#1c6fb8',3);
+    var ang=CP.ang(A,Bp,Cp),isD=cg===0;
+    var dB2=CP.pie(svg,Bp,A,Cp,32,'#d6336c',false);
+    CP.angLab(svg,Bp,dB2,50,f(ang,1)+'°','#d6336c',15);
+    if(isD)CP.right(svg,Bp,A,Cp,14);
+    CP.dot(svg,A);CP.dot(svg,Bp);CP.dot(svg,Cp);CP.dot(svg,O0);
+    CP.text(svg,A[0]-16,A[1]+6,'A',{size:17,weight:900});CP.text(svg,Bp[0],Bp[1]-12,'B',{size:17,weight:900});CP.text(svg,Cp[0]+16,Cp[1]+(cg===0?6:-4),'C',{size:17,weight:900});CP.text(svg,O0[0]+2,O0[1]+22,'O',{size:15,weight:900});
+    rows=[['∠ABC',{t:f(ang,1)+'°',c:isD?'g':'r'}],['Does AC pass through the centre O?',{t:isD?'Yes':'No',c:isD?'g':'r'}],['Is AC a diameter?',{t:isD?'Yes':'No',c:isD?'g':'r'}]];
+    msg=isD?'∠ABC = 90°, so AC <b>is a diameter</b> (this is the converse: if the angle at the circumference is 90°, the chord is a diameter).':'∠ABC is <b>not</b> 90°, so AC is <b>not</b> a diameter: the chord AC does not pass through O. Only when ∠ABC = 90° is AC a diameter.';
+  }
+  CP.tbl($('sm_tbl'),['What is measured','Value'],rows);
+  $('sm_msg').innerHTML=msg;
+}
+smBuild();window.__SM=function(m){smModes.set(m);};
+
+/* ======== semicircle: problems ======== */
+function smGen(sel){
+  var kinds=['tri','two','alg','notd'],k=!sel||sel==='mix'?pick(kinds):sel,q={k:k};
+  if(k==='tri')q.a=ri(20,70);
+  else if(k==='two'){q.c=ri(20,50)*2;q.d=ri(Math.floor(q.c/2)+15,84)*2;if(q.d<=q.c+20)q.d=q.c+30;if(q.d>170)q.d=170;}
+  else if(k==='alg'){for(var t=0;t<500;t++){var x=ri(5,22),a1=ri(1,3),a2=ri(1,3),b1=ri(3,20),al=a1*x+b1,be=90-al,b2=be-a2*x;if(be<10||b2<2||b2>30)continue;q.x=x;q.a1=a1;q.a2=a2;q.b1=b1;q.b2=b2;q.al=al;q.be=be;break;}
+    if(!q.x){q.x=10;q.a1=2;q.a2=3;q.b1=10;q.b2=20-0;q.al=30;q.be=60;q.b2=60-30;}}
+  else{q.p=ri(35,65);q.yes=Math.random()<.3;q.e=q.yes?q.p+90:q.p+90+pick([-1,1])*ri(1,6);}
+  return q;
+}
+function smMake(Q){
+  var k=Q.k,G={},steps=[],F;
+  if(k==='tri'){
+    var a=Q.a,o=90-a,c=180-2*a;
+    F={circles:[{c:CEO,r:CER}],pts:{O:CEO,A:P(CEO,CER,180),B:P(CEO,CER,0),C:P(CEO,CER,c)},lines:[['A','B',{col:'#385943',w:3}],['A','C',{col:'#1c6fb8'}],['B','C',{col:'#1c6fb8'}]],angs:[{V:'B',P:'A',Q:'C',t:a+'°',st:-1,r:36},{V:'C',P:'A',Q:'B',t:'?',a:'90°',st:0,r:24,lr:14},{V:'A',P:'B',Q:'C',t:'?',a:o+'°',st:1,r:36}],lab:{O:[0,22],A:[-16,6],B:[16,6]}};
+    G.text='AB is a diameter of a circle with centre O, and C is a point on the circle with ∠ABC = '+a+'°. Find (a) ∠ACB, (b) ∠BAC.';
+    steps=[NR('(a) Find ∠ACB (°).',90,'semi','∠ACB = 90°',['AB is a diameter, so ∠ACB is the angle in a semicircle.'],{extra:['tanrad']}),
+      NR('(b) Find ∠BAC (°).',o,'sumT','∠BAC = 180° − 90° − '+a+'° = '+o+'°',['The angles of triangle ABC add up to 180°.','180 − 90 − '+a+'.'],{})];
+    G.fin='(a) ∠ACB = 90°. (b) ∠BAC = '+o+'°.';
+  }
+  else if(k==='two'){
+    var c1=Q.c,d1=Q.d,p=90+c1/2,q=180-d1/2,x1=c1/2,ans=(d1-c1)/2;
+    F={circles:[{c:CEO,r:CER}],pts:{O:CEO,A:P(CEO,CER,180),B:P(CEO,CER,0),C:P(CEO,CER,c1),Dd:P(CEO,CER,d1)},lines:[['A','B',{col:'#385943',w:3}],['A','Dd',{col:'#1c6fb8'}],['Dd','C',{col:'#1c6fb8'}],['C','B',{col:'#1c6fb8'}],['B','Dd',{col:'#d6336c',w:2.2}]],
+      angs:[{V:'Dd',P:'A',Q:'C',t:p+'°',st:-1,r:46},{V:'C',P:'B',Q:'Dd',t:q+'°',st:-1,r:30},{V:'Dd',P:'A',Q:'B',t:'?',a:'90°',st:0,r:28,lr:6},{V:'Dd',P:'B',Q:'C',t:'?',a:x1+'°',st:1,r:28,lr:-2},{V:'B',P:'C',Q:'Dd',t:'?',a:ans+'°',st:2,r:34,lr:12}],lab:{O:[0,22],A:[-16,6],B:[16,6],Dd:[-8,-12],C:[8,-12]}};
+    G.text='The diagram shows a circle with centre O. AB is a diameter, ∠ADC = '+p+'° and ∠BCD = '+q+'°. Find ∠CBD.';
+    steps=[NR('Find ∠ADB (°).',90,'semi','∠ADB = 90°',['AB is a diameter, so ∠ADB is the angle in a semicircle.'],{extra:['tanrad']}),
+      NUM('Find ∠BDC (°).',p-90,'∠BDC = ∠ADC − ∠ADB = '+p+'° − 90° = '+(p-90)+'°','∠ADC is made up of ∠ADB and ∠BDC.',{unit:'°'}),
+      NR('Find ∠CBD (°) from triangle BCD.',ans,'sumT','∠CBD = 180° − '+q+'° − '+(p-90)+'° = '+ans+'°',['The angles of triangle BCD add up to 180°.','180 − '+q+' − '+(p-90)+'.'],{})];
+    G.fin='∠CBD = '+ans+'°.';
+  }
+  else if(k==='alg'){
+    var x=Q.x,a1=Q.a1,a2=Q.a2,b1=Q.b1,b2=Q.b2,pa=180-2*Q.be;
+    F={circles:[{c:CEO,r:CER}],pts:{O:CEO,A:P(CEO,CER,180),B:P(CEO,CER,0),C:P(CEO,CER,Math.max(15,Math.min(165,2*Q.al)))},lines:[['A','B',{col:'#385943',w:3}],['A','C',{col:'#1c6fb8'}],['B','C',{col:'#1c6fb8'}]],angs:[{V:'A',P:'B',Q:'C',t:'('+(a1===1?'':a1)+'x + '+b1+')°',st:-1,r:36,lr:30},{V:'B',P:'A',Q:'C',t:'('+(a2===1?'':a2)+'x + '+b2+')°',st:-1,r:34,lr:32},{V:'C',P:'A',Q:'B',t:'?',a:'90°',st:0,r:22,lr:14}],lab:{O:[0,22],A:[-16,6],B:[16,6]}};
+    var eqs=[(a1+a2===1?'':(a1+a2))+'x + '+(b1+b2)+' = 90','x + '+(b1+b2)+' = 180','('+(a1===1?'':a1)+'x + '+b1+') = ('+(a2===1?'':a2)+'x + '+b2+')',(a1+a2)+'x + '+(b1+b2)+' = 180'];
+    eqs[0]=(a1+a2)+'x + '+(b1+b2)+' = 90';
+    var perm=CP.shuffle([0,1,2,3]),opts=perm.map(function(i){return eqs[i];}),ci=perm.indexOf(0);
+    G.text='AB is a diameter of the circle and C is a point on the circle. ∠CAB = ('+(a1===1?'':a1)+'x + '+b1+')° and ∠CBA = ('+(a2===1?'':a2)+'x + '+b2+')°. Find the value of x.';
+    steps=[NR('Find ∠ACB (°).',90,'semi','∠ACB = 90°',['AB is a diameter.'],{extra:['tanrad']}),
+      RAD('The angles of triangle ABC add up to 180°. Which equation is correct?',opts,ci,eqs[0]+' (from 90° + ∠CAB + ∠CBA = 180°)','90 + ∠CAB + ∠CBA = 180, so ∠CAB + ∠CBA = 90.'),
+      NUM('Solve to find x.',x,(a1+a2)+'x = '+(90-b1-b2)+', so x = '+x,'Collect the x terms and the numbers: '+(a1+a2)+'x = 90 − '+(b1+b2)+'.',{}),
+      NUM('Find ∠CAB (°).',Q.al,'∠CAB = '+(a1===1?'':a1)+'('+x+') + '+b1+' = '+Q.al+'°','Put x = '+x+' into ('+(a1===1?'':a1)+'x + '+b1+').',{unit:'°'})];
+    G.fin='x = '+x+', ∠CAB = '+Q.al+'° and ∠CBA = '+Q.be+'°.';
+  }
+  else{
+    var p2=Q.p,e=Q.e,beta=e-p2,isD=beta===90;
+    var Cc=30,Aa=30+2*beta,Bb=Aa+(360-2*p2-2*beta),pts={O:CEO,A:P(CEO,CER,Aa),B:P(CEO,CER,Bb),C:P(CEO,CER,Cc)};
+    var cx=pts.C[0]-pts.B[0],cy=pts.C[1]-pts.B[1];pts.Dd=[pts.C[0]+cx*0.5,pts.C[1]+cy*0.5];
+    F={circles:[{c:CEO,r:CER}],pts:pts,lines:[['A','B',{col:'#1c6fb8'}],['B','Dd',{col:'#1c6fb8'}],['A','C',{col:'#1c6fb8'}]],
+      angs:[{V:'A',P:'B',Q:'C',t:p2+'°',st:-1,r:30},{V:'C',P:'A',Q:'Dd',t:e+'°',st:-1,r:30,lr:16},{V:'B',P:'A',Q:'C',t:'?',a:beta+'°',st:0,r:30}],lab:{O:[0,22]}};
+    G.text='The diagram shows a circle passing through the points A, B and C. BCD is a straight line, ∠BAC = '+p2+'° and ∠ACD = '+e+'°. Is AC a diameter of the circle?';
+    steps=[NR('Find ∠ABC (°).',beta,'ext','∠ABC = ∠ACD − ∠BAC = '+e+'° − '+p2+'° = '+beta+'°',['∠ACD is an exterior angle of triangle ABC.','The exterior angle = the sum of the two interior opposite angles.'],{extra:['st']}),
+      RAD('Is AC a diameter of the circle?',['Yes: ∠ABC = 90°, an angle in a semicircle','No: ∠ABC is not 90°, so it is not an angle in a semicircle'],isD?0:1,isD?'∠ABC = 90°, so AC is a diameter (converse of the angle in a semicircle).':'∠ABC = '+beta+'° ≠ 90°, so AC is not a diameter.','If AC were a diameter, ∠ABC would be 90°.')];
+    G.fin=isD?'Yes: ∠ABC = 90°, so AC is a diameter.':'No: ∠ABC = '+beta+'° ≠ 90°, so AC is not a diameter.';
+  }
+  G.F=F;G.steps=steps;return G;
+}
+var smInst=null;
+function smNew(sel){var G=smMake(smGen(sel||$('sm_sel').value));smInst=CP.QE($('sm_box'),{stem:G.text,steps:G.steps,fin:G.fin,onStep:function(i){CP.fig($('sm_psvg'),G.F,i);}});return smInst;}
+$('sm_new').onclick=function(){smNew();};$('sm_sel').onchange=function(){smNew();};
+window.__SMP=smNew;
+smNew('tri');
+})();
+</script>
+<script>
+/* ================= SEGMENTS and CYCLIC QUADRILATERAL tabs ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,CP=window.CP,pick=CP.pick,ri=CP.ri,f=CP.f,nn=CP.nn,NR=CP.NR,NUM=CP.NUM,RAD=CP.RAD,D=CP.D,P=CP.P,R=CP.R;
+var O0=[450,190],RP=150,CEO=[450,170],CER=130;
+function lin(a,b){return (a===1?'':a===-1?'−':a)+'x'+(b>0?' + '+b:b<0?' − '+(-b):'');}
+function shuf4(eqs){var perm=CP.shuffle([0,1,2,3]);return {opts:perm.map(function(i){return eqs[i];}),ci:perm.indexOf(0)};}
+function vl(svg,Pp,ref,name,d,o){var dx=Pp[0]-ref[0],dy=Pp[1]-ref[1],l=Math.hypot(dx,dy)||1;CP.text(svg,Pp[0]+dx/l*(d||17),Pp[1]+dy/l*(d||17)+6,name,o||{size:17,weight:900});}
+
+/* ======== same / opposite segments: explorer ======== */
+function sgPos(t,a0,b0){ /* t 0..100: first half the arc over the top, second half the far arc */
+  var th=b0-a0,m=Math.min(14,th/4),m2=Math.min(14,(360-th)/4);
+  if(t<50)return a0+m+(t/50)*(th-2*m);
+  return b0+m2+((t-50)/50)*((360-th)-2*m2);
+}
+function segName(top,th){if(th===180)return 'in a semicircle ('+(top?'top':'bottom')+')';var minor=top?th<180:th>180;return minor?'in the minor segment':'in the major segment';}
+function sgDraw(){
+  var th=+$('sg_A').value,tc=+$('sg_C').value,td=+$('sg_D').value,svg=$('sg_svg');MT.clear(svg);$('sg_At').textContent=th+'°';
+  var a0=90-th/2,b0=90+th/2;
+  CP.circle(svg,O0,RP);
+  var A=P(O0,RP,a0),B=P(O0,RP,b0),pc=sgPos(tc,a0,b0),pd=sgPos(td,a0,b0),C=P(O0,RP,pc),Dd=P(O0,RP,pd);
+  CP.seg(svg,A,B,'#385943',3);
+  CP.seg(svg,A,C,'#1c6fb8',2.6);CP.seg(svg,B,C,'#1c6fb8',2.6);CP.seg(svg,A,Dd,'#2f9e55',2.6);CP.seg(svg,B,Dd,'#2f9e55',2.6);
+  var dc=CP.pie(svg,C,A,B,30,'#1c6fb8',false),dd=CP.pie(svg,Dd,A,B,40,'#2f9e55',false);
+  var aC=CP.ang(A,C,B),aD=CP.ang(A,Dd,B);
+  CP.angLab(svg,C,dc,48,f(aC,0)+'°','#1c6fb8',15);CP.angLab(svg,Dd,dd,58,f(aD,0)+'°','#2f9e55',15);
+  [[A,'A'],[B,'B']].forEach(function(p){CP.dot(svg,p[0]);vl(svg,p[0],O0,p[1],17);});
+  CP.dot(svg,C);vl(svg,C,O0,'C',16);CP.dot(svg,Dd);vl(svg,Dd,O0,'D',16);
+  var sameSeg=(pc>a0&&pc<b0)===(pd>a0&&pd<b0);
+  var sum=aC+aD,eq=Math.abs(aC-aD)<0.6;
+  CP.tbl($('sg_tbl'),['Angle','Size','Which segment?'],[
+    ['∠ACB',{t:f(aC,0)+'°',c:'k'},segName(pc>a0&&pc<b0,th)],
+    ['∠ADB',{t:f(aD,0)+'°',c:'k'},segName(pd>a0&&pd<b0,th)],
+    [sameSeg?'∠ACB − ∠ADB':'∠ACB + ∠ADB',{t:sameSeg?f(aC-aD,0)+'°':f(sum,0)+'°',c:'g'},sameSeg?'equal angles':'a straight-line total']]);
+  var v=$('sg_verdict');v.className='verdict '+(sameSeg?'good':'mid');
+  v.innerHTML=sameSeg?'C and D are in the <b>same segment</b>, so <b>∠ACB = ∠ADB = '+f(aC,0)+'°</b> (angles in the same segment are equal).':'C and D are in <b>opposite segments</b>, so <b>∠ACB + ∠ADB = '+f(aC,0)+'° + '+f(aD,0)+'° = 180°</b> (angles in opposite segments add up to 180°).';
+}
+['sg_A','sg_C','sg_D'].forEach(function(i){$(i).oninput=sgDraw;});
+$('sg_C').value=70;$('sg_D').value=88;sgDraw();
+
+/* ======== segments: problems ======== */
+function sgGen(sel){
+  var kinds=['same','opp','which','alg'],k=!sel||sel==='mix'?pick(kinds):sel,q={k:k},i;
+  if(k==='same'){for(i=0;i<200;i++){var b=ri(24,62),va=ri(14,46),w=2*b,v=2*va,rest=360-v-w,u=ri(Math.ceil(50/2),Math.floor((rest-50)/2))*2,z=rest-u;if(rest<110||z<50||u<50)continue;q.b=b;q.va=va;q.u=u;q.v=v;q.w=w;q.z=z;break;}
+    if(!q.u){q.b=40;q.va=25;q.u=100;q.v=50;q.w=80;q.z=130;}}
+  else if(k==='opp'){q.a=ri(35,80);}
+  else if(k==='which'){q.a=ri(30,80);q.pos=pick([1,2,3]);}
+  else{q.same=Math.random()<.55;
+    for(i=0;i<800;i++){var x=ri(8,40),a1=ri(1,5),a2=ri(1,5),b1=ri(-25,25),v1=a1*x+b1;if(a1===a2||v1<35||v1>120||b1===0)continue;
+      var v2=q.same?v1:180-v1,b2=v2-a2*x;if(b2===0||Math.abs(b2)>40)continue;q.x=x;q.a1=a1;q.a2=a2;q.b1=b1;q.b2=b2;q.v1=v1;q.v2=v2;break;}
+    if(!q.x){q.x=20;q.a1=2;q.a2=3;q.b1=10;q.b2=-10;q.v1=50;q.v2=q.same?50:130;}}
+  return q;
+}
+function sgMake(Q){
+  var k=Q.k,G={},steps=[],F;
+  if(k==='same'){
+    var a0=200,A=a0,B=a0+Q.u,C=B+Q.v,Dd=C+Q.w,a=Q.b+Q.va,b=Q.b,x=Q.va;
+    F={circles:[{c:CEO,r:CER}],pts:{A:P(CEO,CER,A),B:P(CEO,CER,B),C:P(CEO,CER,C),Dd:P(CEO,CER,Dd)},lines:[['A','B'],['B','C'],['C','Dd'],['Dd','A'],['A','C',{col:'#1c6fb8',w:2.2}],['B','Dd',{col:'#2f9e55',w:2.2}]],
+      angs:[{V:'A',P:'B',Q:'Dd',t:a+'°',st:-1,r:44},{V:'B',P:'C',Q:'Dd',t:b+'°',st:-1,r:34},{V:'A',P:'C',Q:'Dd',t:'?',a:b+'°',st:0,r:28,lr:6},{V:'A',P:'B',Q:'C',t:'?',a:x+'°',st:1,r:28,lr:-4},{V:'Dd',P:'B',Q:'C',t:'?',a:x+'°',st:2,r:30}],ref:CEO};
+    G.text='A, B, C and D are four points on a circle. AC and BD are straight lines, ∠BAD = '+a+'° and ∠CBD = '+b+'°. Find (a) ∠CAD, (b) ∠BDC.';
+    steps=[NR('(a) Find ∠CAD (°).',b,'same','∠CAD = ∠CBD = '+b+'°',['∠CAD and ∠CBD both stand on the chord CD, on the same side of it.','Angles in the same segment are equal.'],{extra:['opp']}),
+      NUM('Find ∠BAC (°).',x,'∠BAC = ∠BAD − ∠CAD = '+a+'° − '+b+'° = '+x+'°','∠BAD is made up of ∠BAC and ∠CAD.',{unit:'°'}),
+      NR('(b) Find ∠BDC (°).',x,'same','∠BDC = ∠BAC = '+x+'°',['∠BDC and ∠BAC both stand on the chord BC from the same side.','Angles in the same segment are equal.'],{extra:['opp']})];
+    G.fin='(a) ∠CAD = '+b+'°. (b) ∠BDC = '+x+'°.';
+  }
+  else if(k==='opp'){
+    var a1=Q.a,o=180-a1,cn=2*a1; /* P on the major arc if a<90 */
+    var Aa=90-cn/2,Bb=90+cn/2; /* arc over the top = 2a: points on far arc see it as a */
+    F={circles:[{c:CEO,r:CER}],pts:{X:P(CEO,CER,Aa),Y:P(CEO,CER,Bb),P:P(CEO,CER,270),Q:P(CEO,CER,90),O:CEO},lines:[['X','Y',{col:'#385943',w:2.8}],['P','X'],['P','Y'],['Q','X'],['Q','Y'],['O','X',{col:'#e8590c',w:2}],['O','Y',{col:'#e8590c',w:2}]],
+      angs:[{V:'P',P:'X',Q:'Y',t:a1+'°',st:-1,r:30},{V:'Q',P:'X',Q:'Y',t:'?',a:o+'°',st:0,r:30},{V:'O',P:'X',Q:'Y',t:'?',a:cn+'°',st:1,r:30,lr:-4}],lab:{O:[0,24],Q:[0,-14],P:[0,22],X:[-14,-8],Y:[14,-8]}};
+    G.text='X and Y are two points on a circle with centre O. P and Q are on opposite sides of the chord XY and ∠XPY = '+a1+'°, where P is on the major arc XY. Find (a) ∠XQY, (b) ∠XOY.';
+    steps=[NR('(a) Find ∠XQY (°).',o,'opp','∠XQY = 180° − '+a1+'° = '+o+'°',['P and Q are on opposite sides of XY: they are in opposite segments.','Angles in opposite segments add up to 180°.'],{extra:['same']}),
+      NR('(b) Find ∠XOY (°), the angle at the centre on the same arc as ∠XPY.',cn,'cen','∠XOY = 2 × ∠XPY = 2 × '+a1+'° = '+cn+'°',['∠XPY is at the circumference and ∠XOY at the centre, both standing on the arc XY.','Double '+a1+'.'],{})];
+    G.fin='(a) ∠XQY = '+o+'°. (b) ∠XOY = '+cn+'°.';
+  }
+  else if(k==='which'){
+    var a2=Q.a,cn2=2*a2,Aa2=90-cn2/2,Bb2=90+cn2/2;
+    var far=[P(CEO,CER,235),P(CEO,CER,300),P(CEO,CER,330)],near=P(CEO,CER,90);
+    var nm=['C','D','E','F'],p={A:P(CEO,CER,Aa2),B:P(CEO,CER,Bb2),C:far[0]};
+    /* one point in the same segment as C, one in the opposite segment */
+    p.D=far[1];p.E=near;
+    var optD='∠ADB',optE='∠AEB';
+    F={circles:[{c:CEO,r:CER}],pts:p,lines:[['A','B',{col:'#385943',w:2.8}],['C','A'],['C','B'],['D','A',{col:'#2f9e55'}],['D','B',{col:'#2f9e55'}],['E','A',{col:'#d6336c'}],['E','B',{col:'#d6336c'}]],
+      angs:[{V:'C',P:'A',Q:'B',t:a2+'°',st:-1,r:30},{V:'D',P:'A',Q:'B',t:'?',a:a2+'°',st:1,r:30},{V:'E',P:'A',Q:'B',t:'?',a:(180-a2)+'°',st:2,r:30}],lab:{A:[-14,-8],B:[14,-8],E:[0,-14],C:[-14,16],D:[10,18]}};
+    var opts0=CP.shuffle(['∠ADB','∠AEB','neither']),optsCi=opts0.indexOf('∠ADB');
+    G.text='A, B, C, D and E are points on a circle and ∠ACB = '+a2+'°. (a) Which angle is equal to ∠ACB? (b) Find ∠ADB. (c) Find ∠AEB.';
+    steps=[RAD('(a) Which of these angles stands on the chord AB from the same side as C, and so is equal to ∠ACB?',opts0,optsCi,'C and D are in the same segment, so ∠ADB = ∠ACB','C and D are on the same side of the chord AB, E is on the other side.'),
+      NR('(b) Find ∠ADB (°).',a2,'same','∠ADB = ∠ACB = '+a2+'°',['C and D are in the same segment.'],{extra:['opp']}),
+      NR('(c) Find ∠AEB (°).',180-a2,'opp','∠AEB = 180° − '+a2+'° = '+(180-a2)+'°',['E and C are in opposite segments.'],{extra:['same']})];
+    G.fin='∠ADB = '+a2+'° and ∠AEB = '+(180-a2)+'°.';
+  }
+  else{
+    var x2=Q.x,a1b=Q.a1,a2b=Q.a2,b1=Q.b1,b2=Q.b2,same=Q.same,v1=Q.v1,v2=Q.v2;
+    var th=2*v1>=360?100:(same?2*v1:360-2*v1); /* arc AB on the side not containing C */
+    var cn3=Math.min(170,Math.max(30,same?2*v1:2*(180-v1)));
+    var A3=90-cn3/2,B3=90+cn3/2;
+    F={circles:[{c:CEO,r:CER}],pts:{A:P(CEO,CER,A3),B:P(CEO,CER,B3),C:P(CEO,CER,270-30),Dd:same?P(CEO,CER,300):P(CEO,CER,90)},lines:[['A','B',{col:'#385943',w:2.8}],['C','A'],['C','B'],['Dd','A',{col:'#2f9e55'}],['Dd','B',{col:'#2f9e55'}]],
+      angs:[{V:'C',P:'A',Q:'B',t:'('+lin(a1b,b1)+')°',st:-1,r:30,lr:28},{V:'Dd',P:'A',Q:'B',t:'('+lin(a2b,b2)+')°',st:-1,r:30,lr:28}],lab:{A:[-14,-8],B:[14,-8],C:[-12,18],Dd:[0,same?22:-14]}};
+    var eqs=[same?lin(a1b,b1)+' = '+lin(a2b,b2):lin(a1b,b1)+' + '+lin(a2b,b2)+' = 180',same?lin(a1b,b1)+' + '+lin(a2b,b2)+' = 180':lin(a1b,b1)+' = '+lin(a2b,b2),same?lin(a1b,b1)+' + '+lin(a2b,b2)+' = 90':lin(a1b,b1)+' + '+lin(a2b,b2)+' = 360',same?'2('+lin(a1b,b1)+') = '+lin(a2b,b2):lin(a1b,b1)+' = 2('+lin(a2b,b2)+')'];
+    var sh=shuf4(eqs);
+    G.text='A, B, C and D are points on a circle. '+(same?'C and D are on the same side of the chord AB, ':'C and D are on opposite sides of the chord AB, ')+'with ∠ACB = ('+lin(a1b,b1)+')° and ∠ADB = ('+lin(a2b,b2)+')°. Find the value of x.';
+    var lhs=(a1b-(same?a2b:-a2b)),rhs=same?(b2-b1):(180-b1-b2);
+    steps=[RAD('Which equation is correct?',sh.opts,sh.ci,eqs[0]+(same?' (∠s in the same segment)':' (∠s in opposite segments)'),same?'C and D are in the same segment, so the angles are equal.':'C and D are in opposite segments, so the angles add up to 180°.'),
+      NUM('Solve the equation to find x.',x2,(same?lin(a1b,b1)+' = '+lin(a2b,b2)+', so '+(a1b-a2b)+'x = '+(b2-b1)+(a1b-a2b<0?' …':'')+', x = '+x2:(a1b+a2b)+'x + '+(b1+b2)+' = 180, so '+(a1b+a2b)+'x = '+(180-b1-b2)+', x = '+x2),'Collect the x terms on one side and the numbers on the other.',{}),
+      NR('Find ∠ACB (°).',v1,same?'same':'opp','∠ACB = '+a1b+'('+x2+')'+(b1>=0?' + '+b1:' − '+(-b1))+' = '+v1+'°',['Put x = '+x2+' into ('+lin(a1b,b1)+').'],{extra:[same?'opp':'same'],rhint:same?'Compare it with ∠ADB: same side of the chord.':'Compare it with ∠ADB: opposite sides of the chord.'})];
+    G.fin='x = '+x2+', ∠ACB = '+v1+'° and ∠ADB = '+v2+'°.';
+  }
+  G.F=F;G.steps=steps;return G;
+}
+var sgInst=null;
+function sgNew(sel){var G=sgMake(sgGen(sel||$('sg_sel').value));sgInst=CP.QE($('sg_box'),{stem:G.text,steps:G.steps,fin:G.fin,onStep:function(i){CP.fig($('sg_psvg'),G.F,i);}});return sgInst;}
+$('sg_new').onclick=function(){sgNew();};$('sg_sel').onchange=function(){sgNew();};
+window.__SGP=sgNew;
+sgNew('same');
+
+/* ======== cyclic quadrilateral: explorer ======== */
+function cyDraw(){
+  var al=+$('cy_A').value,fb=+$('cy_B').value/100,fc=+$('cy_C').value/100,svg=$('cy_svg'),ext=$('cy_ext').checked;MT.clear(svg);$('cy_At').textContent=al+'°';
+  CP.circle(svg,O0,RP);
+  var rest=360-2*al,ab=rest*(0.25+0.5*fb),aA=90,aB=aA+ab,aD=aA-(rest-ab),aC=aB+2*al*(0.2+0.6*fc);
+  var A=P(O0,RP,aA),B=P(O0,RP,aB),C=P(O0,RP,aC),Dd=P(O0,RP,aD);
+  CP.poly(svg,[A,B,C,Dd],'#cfe8ff',.35);
+  [[A,B],[B,C],[C,Dd],[Dd,A]].forEach(function(s){CP.seg(svg,s[0],s[1],'#302e20',3);});
+  var vA=CP.ang(B,A,Dd),vB=CP.ang(A,B,C),vC=CP.ang(B,C,Dd),vD=CP.ang(C,Dd,A);
+  var cols={A:'#e8590c',B:'#1c6fb8',C:'#e8590c',D:'#1c6fb8'};
+  [['A',A,B,Dd,vA],['B',B,A,C,vB],['C',C,B,Dd,vC],['D',Dd,C,A,vD]].forEach(function(s){var d=CP.pie(svg,s[1],s[2],s[3],28,cols[s[0]],false);CP.angLab(svg,s[1],d,46,f(s[4],0)+'°',cols[s[0]],14);});
+  if(ext){
+    var E=[C[0]+(C[0]-B[0])*0.35,C[1]+(C[1]-B[1])*0.35];CP.seg(svg,C,E,'#2f9e55',3,'6 4');
+    var d2=CP.pie(svg,C,E,Dd,36,'#2f9e55',false);var ex=CP.ang(E,C,Dd);CP.angLab(svg,C,d2,58,f(ex,0)+'°','#2f9e55',15);CP.text(svg,E[0]+8,E[1]+6,'E',{size:16,weight:900});
+  }
+  [['A',A],['B',B],['C',C],['D',Dd]].forEach(function(p){CP.dot(svg,p[1]);vl(svg,p[1],O0,p[0],18);});
+  var rows=[['∠A + ∠C',{t:f(vA,0)+'° + '+f(vC,0)+'° = '+f(vA+vC,0)+'°',c:'g'}],['∠B + ∠D',{t:f(vB,0)+'° + '+f(vD,0)+'° = '+f(vB+vD,0)+'°',c:'g'}],['Sum of the four angles',f(vA+vB+vC+vD,0)+'°']];
+  if(ext)rows.push(['Exterior ∠DCE and the opposite interior ∠A',{t:f(CP.ang(E,C,Dd),0)+'° and '+f(vA,0)+'°',c:'k'}]);
+  CP.tbl($('cy_tbl'),['Check','Value'],rows);
+  $('cy_msg').innerHTML='A quadrilateral with all four corners on a circle is a <b>cyclic quadrilateral</b>. Its opposite angles add up to <b>180°</b> (angles in opposite segments): ∠A + ∠C = 180° and ∠B + ∠D = 180°.'+(ext?' The <b>exterior angle</b> at C (∠DCE) equals the interior opposite angle ∠A, because ∠DCE and ∠BCD add to 180° on a straight line and so do ∠BCD and ∠A.':'');
+}
+['cy_A','cy_B','cy_C'].forEach(function(i){$(i).oninput=cyDraw;});$('cy_ext').onchange=cyDraw;cyDraw();
+
+/* ======== cyclic quadrilateral: problems ======== */
+function cyGen(sel){
+  var kinds=['opp','ext','alg','conv'],k=!sel||sel==='mix'?pick(kinds):sel,q={k:k},i;
+  if(k==='opp'){for(i=0;i<300;i++){var a=ri(60,120),b=ri(60,120),z=ri(25,60)*2,u=2*b-z,w=2*a-z,v=360-u-w-z;if(u<40||w<40||v<40||u>200||w>200)continue;q.a=a;q.b=b;q.u=u;q.v=v;q.w=w;q.z=z;break;}if(!q.a){q.a=84;q.b=96;q.z=80;q.u=112;q.w=88;q.v=80;}}
+  else if(k==='ext'){q.e=ri(55,115);}
+  else if(k==='alg'){for(i=0;i<800;i++){var x=ri(8,35),a1=ri(1,5),a2=ri(1,5),b1=ri(-20,30),v1=a1*x+b1;if(a1===a2||v1<50||v1>130||b1===0)continue;var v2=180-v1,b2=v2-a2*x;if(b2===0||Math.abs(b2)>40)continue;q.x=x;q.a1=a1;q.a2=a2;q.b1=b1;q.b2=b2;q.v1=v1;q.v2=v2;break;}
+    if(!q.x){q.x=20;q.a1=3;q.a2=2;q.b1=10;q.b2=30;q.v1=70;q.v2=110;}}
+  else{q.yes=Math.random()<.5;q.a=ri(65,115);q.c=q.yes?180-q.a:180-q.a+pick([-1,1])*ri(1,5)*5;}
+  return q;
+}
+function quadPts(u,v,w,a0){var A=a0,B=A+u,C=B+v,Dd=C+w;return {A:P(CEO,CER,A),B:P(CEO,CER,B),C:P(CEO,CER,C),Dd:P(CEO,CER,Dd)};}
+function cyMake(Q){
+  var k=Q.k,G={},steps=[],F;
+  if(k==='opp'){
+    var a=Q.a,b=Q.b,d1=180-a,d2=180-b,pts=quadPts(Q.u,Q.v,Q.w,Q.w>100?200:215);
+    F={circles:[{c:CEO,r:CER}],pts:pts,lines:[['A','B'],['B','C'],['C','Dd'],['Dd','A']],angs:[{V:'B',P:'A',Q:'C',t:a+'°',st:-1,r:30},{V:'C',P:'B',Q:'Dd',t:b+'°',st:-1,r:30},{V:'Dd',P:'C',Q:'A',t:'?',a:d1+'°',st:0,r:30},{V:'A',P:'B',Q:'Dd',t:'?',a:d2+'°',st:1,r:30}],ref:CEO};
+    G.text='ABCD is a cyclic quadrilateral in which ∠ABC = '+a+'° and ∠BCD = '+b+'°. Find (a) ∠ADC, (b) ∠BAD.';
+    steps=[NR('(a) Find ∠ADC (°).',d1,'opp','∠ADC = 180° − ∠ABC = 180° − '+a+'° = '+d1+'°',['ABCD is cyclic. ∠ADC is opposite ∠ABC.','Opposite angles of a cyclic quadrilateral add up to 180°.'],{extra:['same']}),
+      NR('(b) Find ∠BAD (°).',d2,'opp','∠BAD = 180° − ∠BCD = 180° − '+b+'° = '+d2+'°',['∠BAD is opposite ∠BCD.'],{extra:['same']})];
+    G.fin='(a) ∠ADC = '+d1+'°. (b) ∠BAD = '+d2+'°.';
+  }
+  else if(k==='ext'){
+    var e=Q.e,pc=180-e,vv=2*e*0.5; /* arcs: BCD = 2e */
+    var rest=360-2*e,u=Math.round(rest/2/2)*2,z=rest-u,v=Math.round(e/2)*2,w=2*e-v;
+    var pts2=quadPts(u,v,w,215);var Cc=pts2.C,Bb=pts2.B;pts2.E=[Cc[0]+(Cc[0]-Bb[0])*0.3,Cc[1]+(Cc[1]-Bb[1])*0.3];
+    F={circles:[{c:CEO,r:CER}],pts:pts2,lines:[['A','B'],['B','E'],['C','Dd'],['Dd','A']],angs:[{V:'C',P:'E',Q:'Dd',t:e+'°',st:-1,r:30},{V:'C',P:'B',Q:'Dd',t:'?',a:pc+'°',st:0,r:30,lr:14},{V:'A',P:'B',Q:'Dd',t:'?',a:e+'°',st:1,r:30}],ref:CEO};
+    G.text='ABCD is a cyclic quadrilateral. The side BC is extended to E and ∠DCE = '+e+'°. Find ∠BCD and then ∠BAD. What do you notice?';
+    steps=[NR('Find ∠BCD (°).',pc,'st','∠BCD = 180° − ∠DCE = 180° − '+e+'° = '+pc+'°',['BCE is a straight line.','Angles on a straight line add up to 180°.'],{extra:['pt']}),
+      NR('Find ∠BAD (°).',e,'opp','∠BAD = 180° − ∠BCD = 180° − '+pc+'° = '+e+'°',['∠BAD is opposite ∠BCD in the cyclic quadrilateral.','Opposite angles add up to 180°.'],{extra:['same']})];
+    G.fin='∠BCD = '+pc+'° and ∠BAD = '+e+'°. The exterior angle ∠DCE equals the interior opposite angle ∠BAD.';
+  }
+  else if(k==='alg'){
+    var x=Q.x,a1=Q.a1,a2=Q.a2,b1=Q.b1,b2=Q.b2,v1=Q.v1,v2=Q.v2,pts3=quadPts(100,80,90,215);
+    F={circles:[{c:CEO,r:CER}],pts:pts3,lines:[['A','B'],['B','C'],['C','Dd'],['Dd','A']],angs:[{V:'B',P:'A',Q:'C',t:'('+lin(a1,b1)+')°',st:-1,r:30,lr:30},{V:'Dd',P:'C',Q:'A',t:'('+lin(a2,b2)+')°',st:-1,r:30,lr:30}],ref:CEO};
+    var eqs=[lin(a1,b1)+' + '+lin(a2,b2)+' = 180',lin(a1,b1)+' = '+lin(a2,b2),lin(a1,b1)+' + '+lin(a2,b2)+' = 360','2('+lin(a1,b1)+') = '+lin(a2,b2)],sh=shuf4(eqs);
+    G.text='ABCD is a cyclic quadrilateral with ∠ABC = ('+lin(a1,b1)+')° and ∠ADC = ('+lin(a2,b2)+')°. Find the value of x and ∠ABC.';
+    steps=[RAD('Which equation is correct?',sh.opts,sh.ci,eqs[0]+' (opposite angles of a cyclic quadrilateral)','∠ABC and ∠ADC are opposite angles, so they add up to 180°.'),
+      NUM('Solve the equation to find x.',x,(a1+a2)+'x + '+(b1+b2)+' = 180, so '+(a1+a2)+'x = '+(180-b1-b2)+' and x = '+x,'Collect the x terms and the numbers: '+(a1+a2)+'x = 180 − '+(b1+b2)+'.',{}),
+      NR('Find ∠ABC (°).',v1,'opp','∠ABC = '+a1+'('+x+')'+(b1>=0?' + '+b1:' − '+(-b1))+' = '+v1+'° and ∠ADC = '+v2+'°',['Put x = '+x+' into ('+lin(a1,b1)+').'],{extra:['same']})];
+    G.fin='x = '+x+', ∠ABC = '+v1+'° and ∠ADC = '+v2+'°.';
+  }
+  else{
+    var a=Q.a,c=Q.c,sum=a+c,yes=sum===180,pts4=quadPts(110,80,100,215);
+    F={circles:Q.yes?[{c:CEO,r:CER}]:[],pts:pts4,lines:[['A','B'],['B','C'],['C','Dd'],['Dd','A']],angs:[{V:'A',P:'B',Q:'Dd',t:a+'°',st:-1,r:30},{V:'C',P:'B',Q:'Dd',t:c+'°',st:-1,r:30}],ref:CEO};
+    G.text='In quadrilateral ABCD, ∠DAB = '+a+'° and ∠BCD = '+c+'°. Can a circle be drawn through all four points A, B, C and D?';
+    steps=[NUM('Find ∠DAB + ∠BCD (°).',sum,'∠DAB + ∠BCD = '+a+'° + '+c+'° = '+sum+'°','Add the two opposite angles.',{unit:'°'}),
+      RAD('Can a circle pass through A, B, C and D?',['Yes: the opposite angles add up to 180°','No: the opposite angles do not add up to 180°'],yes?0:1,yes?'The opposite angles add up to 180°, so ABCD is cyclic.':'The opposite angles do not add up to 180°, so ABCD is not cyclic.','A quadrilateral is cyclic only when its opposite angles add up to 180°.')];
+    G.fin=yes?'Yes: the opposite angles add up to 180°, so ABCD is a cyclic quadrilateral.':'No: '+a+'° + '+c+'° = '+sum+'°, not 180°, so no circle passes through all four points.';
+  }
+  G.F=F;G.steps=steps;return G;
+}
+var cyInst=null;
+function cyNew(sel){var G=cyMake(cyGen(sel||$('cy_sel').value));cyInst=CP.QE($('cy_box'),{stem:G.text,steps:G.steps,fin:G.fin,onStep:function(i){CP.fig($('cy_psvg'),G.F,i);}});return cyInst;}
+$('cy_new').onclick=function(){cyNew();};$('cy_sel').onchange=function(){cyNew();};
+window.__CYP=cyNew;
+cyNew('opp');
+window.__CYQ=function(a){$('cy_A').value=a;cyDraw();};
+})();
+</script>
+<script>
+/* ================= TANGENTS tab ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,CP=window.CP,pick=CP.pick,ri=CP.ri,f=CP.f,nn=CP.nn,NR=CP.NR,NUM=CP.NUM,RAD=CP.RAD,D=CP.D,P=CP.P,R=CP.R;
+var O1=[450,190],RP=150;
+function shuf(eqs){var perm=CP.shuffle(eqs.map(function(_,i){return i;}));return {opts:perm.map(function(i){return eqs[i];}),ci:perm.indexOf(0)};}
+function lab(svg,Pp,ref,name,d,o){var dx=Pp[0]-ref[0],dy=Pp[1]-ref[1],l=Math.hypot(dx,dy)||1;CP.text(svg,Pp[0]+dx/l*(d||17),Pp[1]+dy/l*(d||17)+6,name,o||{size:17,weight:900});}
+
+/* ---------- explorer ---------- */
+var tnMode='perp',tnS={};
+var tnModes=CP.modes($('tn_modes'),[['perp','Tangent and radius'],['ext','Two tangents from a point']],function(m){tnMode=m;tnBuild();},'perp');
+function tnBuild(){
+  var c=$('tn_ctl');c.innerHTML='';tnS={};
+  if(tnMode==='perp'){
+    tnS.t=CP.slider(c,{l:'Move the point of contact T',min:0,max:355,step:5,val:270,fmt:function(v){return '';},on:tnDraw});
+    tnS.s=CP.slider(c,{l:'Arc TB',min:20,max:160,step:10,val:80,fmt:function(v){return v+'°';},on:tnDraw});
+  }else{
+    tnS.d=CP.slider(c,{l:'Distance OT',min:6,max:13,step:0.5,val:10,fmt:function(v){return v+' cm';},on:tnDraw});
+    tnS.r=CP.slider(c,{l:'Turn',min:-40,max:40,step:5,val:0,fmt:function(v){return v+'°';},on:tnDraw});
+  }
+  tnDraw();
+}
+function tnDraw(){
+  var svg=$('tn_svg');MT.clear(svg);var rows,msg;
+  if(tnMode==='perp'){
+    var O=O1,t=tnS.t.get(),s=tnS.s.get(),T=P(O,RP,t),B=P(O,RP,t+s);
+    CP.circle(svg,O,RP);
+    var ux=Math.cos(t*D),uy=-Math.sin(t*D),tx=-uy*-1,ty=ux; /* tangent direction (screen) */
+    var tdx=Math.sin(t*D),tdy=Math.cos(t*D);
+    var N1=[T[0]+tdx*130,T[1]+tdy*130],N2=[T[0]-tdx*130,T[1]-tdy*130];
+    CP.seg(svg,N2,N1,'#d6336c',3.2);
+    CP.seg(svg,O,T,'#385943',2.6);CP.seg(svg,T,B,'#1c6fb8',2.6);CP.seg(svg,O,B,'#385943',2.2,'6 4');
+    /* the ray of the tangent on the same side as B: anticlockwise direction */
+    var Nccw=[T[0]+(-Math.sin(t*D)*-1)*0,0];
+    var ccw=[-Math.sin(t*D)*-1,0]; /* placeholder, recomputed below */
+    var dirx=-Math.sin(t*D)*1,diry=-Math.cos(t*D); /* anticlockwise tangent in screen coordinates */
+    var Nb=[T[0]+dirx*120,T[1]+diry*120];
+    CP.right(svg,T,O,[T[0]-dirx*40,T[1]-diry*40],14);
+    var d1=CP.pie(svg,T,Nb,B,50,'#2f9e55',false),d2=CP.pie(svg,T,O,B,34,'#e8590c',false);
+    var x=s/2;
+    CP.angLab(svg,T,d1,70,f(x,0)+'°','#2f9e55',15);CP.angLab(svg,T,d2,52,f(90-x,0)+'°','#e8590c',15);
+    CP.dot(svg,O);CP.dot(svg,T);CP.dot(svg,B);
+    CP.text(svg,O[0]+14,O[1]+22,'O',{size:17,weight:900});lab(svg,T,O,'T',18);lab(svg,B,O,'B',18);
+    CP.text(svg,N1[0]+(N1[0]<N2[0]?-8:8),N1[1]+14,'tangent',{size:12,fill:'#d6336c',weight:800});
+    rows=[['Angle between the tangent and the radius OT',{t:'90°',c:'g'}],['∠BTN (between the tangent and the chord TB)',{t:f(x,0)+'°',c:'k'}],['∠OTB (between the radius and the chord)',{t:f(90-x,0)+'°',c:'k'}],['∠BTN + ∠OTB',{t:'90°',c:'g'}],['∠TOB (angle at the centre)',{t:f(s,0)+'°',c:'g'}]];
+    msg='The tangent touches the circle at <b>one point</b> T and is <b>perpendicular to the radius OT</b>: the 90° mark never changes as you move T round. Triangle OTB is isosceles (OT = OB), so ∠OTB = '+FR('180° − '+f(s,0)+'°',2)+' = '+f(90-x,0)+'°, and ∠BTN = 90° − ∠OTB = '+f(x,0)+'°, which is <b>half of ∠TOB</b>.';
+  }else{
+    var O=[300,190],dcm=tnS.d.get(),rot=tnS.r.get(),PX=30,r=5,Tp=[O[0]+dcm*PX*Math.cos(rot*D),O[1]-dcm*PX*Math.sin(rot*D)];
+    var base=CP.bear(O,Tp),half=Math.acos(r/dcm)/D,A=P(O,RP,base+half),B=P(O,RP,base-half);
+    CP.circle(svg,O,RP);
+    CP.seg(svg,Tp,A,'#d6336c',3);CP.seg(svg,Tp,B,'#d6336c',3);CP.seg(svg,O,A,'#385943',2.6);CP.seg(svg,O,B,'#385943',2.6);CP.seg(svg,O,Tp,'#385943',2,'6 4');CP.seg(svg,A,B,'#1c6fb8',2,'6 4');
+    CP.right(svg,A,O,Tp,13);CP.right(svg,B,O,Tp,13);
+    var ta=Math.sqrt(dcm*dcm-r*r),aT=Math.asin(r/dcm)/D;
+    CP.tick(svg,Tp,A,2,'#d6336c');CP.tick(svg,Tp,B,2,'#d6336c');
+    var e1=CP.pie(svg,Tp,A,O,44,'#2f9e55',false),e2=CP.pie(svg,Tp,B,O,56,'#2f9e55',false);
+    var aAOB=2*(90-aT);
+    var e3=CP.pie(svg,O,A,B,30,'#e8590c',false);
+    CP.angLab(svg,Tp,e1,66,f(aT,1)+'°','#2f9e55',13);CP.angLab(svg,O,e3,50,f(aAOB,0)+'°','#c2570a',14);
+    [[O,'O'],[Tp,'T'],[A,'A'],[B,'B']].forEach(function(p){CP.dot(svg,p[0]);});
+    CP.text(svg,O[0]-18,O[1]+8,'O',{size:17,weight:900});CP.text(svg,Tp[0]+18,Tp[1]+6,'T',{size:17,weight:900});lab(svg,A,O,'A',17);lab(svg,B,O,'B',17);
+    CP.text(svg,CP.mid(Tp,A)[0]+14,CP.mid(Tp,A)[1]-12,'TA = '+f(ta,2),{size:13,fill:'#d6336c',weight:900});CP.text(svg,CP.mid(Tp,B)[0]+14,CP.mid(Tp,B)[1]+22,'TB = '+f(ta,2),{size:13,fill:'#d6336c',weight:900});
+    rows=[['OT, the radius r',{t:dcm+' cm,  '+r+' cm',c:'k'}],['TA',{t:f(ta,2)+' cm',c:'g'}],['TB',{t:f(ta,2)+' cm',c:'g'}],['∠ATO = ∠BTO',{t:f(aT,1)+'°',c:'g'}],['∠AOT = ∠BOT',{t:f(90-aT,1)+'°',c:'g'}],['∠AOB = 2 × ∠AOT',{t:f(aAOB,1)+'°',c:'g'}],['TA² + r² = OT²',f(ta*ta,2)+' + '+r*r+' = '+f(dcm*dcm,2)]];
+    msg='The two tangents from T are <b>equal in length</b> (TA = TB) and the line OT <b>bisects</b> the angle between them (∠ATO = ∠BTO). Each radius meets its tangent at 90°, so OATB is a kite and, in the right-angled triangle OAT, <b>TA² + OA² = OT²</b>.';
+  }
+  CP.tbl($('tn_tbl'),['What is measured','Value'],rows);
+  $('tn_msg').innerHTML=msg;
+}
+tnBuild();window.__TN=function(m){tnModes.set(m);};
+
+/* ---------- problems ---------- */
+var CEO=[300,170],CR=110;
+function tnGen(sel){
+  var kinds=['perp','tt','len','rad','area'],k=!sel||sel==='mix'?pick(kinds):sel,q={k:k};
+  if(k==='perp')q.a=ri(5,17)*5;
+  else if(k==='tt')q.a=ri(8,16)*5;
+  else if(k==='len'){var t=pick(CP.TRIP.filter(function(x){return x[2]<=29;})),sc=pick([1,1,2]);if(t[2]*sc>50)sc=1;t=[t[0]*sc,t[1]*sc,t[2]*sc];q.t=Math.random()<.5?t:[t[1],t[0],t[2]];}
+  else if(k==='rad'){var tr=pick([[8,15,17],[6,8,10],[9,12,15],[12,16,20],[5,12,13],[7,24,25],[15,20,25],[12,35,37],[10,24,26],[20,21,29],[3,4,5]]);q.a=tr[0];q.r=tr[1];q.c=tr[2];if(Math.random()<.5&&tr[1]-tr[0]>=0&&false){}q.b=q.c-q.r;}
+  else{q.e=pick([40,50,60,70,80,90,100]);q.r=ri(5,12);}
+  return q;
+}
+function tnMake(Q){
+  var k=Q.k,G={},steps=[],F,O=CEO;
+  if(k==='perp'){
+    var a=Q.a,oab=90-a,aob=2*a,O2=[450,170],RR=125,Aa=P(O2,RR,270),Bb=P(O2,RR,270-2*a),Pp=P(O2,RR,40);
+    var Tt=[O2[0]-290,Aa[1]],Nn=[O2[0]+290,Aa[1]];
+    F={circles:[{c:O2,r:RR}],pts:{O:O2,A:Aa,B:Bb,P:Pp,T:[Aa[0]-190,Aa[1]],N:[Aa[0]+190,Aa[1]]},lines:[['T','N',{col:'#d6336c',w:3.2}],['O','A',{col:'#385943'}],['O','B',{col:'#385943'}],['A','B',{col:'#1c6fb8'}],['P','A',{col:'#1c6fb8'}],['P','B',{col:'#1c6fb8'}]],
+      angs:[{V:'A',P:'T',Q:'B',t:a+'°',st:-1,r:38,lr:16},{V:'A',P:'T',Q:'O',t:'?',a:'90°',st:0,r:24,lr:-4},{V:'A',P:'O',Q:'B',t:'?',a:oab+'°',st:1,r:30,lr:4},{V:'B',P:'O',Q:'A',t:'?',a:oab+'°',st:2,r:28},{V:'O',P:'A',Q:'B',t:'?',a:aob+'°',st:3,r:30,lr:-4},{V:'P',P:'A',Q:'B',t:'?',a:a+'°',st:4,r:34}],lab:{A:[0,22],O:[10,-8],T:[0,-14],N:[0,-14],P:[10,-8],B:[-16,-6]}};
+    G.text='O is the centre of the circle. TN is the tangent to the circle at A and ∠BAT = '+a+'°. P is a point on the major arc AB. Find (a) ∠AOB, (b) ∠APB.';
+    steps=[NR('Find ∠OAT (°).',90,'tanrad','∠OAT = 90°',['OA is a radius and TN is a tangent at A.'],{extra:['semi']}),
+      NUM('Find ∠OAB (°).',oab,'∠OAB = ∠OAT − ∠BAT = 90° − '+a+'° = '+oab+'°','∠OAT is made up of ∠BAT and ∠OAB.',{unit:'°'}),
+      NR('Find ∠OBA (°).',oab,'isos','∠OBA = ∠OAB = '+oab+'°',['OA = OB because they are radii of the same circle.','So triangle OAB is isosceles.'],{extra:['radii'],rhint:'OA and OB are radii, so the base angles of the isosceles triangle are equal.'}),
+      NR('(a) Find ∠AOB (°).',aob,'sumT','∠AOB = 180° − '+oab+'° − '+oab+'° = '+aob+'°',['The angles of triangle OAB add up to 180°.','180 − 2 × '+oab+'.'],{}),
+      NR('(b) Find ∠APB (°).',a,'cen','∠APB = ½ × ∠AOB = ½ × '+aob+'° = '+a+'°',['∠AOB is at the centre and ∠APB at the circumference, on the same arc AB.','Halve '+aob+'.'],{})];
+    G.fin='(a) ∠AOB = '+aob+'°. (b) ∠APB = '+a+'°.';
+  }
+  else if(k==='tt'){
+    var a2=Q.a,aob2=180-a2,tab=(180-a2)/2,oab2=90-tab,hh=CR/Math.sin(a2/2*D);
+    var Tt2=[O[0]+hh,O[1]],half=90-a2/2,A2=P(O,CR,half),B2=P(O,CR,-half);
+    F={circles:[{c:O,r:CR}],pts:{O:O,A:A2,B:B2,T:Tt2},lines:[['T','A',{col:'#d6336c',w:3}],['T','B',{col:'#d6336c',w:3}],['O','A'],['O','B'],['A','B',{col:'#1c6fb8',w:2,dash:'6 4'}]],ticks:[['T','A',2],['T','B',2]],
+      angs:[{V:'T',P:'A',Q:'B',t:a2+'°',st:-1,r:56,lr:24},{V:'A',P:'O',Q:'T',t:'?',a:'90°',st:0,r:20,lr:10},{V:'O',P:'A',Q:'B',t:'?',a:aob2+'°',st:1,r:28,lr:4},{V:'A',P:'T',Q:'B',t:'?',a:nn(tab)+'°',st:2,r:32,lr:20},{V:'A',P:'O',Q:'B',t:'?',a:nn(oab2)+'°',st:3,r:44,lr:14}],lab:{O:[-8,22],A:[-4,-14],B:[-4,22],T:[18,6]}};
+    G.text='TA and TB are tangents from T to a circle with centre O, touching it at A and at B. ∠ATB = '+a2+'°. Find (a) ∠AOB, (b) ∠TAB, (c) ∠OAB.';
+    steps=[NR('Find ∠OAT (°).',90,'tanrad','∠OAT = ∠OBT = 90°',['OA is a radius and TA is a tangent.'],{extra:['semi']}),
+      NR('(a) Find ∠AOB (°).',aob2,'quad','∠AOB = 360° − 90° − 90° − '+a2+'° = '+aob2+'°',['OATB is a quadrilateral with two right angles.','Its angles add up to 360°.'],{extra:['sumT']}),
+      NR('(b) Find ∠TAB (°).',tab,'isos','∠TAB = '+FR('180° − '+a2+'°',2)+' = '+nn(tab)+'°',['TA = TB (tangents from an external point), so triangle TAB is isosceles.',''+FR('180 − '+a2,2)+'.'],{extra:['tanext','radii'],rhint:'TA = TB, so the base angles of triangle TAB are equal. The angles of the triangle add up to 180°.'}),
+      NUM('(c) Find ∠OAB (°).',oab2,'∠OAB = ∠OAT − ∠TAB = 90° − '+nn(tab)+'° = '+nn(oab2)+'°','∠OAT = 90° is made up of ∠OAB and ∠TAB.',{unit:'°'})];
+    G.fin='(a) ∠AOB = '+aob2+'°. (b) ∠TAB = '+nn(tab)+'°. (c) ∠OAB = '+nn(oab2)+'°.';
+  }
+  else if(k==='len'){
+    var tp=Q.t[0],rd=Q.t[1],ot=Q.t[2],RR2=Math.min(120,300/ot*rd),OTpx=RR2*ot/rd,O3=[150,170],ang=Math.acos(RR2/OTpx)/D,T3=[O3[0]+OTpx,O3[1]];
+    F={circles:[{c:O3,r:RR2}],pts:{O:O3,P:P(O3,RR2,ang),Q:P(O3,RR2,-ang),T:T3},lines:[['T','P',{col:'#d6336c',w:3}],['T','Q',{col:'#d6336c',w:3}],['O','P'],['O','Q'],['O','T',{col:'#302e20',w:1.6,dash:'6 4'}]],
+      lens:[{P:'O',Q:'T',t:ot+' cm',off:-14},{P:'O',Q:'P',t:rd+' cm',off:14,col:'#385943'},{P:'T',Q:'P',t:'?',a:tp+' cm',st:2,off:-14}],angs:[{V:'P',P:'O',Q:'T',t:'?',a:'90°',st:0,r:20,lr:10}],lab:{O:[-8,22],T:[16,6],P:[0,-14],Q:[0,22]}};
+    G.text='T is a point outside a circle with centre O and radius '+rd+' cm, and OT = '+ot+' cm. The tangents from T touch the circle at P and Q. Find the length of TP.';
+    steps=[NR('Find ∠OPT (°).',90,'tanrad','∠OPT = 90°',['OP is a radius and TP is a tangent at P.'],{extra:['semi']}),
+      NR('Triangle OPT has a right angle at P. Find TP² (cm²).',ot*ot-rd*rd,'pyth','TP² = OT² − OP² = '+ot+'² − '+rd+'² = '+(ot*ot-rd*rd),['OT is the hypotenuse.',ot+'² − '+rd+'² = '+ot*ot+' − '+rd*rd+'.'],{unit:' cm²',pool:CP.LP,tol:1e-9}),
+      NUM('Find TP (cm).',tp,'TP = √'+(ot*ot-rd*rd)+' = '+tp+' cm','TP is the square root of '+(ot*ot-rd*rd)+'. (TQ is the same length: tangents from T.)',{unit:' cm',tol:1e-9})];
+    G.fin='TP = '+tp+' cm (and TQ = '+tp+' cm).';
+  }
+  else if(k==='rad'){
+    var a3=Q.a,r3=Q.r,c3=Q.c,b3=Q.b,RR3=125,sc=RR3/r3,OTp=c3*sc;if(OTp>480){sc=480/c3;RR3=r3*sc;OTp=480;}
+    var O4=[150,170],T4=[O4[0]+OTp,O4[1]],Bq=[O4[0]+RR3,O4[1]],ang3=Math.acos(RR3/OTp)/D,A4=P(O4,RR3,ang3);
+    F={circles:[{c:O4,r:RR3}],pts:{O:O4,A:A4,B:Bq,T:T4},lines:[['T','A',{col:'#d6336c',w:3}],['O','A'],['O','T',{col:'#302e20',w:2.4}]],
+      lens:[{P:'T',Q:'A',t:a3+' cm',off:-14,col:'#d6336c'},{P:'B',Q:'T',t:b3+' cm',off:-14},{P:'O',Q:'A',t:'?',a:r3+' cm',q:'r',st:2,off:14,col:'#385943'}],angs:[{V:'A',P:'O',Q:'T',t:'?',a:'90°',st:0,r:20,lr:10}],lab:{O:[-8,22],A:[0,-14],B:[-4,22],T:[16,6]}};
+    var eqs=['(r + '+b3+')² = r² + '+a3+'²','r² + '+b3+'² = '+a3+'²','r + '+b3+' = r + '+a3,'(r + '+a3+')² = r² + '+b3+'²'],sh=shuf(eqs);
+    G.text='TA is a tangent to a circle with centre O at the point A. OBT is a straight line, B is on the circle, AT = '+a3+' cm and BT = '+b3+' cm. Find the radius r of the circle.';
+    steps=[NR('Find ∠OAT (°).',90,'tanrad','∠OAT = 90°',['OA is a radius and AT is a tangent at A.'],{extra:['semi']}),
+      RAD('Let the radius be r cm, so OA = OB = r and OT = (r + '+b3+') cm. Which equation comes from triangle OAT?',sh.opts,sh.ci,eqs[0]+' (Pythagoras’ Theorem in triangle OAT)','OT is the hypotenuse: OT² = OA² + AT².'),
+      NUM('Solve the equation to find r (cm).',r3,'r² + '+2*b3+'r + '+b3*b3+' = r² + '+a3*a3+', so '+2*b3+'r = '+(a3*a3-b3*b3)+' and r = '+r3,['Expand (r + '+b3+')². The r² terms cancel.',(2*b3)+'r = '+a3+'² − '+b3+'².'],{unit:' cm',tol:1e-9})];
+    G.fin='The radius is '+r3+' cm.';
+  }
+  else{
+    var e=Q.e,r5=Q.r,half2=e/2,ae=r5/Math.tan(half2*D),area=r5*ae,hh2=CR/Math.sin(half2*D);
+    var Te=[O[0]+hh2,O[1]],hf=90-half2,Aq=P(O,CR,hf),Cq=P(O,CR,-hf);
+    F={circles:[{c:O,r:CR}],pts:{O:O,A:Aq,C:Cq,E:Te},lines:[['E','A',{col:'#d6336c',w:3}],['E','C',{col:'#d6336c',w:3}],['O','A'],['O','C'],['O','E',{col:'#302e20',w:1.8,dash:'6 4'}]],ticks:[['E','A',2],['E','C',2]],
+      lens:[{P:'O',Q:'A',t:r5+' cm',off:14,col:'#385943'},{P:'E',Q:'A',t:'?',a:f(ae,2)+' cm',q:'AE',st:2,off:-14,col:'#d6336c'}],
+      angs:[{V:'E',P:'A',Q:'C',t:e+'°',st:-1,r:54,lr:24},{V:'A',P:'O',Q:'E',t:'?',a:'90°',st:0,r:20,lr:10},{V:'E',P:'A',Q:'O',t:'?',a:nn(half2)+'°',st:1,r:34,lr:14}],lab:{O:[-8,22],A:[-4,-14],C:[-4,22],E:[18,6]}};
+    G.text='O is the centre of a circle of radius '+r5+' cm. EA and EC are tangents to the circle at A and C, and ∠AEC = '+e+'°. Find (a) the length of AE, (b) the area of the quadrilateral OAEC.';
+    steps=[NR('Find ∠OAE (°).',90,'tanrad','∠OAE = 90°',['OA is a radius and AE is a tangent at A.'],{extra:['semi']}),
+      NR('Find ∠AEO (°).',half2,'tanext','∠AEO = ½ × ∠AEC = ½ × '+e+'° = '+nn(half2)+'°',['The line OE joining the external point to the centre bisects the angle between the tangents.','Halve '+e+'.'],{extra:['isos','radii'],rhint:'EA and EC are tangents from the same point E, so OE bisects the angle AEC.'}),
+      NUM('(a) In triangle OAE, tan '+nn(half2)+'° = '+FR('OA','AE')+'. Find AE (cm, 3 s.f.).',ae,'AE = '+FR(r5,'tan '+nn(half2)+'°')+' = '+f(ae,3)+' ≈ '+f(ae,2)+' cm',['tan ∠AEO = '+FR('opposite','adjacent')+' = '+FR('OA','AE')+'.','AE = '+FR(r5,'tan '+nn(half2)+'°')+'.'],{unit:' cm',tol:Math.max(0.011,ae*0.006)}),
+      NUM('(b) OAEC is made of two congruent triangles OAE and OCE. Find its area (cm², 3 s.f.).',area,'Area = 2 × ½ × '+r5+' × '+f(ae,3)+' = '+f(area,2)+' cm²','Area of triangle OAE = ½ × OA × AE. Double it.',{unit:' cm²',tol:Math.max(0.05,area*0.006)})];
+    G.fin='(a) AE ≈ '+f(ae,2)+' cm. (b) The area is ≈ '+f(area,1)+' cm².';
+  }
+  G.F=F;G.steps=steps;return G;
+}
+CP.tnMake=tnMake;
+var tnInst=null;
+function tnNew(sel){var G=tnMake(tnGen(sel||$('tn_sel').value));tnInst=CP.QE($('tn_box'),{stem:G.text,steps:G.steps,fin:G.fin,onStep:function(i){CP.fig($('tn_psvg'),G.F,i);}});return tnInst;}
+$('tn_new').onclick=function(){tnNew();};$('tn_sel').onchange=function(){tnNew();};
+window.__TNP=tnNew;
+tnNew('perp');
+})();
+</script>
+<script>
+/* ================= ANGLES WITH REASONS (multi-step diagrams) ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,CP=window.CP,pick=CP.pick,ri=CP.ri,f=CP.f,nn=CP.nn,NR=CP.NR,NUM=CP.NUM,RAD=CP.RAD,D=CP.D,P=CP.P,R=CP.R;
+var CEO=[450,170],CER=130;
+function inter(P1,P2,P3,P4){ /* intersection of lines P1P2 and P3P4 */
+  var x1=P1[0],y1=P1[1],x2=P2[0],y2=P2[1],x3=P3[0],y3=P3[1],x4=P4[0],y4=P4[1],dd=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);
+  var a=x1*y2-y1*x2,b=x3*y4-y3*x4;return [(a*(x3-x4)-(x1-x2)*b)/dd,(a*(y3-y4)-(y1-y2)*b)/dd];
+}
+function even(a,b){return 2*ri(Math.ceil(a/2),Math.floor(b/2));}
+var CZK=['ci','sd','cq','tr','tt','ch','d2','ex'];
+function czGen(sel){
+  var k=!sel||sel==='mix'?pick(CZK):sel,q={k:k},i;
+  if(k==='ci'){q.fwd=Math.random()<.5;q.a=q.fwd?ri(20,70):ri(15,70);}
+  else if(k==='sd'){for(i=0;i<100;i++){var p=ri(15,40),qq=ri(10,35);if(p+qq<=75){q.p=p;q.q=qq;break;}}if(!q.p){q.p=25;q.q=20;}}
+  else if(k==='cq'){for(i=0;i<300;i++){var b=ri(20,50),c=ri(20,55),a=b+c,u=even(50,360-2*a-50),z=360-2*a-u;if(z<50||u<50)continue;q.a=a;q.b=b;q.c=c;q.u=u;q.z=z;break;}if(!q.a){q.b=35;q.c=30;q.a=65;q.u=100;q.z=130;}}
+  else if(k==='tr')q.c=even(50,130);
+  else if(k==='tt')q.a=ri(15,40);
+  else if(k==='ch'){for(i=0;i<300;i++){var p2=ri(20,55),q2=ri(15,50),rest=360-2*p2-2*q2,u2=even(50,rest-50);if(rest<110)continue;q.p=p2;q.q=q2;q.u=u2;q.w=rest-u2;break;}if(!q.p){q.p=30;q.q=25;q.u=110;q.w=140;}}
+  else if(k==='d2')q.d=even(40,100);
+  else{for(i=0;i<400;i++){var e=ri(70,115),c2=ri(25,50),w=360-2*e-2*c2,u3=even(40,2*e-40);if(w<40)continue;q.e=e;q.c=c2;q.u=u3;q.v=2*e-u3;q.w=w;q.z=2*c2;break;}if(!q.e){q.e=90;q.c=30;q.u=90;q.v=90;q.w=120;q.z=60;}}
+  return q;
+}
+function czMake(Q){
+  var k=Q.k,G={},steps=[],F;
+  var base=function(pts,lines,angs,extra){var o={circles:[{c:CEO,r:CER}],pts:pts,lines:lines,angs:angs,ref:CEO};if(extra)for(var z in extra)o[z]=extra[z];return o;};
+  if(k==='ci'){
+    if(Q.fwd){
+      var a=Q.a,th=2*a,ob=90-a,A=90-th/2,B=90+th/2;
+      F=base({O:CEO,A:P(CEO,CER,A),B:P(CEO,CER,B),P:P(CEO,CER,270)},[['O','A',{col:'#e8590c'}],['O','B',{col:'#e8590c'}],['A','B',{col:'#1c6fb8',w:2,dash:'6 4'}],['P','A'],['P','B']],
+        [{V:'P',P:'A',Q:'B',t:a+'°',st:-1,r:34},{V:'O',P:'A',Q:'B',t:'?',a:th+'°',st:0,r:30,lr:-2},{V:'A',P:'O',Q:'B',t:'?',a:ob+'°',st:1,r:34,lr:14}],{lab:{O:[10,22],A:[-16,-6],B:[16,-6],P:[0,22]}});
+      G.text='O is the centre of the circle through A, B and P. ∠APB = '+a+'°. Find ∠AOB and ∠OAB.';
+      steps=[NR('Find ∠AOB (°).',th,'cen','∠AOB = 2 × ∠APB = 2 × '+a+'° = '+th+'°',['∠AOB is at the centre and ∠APB is at the circumference, both on the arc AB.','Double '+a+'.'],{}),
+        NR('Triangle OAB has OA = OB. Find ∠OAB (°).',ob,'isos','∠OAB = '+FR('180° − '+th+'°',2)+' = '+ob+'°',['OA and OB are radii, so triangle OAB is isosceles with ∠OAB = ∠OBA.','The angles of the triangle add up to 180°: '+FR('180 − '+th,2)+'.'],{extra:['radii','sumT'],rhint:'OA = OB (radii), so the base angles are equal.'})];
+      G.fin='∠AOB = '+th+'° and ∠OAB = '+ob+'°.';
+    }else{
+      var b1=Q.a,th2=180-2*b1,hp=90-b1,A2=90-th2/2,B2=90+th2/2;
+      F=base({O:CEO,A:P(CEO,CER,A2),B:P(CEO,CER,B2),P:P(CEO,CER,270)},[['O','A',{col:'#e8590c'}],['O','B',{col:'#e8590c'}],['A','B',{col:'#1c6fb8',w:2,dash:'6 4'}],['P','A'],['P','B']],
+        [{V:'A',P:'O',Q:'B',t:b1+'°',st:-1,r:34,lr:14},{V:'B',P:'O',Q:'A',t:'?',a:b1+'°',st:0,r:34,lr:14},{V:'O',P:'A',Q:'B',t:'?',a:th2+'°',st:1,r:30,lr:-2},{V:'P',P:'A',Q:'B',t:'?',a:hp+'°',st:2,r:34}],{lab:{O:[10,22],A:[-16,-6],B:[16,-6],P:[0,22]}});
+      G.text='O is the centre of the circle through A, B and P. ∠OAB = '+b1+'°. Find ∠OBA, ∠AOB and ∠APB.';
+      steps=[NR('Find ∠OBA (°).',b1,'isos','∠OBA = ∠OAB = '+b1+'°',['OA and OB are radii of the circle.','So triangle OAB is isosceles.'],{extra:['radii'],rhint:'OA = OB because they are radii of the same circle.'}),
+        NR('Find ∠AOB (°).',th2,'sumT','∠AOB = 180° − '+b1+'° − '+b1+'° = '+th2+'°',['The angles of triangle OAB add up to 180°.'],{}),
+        NR('Find ∠APB (°).',hp,'cen','∠APB = ½ × ∠AOB = ½ × '+th2+'° = '+hp+'°',['∠AOB is at the centre and ∠APB at the circumference.'],{})];
+      G.fin='∠OBA = '+b1+'°, ∠AOB = '+th2+'° and ∠APB = '+hp+'°.';
+    }
+  }
+  else if(k==='sd'){
+    var p=Q.p,q=Q.q,x=90-p-q;
+    F=base({O:CEO,A:P(CEO,CER,180),B:P(CEO,CER,0),C:P(CEO,CER,2*p),Dd:P(CEO,CER,180-2*q)},[['A','B',{col:'#385943',w:3}],['A','C'],['C','B'],['A','Dd'],['Dd','B'],['C','Dd',{col:'#d6336c',w:2,dash:'6 4'}]],
+      [{V:'A',P:'B',Q:'C',t:p+'°',st:-1,r:40},{V:'B',P:'A',Q:'Dd',t:q+'°',st:-1,r:40},{V:'C',P:'A',Q:'B',t:'?',a:'90°',st:0,r:20,lr:8},{V:'B',P:'A',Q:'C',t:'?',a:(90-p)+'°',st:1,r:56,lr:14},{V:'B',P:'Dd',Q:'C',t:'?',a:x+'°',st:2,r:30,lr:6},{V:'A',P:'Dd',Q:'C',t:'?',a:x+'°',st:3,r:28,lr:4}],{lab:{O:[0,22],A:[-16,6],B:[16,6],Dd:[-6,-14],C:[6,-14]}});
+    G.text='AB is a diameter of the circle with centre O. C and D are points on the circle on the same side of AB, with ∠CAB = '+p+'° and ∠ABD = '+q+'°. Find ∠CBD and ∠CAD.';
+    steps=[NR('Find ∠ACB (°).',90,'semi','∠ACB = 90°',['AB is a diameter.'],{extra:['tanrad']}),
+      NR('Find ∠ABC (°).',90-p,'sumT','∠ABC = 180° − 90° − '+p+'° = '+(90-p)+'°',['The angles of triangle ABC add up to 180°.'],{}),
+      NUM('Find ∠CBD (°).',x,'∠CBD = ∠ABC − ∠ABD = '+(90-p)+'° − '+q+'° = '+x+'°','∠ABC is made up of ∠ABD and ∠CBD.',{unit:'°'}),
+      NR('Find ∠CAD (°).',x,'same','∠CAD = ∠CBD = '+x+'°',['∠CAD and ∠CBD both stand on the chord CD from the same side.'],{extra:['opp']})];
+    G.fin='∠CBD = '+x+'° and ∠CAD = '+x+'°.';
+  }
+  else if(k==='cq'){
+    var a3=Q.a,b3=Q.b,c3=Q.c,u=Q.u,v=2*b3,w=2*c3,A0=200,Ap=P(CEO,CER,A0),Bp=P(CEO,CER,A0+u),Cp=P(CEO,CER,A0+u+v),Dp=P(CEO,CER,A0+u+v+w);
+    F=base({A:Ap,B:Bp,C:Cp,Dd:Dp},[['A','B'],['B','C'],['C','Dd'],['Dd','A'],['B','Dd',{col:'#d6336c',w:2,dash:'6 4'}],['A','C',{col:'#1c6fb8',w:2,dash:'6 4'}]],
+      [{V:'A',P:'B',Q:'Dd',t:a3+'°',st:-1,r:46},{V:'Dd',P:'B',Q:'C',t:b3+'°',st:-1,r:34},{V:'C',P:'B',Q:'Dd',t:'?',a:(180-a3)+'°',st:0,r:30},{V:'B',P:'C',Q:'Dd',t:'?',a:c3+'°',st:1,r:30},{V:'A',P:'C',Q:'Dd',t:'?',a:c3+'°',st:2,r:30,lr:-2}]);
+    G.text='ABCD is a cyclic quadrilateral. ∠BAD = '+a3+'° and ∠BDC = '+b3+'°. Find ∠BCD, ∠CBD and ∠CAD.';
+    steps=[NR('Find ∠BCD (°).',180-a3,'opp','∠BCD = 180° − ∠BAD = 180° − '+a3+'° = '+(180-a3)+'°',['A and C are in opposite segments of the chord BD.','Opposite angles of a cyclic quadrilateral add up to 180°.'],{extra:['same']}),
+      NR('Find ∠CBD (°) from triangle BCD.',c3,'sumT','∠CBD = 180° − '+(180-a3)+'° − '+b3+'° = '+c3+'°',['The angles of triangle BCD add up to 180°.','180 − '+(180-a3)+' − '+b3+'.'],{}),
+      NR('Find ∠CAD (°).',c3,'same','∠CAD = ∠CBD = '+c3+'°',['∠CAD and ∠CBD both stand on the chord CD from the same side.'],{extra:['opp']})];
+    G.fin='∠BCD = '+(180-a3)+'°, ∠CBD = '+c3+'° and ∠CAD = '+c3+'°.';
+  }
+  else if(k==='tr'){
+    var c4=Q.c,oab=(180-c4)/2,bat=c4/2,O2=[450,170],RR=125,Aa=P(O2,RR,270),Bb=P(O2,RR,270-c4),Pp=P(O2,RR,40);
+    F={circles:[{c:O2,r:RR}],pts:{O:O2,A:Aa,B:Bb,P:Pp,T:[Aa[0]-190,Aa[1]],N:[Aa[0]+190,Aa[1]]},lines:[['T','N',{col:'#d6336c',w:3.2}],['O','A'],['O','B'],['A','B',{col:'#1c6fb8'}],['P','A',{col:'#1c6fb8'}],['P','B',{col:'#1c6fb8'}]],
+      angs:[{V:'O',P:'A',Q:'B',t:c4+'°',st:-1,r:30,lr:-4},{V:'A',P:'O',Q:'B',t:'?',a:nn(oab)+'°',st:0,r:30,lr:6},{V:'A',P:'T',Q:'B',t:'?',a:nn(bat)+'°',st:1,r:46,lr:14},{V:'P',P:'A',Q:'B',t:'?',a:nn(bat)+'°',st:2,r:34}],ref:O2,lab:{A:[0,22],O:[10,-8],T:[0,-14],N:[0,-14],P:[10,-8],B:[-16,-6]}};
+    G.text='O is the centre of the circle. TN is the tangent at A, P is on the major arc AB and ∠AOB = '+c4+'°. Find ∠OAB, ∠BAT and ∠APB.';
+    steps=[NR('Triangle OAB has OA = OB. Find ∠OAB (°).',oab,'isos','∠OAB = '+FR('180° − '+c4+'°',2)+' = '+nn(oab)+'°',['OA and OB are radii of the same circle, so triangle OAB is isosceles.',''+FR('180 − '+c4,2)+'.'],{extra:['radii','sumT'],rhint:'OA = OB (radii), so the base angles are equal.'}),
+      NR('Find ∠BAT (°).',bat,'tanrad','∠BAT = 90° − ∠OAB = 90° − '+nn(oab)+'° = '+nn(bat)+'°',['The tangent TN is perpendicular to the radius OA: ∠OAT = 90°.','∠BAT = 90° − ∠OAB.'],{extra:['isos'],rhint:'OA is a radius and TN a tangent, so ∠OAT = 90°.'}),
+      NR('Find ∠APB (°).',bat,'cen','∠APB = ½ × ∠AOB = ½ × '+c4+'° = '+nn(bat)+'°',['∠AOB is at the centre, ∠APB at the circumference.'],{})];
+    G.fin='∠OAB = '+nn(oab)+'°, ∠BAT = '+nn(bat)+'° and ∠APB = '+nn(bat)+'°.';
+  }
+  else if(k==='tt'){
+    var a5=Q.a,O3=[300,170],R3=110,hh=R3/Math.sin(a5*D),T3=[O3[0]+hh,O3[1]],half=90-a5,A3=P(O3,R3,half),B3=P(O3,R3,-half);
+    F={circles:[{c:O3,r:R3}],pts:{O:O3,A:A3,B:B3,T:T3},lines:[['T','A',{col:'#d6336c',w:3}],['T','B',{col:'#d6336c',w:3}],['O','A'],['O','B'],['O','T',{col:'#302e20',w:1.8,dash:'6 4'}]],ticks:[['T','A',2],['T','B',2]],
+      angs:[{V:'T',P:'O',Q:'A',t:a5+'°',st:-1,r:60,lr:-6},{V:'A',P:'O',Q:'T',t:'?',a:'90°',st:0,r:20,lr:10},{V:'O',P:'A',Q:'T',t:'?',a:(90-a5)+'°',st:1,r:34,lr:4},{V:'T',P:'A',Q:'B',t:'?',a:2*a5+'°',st:2,r:92,lr:12},{V:'O',P:'A',Q:'B',t:'?',a:(180-2*a5)+'°',st:3,r:52,lr:10}],ref:O3,lab:{O:[-10,22],A:[-4,-14],B:[-4,22],T:[18,6]}};
+    G.text='TA and TB are tangents from T to a circle with centre O, touching it at A and B. ∠OTA = '+a5+'°. Find ∠OAT, ∠AOT, ∠ATB and ∠AOB.';
+    steps=[NR('Find ∠OAT (°).',90,'tanrad','∠OAT = 90°',['OA is a radius and TA a tangent.'],{extra:['semi']}),
+      NR('Find ∠AOT (°).',90-a5,'sumT','∠AOT = 180° − 90° − '+a5+'° = '+(90-a5)+'°',['The angles of triangle OAT add up to 180°.'],{}),
+      NR('Find ∠ATB (°).',2*a5,'tanext','∠ATB = 2 × ∠OTA = 2 × '+a5+'° = '+2*a5+'°',['TA and TB are tangents from T, so OT bisects ∠ATB.'],{extra:['isos','radii'],rhint:'OT bisects the angle between two tangents from T.'}),
+      NR('Find ∠AOB (°).',180-2*a5,'tanext','∠AOB = 2 × ∠AOT = 2 × '+(90-a5)+'° = '+(180-2*a5)+'°',['OT also bisects ∠AOB (the two triangles OAT and OBT are congruent).'],{extra:['isos','radii'],rhint:'The triangles OAT and OBT are congruent: tangents from T are equal.'})];
+    G.fin='∠OAT = 90°, ∠AOT = '+(90-a5)+'°, ∠ATB = '+2*a5+'°, ∠AOB = '+(180-2*a5)+'°.';
+  }
+  else if(k==='ch'){
+    var p6=Q.p,q6=Q.q,A0b=200,v6=2*p6,z6=2*q6,Ap6=P(CEO,CER,A0b),Bp6=P(CEO,CER,A0b+Q.u),Cp6=P(CEO,CER,A0b+Q.u+v6),Dp6=P(CEO,CER,A0b+Q.u+v6+Q.w);
+    var Ee=inter(Ap6,Cp6,Bp6,Dp6),aeb=180-p6-q6;
+    F=base({A:Ap6,B:Bp6,C:Cp6,Dd:Dp6,E:Ee},[['A','B'],['B','C'],['C','Dd'],['Dd','A'],['A','C',{col:'#1c6fb8',w:2.4}],['B','Dd',{col:'#d6336c',w:2.4}]],
+      [{V:'A',P:'B',Q:'C',t:p6+'°',st:-1,r:34},{V:'B',P:'A',Q:'Dd',t:q6+'°',st:-1,r:34},{V:'Dd',P:'B',Q:'C',t:'?',a:p6+'°',st:0,r:34},{V:'E',P:'A',Q:'B',t:'?',a:aeb+'°',st:1,r:22,lr:8},{V:'E',P:'C',Q:'Dd',t:'?',a:aeb+'°',st:2,r:22,lr:8}],{lab:{E:[0,0]},nolab:['E']});
+    F.texts=[{x:Ee[0]+4,y:Ee[1]-22,t:'E',size:16}];
+    G.text='A, B, C and D are four points on a circle. AC and BD are straight lines that meet at E. ∠BAC = '+p6+'° and ∠ABD = '+q6+'°. Find ∠BDC and ∠AEB, and ∠CED.';
+    steps=[NR('Find ∠BDC (°).',p6,'same','∠BDC = ∠BAC = '+p6+'°',['∠BDC and ∠BAC both stand on the chord BC, on the same side.'],{extra:['opp']}),
+      NR('Find ∠AEB (°) from triangle ABE.',aeb,'sumT','∠AEB = 180° − '+p6+'° − '+q6+'° = '+aeb+'°',['The angles of triangle ABE add up to 180°.','180 − '+p6+' − '+q6+'.'],{}),
+      NR('Find ∠CED (°).',aeb,'vert','∠CED = ∠AEB = '+aeb+'°',['AC and BD are straight lines crossing at E.'],{extra:['st']})];
+    G.fin='∠BDC = '+p6+'° and ∠AEB = ∠CED = '+aeb+'°.';
+  }
+  else if(k==='d2'){
+    var d=Q.d,ang=90+d/2,x1=90-d/2,xx=180-d/2,ee=d+(180-d)/2,cc=d/2;
+    F=base({O:CEO,A:P(CEO,CER,180),B:P(CEO,CER,0),E:P(CEO,CER,ee),Dd:P(CEO,CER,d),C:P(CEO,CER,cc)},[['A','B',{col:'#385943',w:3}],['A','E'],['E','Dd'],['Dd','C'],['C','B'],['A','C',{col:'#1c6fb8',w:2,dash:'6 4'}]],
+      [{V:'E',P:'A',Q:'Dd',t:ang+'°',st:-1,r:32},{V:'C',P:'A',Q:'Dd',t:'?',a:x1+'°',st:0,r:24,lr:12},{V:'C',P:'A',Q:'B',t:'?',a:'90°',st:1,r:34,lr:14},{V:'C',P:'B',Q:'Dd',t:'?',a:xx+'°',st:2,r:50,lr:12}],{lab:{O:[0,22],A:[-16,6],B:[16,6],E:[-4,-14],Dd:[0,-14],C:[8,-12]}});
+    G.text='AB is a diameter of a circle with centre O. A, E, D, C and B lie on the circle in that order and ∠AED = '+ang+'°. Find ∠BCD.';
+    steps=[NR('Find ∠ACD (°).',x1,'opp','∠ACD = 180° − ∠AED = 180° − '+ang+'° = '+x1+'°',['AEDC is a cyclic quadrilateral: E and C are in opposite segments of the chord AD.','Opposite angles add up to 180°.'],{extra:['same']}),
+      NR('Find ∠ACB (°).',90,'semi','∠ACB = 90°',['AB is a diameter.'],{extra:['tanrad']}),
+      NUM('Find ∠BCD (°).',xx,'∠BCD = ∠ACD + ∠ACB = '+x1+'° + 90° = '+xx+'°','∠BCD is made up of ∠ACD and ∠ACB.',{unit:'°'})];
+    G.fin='∠BCD = '+xx+'°.';
+  }
+  else{
+    var e=Q.e,c6=Q.c,A0c=210,Ap7=P(CEO,CER,A0c),Bp7=P(CEO,CER,A0c+Q.u),Cp7=P(CEO,CER,A0c+Q.u+Q.v),Dp7=P(CEO,CER,A0c+Q.u+Q.v+Q.w);
+    var Ee7=[Bp7[0]+(Bp7[0]-Ap7[0])*0.5,Bp7[1]+(Bp7[1]-Ap7[1])*0.5],abc=180-e,cad=180-e-c6;
+    F=base({A:Ap7,B:Bp7,C:Cp7,Dd:Dp7,E:Ee7},[['A','E'],['B','C'],['C','Dd'],['Dd','A'],['A','C',{col:'#1c6fb8',w:2,dash:'6 4'}]],
+      [{V:'B',P:'E',Q:'C',t:e+'°',st:-1,r:34},{V:'C',P:'A',Q:'Dd',t:c6+'°',st:-1,r:30},{V:'B',P:'A',Q:'C',t:'?',a:abc+'°',st:0,r:24,lr:8},{V:'Dd',P:'A',Q:'C',t:'?',a:e+'°',st:1,r:30},{V:'A',P:'C',Q:'Dd',t:'?',a:cad+'°',st:2,r:34}]);
+    G.text='ABCD is a cyclic quadrilateral. AB is extended to E, ∠CBE = '+e+'° and ∠ACD = '+c6+'°. Find ∠ABC, ∠ADC and ∠CAD.';
+    steps=[NR('Find ∠ABC (°).',abc,'st','∠ABC = 180° − ∠CBE = 180° − '+e+'° = '+abc+'°',['ABE is a straight line.','Angles on a straight line add up to 180°.'],{extra:['pt']}),
+      NR('Find ∠ADC (°).',e,'opp','∠ADC = 180° − ∠ABC = 180° − '+abc+'° = '+e+'°',['B and D are in opposite segments of the chord AC.','Opposite angles of a cyclic quadrilateral add up to 180°.'],{extra:['same']}),
+      NR('Find ∠CAD (°) from triangle ACD.',cad,'sumT','∠CAD = 180° − '+e+'° − '+c6+'° = '+cad+'°',['The angles of triangle ACD add up to 180°.'],{})];
+    G.fin='∠ABC = '+abc+'°, ∠ADC = '+e+'° and ∠CAD = '+cad+'°. (The exterior angle ∠CBE equals the opposite interior angle ∠ADC.)';
+  }
+  G.F=F;G.steps=steps;return G;
+}
+var czInst=null;
+function czNew(sel){var G=czMake(czGen(sel||$('cz_sel').value));czInst=CP.QE($('cz_box'),{stem:G.text,steps:G.steps,fin:G.fin,onStep:function(i){CP.fig($('cz_svg'),G.F,i);}});return czInst;}
+$('cz_new').onclick=function(){czNew();};$('cz_sel').onchange=function(){czNew();};
+CP.reasonsTable('cz_reasons');
+window.__CZ=czNew;
+czNew('ci');
+})();
+</script>
+<script>
+/* ================= SIMILAR TRIANGLES & TWO CIRCLES, and the MIXED (legacy) tab ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,CP=window.CP,pick=CP.pick,ri=CP.ri,f=CP.f,nn=CP.nn,NR=CP.NR,NUM=CP.NUM,RAD=CP.RAD,D=CP.D,P=CP.P,R=CP.R;
+function shufR(opts,correct){var o=CP.shuffle(opts);return {opts:o,ci:o.indexOf(correct)};}
+function inter(P1,P2,P3,P4){var x1=P1[0],y1=P1[1],x2=P2[0],y2=P2[1],x3=P3[0],y3=P3[1],x4=P4[0],y4=P4[1],dd=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);var a=x1*y2-y1*x2,b=x3*y4-y3*x4;return [(a*(x3-x4)-(x1-x2)*b)/dd,(a*(y3-y4)-(y1-y2)*b)/dd];}
+function lineCircle(Pt,d,c,r){ /* points where the line Pt + t*d (d unit) meets the circle: sorted t */
+  var fx=Pt[0]-c[0],fy=Pt[1]-c[1],b=2*(fx*d[0]+fy*d[1]),cc=fx*fx+fy*fy-r*r,disc=b*b-4*cc;if(disc<0)return null;var s=Math.sqrt(disc);return [(-b-s)/2,(-b+s)/2];
+}
+CP.reasonsTable('sc_reasons');
+
+/* ======== similar triangles from circles ======== */
+var SCK=['chords','secant','two'];
+function scGen(sel){
+  var k=!sel||sel==='mix'?pick(SCK):sel,q={k:k},i;
+  if(k==='chords'){for(i=0;i<500;i++){var a=ri(3,12),x=ri(3,14),p=a*x,ds=[];for(var d=2;d<=20;d++)if(p%d===0&&p/d<=20&&d!==a&&d!==x&&p/d!==a&&p/d!==x)ds.push(d);if(!ds.length||a===x)continue;var d1=pick(ds);q.a=a;q.x=x;q.d=d1;q.b=p/d1;break;}if(!q.a){q.a=6;q.x=6;q.d=4;q.b=9;}}
+  else if(k==='secant'){var sets=[[3,8,4,6],[4,9,3,12],[2,18,4,9],[3,10,5,6],[4,10,5,8],[4,12,6,8],[3,16,6,8],[2,15,3,10],[2,12,3,8],[6,10,5,12],[3,14,6,7]];var s=pick(sets);q.a=s[0];q.b=s[1];q.c=s[2];q.d=s[3];if(q.a*q.b!==q.c*q.d){q.a=3;q.b=8;q.c=4;q.d=6;}if(Math.random()<.5){var t=q.a;q.a=q.c;q.c=t;t=q.b;q.b=q.d;q.d=t;}}
+  else q.a=pick([70,75,80,85,95,100,105,110,115]);
+  return q;
+}
+function scMake(Q){
+  var k=Q.k,G={},steps=[],F;
+  if(k==='chords'){
+    var a=Q.a,x=Q.x,d=Q.d,b=Q.b,CEO=[450,170],CER=130,A0=200,u=100,v=70,w=100;
+    var Ap=P(CEO,CER,A0),Bp=P(CEO,CER,A0+u),Cp=P(CEO,CER,A0+u+v),Dp=P(CEO,CER,A0+u+v+w),Ee=inter(Ap,Cp,Bp,Dp);
+    F={circles:[{c:CEO,r:CER}],pts:{A:Ap,B:Bp,C:Cp,Dd:Dp,E:Ee},lines:[['A','B'],['B','C'],['C','Dd'],['Dd','A'],['A','C',{col:'#1c6fb8',w:2.6}],['B','Dd',{col:'#d6336c',w:2.6}]],nolab:['E'],ref:CEO,
+      lens:[{P:'A',Q:'E',t:'AE = '+a,off:-16,col:'#1c6fb8'},{P:'D',Q:'E',t:'DE = '+d,off:14,col:'#d6336c'},{P:'B',Q:'E',t:'BE = '+b,off:-14,col:'#d6336c'},{P:'C',Q:'E',t:'?',a:'CE = '+x,q:'CE = x',st:2,off:16,col:'#1c6fb8'}],texts:[{x:Ee[0]+6,y:Ee[1]-14,t:'E',size:16}]};
+    F.pts.D=Dp;delete F.pts.Dd;F.pts.D=Dp;
+    F.lines=[['A','B'],['B','C'],['C','D'],['D','A'],['A','C',{col:'#1c6fb8',w:2.6}],['B','D',{col:'#d6336c',w:2.6}]];
+    F.lens=[{P:'A',Q:'E',t:'AE = '+a,off:-16,col:'#1c6fb8'},{P:'D',Q:'E',t:'DE = '+d,off:14,col:'#d6336c'},{P:'B',Q:'E',t:'BE = '+b,off:-14,col:'#d6336c'},{P:'C',Q:'E',t:'?',a:'CE = '+x,q:'CE = x',st:2,off:16,col:'#1c6fb8'}];
+    var c1=['ΔDEC','ΔCED','ΔCDE','ΔBED'],s1=shufR(c1,'ΔDEC');
+    var rs=['AA: ∠BAE = ∠CDE (∠s in the same segment) and ∠AEB = ∠DEC (vert. opp. ∠s)','AA: ∠BAE = ∠CDE (alt. ∠s, AB // DC) and ∠AEB = ∠DEC (vert. opp. ∠s)','SAS: AE = DE, ∠AEB = ∠DEC and BE = CE','AA: ∠ABE = ∠DCE (∠s in opposite segments) and ∠AEB = ∠DEC (vert. opp. ∠s)'],s2=shufR(rs,rs[0]);
+    G.text='AC and BD are two chords of a circle that meet at E. AE = '+a+' cm, BE = '+b+' cm and DE = '+d+' cm. Find the length of CE.';
+    steps=[RAD('Name the triangle similar to ΔAEB, with the vertices in matching order (A ↔ D, B ↔ C).',s1.opts,s1.ci,'ΔAEB ~ ΔDEC','Match the vertices: A ↔ D, E ↔ E, B ↔ C.'),
+      RAD('Give the reason for the similarity.',s2.opts,s2.ci,rs[0],'The angles at A and D stand on the same chord BC, from the same side. The angles at E are vertically opposite.'),
+      NUM('From the similar triangles, '+FR('AE','DE')+' = '+FR('BE','CE')+'. Find CE (cm).',x,'AE/DE = BE/CE, so '+a+'/'+d+' = '+b+'/CE and CE = '+FR(d+' × '+b,a)+' = '+x+' cm',['Corresponding sides are in the same ratio: AE : DE = BE : CE.','CE = '+FR('DE × BE','AE')+' = '+FR(d+' × '+b,a)+'.'],{unit:' cm',tol:1e-9})];
+    G.work=[ 'ΔAEB ~ ΔDEC (AA: ∠s in the same segment and vert. opp. ∠s)','AE/DE = BE/CE','CE = '+x+' cm'];
+    G.fin='CE = '+x+' cm.';
+  }
+  else if(k==='secant'){
+    var a2=Q.a,b2=Q.b,c2=Q.c,d2=Q.d,O=[300,170],RR=105,Pp=[720,170];
+    var base=Math.atan2(0,-1),ang1=13*D,ang2=-13*D,dir1=[-Math.cos(ang1),Math.sin(ang1)*-1],dir2=[-Math.cos(ang2),Math.sin(ang2)*-1];
+    /* secants from P towards the circle at +-13 degrees */
+    dir1=[-Math.cos(ang1),-Math.sin(ang1)];dir2=[-Math.cos(ang2),-Math.sin(ang2)];
+    var t1=lineCircle(Pp,dir1,O,RR),t2=lineCircle(Pp,dir2,O,RR);
+    if(!t1||!t2){dir1=[-Math.cos(10*D),-Math.sin(10*D)];dir2=[-Math.cos(-10*D),-Math.sin(-10*D)];t1=lineCircle(Pp,dir1,O,RR);t2=lineCircle(Pp,dir2,O,RR);}
+    var Aq=[Pp[0]+dir1[0]*t1[0],Pp[1]+dir1[1]*t1[0]],Bq=[Pp[0]+dir1[0]*t1[1],Pp[1]+dir1[1]*t1[1]],Cq=[Pp[0]+dir2[0]*t2[0],Pp[1]+dir2[1]*t2[0]],Dq=[Pp[0]+dir2[0]*t2[1],Pp[1]+dir2[1]*t2[1]];
+    var cd=d2-c2;
+    F={circles:[{c:O,r:RR}],pts:{P:Pp,A:Aq,B:Bq,C:Cq,Dd:Dq},lines:[['P','B',{col:'#1c6fb8',w:2.8}],['P','Dd',{col:'#d6336c',w:2.8}],['A','C',{col:'#385943',w:2.2,dash:'6 4'}],['B','Dd',{col:'#385943',w:2.2,dash:'6 4'}]],ref:O,lab:{P:[16,6],A:[10,-12],C:[10,18],B:[-14,-8],Dd:[-14,16]},
+      lens:[{P:'P',Q:'A',t:'PA = '+a2,off:-16,col:'#1c6fb8'},{P:'P',Q:'B',t:'PB = '+b2,off:-34,col:'#1c6fb8'},{P:'P',Q:'C',t:'PC = '+c2,off:16,col:'#d6336c'},{P:'P',Q:'Dd',t:'?',a:'PD = '+d2,q:'PD',st:2,off:36,col:'#d6336c'},{P:'C',Q:'Dd',t:'?',a:'CD = '+cd,q:'CD = ?',st:3,off:-16,col:'#d6336c'}]};
+    F.pts.D=Dq;delete F.pts.Dd;F.lines=[['P','B',{col:'#1c6fb8',w:2.8}],['P','D',{col:'#d6336c',w:2.8}],['A','C',{col:'#385943',w:2.2,dash:'6 4'}],['B','D',{col:'#385943',w:2.2,dash:'6 4'}]];F.lab={P:[16,6],A:[10,-12],C:[10,18],B:[-14,-8],D:[-14,16]};
+    F.lens=[{P:'P',Q:'A',t:'PA = '+a2,off:-14,pos:.5,col:'#1c6fb8'},{P:'P',Q:'B',t:'PB = '+b2,off:-14,pos:.9,col:'#1c6fb8'},{P:'P',Q:'C',t:'PC = '+c2,off:16,pos:.5,col:'#d6336c'},{P:'P',Q:'D',t:'?',a:'PD = '+d2,q:'PD = ?',st:2,off:16,pos:.9,col:'#d6336c'},{P:'C',Q:'D',t:'?',a:'CD = '+cd,q:'CD = ?',st:3,off:-30,pos:.5,col:'#d6336c',flip:true}];
+    var c1=['ΔPAC ~ ΔPDB','ΔPAC ~ ΔPBD','ΔPAC ~ ΔPCD','ΔPAB ~ ΔPCD'],s1=shufR(c1,'ΔPAC ~ ΔPDB');
+    var rs=['AA: ∠P is common and ∠PAC = ∠PDB (ext. ∠ of a cyclic quad. = the interior opposite ∠)','AA: ∠P is common and ∠PAC = ∠PCA (base ∠s of isos. Δ)','SAS: PA = PC, ∠P is common and PB = PD','AA: ∠PAC = ∠PDB (alt. ∠s) and ∠P is common'],s2=shufR(rs,rs[0]);
+    G.text='Two straight lines from a point P outside a circle cut the circle at A, B and at C, D, as shown (A is nearer to P than B, and C is nearer than D). PA = '+a2+' cm, PB = '+b2+' cm and PC = '+c2+' cm. Find the length of CD.';
+    steps=[RAD('Which two triangles are similar? (Vertices in matching order.)',s1.opts,s1.ci,'ΔPAC ~ ΔPDB (P ↔ P, A ↔ D, C ↔ B)','Triangle PAC has the angle at P in common with triangle PDB. The exterior angle of cyclic quadrilateral ACDB at A equals the interior opposite angle at D.'),
+      RAD('Give the reason for the similarity.',s2.opts,s2.ci,rs[0],'Two angles are enough (AA): the common angle at P, and the exterior angle of the cyclic quadrilateral.'),
+      NUM(FR('PA','PD')+' = '+FR('PC','PB')+'. Find PD (cm).',d2,'PA/PD = PC/PB, so '+a2+'/PD = '+c2+'/'+b2+' and PD = '+FR(a2+' × '+b2,c2)+' = '+d2+' cm',['Corresponding sides: PA : PD = PC : PB.','PD = '+FR('PA × PB','PC')+' = '+FR(a2+' × '+b2,c2)+'.'],{unit:' cm',tol:1e-9}),
+      NUM('Find CD = PD − PC (cm).',cd,'CD = PD − PC = '+d2+' − '+c2+' = '+cd+' cm','C is between P and D, so CD = PD − PC.',{unit:' cm',tol:1e-9})];
+    G.work=['ΔPAC ~ ΔPDB (AA)','PA/PD = PC/PB','PD = '+d2+' cm','CD = '+cd+' cm'];
+    G.fin='CD = '+cd+' cm.';
+  }
+  else{
+    var a3=Q.a,y=180-a3,pa=180-y; /* BEF = 180 - a ; BED = a ; BCD = 180 - a */
+    var c1b=[330,175],c2b=[520,175],r1=108,r2=108,Bq2=[425,175+Math.sqrt(r1*r1-95*95)],Eq=[425,175-Math.sqrt(r1*r1-95*95)];
+    var d1=[Math.cos(-0.06),Math.sin(-0.06)],d2n=[Math.cos(0.06),Math.sin(0.06)];
+    function second(Pt,d,c,r){var t=-2*((d[0]*(Pt[0]-c[0]))+(d[1]*(Pt[1]-c[1])));return [Pt[0]+d[0]*t,Pt[1]+d[1]*t];}
+    var Aa=second(Bq2,d1,c1b,r1),Cc=second(Bq2,d1,c2b,r2),Ff=second(Eq,d2n,c1b,r1),Dd2=second(Eq,d2n,c2b,r2);
+    F={circles:[{c:c1b,r:r1},{c:c2b,r:r2}],pts:{A:Aa,B:Bq2,C:Cc,D:Dd2,E:Eq,F:Ff},lines:[['A','C',{col:'#1c6fb8',w:2.8}],['F','D',{col:'#d6336c',w:2.8}],['A','F'],['B','E',{col:'#385943',w:2,dash:'6 4'}],['C','D']],ref:[425,175],
+      angs:[{V:'A',P:'B',Q:'F',t:a3+'°',st:-1,r:36,lr:14},{V:'E',P:'B',Q:'F',t:'?',a:y+'°',st:0,r:26,lr:12},{V:'E',P:'B',Q:'D',t:'?',a:a3+'°',st:1,r:26,lr:12},{V:'C',P:'B',Q:'D',t:'?',a:y+'°',st:2,r:34,lr:14}],lab:{A:[-14,16],F:[-14,-6],B:[-4,22],E:[-4,-14],C:[14,16],D:[14,-6]}};
+    G.text='Two circles meet at B and E. ABC and FED are straight lines and ∠BAF = '+a3+'°. Find ∠BEF, ∠BED and ∠BCD. Is AF parallel to CD?';
+    steps=[NR('Find ∠BEF (°).',y,'opp','∠BEF = 180° − ∠BAF = 180° − '+a3+'° = '+y+'°',['A, B, E and F are on the first circle: ABEF is a cyclic quadrilateral.','A and E are opposite corners.'],{extra:['same','st']}),
+      NR('Find ∠BED (°).',a3,'st','∠BED = 180° − ∠BEF = 180° − '+y+'° = '+a3+'°',['FED is a straight line.','Angles on a straight line add up to 180°.'],{extra:['pt']}),
+      NR('Find ∠BCD (°).',y,'opp','∠BCD = 180° − ∠BED = 180° − '+a3+'° = '+y+'°',['B, C, D and E are on the second circle: BCDE is a cyclic quadrilateral.','C and E are opposite corners.'],{extra:['same','st']}),
+      RAD('Is AF parallel to CD?',['Yes: ∠FAC + ∠ACD = '+a3+'° + '+y+'° = 180° (co-interior angles)','No: the angles ∠FAC and ∠ACD are not supplementary'],0,'∠FAC + ∠ACD = '+a3+'° + '+y+'° = 180°, so AF // CD (co-int. ∠s supplementary)','Compare ∠FAC (= ∠BAF = '+a3+'°) with ∠ACD (= ∠BCD = '+y+'°). If they add up to 180°, the lines are parallel.')];
+    G.fin='∠BEF = '+y+'°, ∠BED = '+a3+'° and ∠BCD = '+y+'°. AF // CD, because the co-interior angles add up to 180°.';
+  }
+  G.F=F;G.steps=steps;return G;
+}
+var scInst=null;
+function scNew(sel){var G=scMake(scGen(sel||$('sc_sel').value));scInst=CP.QE($('sc_box'),{stem:G.text,steps:G.steps,fin:G.fin,work:G.work,onStep:function(i){CP.fig($('sc_svg'),G.F,i);}});return scInst;}
+$('sc_new').onclick=function(){scNew();};$('sc_sel').onchange=function(){scNew();};
+window.__SC=scNew;
+scNew('chords');
+
+/* ======== MIXED (and the questions the lessons send) ======== */
+var CEO=[450,170],CER=130;
+var CGK=['cen','cenr','semi','cyc','seg','tt','iso','chord','chordr','tanl'];
+function cgGen(sel){
+  sel=sel||$('cg_sel').value;var k=sel==='mix'?pick(CGK):sel,q={k:k},t;
+  if(k==='cen')q.a=ri(5,16)*10;
+  else if(k==='cenr')q.a=ri(15,70);
+  else if(k==='semi')q.a=ri(20,70);
+  else if(k==='cyc'){q.a=ri(70,110);q.b=ri(70,110);}
+  else if(k==='seg')q.a=ri(25,70);
+  else if(k==='tt')q.a=ri(8,16)*5;
+  else if(k==='iso')q.a=ri(8,16)*10;
+  else{t=pick(CP.TRIP.filter(function(x){return x[2]<=29;}));var s=pick([1,1,2]);if(t[2]*s>50)s=1;q.t=[t[0]*s,t[1]*s,t[2]*s];if(Math.random()<.5)q.t=[q.t[1],q.t[0],q.t[2]];}
+  return q;
+}
+function cycArcs(a,b){ /* arcs u,v,w,z with ∠ABC = a and ∠BCD = b */
+  for(var z=40;z<=200;z+=2){var u=2*b-z,w=2*a-z,v=360-u-w-z;if(u>=36&&w>=36&&v>=36)return {u:u,v:v,w:w,z:z};}
+  return {u:100,v:100,w:100,z:60};
+}
+function cgMake(Q){
+  var k=Q.k,G={},steps=[],F;
+  var base=function(pts,lines,angs,extra){var o={circles:[{c:CEO,r:CER}],pts:pts,lines:lines,angs:angs,ref:CEO};if(extra)for(var z in extra)o[z]=extra[z];return o;};
+  if(k==='cen'){var h=Q.a/2,a0=90-Q.a/2;
+    F=base({O:CEO,A:P(CEO,CER,a0),B:P(CEO,CER,90+Q.a/2),C:P(CEO,CER,270)},[['O','A',{col:'#e8590c'}],['O','B',{col:'#e8590c'}],['C','A',{col:'#1c6fb8'}],['C','B',{col:'#1c6fb8'}]],[{V:'O',P:'A',Q:'B',t:Q.a+'°',st:-1,r:30},{V:'C',P:'A',Q:'B',t:'?',a:nn(h)+'°',st:1,r:34}],{lab:{O:[12,22],A:[-16,-6],B:[16,-6],C:[0,22]}});
+    G.text='O is the centre of the circle and C lies on the major arc AB. ∠AOB = '+Q.a+'°. Find ∠ACB.';
+    steps=[RAD('Which circle property links ∠AOB and ∠ACB?',['∠ at centre = 2 ∠ at circumference','∠ in a semicircle = 90°','opposite ∠s of a cyclic quadrilateral add up to 180°','tangent ⟂ radius'],0,'∠ at centre = 2 ∠ at circumference','∠AOB (centre) and ∠ACB (circumference) stand on the same arc AB.'),
+      NR('Find ∠ACB (°).',h,'cen','∠ACB = '+FR(Q.a+'°',2)+' = '+nn(h)+'°',['The angle at the circumference is HALF the angle at the centre.'],{})];
+    G.fin='∠ACB = '+nn(h)+'°.';}
+  else if(k==='cenr'){var c2=2*Q.a,a1=90-c2/2;
+    F=base({O:CEO,A:P(CEO,CER,a1),B:P(CEO,CER,90+c2/2),C:P(CEO,CER,270)},[['O','A',{col:'#e8590c'}],['O','B',{col:'#e8590c'}],['C','A',{col:'#1c6fb8'}],['C','B',{col:'#1c6fb8'}]],[{V:'C',P:'A',Q:'B',t:Q.a+'°',st:-1,r:34},{V:'O',P:'A',Q:'B',t:'?',a:c2+'°',st:1,r:30}],{lab:{O:[12,22],A:[-16,-6],B:[16,-6],C:[0,22]}});
+    G.text='O is the centre of the circle. A, B and C lie on the circle, with C on the major arc AB. ∠ACB = '+Q.a+'°. Find ∠AOB.';
+    steps=[RAD('Which circle property links ∠AOB and ∠ACB?',['∠ at centre = 2 ∠ at circumference','∠ in a semicircle = 90°','opposite ∠s of a cyclic quadrilateral add up to 180°','tangent ⟂ radius'],0,'∠ at centre = 2 ∠ at circumference','∠AOB (centre) and ∠ACB (circumference) stand on the same arc AB.'),
+      NR('Find ∠AOB (°).',c2,'cen','∠AOB = 2 × '+Q.a+'° = '+c2+'°',['The angle at the centre is DOUBLE the angle at the circumference.'],{})];
+    G.fin='∠AOB = '+c2+'°.';}
+  else if(k==='semi'){var o=90-Q.a;
+    F=base({O:CEO,A:P(CEO,CER,180),B:P(CEO,CER,0),C:P(CEO,CER,180-2*Q.a)},[['A','B',{col:'#385943',w:3}],['A','C',{col:'#1c6fb8'}],['B','C',{col:'#1c6fb8'}]],[{V:'B',P:'A',Q:'C',t:Q.a+'°',st:-1,r:38},{V:'C',P:'A',Q:'B',t:'?',a:'90°',st:0,r:22,lr:12},{V:'A',P:'B',Q:'C',t:'?',a:o+'°',st:1,r:38}],{lab:{O:[0,22],A:[-16,6],B:[16,6]}});
+    G.text='AB is a diameter of a circle with centre O, and C is a point on the circle with ∠ABC = '+Q.a+'°. Find ∠ACB and ∠BAC.';
+    steps=[NR('Find ∠ACB (°).',90,'semi','∠ACB = 90°',['AB is a diameter.'],{extra:['tanrad']}),NR('Find ∠BAC (°).',o,'sumT','∠BAC = 180° − 90° − '+Q.a+'° = '+o+'°',['The angles of triangle ABC add up to 180°.'],{})];
+    G.fin='∠ACB = 90°, ∠BAC = '+o+'°.';}
+  else if(k==='cyc'){var d1=180-Q.a,d2=180-Q.b,ar=cycArcs(Q.a,Q.b),A0=200;
+    F=base({A:P(CEO,CER,A0),B:P(CEO,CER,A0+ar.u),C:P(CEO,CER,A0+ar.u+ar.v),Dd:P(CEO,CER,A0+ar.u+ar.v+ar.w)},[['A','B'],['B','C'],['C','Dd'],['Dd','A']],[{V:'B',P:'A',Q:'C',t:Q.a+'°',st:-1,r:30},{V:'C',P:'B',Q:'Dd',t:Q.b+'°',st:-1,r:30},{V:'Dd',P:'C',Q:'A',t:'?',a:d1+'°',st:1,r:30},{V:'A',P:'B',Q:'Dd',t:'?',a:d2+'°',st:2,r:30}]);
+    G.text='ABCD is a cyclic quadrilateral in which ∠ABC = '+Q.a+'° and ∠BCD = '+Q.b+'°. Find ∠ADC and ∠BAD.';
+    steps=[RAD('Which property?',['opposite angles add up to 180°','angle in a semicircle = 90°','angle at the centre = 2 × angle at the circumference','angles in the same segment are equal'],0,'opposite angles of a cyclic quadrilateral add up to 180°','ABCD is cyclic: A and C, B and D are opposite.'),
+      NR('Find ∠ADC (°).',d1,'opp','∠ADC = 180° − '+Q.a+'° = '+d1+'°',['∠ADC is opposite ∠ABC.'],{extra:['same']}),NR('Find ∠BAD (°).',d2,'opp','∠BAD = 180° − '+Q.b+'° = '+d2+'°',['∠BAD is opposite ∠BCD.'],{extra:['same']})];
+    G.fin='∠ADC = '+d1+'°, ∠BAD = '+d2+'°.';}
+  else if(k==='seg'){
+    F=base({P:P(CEO,CER,90+Q.a),Q:P(CEO,CER,90-Q.a),S:P(CEO,CER,250),R:P(CEO,CER,290)},[['P','Q',{col:'#385943',w:2.8}],['P','S',{col:'#1c6fb8'}],['Q','S',{col:'#1c6fb8'}],['P','R',{col:'#2f9e55'}],['Q','R',{col:'#2f9e55'}]],[{V:'S',P:'P',Q:'Q',t:Q.a+'°',st:-1,r:34},{V:'R',P:'P',Q:'Q',t:'?',a:Q.a+'°',st:1,r:50}],{lab:{P:[-16,-6],Q:[16,-6],S:[-14,16],R:[14,16]}});
+    G.text='P, Q, R and S are four points on a circle, with R and S on the same side of the chord PQ. ∠PSQ = '+Q.a+'°. Find ∠PRQ.';
+    steps=[RAD('Which property?',['angles in the same segment are equal','opposite angles add up to 180°','angle in a semicircle = 90°','tangent ⟂ radius'],0,'angles in the same segment are equal','R and S are on the same side of PQ.'),
+      NR('Find ∠PRQ (°).',Q.a,'same','∠PRQ = ∠PSQ = '+Q.a+'°',['∠PRQ and ∠PSQ both stand on the chord PQ from the same side.'],{extra:['opp']})];
+    G.fin='∠PRQ = '+Q.a+'°.';}
+  else if(k==='iso'){var b=(180-Q.a)/2,a0=90-Q.a/2;
+    F=base({O:CEO,A:P(CEO,CER,a0),B:P(CEO,CER,90+Q.a/2)},[['O','A',{col:'#e8590c'}],['O','B',{col:'#e8590c'}],['A','B',{col:'#1c6fb8',w:2.4}]],[{V:'O',P:'A',Q:'B',t:Q.a+'°',st:-1,r:30},{V:'A',P:'O',Q:'B',t:'?',a:nn(b)+'°',st:1,r:36,lr:14}],{ticks:[['O','A',1],['O','B',1]],lab:{O:[12,22],A:[-16,-6],B:[16,-6]}});
+    G.text='O is the centre of a circle and A and B lie on the circle. ∠AOB = '+Q.a+'°. Find ∠OAB.';
+    steps=[RAD('Why is triangle OAB isosceles?',['OA = OB (radii)','OA = AB','OB = AB','it is right-angled'],0,'OA = OB (radii of the same circle)','OA and OB are both radii.'),NR('Find ∠OAB (°).',b,'isos','∠OAB = '+FR('180° − '+Q.a+'°',2)+' = '+nn(b)+'°',['The base angles of an isosceles triangle are equal and the angles add up to 180°.'],{extra:['radii','sumT']})];
+    G.fin='∠OAB = '+nn(b)+'°.';}
+  else if(k==='chord'){var G2=CP.chMake({k:'dist',t:Q.t});G2.text=G2.text;return G2;}
+  else if(k==='chordr'){var G3=CP.chMake({k:'len',t:Q.t});return G3;}
+  else if(k==='tt'){return CP.tnMake({k:'tt',a:Q.a});}
+  else{var G4=CP.tnMake({k:'len',t:Q.t});return G4;}
+  G.F=F;G.steps=steps;return G;
+}
+var CGQ=null,cgG=null,cgInst=null;
+CP.reasonsTable('cz_reasons');
+var FACTS='<b>Circle theorems:</b> angle at the centre = 2 × angle at the circumference; angle in a semicircle = 90°; opposite angles of a cyclic quadrilateral add up to 180°; angles in the same segment are equal; a tangent is perpendicular to the radius; tangents from a point are equal; the perpendicular from the centre bisects a chord.';
+function cgDraw(i){CP.fig($('cg_svg'),cgG.F,i);}
+function cgNew(sel,q){
+  CGQ=q||cgGen(sel||$('cg_sel').value);cgG=cgMake(CGQ);
+  var emb=MT.inQ(),idx=0;
+  if(emb&&!MT.showAns()){cgDraw(-1);}
+  cgInst=CP.QE($('cg_box'),{stem:cgG.text,steps:cgG.steps,fin:cgG.fin,onStep:function(i){if(!emb)cgDraw(i);}});
+  $('cg_facts').innerHTML=FACTS;
+  var wk=cgG.steps.filter(function(s){return s.w;}).map(function(s){return '<div>'+s.w+(s.kind==='nr'?CP.why(s.reason):'')+'</div>';}).join('');
+  $('cg_wk').innerHTML=emb?wk:'';
+  if(emb){cgDraw(MT.showAns()?cgG.steps.length:-1);}
+  return cgInst;
+}
+$('cg_new').onclick=function(){cgNew();};$('cg_sel').onchange=function(){cgNew();};
+MT.reveal.push(function(){if(cgG&&MT.inQ())cgDraw(MT.showAns()?cgG.steps.length:-1);});
+window.__CG=cgNew;
+window.__CGQ=function(q){return cgNew(null,q);};
+/* questions sent by the lessons */
+MT.onQ=function(q){
+  if(q.tab==='cg'&&q.q){cgNew(null,q.q);}
+  else if(q.tab==='cen'&&q.A){var A=Math.max(20,Math.min(340,q.A));$('ce_A').value=A;$('ce_A').oninput();}
+  else if(q.tab==='cyc'&&q.A){var B=Math.max(30,Math.min(150,q.A));$('cy_A').value=B;$('cy_A').oninput();}
+};
+cgNew('cen');
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

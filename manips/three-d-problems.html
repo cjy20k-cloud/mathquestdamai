@@ -1,0 +1,1648 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Simple 3D Problems — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<style>
+.sech{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sech b{font-size:1.02rem}
+.sech .row{max-width:100%;flex-wrap:wrap}
+.sech select{max-width:100%}
+.tog{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.88rem;cursor:pointer}
+.tog input{width:17px;height:17px;accent-color:var(--worked)}
+.tblwrap{overflow-x:auto;padding-bottom:4px}
+table.cmp td.k{background:#fffbe8}
+table.cmp td.g{background:#e6f7ea}
+table.cmp td.r{background:#ffe8e8}
+table.cmp th.l,table.cmp td.l{text-align:left}
+sup,sub{font-size:.72em;line-height:0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:6px 0}
+.ctl .sl{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ctl .v{font-weight:900;min-width:48px;display:inline-block}
+.ctl input[type=range]{min-width:140px}
+svg.fig3{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+svg.fig3:active{cursor:grabbing}
+.vrow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:6px 0 2px}
+.vrow .btn.sm{padding:5px 11px;font-size:.84rem}
+.vrow .vhint{font-size:.82rem;font-weight:700;color:var(--muted)}
+.verdict{border-radius:12px;padding:10px 14px;font-weight:800;margin-top:8px}
+.verdict.good{background:var(--good-bg);color:var(--good)}
+.verdict.mid{background:var(--gold-bg);color:#8a4b00}
+/* step questions */
+.qe .dots{margin-bottom:6px}
+.qe .dot{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;margin-right:5px;font-weight:800;font-size:.82rem;background:#fff;border:1px solid var(--line);color:#8a8d78}
+.qe .dot.done{background:#2b8a3e;color:#fff;border-color:#2b8a3e}
+.qe .dot.now{background:#a76b00;color:#fff;border-color:#a76b00}
+.qe .stem{font-weight:800;font-size:1.04rem;margin:4px 0 8px;line-height:1.5}
+.qe .done-step{font-weight:700;color:var(--good);background:var(--good-bg);border-radius:10px;padding:6px 12px;margin:5px 0;line-height:1.55}
+.qe .cur{border:2px solid #e8c56a;background:#fffdf3;border-radius:14px;padding:12px 14px;margin:8px 0}
+.qe .cur .q{font-weight:800;margin-bottom:8px;line-height:1.5}
+.qe .row input[type=text]{width:110px}
+.qe .nrrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qe .nrrow input[type=text]{width:96px;text-align:center}
+.qe .row .lbl,.qe .nrrow .lbl{text-transform:none;letter-spacing:0;font-size:.92rem}
+.qe .nrrow select{max-width:100%;min-width:220px;font-size:.95rem}
+.qe .mcq{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.qe .mcq label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;cursor:pointer;font-weight:700}
+.qe .mcq label.ok{background:var(--good-bg);border-color:#2b8a3e}
+.qe .mcq label.bad{background:#ffe3e3;border-color:#c92a2a}
+.qe .mcq input{margin-top:4px;accent-color:var(--worked)}
+.qe .work{margin-top:8px;line-height:1.75}
+.qe .fin{font-weight:800}
+.why{color:#1c7a8a;font-weight:700;margin-left:10px}
+.tabsub{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font-weight:800;font-size:.9rem;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--worked);color:#fff;border-color:var(--worked)}
+.fnote{font-size:.84rem;font-weight:700;color:var(--muted);text-align:center;margin-top:2px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;font-weight:700;color:var(--muted);margin-top:4px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+details.reasons{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fffefa;overflow-x:auto}
+details.reasons summary{cursor:pointer;font-weight:800}
+details.reasons ol,details.reasons ul{margin:6px 0 2px 18px;padding:0;line-height:1.6}
+@media(max-width:560px){.qe .nrrow select{min-width:0;width:100%}.ctl input[type=range]{min-width:120px}}
+body.mt-q .emb-hide,body.mt-q .card:has(.qe){display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Simple 3D Problems</h1>
+  </header>
+  <p class="lead">Turn the solid round, find the right-angled triangle hidden inside it, and pull that triangle out flat to see its true shape. Then work out lengths and angles step by step: choose the equation (Pythagoras, sin, cos, tan, the sine rule or the cosine rule) and give the value, just like the textbook working.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="see" aria-selected="false">Seeing in 3D</button>
+    <button class="tab" role="tab" data-tab="cub" aria-selected="false">Cuboids</button>
+    <button class="tab" role="tab" data-tab="pyr" aria-selected="false">Pyramids &amp; prisms</button>
+    <button class="tab" role="tab" data-tab="tow" aria-selected="false">Vertical towers</button>
+    <button class="tab" role="tab" data-tab="gnd" aria-selected="false">Bearings &amp; heights</button>
+    <button class="tab" role="tab" data-tab="slope" aria-selected="false">Slopes &amp; tilted planes</button>
+    <button class="tab" role="tab" data-tab="mix" aria-selected="false">Mixed problems</button>
+  </div>
+
+  <!-- ============ seeing in 3D ============ -->
+  <section class="panel" data-panel="see" hidden>
+    <div class="card">
+      <div class="sech"><b>Explore: a right angle seen from different angles</b></div>
+      <div class="tabsub" id="se_modes"></div>
+      <div class="ctl" id="se_ctl"></div>
+      <svg class="fig" id="se_svg" viewBox="0 0 900 380" role="img" aria-label="A stick standing upright on a rectangular board, with a string to a corner"></svg>
+      <div id="se_v"></div>
+      <div class="tblwrap"><table class="cmp" id="se_tbl" style="margin-top:8px"></table></div>
+      <p class="msg hint" id="se_msg"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Spot the right-angled triangle</b>
+        <span class="row"><select id="se_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="right">Which angle is 90°?</option><option value="height">Which edges are vertical?</option><option value="which">Which triangle would you use?</option><option value="true">The true size of an angle</option></select>
+        <button class="btn pri" id="se_new">New question</button></span></div>
+      <svg class="fig" id="se_psvg" viewBox="0 0 900 380" role="img" aria-label="Diagram for the problem"></svg>
+      <div id="se_pv"></div>
+      <div id="se_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ cuboids ============ -->
+  <section class="panel" data-panel="cub" hidden>
+    <div class="card">
+      <div class="sech"><b>Explore: diagonals of a cuboid</b></div>
+      <div class="tabsub" id="cu_modes"></div>
+      <div class="ctl" id="cu_ctl"></div>
+      <svg class="fig" id="cu_svg" viewBox="0 0 900 380" role="img" aria-label="Cuboid ABCDEFGH"></svg>
+      <div id="cu_v"></div>
+      <div class="tabsub" id="cu_tri" style="margin-top:6px"></div>
+      <div class="tblwrap"><table class="cmp" id="cu_tbl" style="margin-top:6px"></table></div>
+      <p class="msg hint" id="cu_msg"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Problems on cuboids</b>
+        <span class="row"><select id="cu_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="diag">Space diagonal and its angle with the base</option><option value="edge">Angle between a diagonal and an edge</option><option value="mid">From the midpoint of an edge</option><option value="rev">Work backwards: find the height</option></select>
+        <button class="btn pri" id="cu_new">New question</button></span></div>
+      <svg class="fig" id="cu_psvg" viewBox="0 0 900 380" role="img" aria-label="Diagram for the problem"></svg>
+      <div id="cu_pv"></div>
+      <div class="fnote">Lengths in cm. Give lengths to 3 significant figures and angles to 1 decimal place.</div>
+      <div id="cu_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ pyramids and prisms ============ -->
+  <section class="panel" data-panel="pyr" hidden>
+    <div class="card">
+      <div class="sech"><b>Explore: triangles inside pyramids and prisms</b></div>
+      <div class="tabsub" id="py_modes"></div>
+      <div class="ctl" id="py_ctl"></div>
+      <svg class="fig" id="py_svg" viewBox="0 0 900 380" role="img" aria-label="Pyramid or prism"></svg>
+      <div id="py_v"></div>
+      <div class="tabsub" id="py_tri" style="margin-top:6px"></div>
+      <div class="tblwrap"><table class="cmp" id="py_tbl" style="margin-top:6px"></table></div>
+      <p class="msg hint" id="py_msg"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Problems on pyramids and prisms</b>
+        <span class="row"><select id="py_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="rect">Right rectangular pyramid</option><option value="sq">Right square pyramid (given an angle)</option><option value="prism">Triangular prism</option><option value="tet">Vertical stick on a triangle</option></select>
+        <button class="btn pri" id="py_new">New question</button></span></div>
+      <svg class="fig" id="py_psvg" viewBox="0 0 900 380" role="img" aria-label="Diagram for the problem"></svg>
+      <div id="py_pv"></div>
+      <div class="fnote">Lengths in cm. Give lengths to 3 significant figures and angles to 1 decimal place.</div>
+      <div id="py_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ vertical towers ============ -->
+  <section class="panel" data-panel="tow" hidden>
+    <div class="card">
+      <div class="sech"><b>Explore: a tower seen from two places</b></div>
+      <div class="ctl" id="tw_ctl"></div>
+      <svg class="fig" id="tw_svg" viewBox="0 0 900 380" role="img" aria-label="A vertical tower TC with observers at A and B"></svg>
+      <div id="tw_v"></div>
+      <div class="tabsub" id="tw_tri" style="margin-top:6px"></div>
+      <div class="tblwrap"><table class="cmp" id="tw_tbl" style="margin-top:6px"></table></div>
+      <p class="msg hint" id="tw_msg"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Problems on vertical towers</b>
+        <span class="row"><select id="tw_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="findh">Find the height (A due south, B due east)</option><option value="findab">Find AB from the height</option><option value="field">Tower at the corner of a field</option><option value="goal">Ball and a goal post</option></select>
+        <button class="btn pri" id="tw_new">New question</button></span></div>
+      <svg class="fig" id="tw_psvg" viewBox="0 0 900 380" role="img" aria-label="Diagram for the problem"></svg>
+      <div id="tw_pv"></div>
+      <div class="fnote">Lengths in m. Give lengths to 3 significant figures, angles and bearings to 1 decimal place.</div>
+      <div id="tw_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ bearings and heights ============ -->
+  <section class="panel" data-panel="gnd" hidden>
+    <div class="card">
+      <div class="sech"><b>Explore: the greatest angle of elevation</b></div>
+      <div class="ctl" id="gd_ctl"></div>
+      <svg class="fig" id="gd_svg" viewBox="0 0 900 380" role="img" aria-label="Triangle ABC on level ground with a helicopter H above A"></svg>
+      <div id="gd_v"></div>
+      <div class="tblwrap"><table class="cmp" id="gd_tbl" style="margin-top:6px"></table></div>
+      <div class="verdict mid" id="gd_verdict"></div>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Problems: bearings on the ground, heights above it</b>
+        <span class="row"><select id="gd_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="heli">Helicopter above A (two bearings from A)</option><option value="south">Tower at A, B due south of A</option><option value="mast">Mast at R (P, Q, R on the ground)</option></select>
+        <button class="btn pri" id="gd_new">New question</button></span></div>
+      <svg class="fig" id="gd_psvg" viewBox="0 0 900 380" role="img" aria-label="Diagram for the problem"></svg>
+      <div id="gd_pv"></div>
+      <div class="fnote">Lengths in m. Give lengths to 3 significant figures, angles and bearings to 1 decimal place.</div>
+      <div id="gd_box" class="qe"></div>
+      <details class="reasons"><summary>Rules you can use</summary><ul>
+        <li><b>Pythagoras’ Theorem</b> and <b>sin, cos, tan</b> in a right-angled triangle.</li>
+        <li><b>Sine rule:</b> a ÷ sin A = b ÷ sin B = c ÷ sin C.</li>
+        <li><b>Cosine rule:</b> a² = b² + c² − 2bc cos A.</li>
+        <li>The angle between two bearings from the same point is their difference.</li>
+        <li>The shortest distance from a point to a line is the perpendicular distance, so the angle of elevation from a point on the line is greatest at the foot of the perpendicular.</li></ul></details>
+    </div>
+  </section>
+
+  <!-- ============ slopes and tilted planes ============ -->
+  <section class="panel" data-panel="slope" hidden>
+    <div class="card">
+      <div class="sech"><b>Explore: a path up a slope</b></div>
+      <div class="ctl" id="sl_ctl"></div>
+      <svg class="fig" id="sl_svg" viewBox="0 0 900 380" role="img" aria-label="A rectangular slope ABEF above a horizontal rectangle ABCD"></svg>
+      <div id="sl_v"></div>
+      <div class="tabsub" id="sl_tri" style="margin-top:6px"></div>
+      <div class="tblwrap"><table class="cmp" id="sl_tbl" style="margin-top:6px"></table></div>
+      <p class="msg hint" id="sl_msg"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Problems on slopes and tilted planes</b>
+        <span class="row"><select id="sl_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="hill">Path up a hill slope</option><option value="wedge">Wedge</option><option value="door">Opening door</option><option value="board">Tilted board and its shadow</option></select>
+        <button class="btn pri" id="sl_new">New question</button></span></div>
+      <svg class="fig" id="sl_psvg" viewBox="0 0 900 380" role="img" aria-label="Diagram for the problem"></svg>
+      <div id="sl_pv"></div>
+      <div class="fnote">Give lengths to 3 significant figures and angles to 1 decimal place.</div>
+      <div id="sl_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ mixed problems ============ -->
+  <section class="panel" data-panel="mix" hidden>
+    <div class="card">
+      <div class="sech emb-hide"><b>Mixed 3D problems</b>
+        <span class="row"><select id="mx_sel" aria-label="Problem"><option value="mix">Mixed</option><option value="cub">Cuboids</option><option value="pyr">Pyramids and prisms</option><option value="tow">Vertical towers</option><option value="gnd">Bearings and heights</option><option value="slope">Slopes and tilted planes</option></select>
+        <button class="btn pri" id="mx_new">New problem</button></span></div>
+      <svg class="fig" id="mx_psvg" viewBox="0 0 900 380" role="img" aria-label="Diagram for the problem"></svg>
+      <div id="mx_pv"></div>
+      <div class="mt-wk mt-rv" id="mx_wk" style="margin-top:8px"></div>
+      <div class="msg hint mt-facts" id="mx_facts"></div>
+    </div>
+    <div class="card">
+      <div id="mx_box" class="qe"></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script defer src="mp-track.js"></script>
+<script>
+/* ================= Shared engine: 3D view (drag to turn, hidden edges dashed), true-shape triangle inset, step questions ================= */
+(function(){
+'use strict';
+var el=MT.el,$=MT.$,D=Math.PI/180;
+var T3=window.T3={D:D,views:[]};
+/* redraw every 3D view when the page width changes or a tab is opened (a hidden view has no width) */
+T3.redrawAll=function(){T3.views.forEach(function(V){if(V.F)V.draw();});};
+var rzT=null;window.addEventListener('resize',function(){clearTimeout(rzT);rzT=setTimeout(T3.redrawAll,120);});
+document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('.tab[data-tab]'))setTimeout(T3.redrawAll,0);});
+T3.pick=function(a){return a[Math.floor(Math.random()*a.length)];};
+T3.ri=MT.ri;
+T3.shuffle=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;};
+/* n significant figures, as a string */
+T3.sf=function(x,n){n=n||3;if(!isFinite(x))return '?';if(x===0)return '0';var e=n-1-Math.floor(Math.log10(Math.abs(x)));
+  var v=e>=0?Math.round(x*Math.pow(10,e))/Math.pow(10,e):Math.round(x/Math.pow(10,-e))*Math.pow(10,-e);
+  var s=String(v);if(e>0&&s.indexOf('e')<0){var dp=(s.split('.')[1]||'').length;if(dp<e&&Math.abs(v)<Math.pow(10,n)){s=v.toFixed(e);}}return s;};
+T3.r3=function(x){return T3.sf(x,3);};
+T3.r5=function(x){return T3.sf(x,5);};
+T3.a1=function(x){return (Math.round(x*10)/10).toFixed(1);};
+T3.nn=function(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):T3.r5(x);};
+T3.sin=function(d){return Math.sin(d*D);};T3.cos=function(d){return Math.cos(d*D);};T3.tan=function(d){return Math.tan(d*D);};
+T3.asin=function(x){return Math.asin(Math.max(-1,Math.min(1,x)))/D;};T3.acos=function(x){return Math.acos(Math.max(-1,Math.min(1,x)))/D;};T3.atan=function(x){return Math.atan(x)/D;};
+/* a typed number: 12, 3.5, 3/4, "24 cm", "38.2°", "x = 50", √61, 2√13, sqrt(61) */
+T3.num=function(s){
+  s=String(s).replace(/[−–]/g,'-').replace(/,/g,'').trim();
+  s=s.replace(/^[a-zA-Z∠]+\s*=\s*/,'');
+  s=s.replace(/\s*(?:cm[²³23]?|mm|km|m[²³23]?|degrees|deg|°|%)\s*$/i,'').trim();
+  if(s==='')return null;
+  var m=s.match(/^(\d+(?:\.\d+)?)?\s*\*?\s*(?:√|sqrt)\s*\(?\s*(\d+(?:\.\d+)?)\s*\)?$/i);
+  if(m)return (m[1]?+m[1]:1)*Math.sqrt(+m[2]);
+  m=s.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  if(m)return +m[2]===0?null:(+m[1])/(+m[2]);
+  if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s))return null;
+  return parseFloat(s);
+};
+T3.tl=function(a){return Math.max(0.011,Math.abs(a)*0.006);};
+/* vectors */
+var sub=T3.sub=function(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];};
+var add=T3.add=function(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]];};
+var mul=T3.mul=function(a,k){return [a[0]*k,a[1]*k,a[2]*k];};
+var dot=T3.dot=function(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];};
+var cross=T3.cross=function(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];};
+var len=T3.len=function(a){return Math.hypot(a[0],a[1],a[2]);};
+var unit=T3.unit=function(a){var l=len(a)||1;return [a[0]/l,a[1]/l,a[2]/l];};
+T3.mid=function(a,b){return [(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];};
+T3.lerp=function(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];};
+T3.dist=function(a,b){return len(sub(a,b));};
+T3.ang3=function(P,V,Q){return T3.acos(dot(unit(sub(P,V)),unit(sub(Q,V))));};
+/* a point at a bearing (degrees clockwise from North) and horizontal distance from P */
+T3.atB=function(P,b,d,z){return [P[0]+d*Math.sin(b*D),P[1]+d*Math.cos(b*D),z==null?P[2]:z];};
+T3.bearing=function(P,Q){var a=Math.atan2(Q[0]-P[0],Q[1]-P[1])/D;return (a+360)%360;};
+T3.b3=function(b){b=Math.round(b*10)/10;var s=b.toFixed(1).replace(/\.0$/,'');var i=s.split('.')[0];while(i.length<3)i='0'+i;return i+(s.indexOf('.')>=0?'.'+s.split('.')[1]:'')+'°';};
+
+/* ---------- 2D drawing ---------- */
+T3.text=function(svg,x,y,t,o){
+  o=o||{};var a={x:x,y:y,'text-anchor':o.anchor||'middle','font-size':o.size||15,'font-weight':o.weight||800,fill:o.fill||'#302e20'};
+  if(o.halo!==false){a['paint-order']='stroke';a.stroke='#fff';a['stroke-width']=3.4;a['stroke-linejoin']='round';}
+  var e=el('text',a,t);svg.appendChild(e);return e;
+};
+T3.seg=function(svg,P,Q,col,w,dash,op){
+  var a={x1:P[0].toFixed(1),y1:P[1].toFixed(1),x2:Q[0].toFixed(1),y2:Q[1].toFixed(1),stroke:col||'#302e20','stroke-width':w||2.4,'stroke-linecap':'round'};
+  if(dash)a['stroke-dasharray']=dash;if(op!=null)a['stroke-opacity']=op;svg.appendChild(el('line',a));
+};
+T3.pdot=function(svg,P,r,col){svg.appendChild(el('circle',{cx:P[0].toFixed(1),cy:P[1].toFixed(1),r:r||4,fill:col||'#302e20',stroke:'#fff','stroke-width':1.3}));};
+T3.poly=function(svg,pts,fill,op,stroke,sw){svg.appendChild(el('polygon',{points:pts.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' '),fill:fill||'#cfe8ff','fill-opacity':op==null?.5:op,stroke:stroke||'none','stroke-width':sw||1.5,'stroke-linejoin':'round'}));};
+T3.right2=function(svg,V,P,Q,s){
+  s=s||12;var a=Math.hypot(P[0]-V[0],P[1]-V[1])||1,b=Math.hypot(Q[0]-V[0],Q[1]-V[1])||1,ux=(P[0]-V[0])/a,uy=(P[1]-V[1])/a,vx=(Q[0]-V[0])/b,vy=(Q[1]-V[1])/b;
+  svg.appendChild(el('path',{d:'M'+(V[0]+ux*s)+' '+(V[1]+uy*s)+' L'+(V[0]+(ux+vx)*s)+' '+(V[1]+(uy+vy)*s)+' L'+(V[0]+vx*s)+' '+(V[1]+vy*s),fill:'none',stroke:'#302e20','stroke-width':1.9}));
+};
+T3.pie2=function(svg,V,P,Q,r,col,thick){
+  var a1=Math.atan2(P[1]-V[1],P[0]-V[0]),a2=Math.atan2(Q[1]-V[1],Q[0]-V[0]),d=a2-a1;
+  while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  var s=[V[0]+r*Math.cos(a1),V[1]+r*Math.sin(a1)],e=[V[0]+r*Math.cos(a1+d),V[1]+r*Math.sin(a1+d)];
+  svg.appendChild(el('path',{d:'M'+V[0]+' '+V[1]+' L'+s[0]+' '+s[1]+' A'+r+' '+r+' 0 0 '+(d>0?1:0)+' '+e[0]+' '+e[1]+' Z',fill:col,'fill-opacity':.22,stroke:col,'stroke-width':thick?3:1.8}));
+  return a1+d/2;
+};
+T3.arrowHead=function(svg,P,Q,col){var dx=Q[0]-P[0],dy=Q[1]-P[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,s=9;
+  svg.appendChild(el('path',{d:'M'+Q[0]+' '+Q[1]+' L'+(Q[0]-ux*s-uy*s*.55)+' '+(Q[1]-uy*s+ux*s*.55)+' L'+(Q[0]-ux*s+uy*s*.55)+' '+(Q[1]-uy*s-ux*s*.55)+' Z',fill:col||'#302e20'}));};
+
+/* state colours: given / found / now */
+var COL={given:'#2f7a3e',known:'#1c6fb0',now:'#d6336c',ang:'#e8590c'};
+T3.COL=COL;
+function stateOf(st,idx){st=st==null?-1:st;if(st>idx)return null;return st<0?'given':(st<idx?'known':'now');}
+T3.stateOf=stateOf;
+
+/* ---------- the 3D view ----------
+   F={P:{A:[x,y,z]},faces:[['A','B','C','D'],...],edges:[['A','B']],lines:[{a,b,col,w,st,dash,until}],planes:[{pts,fill,op}],
+      tris:[{pts,fill,st}],rights:[[V,P,Q,st]],angs:[{V,P,Q,t,a,q,st}],lens:[{P,Q,t,a,q,st,off,flip,pos}],
+      norths:[{at,L}],nolab:[],lab:{A:[dx,dy]},flat:[{pts:[A,B,C],right:'B',at:[step,...],lens:[...]}],view:[az,el],plain:true}
+   x = East, y = North, z = up. st: -1 given, k found at step k (shown as ? at step k, then as the answer). */
+T3.view=function(svg,o){
+  o=o||{};
+  var V={svg:svg,az:-32,el:22,F:null,idx:99,flatPick:null};
+  T3.views.push(V);
+  V.set=function(F,idx,keepView){
+    V.F=F;V.idx=idx==null?99:idx;
+    if(!keepView){var v=F&&F.view||[-32,22];V.az=v[0];V.el=v[1];V.home=v.slice();V.fit=null;}
+    V.draw();
+  };
+  V.step=function(idx){V.idx=idx;V.draw();};
+  V.draw=function(){T3.render(V);};
+  var drag=null,anim=null;
+  svg.classList.add('fig3');
+  svg.addEventListener('pointerdown',function(e){if(e.button>0)return;drag={x:e.clientX,y:e.clientY,az:V.az,el:V.el};try{svg.setPointerCapture(e.pointerId);}catch(er){}if(anim){cancelAnimationFrame(anim);anim=null;}});
+  svg.addEventListener('pointermove',function(e){if(!drag||!V.F)return;var k=(V.vbw||900)/(svg.getBoundingClientRect().width||900);
+    V.az=drag.az+(e.clientX-drag.x)*k*0.45;V.el=Math.max(-8,Math.min(90,drag.el+(e.clientY-drag.y)*k*0.35));V.draw();});
+  function end(){drag=null;}
+  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  V.go=function(az,elv){
+    if(anim)cancelAnimationFrame(anim);
+    var a0=V.az,e0=V.el,da=((az-a0)%360+540)%360-180,de=elv-e0,t0=null;
+    function f(ts){if(t0==null)t0=ts;var t=Math.min(1,(ts-t0)/650),k=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;V.az=a0+da*k;V.el=e0+de*k;V.draw();if(t<1)anim=requestAnimationFrame(f);else anim=null;}
+    anim=requestAnimationFrame(f);
+  };
+  /* turn so the active triangle faces the viewer */
+  V.faceOn=function(){
+    var fl=T3.activeFlat(V);if(!fl)return;var P=V.F.P,a=P[fl.pts[0]],b=P[fl.pts[1]],c=P[fl.pts[2]];
+    var n=unit(cross(sub(b,a),sub(c,a)));
+    var w=[-Math.cos(V.el*D)*Math.sin(V.az*D),-Math.cos(V.el*D)*Math.cos(V.az*D),Math.sin(V.el*D)];
+    if(dot(n,w)<0)n=mul(n,-1);
+    if(n[2]<-0.2)n=mul(n,-1);
+    var elv=Math.asin(Math.max(-1,Math.min(1,n[2])))/D,az=Math.abs(n[2])>0.995?0:Math.atan2(-n[0],-n[1])/D;
+    V.go(az,elv);
+  };
+  return V;
+};
+/* which flat triangle goes with step idx */
+T3.activeFlat=function(V){
+  var F=V.F;if(!F||!F.flat||!F.flat.length)return null;
+  if(V.flatPick!=null&&F.flat[V.flatPick])return F.flat[V.flatPick];
+  var i,best=null,bi=-1e9;
+  for(i=0;i<F.flat.length;i++){var at=F.flat[i].at||[99];if(at.indexOf(V.idx)>=0)return F.flat[i];}
+  for(i=0;i<F.flat.length;i++){var a=F.flat[i].at||[99],mn=Math.min.apply(null,a);if(mn<=V.idx&&mn>bi){bi=mn;best=F.flat[i];}}
+  if(!best&&V.idx>=99)best=F.flat[F.flat.length-1];
+  return best;
+};
+
+T3.render=function(V){
+  var svg=V.svg,F=V.F;MT.clear(svg);if(!F)return;
+  var idx=V.idx,P=F.P,names=Object.keys(P),hasFlat=!!(F.flat&&F.flat.length);
+  /* phones: a narrower drawing with the flat triangle stacked under the 3D view */
+  var sw=svg.getBoundingClientRect().width,narrow=sw>0?sw<600:(V.lay?V.lay.charAt(0)==='n':window.innerWidth<640),lay=(narrow?'n':'w')+(hasFlat?'f':'');
+  var BX=narrow?(hasFlat?[6,6,468,330]:[6,6,468,348]):(hasFlat?[8,8,572,362]:[8,8,884,362]);
+  var IX=narrow?[6,346,468,296]:[594,14,298,350];
+  if(V.lay!==lay){V.lay=lay;V.fit=null;svg.setAttribute('viewBox',narrow?(hasFlat?'0 0 480 650':'0 0 480 360'):'0 0 900 380');}
+  V.vbw=narrow?480:900;
+  var a=V.az*D,e=V.el*D,ca=Math.cos(a),sa=Math.sin(a),ce=Math.cos(e),se=Math.sin(e);
+  function vw(p){var x=p[0],y=p[1],z=p[2],X1=x*ca-y*sa,Y1=x*sa+y*ca;return [X1,Y1*se+z*ce,-Y1*ce+z*se];}
+  /* fit once per figure: projected box at the starting view, limited by the bounding sphere */
+  if(!V.fit){
+    var all=names.map(function(n){return P[n];}).concat(F.fitPts||[]);
+    (F.norths||[]).forEach(function(n){var q=P[n.at];all.push([q[0],q[1]+n.L,q[2]]);});
+    var mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];all.forEach(function(p){for(var k=0;k<3;k++){mn[k]=Math.min(mn[k],p[k]);mx[k]=Math.max(mx[k],p[k]);}});
+    var c=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2],R=0;all.forEach(function(p){R=Math.max(R,len(sub(p,c)));});
+    var pr=all.map(function(p){return vw(sub(p,c));}),x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pr.forEach(function(q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);});
+    var sBox=Math.min((BX[2]-70)/Math.max(1e-6,x1-x0),(BX[3]-70)/Math.max(1e-6,y1-y0)),sSph=Math.min(BX[2],BX[3])/(2*R)*0.92*1.3;
+    V.fit={c:c,R:R,s:Math.min(sBox,sSph)*(F.zoom||1),ox:-(x0+x1)/2,oy:-(y0+y1)/2};
+  }
+  var c0=V.fit.c,s=V.fit.s,cx=BX[0]+BX[2]/2,cy=BX[1]+BX[3]/2;
+  function view(p){return vw(sub(p,c0));}
+  function scr(v){return [cx+s*(v[0]+V.fit.ox),cy-s*(v[1]+V.fit.oy)];}
+  function pj(p){return scr(view(p));}
+  V.pj=pj;
+  function pt(n){return typeof n==='string'?P[n]:n;}
+  var SP={};names.forEach(function(n){SP[n]=pj(P[n]);});
+  var cen=[0,0];names.forEach(function(n){cen[0]+=SP[n][0];cen[1]+=SP[n][1];});cen[0]/=names.length||1;cen[1]/=names.length||1;
+  /* faces for hiding */
+  var FACES=(F.faces||[]).map(function(f){
+    var vs=f.map(function(n){return view(pt(n));}),nrm=cross(sub(vs[1],vs[0]),sub(vs[2],vs[0]));
+    return {vs:vs,n:nrm,names:f,dep:vs.reduce(function(s2,v){return s2+v[2];},0)/vs.length};
+  });
+  var eps=V.fit.R*2e-3;
+  function inPoly(x,y,vs){var ins=false;for(var i=0,j=vs.length-1;i<vs.length;j=i++){var xi=vs[i][0],yi=vs[i][1],xj=vs[j][0],yj=vs[j][1];
+    if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/((yj-yi)||1e-12)+xi))ins=!ins;}return ins;}
+  function hidden(v){
+    if(F.plain)return false;
+    for(var i=0;i<FACES.length;i++){var f=FACES[i];if(Math.abs(f.n[2])<1e-9)continue;
+      if(!inPoly(v[0],v[1],f.vs))continue;
+      var d=f.vs[0][2]-(f.n[0]*(v[0]-f.vs[0][0])+f.n[1]*(v[1]-f.vs[0][1]))/f.n[2];
+      if(d>v[2]+eps)return true;}
+    return false;
+  }
+  function line3(A,B,col,w,dash,op,key){
+    var a3=pt(A),b3=pt(B),N=16,runs=[],cur=null;
+    for(var k=0;k<N;k++){var m=T3.lerp(a3,b3,(k+.5)/N),h=dash?false:hidden(view(m));
+      if(!cur||cur.h!==h){cur={h:h,t0:k/N,t1:(k+1)/N};runs.push(cur);}else cur.t1=(k+1)/N;}
+    runs.forEach(function(r){var p=pj(T3.lerp(a3,b3,r.t0)),q=pj(T3.lerp(a3,b3,r.t1));
+      if(r.h)T3.seg(svg,p,q,col,key?w:Math.max(1.3,w*0.7),key?'9 5':'6 5',key?0.95:0.6);else T3.seg(svg,p,q,col,w,dash,op);});
+  }
+  /* planes (ground) */
+  (F.planes||[]).forEach(function(pl){if(pl.st!=null&&pl.st>idx)return;T3.poly(svg,pl.pts.map(function(n){return pj(pt(n));}),pl.fill||'#e3f1dc',pl.op==null?.55:pl.op,pl.stroke||'#b9d3ad',1.2);});
+  /* faces, back to front */
+  FACES.slice().sort(function(x,y){return x.dep-y.dep;}).forEach(function(f){T3.poly(svg,f.names.map(function(n){return pj(pt(n));}),F.fcol||'#d7e6f7',F.fop==null?.3:F.fop,'none');});
+  /* shaded triangles */
+  var act=T3.activeFlat(V);
+  (F.tris||[]).forEach(function(t){var st=t.st==null?-1:t.st;if(st>idx)return;
+    var on=act&&t.pts.join()===act.pts.join();T3.poly(svg,t.pts.map(function(n){return pj(pt(n));}),t.fill||(on?'#ff922b':'#ffc078'),on?.42:.2,'none');});
+  if(act&&!(F.tris||[]).some(function(t){return t.pts.join()===act.pts.join();})&&(act.st==null||act.st<=idx))
+    T3.poly(svg,act.pts.map(function(n){return pj(pt(n));}),'#ff922b',.38,'none');
+  /* edges */
+  var E=[],seen={};
+  function addE(a2,b2,o2){var k=[a2,b2].sort().join('|');if(seen[k])return;seen[k]=1;E.push([a2,b2,o2||{}]);}
+  (F.faces||[]).forEach(function(f){for(var i=0;i<f.length;i++)addE(f[i],f[(i+1)%f.length]);});
+  (F.edges||[]).forEach(function(ed){addE(ed[0],ed[1],ed[2]);});
+  E.forEach(function(ed){line3(ed[0],ed[1],ed[2].col||'#2b4a6b',ed[2].w||2.2,ed[2].dash);});
+  (F.lines||[]).forEach(function(l){var st=l.st==null?-1:l.st;if(st>idx)return;if(l.until!=null&&idx>l.until)return;
+    var now=st>=0&&st===idx;line3(l.a,l.b,now?COL.now:(l.col||'#c2570a'),now?3.4:(l.w||2.6),l.dash,null,true);});
+  /* north lines */
+  (F.norths||[]).forEach(function(n){var A=P[n.at],B=[A[0],A[1]+n.L,A[2]],p=pj(A),q=pj(B);T3.seg(svg,p,q,'#555',1.8);T3.arrowHead(svg,p,q,'#555');
+    var dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1;T3.text(svg,q[0]+dx/l*13,q[1]+dy/l*13+5,'N',{size:13,fill:'#555'});});
+  /* right angles */
+  (F.rights||[]).forEach(function(r){if(r[3]!=null&&r[3]>idx)return;var Vv=pt(r[0]),u=unit(sub(pt(r[1]),Vv)),w2=unit(sub(pt(r[2]),Vv)),k=11/s;
+    var p1=pj(add(Vv,mul(u,k))),p2=pj(add(add(Vv,mul(u,k)),mul(w2,k))),p3=pj(add(Vv,mul(w2,k)));
+    svg.appendChild(el('path',{d:'M'+p1[0]+' '+p1[1]+' L'+p2[0]+' '+p2[1]+' L'+p3[0]+' '+p3[1],fill:'none',stroke:'#302e20','stroke-width':1.7}));});
+  /* angles */
+  (F.angs||[]).forEach(function(A2){
+    var state=stateOf(A2.st,idx);if(!state)return;if(A2.until!=null&&idx>A2.until)return;var col=state==='given'?COL.ang:state==='known'?COL.known:COL.now;
+    var Vv=pt(A2.V),u=unit(sub(pt(A2.P),Vv)),q=sub(pt(A2.Q),Vv),w2=sub(q,mul(u,dot(q,u)));if(len(w2)<1e-9)return;w2=unit(w2);
+    var th=Math.acos(Math.max(-1,Math.min(1,dot(unit(q),u)))),r=(A2.r||26)/s,pv=pj(Vv),d='M'+pv[0].toFixed(1)+' '+pv[1].toFixed(1);
+    for(var k=0;k<=18;k++){var t=th*k/18,p=pj(add(Vv,add(mul(u,r*Math.cos(t)),mul(w2,r*Math.sin(t)))));d+=' L'+p[0].toFixed(1)+' '+p[1].toFixed(1);}
+    svg.appendChild(el('path',{d:d+' Z',fill:col,'fill-opacity':.2,stroke:col,'stroke-width':state==='now'?3:1.8,'stroke-linejoin':'round'}));
+    var lp=pj(add(Vv,add(mul(u,r*Math.cos(th/2)),mul(w2,r*Math.sin(th/2))))),dx=lp[0]-pv[0],dy=lp[1]-pv[1],l=Math.hypot(dx,dy);
+    if(l<3){dx=0;dy=-1;l=1;}var R2=Math.max(l,14)+(A2.lr||16);
+    var t2=state==='given'?A2.t:state==='known'?(A2.a!=null?A2.a:A2.t):(A2.q||'?');
+    T3.text(svg,pv[0]+dx/l*R2,pv[1]+dy/l*R2+5,t2,{size:state==='now'?16:14,fill:col,weight:900});
+  });
+  /* lengths */
+  function lenLab(L,pa,pb,ctr,size0){
+    var state=stateOf(L.st,idx);if(!state)return;if(L.until!=null&&idx>L.until)return;var col=state==='given'?COL.given:state==='known'?COL.known:COL.now;
+    var ps=L.pos==null?.5:L.pos,mx=pa[0]+(pb[0]-pa[0])*ps,my=pa[1]+(pb[1]-pa[1])*ps,dx=pb[0]-pa[0],dy=pb[1]-pa[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
+    if((mx+nx*10-ctr[0])*(mx+nx*10-ctr[0])+(my+ny*10-ctr[1])*(my+ny*10-ctr[1])<(mx-nx*10-ctr[0])*(mx-nx*10-ctr[0])+(my-ny*10-ctr[1])*(my-ny*10-ctr[1])){nx=-nx;ny=-ny;}
+    if(L.flip){nx=-nx;ny=-ny;}
+    var off=L.off==null?15:L.off,t=state==='given'?L.t:state==='known'?(L.a!=null?L.a:L.t):(L.q||'?');
+    T3.text(svg,mx+nx*off,my+ny*off+5,t,{size:state==='now'?16:(size0||14),fill:col,weight:900});
+  }
+  (F.lens||[]).forEach(function(L){if(L.flatOnly)return;lenLab(L,SP[L.P]||pj(pt(L.P)),SP[L.Q]||pj(pt(L.Q)),cen);});
+  /* points */
+  names.forEach(function(n){
+    if(F.nolab&&F.nolab.indexOf(n)>=0)return;if(F.hide&&F.hide[n]!=null&&F.hide[n]>idx)return;
+    var p=SP[n];T3.pdot(svg,p,3.8);var o2=F.lab&&F.lab[n],dx,dy;
+    if(o2){dx=o2[0];dy=o2[1];}else{var vx=p[0]-cen[0],vy=p[1]-cen[1],l=Math.hypot(vx,vy);if(l<6){dx=-14;dy=-10;}else{dx=vx/l*16;dy=vy/l*16+6;}}
+    T3.text(svg,p[0]+dx,p[1]+dy,n.replace(/\d+$/,''),{size:16,weight:900});
+  });
+  (F.texts||[]).forEach(function(T){var p=T.p?pj(T.p):[T.x,T.y];T3.text(svg,p[0]+(T.dx||0),p[1]+(T.dy||0),T.t,{size:T.size||13,fill:T.fill||'#555',anchor:T.anchor});});
+  /* the inset: the triangle laid flat, true shape */
+  if(hasFlat){
+    svg.appendChild(el('rect',{x:IX[0],y:IX[1],width:IX[2],height:IX[3],rx:14,fill:'#fffaf0',stroke:'#ecd9a8','stroke-width':1.5}));
+    if(!act){T3.text(svg,IX[0]+IX[2]/2,IX[1]+IX[3]/2,'The triangle you need',{size:14,fill:'#8a8d78'});T3.text(svg,IX[0]+IX[2]/2,IX[1]+IX[3]/2+20,'appears here, laid flat.',{size:14,fill:'#8a8d78'});}
+    else T3.flat(svg,F,act,idx,IX,pj);
+  }
+};
+/* lay a triangle flat in the inset (true shape, drawn to scale) */
+T3.flat=function(svg,F,fl,idx,IX,pj){
+  var P=F.P,nm=fl.pts,A=P[nm[0]],B=P[nm[1]],C=P[nm[2]],Q={};
+  var horiz=Math.abs(A[2]-B[2])<1e-6&&Math.abs(A[2]-C[2])<1e-6&&!fl.right3;
+  if(horiz&&!fl.noPlan){nm.forEach(function(n){Q[n]=[P[n][0],P[n][1]];});}
+  else if(fl.right){
+    var R=fl.right,o=nm.filter(function(n){return n!==R;}),u0=sub(P[o[0]],P[R]),u1=sub(P[o[1]],P[R]);
+    var up=Math.abs(u0[2])/len(u0)>Math.abs(u1[2])/len(u1)+1e-6?0:1;if(fl.up)up=o.indexOf(fl.up);
+    var hz=1-up;Q[R]=[0,0];Q[o[hz]]=[len(up===0?u1:u0),0];Q[o[up]]=[0,len(up===0?u0:u1)];
+    /* keep the flat triangle facing the same way as in the 3D view */
+    if(pj&&!fl.fixed&&pj(P[o[hz]])[0]<pj(P[R])[0]-1)Q[o[hz]][0]*=-1;
+    if(fl.mirror){Q[o[hz]][0]*=-1;}
+  }else{
+    var a=T3.dist(A,B),b=T3.dist(A,C),ang=T3.ang3(B,A,C)*D;Q[nm[0]]=[0,0];Q[nm[1]]=[a,0];Q[nm[2]]=[b*Math.cos(ang),b*Math.sin(ang)];
+    var mir=!!fl.mirror;if(pj&&!fl.fixed&&pj(B)[0]<pj(A)[0]-1)mir=!mir;
+    if(mir){nm.forEach(function(n){Q[n][0]*=-1;});}
+  }
+  var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;nm.forEach(function(n){x0=Math.min(x0,Q[n][0]);x1=Math.max(x1,Q[n][0]);y0=Math.min(y0,Q[n][1]);y1=Math.max(y1,Q[n][1]);});
+  var W=IX[2]-90,H=IX[3]-110,sc=Math.min(W/Math.max(1e-6,x1-x0),H/Math.max(1e-6,y1-y0)),ox=IX[0]+IX[2]/2-sc*(x0+x1)/2,oy=IX[1]+38+(IX[3]-80)/2+sc*(y0+y1)/2;
+  var S={};nm.forEach(function(n){S[n]=[ox+sc*Q[n][0],oy-sc*Q[n][1]];});
+  T3.text(svg,IX[0]+IX[2]/2,IX[1]+24,(fl.title||('Δ'+nm.join('')+' laid flat')),{size:14,fill:'#8a4b00'});
+  T3.poly(svg,nm.map(function(n){return S[n];}),'#ffd8a8',.55,'#c2570a',2.6);
+  var ctr=[(S[nm[0]][0]+S[nm[1]][0]+S[nm[2]][0])/3,(S[nm[0]][1]+S[nm[1]][1]+S[nm[2]][1])/3];
+  if(fl.right){var o2=nm.filter(function(n){return n!==fl.right;});T3.right2(svg,S[fl.right],S[o2[0]],S[o2[1]],12);}
+  function inT(n){return nm.indexOf(n)>=0;}
+  (F.angs||[]).concat(fl.angs||[]).forEach(function(A2){
+    if(!inT(A2.V)||!inT(A2.P)||!inT(A2.Q))return;var state=stateOf(A2.st,idx);if(!state)return;if(A2.until!=null&&idx>A2.until)return;
+    var col=state==='given'?COL.ang:state==='known'?COL.known:COL.now,dir=T3.pie2(svg,S[A2.V],S[A2.P],S[A2.Q],24,col,state==='now');
+    var t=state==='given'?A2.t:state==='known'?(A2.a!=null?A2.a:A2.t):(A2.q||'?');
+    T3.text(svg,S[A2.V][0]+40*Math.cos(dir),S[A2.V][1]+40*Math.sin(dir)+5,t,{size:state==='now'?16:14,fill:col,weight:900});
+  });
+  (F.lens||[]).concat(fl.lens||[]).forEach(function(L){
+    if(!inT(L.P)||!inT(L.Q)||L.only3)return;var state=stateOf(L.st,idx);if(!state)return;if(L.until!=null&&idx>L.until)return;
+    var col=state==='given'?COL.given:state==='known'?COL.known:COL.now,pa=S[L.P],pb=S[L.Q],mx=(pa[0]+pb[0])/2,my=(pa[1]+pb[1])/2,dx=pb[0]-pa[0],dy=pb[1]-pa[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
+    if((mx+nx*10-ctr[0])*(mx+nx*10-ctr[0])+(my+ny*10-ctr[1])*(my+ny*10-ctr[1])<(mx-nx*10-ctr[0])*(mx-nx*10-ctr[0])+(my-ny*10-ctr[1])*(my-ny*10-ctr[1])){nx=-nx;ny=-ny;}
+    var t=state==='given'?L.t:state==='known'?(L.a!=null?L.a:L.t):(L.q||'?');
+    var tw=String(t).length*4.2+6,off=Math.max(15,Math.abs(nx)*tw+8);
+    T3.text(svg,mx+nx*off,my+ny*off+5,t,{size:state==='now'?16:14,fill:col,weight:900});
+  });
+  nm.forEach(function(n){var p=S[n],vx=p[0]-ctr[0],vy=p[1]-ctr[1],l=Math.hypot(vx,vy)||1;T3.pdot(svg,p,3.8);T3.text(svg,p[0]+vx/l*16,p[1]+vy/l*16+6,n.replace(/\d+$/,''),{size:16,weight:900});});
+  if(fl.note)T3.text(svg,IX[0]+IX[2]/2,IX[1]+IX[3]-12,fl.note,{size:12,fill:'#8a8d78',weight:700});
+};
+/* buttons under a 3D view */
+T3.vctl=function(host,V,o){
+  o=o||{};host.className='vrow';host.innerHTML='';
+  function b(t,fn,ti){var x=document.createElement('button');x.type='button';x.className='btn sm';x.textContent=t;if(ti)x.title=ti;x.onclick=fn;host.appendChild(x);return x;}
+  b('↺ Reset view',function(){if(V.F)V.go(V.home[0],V.home[1]);});
+  b('▣ Face-on to the triangle',function(){V.faceOn();},'Turn the diagram so the shaded triangle faces you');
+  b('⬒ From above',function(){V.go(0,90);},'Plan view: North is up');
+  var h=document.createElement('span');h.className='vhint';h.textContent='Drag the diagram to turn it.';host.appendChild(h);
+};
+
+/* ---------- equations to choose from ---------- */
+var SQ='²';
+T3.pyH=function(h,a,b){return {ok:[h+SQ+' = '+a+SQ+' + '+b+SQ],bad:[h+SQ+' = '+a+SQ+' − '+b+SQ,a+SQ+' = '+h+SQ+' + '+b+SQ,h+' = '+a+' + '+b]};};
+T3.pyL=function(l,h,o){return {ok:[l+SQ+' = '+h+SQ+' − '+o+SQ],bad:[l+SQ+' = '+h+SQ+' + '+o+SQ,l+SQ+' = '+o+SQ+' − '+h+SQ,l+' = '+h+' − '+o]};};
+/* trig ratios in a right-angled triangle: angle ang, sides opp/adj/hyp; have = sides that are known (or wanted) */
+T3.tr=function(ang,opp,adj,hyp,have){
+  var S={o:opp,a:adj,h:hyp},F2={tan:['o','a'],sin:['o','h'],cos:['a','h']},ok=[],bad=[],H=have.map(function(x){return x;});
+  function has(k){return H.indexOf(S[k])>=0;}
+  ['sin','cos','tan'].forEach(function(f){
+    var p=F2[f];
+    if(has(p[0])&&has(p[1]))ok.push(f+' '+ang+' = '+S[p[0]]+' ÷ '+S[p[1]]);
+  });
+  var keys=['o','a','h'].filter(has);
+  ['sin','cos','tan'].forEach(function(f){keys.forEach(function(x){keys.forEach(function(y){if(x===y)return;var s2=f+' '+ang+' = '+S[x]+' ÷ '+S[y];if(ok.indexOf(s2)<0)bad.push(s2);});});});
+  return {ok:ok,bad:bad};
+};
+T3.cr=function(a,b,c,A){return {ok:[a+SQ+' = '+b+SQ+' + '+c+SQ+' − 2('+b+')('+c+') cos '+A],bad:[a+SQ+' = '+b+SQ+' + '+c+SQ+' + 2('+b+')('+c+') cos '+A,a+SQ+' = '+b+SQ+' + '+c+SQ,a+SQ+' = '+b+SQ+' − '+c+SQ+' − 2('+b+')('+c+') cos '+A]};};
+/* sine rule: side a opposite angle A, side b opposite angle B */
+T3.sr=function(a,A,b,B){return {ok:['sin '+A+' ÷ '+a+' = sin '+B+' ÷ '+b,a+' ÷ sin '+A+' = '+b+' ÷ sin '+B],bad:['sin '+A+' ÷ '+b+' = sin '+B+' ÷ '+a,a+' ÷ sin '+B+' = '+b+' ÷ sin '+A,a+' × sin '+A+' = '+b+' × sin '+B]};};
+
+/* ---------- step builders ---------- */
+T3.NR=function(q,ans,eq,w,hints,o){o=o||{};
+  /* the ratio the worked line (or the hint) uses must be one the student can pick: with all three sides known, sin, cos and tan are all right, so put the one used first */
+  var ok=eq.ok.slice(),fm=(String(w||'')+' '+[].concat(hints||[]).join(' ')).replace(/<[^>]+>/g,'').match(/(sin|cos|tan) (?:∠|\d)/);
+  if(fm)ok.sort(function(a,b){return (b.indexOf(fm[1]+' ')===0)-(a.indexOf(fm[1]+' ')===0);});
+  var oks=ok.slice(0,2),bads=T3.shuffle(eq.bad).slice(0,4-oks.length);
+  return {kind:'nr',q:q,ans:ans,oks:oks,rs:T3.shuffle(oks.concat(bads)),tol:o.tol!=null?o.tol:(o.unit==='°'?0.2:T3.tl(ans)),unit:o.unit==null?'cm':o.unit,w:w,hint:hints,rhint:o.rhint,pre:o.pre,done:o.done};
+};
+T3.NUM=function(q,ans,w,hint,o){o=o||{};var s={kind:'num',q:q,ans:ans,w:w,hint:hint,unit:o.unit==null?'':o.unit,tol:o.tol!=null?o.tol:(o.unit==='°'?0.2:T3.tl(ans)),pre:o.pre,near:o.near};if(o.done)s.done=o.done;return s;};
+T3.RAD=function(q,opts,ci,w,hint,o){o=o||{};return {kind:'radio',q:q,opts:opts,ci:ci,w:w,hint:hint,bad:o.bad,done:o.done};};
+/* a radio with shuffled options; first entry is the right one */
+T3.RADS=function(q,opts,w,hint,o){var idx=T3.shuffle(opts.map(function(x,i){return i;}));return T3.RAD(q,idx.map(function(i){return opts[i];}),idx.indexOf(0),w,hint,o);};
+
+/* ---------- step-by-step question engine (kinds num | radio | nr = a value and the equation used) ---------- */
+T3.QE=function(host,spec){
+  host.classList.add('qe');
+  var steps=spec.steps,idx=0,doneHtml=[],hintN=0,showWork=false,inst={steps:steps};
+  if(!spec.work)spec.work=steps.filter(function(s){return s.w;}).map(function(s){return s.w;});
+  function btn(txt,cls,fn){var b=document.createElement('button');b.type='button';b.className='btn'+(cls?' '+cls:'');b.textContent=txt;b.onclick=fn;return b;}
+  function mkInput(w,label){var i=document.createElement('input');i.type='text';i.autocomplete='off';i.setAttribute('inputmode','decimal');i.style.width=(w||110)+'px';i.setAttribute('aria-label',label||'answer');return i;}
+  function render(){
+    if(spec.onStep){try{spec.onStep(idx);}catch(e){if(window.console)console.error(e);}}
+    host.innerHTML='';
+    var d=document.createElement('div');d.className='dots';
+    steps.forEach(function(s,i){var sp=document.createElement('span');sp.className='dot'+(i<idx?' done':i===idx?' now':'');sp.textContent=i<idx?'✓':(i+1);d.appendChild(sp);});
+    host.appendChild(d);
+    if(spec.stem){var st=document.createElement('div');st.className='stem';st.innerHTML=spec.stem;host.appendChild(st);}
+    doneHtml.forEach(function(h){var e=document.createElement('div');e.className='done-step';e.innerHTML='✔ '+h;host.appendChild(e);});
+    if(idx<steps.length)renderStep(steps[idx]);
+    else{var f=document.createElement('div');f.className='msg ok fin';f.innerHTML=spec.fin||'All done — well done!';host.appendChild(f);
+      if(spec.onDone&&!inst.fired){inst.fired=true;try{spec.onDone();}catch(e){}}}
+    if(spec.work&&spec.work.length){
+      var row=document.createElement('div');row.className='row';row.style.marginTop='8px';
+      row.appendChild(btn(showWork?'Hide the working':'Show the working','',function(){showWork=!showWork;render();}));host.appendChild(row);
+      if(showWork){var w=document.createElement('div');w.className='msg hint work';w.innerHTML=spec.work.join('<br>');host.appendChild(w);}
+    }
+  }
+  function renderStep(s){
+    var c=document.createElement('div');c.className='cur';
+    var q=document.createElement('div');q.className='q';q.innerHTML=s.q;c.appendChild(q);
+    var get,msg=document.createElement('p');msg.className='msg';msg.style.marginTop='8px';
+    if(s.kind==='radio'){
+      var box=document.createElement('div');box.className='mcq';var inputs=[],nm='qe'+Math.random();
+      s.opts.forEach(function(o,i){var l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name=nm;r.value=i;var sp=document.createElement('span');sp.innerHTML=o;l.appendChild(r);l.appendChild(sp);box.appendChild(l);inputs.push(r);});
+      c.appendChild(box);
+      get=function(){for(var i=0;i<inputs.length;i++)if(inputs[i].checked)return i;return -1;};
+      s._mark=function(ok){inputs.forEach(function(r){r.parentNode.className=r.checked?(ok?'ok':'bad'):'';});};
+      s._set=function(i){inputs[i].checked=true;};
+    }else if(s.kind==='nr'){
+      var er=document.createElement('div');er.className='nrrow';
+      var rl=document.createElement('span');rl.className='lbl';rl.textContent='Using';er.appendChild(rl);
+      var rse=document.createElement('select');rse.setAttribute('aria-label','equation used');
+      var o0=document.createElement('option');o0.value='';o0.textContent='— choose the equation —';rse.appendChild(o0);
+      s.rs.forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=o;rse.appendChild(op);});
+      er.appendChild(rse);c.appendChild(er);
+      var nr=document.createElement('div');nr.className='nrrow';nr.style.marginTop='6px';
+      var ni=mkInput(96,'value');
+      if(s.pre){var pl=document.createElement('span');pl.className='lbl';pl.innerHTML=s.pre;nr.appendChild(pl);}
+      nr.appendChild(ni);
+      if(s.unit){var un=document.createElement('span');un.className='lbl';un.innerHTML=s.unit;nr.appendChild(un);}
+      c.appendChild(nr);
+      get=function(){return [T3.num(ni.value),rse.value,ni.value];};
+      s._set=function(v){ni.value=v[0];rse.value=v[1];};
+      ni.onkeydown=function(e){if(e.key==='Enter')check();};
+    }else{
+      var rw2=document.createElement('div');rw2.className='row';
+      if(s.pre){var p=document.createElement('span');p.className='lbl';p.innerHTML=s.pre;rw2.appendChild(p);}
+      var inp=mkInput(110,'answer');rw2.appendChild(inp);
+      if(s.unit){var u2=document.createElement('span');u2.className='lbl';u2.innerHTML=s.unit;rw2.appendChild(u2);}
+      c.appendChild(rw2);
+      get=function(){return T3.num(inp.value);};s._set=function(v){inp.value=v;};
+      inp.onkeydown=function(e){if(e.key==='Enter')check();};
+    }
+    var row=document.createElement('div');row.className='row';row.style.marginTop='8px';
+    function advance(v){var dh=typeof s.done==='function'?s.done(v):(s.done||s.w||'Step '+(idx+1)+' complete.');doneHtml.push(dh);idx++;hintN=0;render();}
+    /* a value just outside the tolerance is usually early rounding: say so (the note under the figure asks for 3 s.f. and 1 d.p. in the answer only) */
+    function closeMiss(x){if(typeof x!=='number'||typeof s.ans!=='number'||typeof s.tol!=='number')return null;var d=Math.abs(x-s.ans);var lim=s.unit==='°'?1.5:Math.abs(s.ans)*0.05;return d>s.tol&&d<=Math.max(lim,s.tol*2)?'Close, but not within the accuracy asked. You may have rounded too early: keep at least 4 significant figures in your working and round only the final answer (lengths 3 s.f., angles 1 d.p.).':null;}
+    function check(){
+      var v=get(),res;
+      if(s.kind==='radio'){if(v<0){show('Choose an answer first.','warn');return;}res=v===s.ci;}
+      else if(s.kind==='nr'){
+        if(v[1]===''){show('Choose the equation you are using first.','warn');return;}
+        if(String(v[2]).trim()===''){show('Now type the value.','warn');return;}
+        if(v[0]===null){show('Type a number (√61 is fine too).','warn');return;}
+        var vok=Math.abs(v[0]-s.ans)<=s.tol,rok=s.oks.indexOf(v[1])>=0;
+        if(vok&&rok){advance(v);return;}
+        if(vok&&!rok){show('The value is right, but that equation is not. '+(s.rhint||'Name the sides from the angle: opposite, adjacent, hypotenuse.'),'warn');return;}
+        if(!vok&&rok){var cm1=closeMiss(v[0]);if(cm1){show(cm1,'warn');return;}show(s.unit==='°'&&Math.abs(v[0]*Math.PI/180-s.ans*Math.PI/180)>1&&v[0]<2?'That equation is right. Is your calculator in degrees?':'That equation is right, but the value is not yet. Check your working, or press Hint.','warn');return;}
+        show(s.bad||'Not yet. Press Hint for a nudge.','warn');return;
+      }
+      else{
+        if(v===null){show('Type a number (a fraction such as 5/2, or √61, is fine).','warn');return;}
+        res=Math.abs(v-s.ans)<=s.tol;
+        if(!res&&s.near){var nm2=s.near(v);if(nm2){show(nm2,'warn');return;}}
+        if(!res){var cm2=closeMiss(v);if(cm2){if(s._mark)s._mark(false);show(cm2,'warn');return;}}
+      }
+      if(s._mark)s._mark(res);
+      if(res)advance(v);else show(s.bad||'Not yet. Press Hint for a nudge.','warn');
+    }
+    function show(t,cls){msg.className='msg'+(cls?' '+cls:'');msg.innerHTML=t;}
+    row.appendChild(btn('Check','pri',check));
+    var hints=s.hint==null?[]:[].concat(s.hint);
+    if(hints.length)row.appendChild(btn('Hint','',function(){msg.className='msg hint';msg.innerHTML=hints[Math.min(hintN,hints.length-1)];hintN++;}));
+    c.appendChild(row);c.appendChild(msg);host.appendChild(c);
+  }
+  inst.solve=function(){
+    if(idx>=steps.length)return false;var s=steps[idx];
+    if(s.kind==='radio')s._set(s.ci);
+    else if(s.kind==='nr')s._set([String(Math.round(s.ans*1e4)/1e4),s.oks[0]]);
+    else s._set(String(Math.round(s.ans*1e4)/1e4));
+    host.querySelector('.cur .btn.pri').click();return true;
+  };
+  inst.done=function(){return idx>=steps.length;};
+  inst.index=function(){return idx;};
+  render();
+  return inst;
+};
+
+/* ---------- small UI helpers ---------- */
+T3.slider=function(host,o){
+  var wrap=document.createElement('span');wrap.className='sl';
+  var l=document.createElement('span');l.className='lbl';l.innerHTML=o.l;
+  var i=document.createElement('input');i.type='range';i.min=o.min;i.max=o.max;i.step=o.step||1;i.value=o.val;i.setAttribute('aria-label',o.l.replace(/<[^>]*>/g,''));
+  var v=document.createElement('b');v.className='v';
+  function upd(){v.textContent=o.fmt?o.fmt(+i.value):i.value;}
+  i.oninput=function(){upd();if(o.on)o.on();};upd();
+  wrap.appendChild(l);wrap.appendChild(i);wrap.appendChild(v);host.appendChild(wrap);
+  return {el:i,get:function(){return +i.value;},set:function(x){i.value=x;upd();}};
+};
+T3.check=function(host,o){
+  var l=document.createElement('label');l.className='tog';var i=document.createElement('input');i.type='checkbox';i.checked=!!o.val;
+  l.appendChild(i);l.appendChild(document.createTextNode(' '+o.l));i.onchange=function(){if(o.on)o.on();};host.appendChild(l);
+  return {el:i,get:function(){return i.checked;},set:function(x){i.checked=!!x;}};
+};
+T3.modes=function(host,list,cb,start){
+  var cur=start||list[0][0],btns={};
+  function paint(){Object.keys(btns).forEach(function(k){btns[k].setAttribute('aria-pressed',k===cur);});}
+  list.forEach(function(m){var b=document.createElement('button');b.type='button';b.className='pill';b.textContent=m[1];b.onclick=function(){cur=m[0];paint();cb(cur);};btns[m[0]]=b;host.appendChild(b);});
+  paint();
+  return {get:function(){return cur;},set:function(k){cur=k;paint();cb(cur);}};
+};
+T3.tbl=function(t,head,rows){
+  var h='<tr>'+head.map(function(x,i){return '<th'+(i===0?' class="l"':'')+'>'+x+'</th>';}).join('')+'</tr>';
+  rows.forEach(function(r){h+='<tr>'+r.map(function(c){return typeof c==='object'?'<td class="'+(c.c||'')+'">'+c.t+'</td>':'<td>'+c+'</td>';}).join('')+'</tr>';});
+  t.innerHTML=h;
+};
+/* A student who follows the printed working uses the rounded values it prints (lengths to 3 s.f., angles to 1 d.p.), so a key worked from exact values can differ from theirs by more than the base tolerance (an angle near 90° or a cosine-rule angle can move by half a degree).
+   Run the generator again from the same random draws with every square root, hypotenuse and inverse trig result rounded that way, and widen each numeric step's tolerance to cover the difference. If the second run gives a different question, nothing is widened. */
+T3.widen=function(run){
+  var rr=Math.random,mr=Math.round,rec=[],rrec=[],G,H=null,k=0,kr=0;
+  Math.random=function(){var v=rr();rec.push(v);return v;};
+  Math.round=function(x){var v=mr(x);rrec.push(v);return v;};
+  try{G=run();}finally{Math.random=rr;Math.round=mr;}
+  var sq=Math.sqrt,hy=Math.hypot,as=T3.asin,ac=T3.acos,at=T3.atan,sn=T3.sin,cs=T3.cos,tn=T3.tan;
+  var s3=function(x){return +Number(x).toPrecision(3);},r1=function(x){return mr(x*10)/10;};
+  /* eps > 0: the working also prints products and quotients to 3 s.f. (CD = 80 sin 36° = 47.0), so every sine, cosine and tangent is given a relative error of up to eps in a pseudo-random direction (a different pattern for each seed) to stand in for that rounding */
+  function twin(replay,eps,seed){
+    var h=null,st=(seed||0)*9301+49297;k=0;kr=0;
+    function nz(f){return eps?function(d){st=(st*9301+49297)%233280;return f(d)*(1+(st/233280<0.5?-eps:eps));}:f;}
+    try{
+      Math.random=function(){return k<rec.length?rec[k++]:rr();};
+      /* if the rounded run is a different question because a given is itself worked from a rounded value (for example "MB = 17 cm" is the nearest whole number of a length), run again with every Math.round giving what it gave the first time */
+      if(replay)Math.round=function(x){var v=mr(x);return kr<rrec.length?rrec[kr++]:v;};
+      Math.sqrt=function(x){return s3(sq(x));};Math.hypot=function(){return s3(hy.apply(Math,arguments));};
+      T3.asin=function(x){return r1(as(x));};T3.acos=function(x){return r1(ac(x));};T3.atan=function(x){return r1(at(x));};
+      T3.sin=nz(sn);T3.cos=nz(cs);T3.tan=nz(tn);
+      h=run();
+    }catch(e){h=null;}finally{Math.random=rr;Math.round=mr;Math.sqrt=sq;Math.hypot=hy;T3.asin=as;T3.acos=ac;T3.atan=at;T3.sin=sn;T3.cos=cs;T3.tan=tn;}
+    return h;
+  }
+  function same(h){return G&&h&&G.text===h.text&&G.steps.length===h.steps.length;}
+  var replay=false;
+  H=twin(false);
+  if(!same(H)){replay=true;H=twin(true);}
+  var Hs=[];if(same(H)){Hs.push(H);for(var sd=1;sd<=8;sd++){var hp=twin(true,0.003,sd);if(same(hp))Hs.push(hp);}}
+  try{
+    if(Hs.length)G.steps.forEach(function(s,i){
+      if(typeof s.ans!=='number'||typeof s.tol!=='number')return;
+      var d=0,cap=s.unit==='°'?1.5:0.03*Math.abs(s.ans)+0.05;
+      /* a gap larger than cap means that run is not the same question (or the step is too ill-conditioned to follow); leave that run out rather than widen to it */
+      Hs.forEach(function(h0){var h=h0.steps[i];if(!h||s.kind!==h.kind||typeof h.ans!=='number')return;var e=Math.abs(s.ans-h.ans);if(e<=cap&&e>d)d=e;});
+      if(d>s.tol*0.5)s.tol=Math.max(s.tol,d*1.3+(s.unit==='°'?0.05:0.01));
+    });
+  }catch(e){}
+  return G;
+};
+/* a problem card: generator(kind) -> {F,text,steps,fin}; wires the select, New button, 3D view and step engine */
+T3.card=function(pre,gen,kinds){
+  var V=T3.view($(pre+'_psvg')),inst=null,G=null;
+  T3.vctl($(pre+'_pv'),V);
+  function make(k,P){
+    var sel=$(pre+'_sel'),kk=k||(sel?sel.value:'mix');if(kk==='mix')kk=T3.pick(kinds);
+    G=T3.widen(function(){return gen(kk,P);});G.kind=kk;V.flatPick=null;V.set(G.F,0);
+    inst=T3.QE($(pre+'_box'),{stem:G.text,steps:G.steps,fin:G.fin,onStep:function(i){V.step(i);}});
+    inst.G=G;inst.V=V;return inst;
+  }
+  if($(pre+'_new'))$(pre+'_new').onclick=function(){make();};
+  if($(pre+'_sel'))$(pre+'_sel').onchange=function(){make();};
+  return {make:make,V:V};
+};
+})();
+</script>
+<script>
+/* ================= SEEING IN 3D + CUBOIDS ================= */
+(function(){
+'use strict';
+var $=MT.$,T=window.T3,pick=T.pick,ri=T.ri,r3=T.r3,a1=T.a1,nn=T.nn,NR=T.NR,NUM=T.NUM,RAD=T.RAD,RADS=T.RADS,D=T.D;
+var SQ='²';
+T.cub=function(l,w,h){return {A:[0,0,0],B:[l,0,0],C:[l,w,0],D:[0,w,0],E:[0,0,h],F:[l,0,h],G:[l,w,h],H:[0,w,h]};};
+T.CUBF=[['A','B','C','D'],['E','F','G','H'],['A','B','F','E'],['B','C','G','F'],['C','D','H','G'],['D','A','E','H']];
+T.TOP={A:'E',B:'F',C:'G',D:'H'};T.OPP={A:'C',B:'D',C:'A',D:'B'};T.NB={A:['B','D'],B:['A','C'],C:['B','D'],D:['A','C']};
+/* angle PVQ as it looks on the screen for a view (az, el) */
+T.screenAng=function(F,az,el,Pn,Vn,Qn){
+  var a=az*D,e=el*D;function pr(p){var X1=p[0]*Math.cos(a)-p[1]*Math.sin(a),Y1=p[0]*Math.sin(a)+p[1]*Math.cos(a);return [X1,Y1*Math.sin(e)+p[2]*Math.cos(e)];}
+  var P=pr(F.P[Pn]),V=pr(F.P[Vn]),Q=pr(F.P[Qn]),a1_=Math.atan2(P[1]-V[1],P[0]-V[0]),a2=Math.atan2(Q[1]-V[1],Q[0]-V[0]),d=Math.abs(a1_-a2);if(d>Math.PI)d=2*Math.PI-d;return d/D;
+};
+function nm(a,b){return a+b;}
+
+/* ---------------- explorer: stick on a board (Activity 2) ---------------- */
+var seMode='C',seV=T.view($('se_svg')),seH,seBox;
+T.vctl($('se_v'),seV);
+T.modes($('se_modes'),[['C','String to C (across the diagonal)'],['D','String to D'],['B','String to B']],function(m){seMode=m;seDraw(true);},'C');
+seH=T.slider($('se_ctl'),{l:'Height of the stick AT',min:6,max:16,val:12,fmt:function(v){return v+' cm';},on:function(){seDraw(true);}});
+seBox=T.check($('se_ctl'),{l:'Show it inside a box',val:false,on:function(){seDraw(true);}});
+function seDraw(keep){
+  var h=seH.get(),P={D:[0,0,0],C:[15,0,0],B:[15,10,0],A:[0,10,0],T:[0,10,h]},S=seMode;
+  var F={P:P,plain:false,view:[-28,24],planes:[{pts:['A','B','C','D'],fill:'#fff',op:.9,stroke:'#9aa7b8'}],
+    edges:[['A','B',{col:'#6b7c93',w:2}],['B','C',{col:'#6b7c93',w:2}],['C','D',{col:'#6b7c93',w:2}],['D','A',{col:'#6b7c93',w:2}],['A','T',{col:'#a0522d',w:4}]],
+    lines:[{a:'T',b:S,col:'#7a5c2e',w:2.4},{a:'A',b:S,col:'#c2570a',w:2.4,dash:S==='C'?'7 5':null}],
+    rights:[['A',S,'T'],['D','C','A']],
+    lens:[{P:'D',Q:'C',t:'15',off:16},{P:'D',Q:'A',t:'10'},{P:'A',Q:'T',t:String(h)}],
+    tris:[{pts:['T','A',S]}],
+    flat:[{pts:['T','A',S],right:'A',at:[99],note:'The angle at A is always 90°.'}],
+    nolab:[],lab:{T:[-14,-6]}};
+  if(seBox.get()){P.Bt=[15,10,h];P.Ct=[15,0,h];P.Dt=[0,0,h];F.nolab=['Bt','Ct','Dt'];
+    F.edges=F.edges.concat([['T','Bt',{col:'#9fb3c8',w:1.4,dash:'4 4'}],['Bt','Ct',{col:'#9fb3c8',w:1.4,dash:'4 4'}],['Ct','Dt',{col:'#9fb3c8',w:1.4,dash:'4 4'}],['Dt','T',{col:'#9fb3c8',w:1.4,dash:'4 4'}],['B','Bt',{col:'#9fb3c8',w:1.4,dash:'4 4'}],['C','Ct',{col:'#9fb3c8',w:1.4,dash:'4 4'}],['D','Dt',{col:'#9fb3c8',w:1.4,dash:'4 4'}]]);}
+  var base=T.dist(P.A,P[S]);
+  F.flat[0].lens=[{P:'A',Q:S,t:S==='C'?'√325 = '+r3(base):String(nn(base))}];
+  F.angs=[{V:'T',P:'A',Q:S,t:a1(T.atan(base/h))+'°',r:22}];
+  if(keep&&seV.F){var az=seV.az,el=seV.el;seV.set(F,99);seV.az=az;seV.el=el;seV.fit=null;seV.draw();}else seV.set(F,99);
+  seTable();
+}
+function seTable(){
+  var F=seV.F,S=seMode,rows=[];
+  function r(lbl,P_,V_,Q_,tru){var s=T.screenAng(F,seV.az,seV.el,P_,V_,Q_),diff=Math.abs(s-tru);rows.push([{t:lbl,c:'l'},{t:Math.round(s)+'°',c:diff>3?'r':'g'},{t:a1(tru)+'°',c:'k'}]);}
+  r('∠TA'+S+' (stick and the line A'+S+' on the board)','T','A',S,90);
+  r('∠DAB (corner of the board)','D','A','B',90);
+  r('∠AT'+S+' (at the top of the stick)','A','T',S,T.ang3(F.P.A,F.P.T,F.P[S]));
+  T.tbl($('se_tbl'),['Angle','How it looks on the screen now','True size'],rows);
+  $('se_msg').innerHTML='Drag the diagram round. The right angle at A can look acute or obtuse on the screen, but it is always <b>90°</b>: the stick is vertical, so it is perpendicular to <b>every</b> line on the board through A. Press <b>Face-on to the triangle</b> to see ΔTA'+S+' in its true shape, or look at it laid flat on the right.';
+}
+seV.svg.addEventListener('pointermove',function(){if(seV.F)seTable();});
+var seDrawV=seV.draw;seV.draw=function(){seDrawV();if(seV.F&&$('se_tbl'))seTable();};
+seDraw(false);
+
+/* ---------------- problems: spot the right-angled triangle ---------------- */
+var BADR=['It looks like 90° in the diagram.','It is opposite the longest side of the triangle.','Every angle in a 3D solid is 90°.','The other two angles look equal.'];
+function cubF(l,w,h){return {P:T.cub(l,w,h),faces:T.CUBF,view:[-32,22],lens:[{P:'A',Q:'B',t:String(l)},{P:'B',Q:'C',t:String(w)},{P:'C',Q:'G',t:String(h)}]};}
+function pyrF(l,w,h){var P={A:[0,0,0],B:[l,0,0],C:[l,w,0],D:[0,w,0],N:[l/2,w/2,0],M:[l,w/2,0],V:[l/2,w/2,h]};
+  return {P:P,faces:[['A','B','C','D'],['A','B','V'],['B','C','V'],['C','D','V'],['D','A','V']],view:[-30,18],edges:[['V','N',{col:'#6b7c93',w:1.6}],['A','C',{col:'#9fb3c8',w:1.4}],['B','D',{col:'#9fb3c8',w:1.4}]],lab:{N:[-4,18]}};}
+function towF(h,dA,dB){var P={C:[0,0,0],T:[0,0,h],A:[0,-dA,0],B:[dB,0,0]};
+  return {P:P,plain:true,view:[-30,20],planes:[{pts:[[-dB*.4,-dA*1.15,0],[dB*1.2,-dA*1.15,0],[dB*1.2,dA*.35,0],[-dB*.4,dA*.35,0]]}],edges:[['T','C',{col:'#5c4033',w:4}],['A','C',{col:'#2b4a6b'}],['B','C',{col:'#2b4a6b'}],['A','B',{col:'#2b4a6b'}],['T','A',{col:'#2b4a6b'}],['T','B',{col:'#2b4a6b'}]],norths:[{at:'C',L:dA*.35}]};}
+var RT=[
+ {s:'cub',t:['A','C','G'],r:'C',why:'CG is vertical, so it is perpendicular to AC, which lies in the horizontal base.'},
+ {s:'cub',t:['B','D','H'],r:'D',why:'DH is vertical, so it is perpendicular to BD, which lies in the horizontal base.'},
+ {s:'cub',t:['A','C','E'],r:'A',why:'AE is vertical, so it is perpendicular to AC, which lies in the horizontal base.'},
+ {s:'cub',t:['B','C','E'],r:'B',why:'BC is perpendicular to the whole face ABFE, so it is perpendicular to BE, which lies in that face.'},
+ {s:'cub',t:['A','F','G'],r:'F',why:'FG is perpendicular to the whole face ABFE, so it is perpendicular to AF, which lies in that face.'},
+ {s:'cub',t:['C','E','H'],r:'H',why:'EH is perpendicular to the whole face DCGH, so it is perpendicular to HC, which lies in that face.'},
+ {s:'cub',t:['B','D','F'],r:'B',why:'BF is vertical, so it is perpendicular to BD, which lies in the horizontal base.'},
+ {s:'pyr',t:['A','N','V'],r:'N',why:'V is directly above the centre N, so VN is vertical and perpendicular to NA in the base.'},
+ {s:'pyr',t:['M','N','V'],r:'N',why:'V is directly above the centre N, so VN is vertical and perpendicular to NM in the base.'},
+ {s:'pyr',t:['B','M','V'],r:'M',why:'VB = VC, so ΔVBC is isosceles and the line from V to the midpoint M of BC is perpendicular to BC.'},
+ {s:'tow',t:['A','C','T'],r:'C',why:'The tower TC is vertical and CA is horizontal ground, so TC ⟂ CA.'},
+ {s:'tow',t:['B','C','T'],r:'C',why:'The tower TC is vertical and CB is horizontal ground, so TC ⟂ CB.'}];
+function solidOf(s){return s==='cub'?cubF(ri(5,10),ri(3,7),ri(3,6)):s==='pyr'?pyrF(ri(8,12),ri(6,9),ri(7,11)):towF(ri(30,60),ri(60,110),ri(60,110));}
+function solidName(s){return s==='cub'?'ABCDEFGH is a cuboid.':s==='pyr'?'VABCD is a right pyramid on a rectangular base. N is the centre of the base and M is the midpoint of BC.':'TC is a vertical tower on level ground. A is due south of C and B is due east of C.';}
+function triName(t){return 'Δ'+t.join('');}
+function angName(t,v){var o=t.filter(function(x){return x!==v;});return '∠'+o[0]+v+o[1];}
+function seGen(k){
+  var F,steps,text,fin;
+  if(k==='right'){
+    var R=pick(RT);F=solidOf(R.s);var tr=R.t;
+    F.tris=[{pts:tr}];F.rights=(F.rights||[]).concat([[R.r,tr.filter(function(x){return x!==R.r;})[0],tr.filter(function(x){return x!==R.r;})[1],1]]);
+    F.flat=[{pts:tr,right:R.r,at:[1,2,99]}];
+    var opts=tr.map(function(v){return angName(tr,v);}),ci=tr.indexOf(R.r),looks=T.screenAng(F,F.view[0],F.view[1],tr.filter(function(x){return x!==R.r;})[0],R.r,tr.filter(function(x){return x!==R.r;})[1]);
+    text=solidName(R.s)+' Look at the shaded triangle '+triName(tr)+'.';
+    steps=[RAD('Which angle of '+triName(tr)+' is 90°?',opts,ci,null,['Look for an edge or line that is <b>vertical</b>, or one that is perpendicular to a whole face.','In the diagram it looks like about '+Math.round(looks)+'°, but a right angle in 3D need not look like 90° on paper.'],{done:angName(tr,R.r)+' = 90°'}),
+      RADS('Why is '+angName(tr,R.r)+' a right angle?',[R.why].concat(T.shuffle(BADR).slice(0,3)),null,'Think about which line is vertical (or perpendicular to a face), and which line lies in the horizontal base (or in that face).',{done:R.why})];
+    fin='Pulled out flat (right), '+triName(tr)+' has its right angle at '+R.r+'. On the 3D drawing it looked like about '+Math.round(looks)+'°.';
+  }else if(k==='height'){
+    var l=ri(6,10),w=ri(3,6),h=ri(3,6);F=cubF(l,w,h);F.view=[-38,26];
+    var looks2=T.screenAng(F,F.view[0],F.view[1],'E','A','B');
+    F.tris=[{pts:['E','A','B'],st:1}];F.flat=[{pts:['E','A','B'],right:'A',at:[1,99]}];F.rights=[['A','B','E',2]];
+    F.angs=[{V:'A',P:'E',Q:'B',t:'90°',st:1,r:20,q:'?'}];
+    text='ABCDEFGH is a cuboid on a horizontal table.';
+    steps=[RADS('Which edges can represent the <b>height</b> of the cuboid?',['AE, BF, CG and DH','AB, DC, EF and HG','AD, BC, EH and FG','Only AE and BF (the others are at the back)'],'The height is measured straight up from the base. Which edges go straight up?','AE, BF, CG and DH are vertical: each one is a height of the cuboid.'),
+      NUM('In the diagram ∠EAB looks like about '+Math.round(looks2)+'°. What is its true size?',90,'∠EAB = 90°, because ABFE is a rectangle.',['ABFE is one face of the cuboid. What shape is it?','Every corner of a rectangle is 90°, however it looks in the drawing.'],{unit:'°',tol:0.01,done:'∠EAB = 90° (ABFE is a rectangle)'}),
+      RADS('So why does ∠EAB not look like 90° in the drawing?',['The face ABFE is drawn at a slant, so its right angles look different on paper.','The cuboid is not drawn accurately.','∠EAB is only 90° when you look straight down.','The edge AB is shorter than AE.'],'A 3D drawing shows faces that are tilted away from you.','A 3D drawing squashes faces that are tilted, so right angles do not look like 90°.')];
+    fin='Edges that go straight up are heights. Right angles in a 3D drawing often do not look like 90°: lay the face or triangle flat to see the true angle.';
+  }else if(k==='which'){
+    var S=pick([
+      {s:'cub',ask:'the angle between the diagonal AG and the base ABCD',ok:['A','C','G'],r:'C',bad:[['A','B','G'],['A','F','G'],['B','C','G']]},
+      {s:'cub',ask:'the length of the diagonal BH, once you know BD',ok:['B','D','H'],r:'D',bad:[['B','F','H'],['A','B','H'],['B','C','H']]},
+      {s:'cub',ask:'the angle between the diagonal CE and the base ABCD',ok:['A','C','E'],r:'A',bad:[['C','E','H'],['C','E','G'],['B','C','E']]},
+      {s:'pyr',ask:'the height VN, given the slant edge VA and the length AN',ok:['A','N','V'],r:'N',bad:[['A','B','V'],['A','M','V'],['B','M','V']]},
+      {s:'pyr',ask:'the angle between the face VBC and the base ABCD',ok:['M','N','V'],r:'N',bad:[['B','M','V'],['A','N','V'],['B','N','V']]},
+      {s:'tow',ask:'the distance AC, given the height TC and the angle of elevation of T from A',ok:['A','C','T'],r:'C',bad:[['A','B','T'],['A','B','C'],['B','C','T']]}]);
+    F=solidOf(S.s);var tr2=S.ok;F.tris=[{pts:tr2,st:1}];F.flat=[{pts:tr2,right:S.r,at:[1,99]}];F.rights=[[S.r,tr2.filter(function(x){return x!==S.r;})[0],tr2.filter(function(x){return x!==S.r;})[1],1]];
+    text=solidName(S.s)+' You want to find <b>'+S.ask+'</b>.';
+    steps=[RADS('Which right-angled triangle would you use?',[triName(tr2)].concat(S.bad.map(triName)),'You need a triangle that contains what you want <b>and</b> has a right angle you can be sure of (a vertical line, or a line perpendicular to a face).','Use '+triName(tr2)+'.'),
+      RAD('Where is the right angle in '+triName(tr2)+'?',tr2.map(function(v){return 'At '+v+' ('+angName(tr2,v)+')';}),tr2.indexOf(S.r),null,'Which side of the triangle is vertical, or perpendicular to a face?',{done:'The right angle is '+angName(tr2,S.r)+'.'})];
+    fin='Always find a right-angled triangle that contains the unknown, pull it out flat, then use Pythagoras or trigonometry.';
+  }else{ /* true */
+    var l3=ri(5,10),w3=ri(3,7),h3=ri(3,7);F=cubF(l3,w3,h3);
+    var ac=Math.hypot(l3,w3),tg=T.atan(h3/ac),looks3=T.screenAng(F,F.view[0],F.view[1],'G','A','C'),looks4=T.screenAng(F,F.view[0],F.view[1],'A','C','G');
+    F.tris=[{pts:['A','C','G']}];F.lines=[{a:'A',b:'C',col:'#c2570a'},{a:'A',b:'G',col:'#c2570a'}];
+    F.flat=[{pts:['A','C','G'],right:'C',at:[1,2,99]}];F.rights=[['C','A','G',1]];
+    F.lens=F.lens.concat([{P:'A',Q:'C',t:'√'+(l3*l3+w3*w3),a:r3(ac),st:1,flatOnly:true}]);
+    F.angs=[{V:'A',P:'G',Q:'C',t:'',a:a1(tg)+'°',st:2,r:30}];
+    text='ABCDEFGH is a cuboid with AB = '+l3+' cm, BC = '+w3+' cm and CG = '+h3+' cm. In the drawing ∠ACG looks like about '+Math.round(looks4)+'° and ∠GAC looks like about '+Math.round(looks3)+'°.';
+    steps=[NUM('What is the true size of ∠ACG?',90,'∠ACG = 90°, because CG is vertical and AC lies in the base.','CG is vertical. AC lies in the horizontal base.',{unit:'°',tol:0.01,done:'∠ACG = 90° (CG is vertical)'}),
+      NR('Find AC.',ac,T.pyH('AC','AB','BC'),'In ΔABC, AC'+SQ+' = '+l3+SQ+' + '+w3+SQ+' = '+(l3*l3+w3*w3)+', AC = '+r3(ac)+' cm <span class="why">(Pythagoras’ Theorem)</span>',['ΔABC is right-angled at B.','AC² = AB² + BC²'],{pre:'AC ='}),
+      NR('Find the true size of ∠GAC.',tg,T.tr('∠GAC','CG','AC','AG',['CG','AC']),'In ΔACG, tan ∠GAC = CG ÷ AC = '+h3+' ÷ √'+(l3*l3+w3*w3)+', ∠GAC = '+a1(tg)+'°',['In ΔACG, CG is opposite ∠GAC and AC is adjacent to it.','tan ∠GAC = CG ÷ AC'],{unit:'°',pre:'∠GAC ='})];
+    fin='∠GAC is really '+a1(tg)+'°, though it looked like '+Math.round(looks3)+'°. It is the angle between the diagonal AG and the base.';
+  }
+  return {F:F,text:text,steps:steps,fin:fin};
+}
+var seCard=T.card('se',seGen,['right','height','which','true']);
+window.__SE=function(k){return seCard.make(k);};
+
+/* ---------------- explorer: cuboid diagonals ---------------- */
+var cuMode='space',cuV=T.view($('cu_svg')),cuL,cuW,cuHh,cuTriM=null;
+T.vctl($('cu_v'),cuV);
+T.modes($('cu_modes'),[['base','Diagonal of the base AC'],['space','Space diagonal AG'],['angle','Angle between AG and the base'],['mid','From the midpoint M of AB to G']],function(m){cuMode=m;cuV.flatPick=null;cuDraw();},'space');
+cuL=T.slider($('cu_ctl'),{l:'AB',min:2,max:12,val:6,fmt:function(v){return v+' cm';},on:function(){cuDraw(true);}});
+cuW=T.slider($('cu_ctl'),{l:'BC',min:2,max:12,val:4,fmt:function(v){return v+' cm';},on:function(){cuDraw(true);}});
+cuHh=T.slider($('cu_ctl'),{l:'CG',min:2,max:12,val:3,fmt:function(v){return v+' cm';},on:function(){cuDraw(true);}});
+function cuDraw(keep){
+  var l=cuL.get(),w=cuW.get(),h=cuHh.get(),P=T.cub(l,w,h),m=cuMode,F={P:P,faces:T.CUBF,view:[-32,22],lens:[{P:'A',Q:'B',t:String(l)},{P:'B',Q:'C',t:String(w)},{P:'C',Q:'G',t:String(h)}]};
+  var ac2=l*l+w*w,ac=Math.sqrt(ac2),ag=Math.sqrt(ac2+h*h),rows=[],tris=[];
+  if(m==='base'){F.lines=[{a:'A',b:'C'}];F.flat=[{pts:['A','B','C'],right:'B',lens:[{P:'A',Q:'C',t:r3(ac)}]}];F.rights=[['B','A','C']];
+    rows=[['ΔABC (right angle at B)','AC² = AB² + BC² = '+l+'² + '+w+'² = '+ac2,'AC = '+r3(ac)+' cm']];}
+  else if(m==='space'||m==='angle'){
+    F.lines=[{a:'A',b:'C'},{a:'A',b:'G',col:'#d6336c',w:3}];F.rights=[['B','A','C'],['C','A','G']];
+    F.flat=[{pts:['A','B','C'],right:'B',lens:[{P:'A',Q:'C',t:'√'+ac2}]},{pts:['A','C','G'],right:'C',lens:[{P:'A',Q:'C',t:'√'+ac2},{P:'A',Q:'G',t:r3(ag)}]}];
+    tris=[['ΔABC','Step 1'],['ΔACG','Step 2']];
+    rows=[['ΔABC (right angle at B)','AC² = '+l+'² + '+w+'² = '+ac2,'AC = √'+ac2+' = '+r3(ac)+' cm'],['ΔACG (right angle at C)','AG² = AC² + CG² = '+ac2+' + '+h+'² = '+(ac2+h*h),'AG = '+r3(ag)+' cm']];
+    if(m==='angle'){var th=T.atan(h/ac);F.angs=[{V:'A',P:'G',Q:'C',t:a1(th)+'°',r:30}];rows.push(['ΔACG','tan ∠GAC = CG ÷ AC = '+h+' ÷ √'+ac2,'∠GAC = '+a1(th)+'°']);}
+    rows.push(['Check','AG² = AB² + BC² + CG²','√('+l+'² + '+w+'² + '+h+'²) = '+r3(ag)]);
+  }else{
+    P.M=[l/2,0,0];var mc2=l*l/4+w*w,mc=Math.sqrt(mc2),mg=Math.sqrt(mc2+h*h),eg=T.atan(h/mc);
+    F.lines=[{a:'M',b:'C'},{a:'M',b:'G',col:'#d6336c',w:3}];F.rights=[['B','M','C'],['C','M','G']];F.lab={M:[0,22]};
+    F.angs=[{V:'M',P:'G',Q:'C',t:a1(eg)+'°',r:28}];
+    F.flat=[{pts:['M','B','C'],right:'B',lens:[{P:'M',Q:'B',t:nn(l/2)},{P:'M',Q:'C',t:r3(mc)}]},{pts:['M','C','G'],right:'C',lens:[{P:'M',Q:'C',t:r3(mc)},{P:'M',Q:'G',t:r3(mg)}]}];
+    tris=[['ΔMBC','Step 1'],['ΔMCG','Step 2']];
+    rows=[['ΔMBC (right angle at B)','MC² = MB² + BC² = '+nn(l/2)+'² + '+w+'² = '+nn(mc2),'MC = '+r3(mc)+' cm'],['ΔMCG (right angle at C)','MG² = MC² + CG² = '+nn(mc2)+' + '+h+'²','MG = '+r3(mg)+' cm'],['ΔMCG','tan ∠GMC = CG ÷ MC','angle of elevation of G from M = '+a1(eg)+'°']];
+  }
+  $('cu_tri').innerHTML='';
+  if(tris.length){var ms=T.modes($('cu_tri'),tris.map(function(t,i){return [String(i),t[0]+' ('+t[1]+')'];}),function(k){cuV.flatPick=+k;cuV.draw();},String(cuV.flatPick==null?tris.length-1:Math.min(cuV.flatPick,tris.length-1)));cuV.flatPick=+ms.get();}else cuV.flatPick=null;
+  if(keep&&cuV.F){var az=cuV.az,el=cuV.el;cuV.set(F,99);cuV.az=az;cuV.el=el;cuV.fit=null;cuV.draw();}else cuV.set(F,99);
+  T.tbl($('cu_tbl'),['Triangle','Working','Result'],rows.map(function(r){return [{t:r[0],c:'l'},{t:r[1],c:'l'},{t:r[2],c:'g'}];}));
+  $('cu_msg').innerHTML=m==='base'?'The diagonal of the base lies in the horizontal face ABCD, so it is the hypotenuse of ΔABC.':m==='mid'?'M is the midpoint of AB, so MB = ½AB. Two right-angled triangles take you from M to G: first across the base to C, then up the vertical edge CG.':'A space diagonal needs <b>two</b> right-angled triangles: first find the base diagonal AC, then use the vertical edge CG. You can skip rounding AC by keeping AC² = '+ac2+'. In one go: AG = √(AB² + BC² + CG²).';
+}
+cuDraw(false);
+
+/* ---------------- problems on cuboids ---------------- */
+var DIMS=[[6,4,3],[6,8,3],[4,3,5],[8,6,5],[10,6,4],[12,5,4],[9,7,6],[5,5,8],[7,4,9],[11,8,5]];
+function dims(){var d=pick(DIMS);return Math.random()<.5?d:[d[0]+ri(-1,1),d[1],d[2]+ri(0,2)];}
+function L(F,a,b){return T.dist(F.P[a],F.P[b]);}
+function cuGen(k){
+  var d=dims(),l=d[0],w=d[1],h=d[2],F=cubF(l,w,h),steps,text,fin,P=F.P;
+  F.view=pick([[-32,22],[-40,20],[-28,26]]);
+  var give='ABCDEFGH is a cuboid with AB = '+l+' cm, BC = '+w+' cm and CG = '+h+' cm.';
+  if(k==='diag'){
+    var X=pick(['A','B','C','D']),Z=T.OPP[X],Y=T.TOP[Z],W=pick(T.NB[X]);
+    var xw=L(F,X,W),wz=L(F,W,Z),xz2=xw*xw+wz*wz,xz=Math.sqrt(xz2),xy=Math.sqrt(xz2+h*h),th=T.atan(h/xz);
+    F.lines=[{a:X,b:Z,st:0},{a:X,b:Y,st:1}];
+    F.tris=[{pts:[X,W,Z],st:0},{pts:[X,Z,Y],st:1}];F.rights=[[W,X,Z,0],[Z,X,Y,1]];
+    F.lens=F.lens.concat([{P:X,Q:W,t:nn(xw),flatOnly:true},{P:W,Q:Z,t:nn(wz),flatOnly:true},{P:Z,Q:Y,t:nn(h),flatOnly:true},
+      {P:X,Q:Z,t:'',a:'√'+xz2,st:0},{P:X,Q:Y,t:'',a:r3(xy),st:1,pos:.6}]);
+    F.angs=[{V:X,P:Y,Q:Z,t:'',a:a1(th)+'°',st:2,r:30}];
+    F.flat=[{pts:[X,W,Z],right:W,at:[0]},{pts:[X,Z,Y],right:Z,at:[1,2]}];
+    text=give+' Find <b>(a)</b> the length of '+X+Z+', <b>(b)</b> the length of the diagonal '+X+Y+', <b>(c)</b> ∠'+Y+X+Z+', the angle between '+X+Y+' and the base.';
+    steps=[NR('(a) Find '+X+Z+' (it lies in the base: use Δ'+X+W+Z+').',xz,T.pyH(X+Z,X+W,W+Z),'In Δ'+X+W+Z+', '+X+Z+SQ+' = '+X+W+SQ+' + '+W+Z+SQ+' = '+nn(xw)+SQ+' + '+nn(wz)+SQ+' = '+xz2+', so '+X+Z+' = √'+xz2+' = '+r3(xz)+' cm <span class="why">(Pythagoras’ Theorem)</span>',['Δ'+X+W+Z+' is right-angled at '+W+'.',X+Z+'² = '+X+W+'² + '+W+Z+'²'],{pre:X+Z+' ='}),
+      NR('(b) Find '+X+Y+' (use Δ'+X+Z+Y+', right-angled at '+Z+').',xy,T.pyH(X+Y,X+Z,Z+Y),'In Δ'+X+Z+Y+', '+X+Y+SQ+' = '+X+Z+SQ+' + '+Z+Y+SQ+' = '+xz2+' + '+h+SQ+' = '+(xz2+h*h)+', so '+X+Y+' = √'+(xz2+h*h)+' = '+r3(xy)+' cm <span class="why">(Pythagoras’ Theorem)</span>',[Z+Y+' is vertical, so it is perpendicular to '+X+Z+' in the base.','Use '+X+Z+'² = '+xz2+' from (a): there is no need to round '+X+Z+' first.'],{pre:X+Y+' ='}),
+      NR('(c) Find ∠'+Y+X+Z+'.',th,T.tr('∠'+Y+X+Z,Z+Y,X+Z,X+Y,[Z+Y,X+Z,X+Y]),'In Δ'+X+Z+Y+', tan ∠'+Y+X+Z+' = '+Z+Y+' ÷ '+X+Z+' = '+h+' ÷ √'+xz2+', so ∠'+Y+X+Z+' = '+a1(th)+'°',['Name the sides from ∠'+Y+X+Z+': '+Z+Y+' is opposite, '+X+Z+' is adjacent, '+X+Y+' is the hypotenuse.','tan ∠'+Y+X+Z+' = '+Z+Y+' ÷ '+X+Z],{unit:'°',pre:'∠'+Y+X+Z+' ='})];
+    fin=X+Y+' = '+r3(xy)+' cm and the angle between '+X+Y+' and the base is '+a1(th)+'°.';
+  }else if(k==='edge'){
+    var X2=pick(['A','B','C','D']),Z2=T.OPP[X2],Y2=T.TOP[Z2],W2=pick(T.NB[X2]),K=T.TOP[W2];
+    var xw2=L(F,X2,W2),xk2=xw2*xw2+h*h,xk=Math.sqrt(xk2),ky=L(F,K,Y2),xy2=Math.sqrt(xk2+ky*ky),an=T.acos(ky/xy2);
+    F.lines=[{a:X2,b:K,st:0},{a:X2,b:Y2,st:1}];
+    F.tris=[{pts:[X2,W2,K],st:0},{pts:[X2,K,Y2],st:1}];F.rights=[[W2,X2,K,0],[K,X2,Y2,1]];
+    F.lens=F.lens.concat([{P:X2,Q:W2,t:nn(xw2),flatOnly:true},{P:W2,Q:K,t:nn(h),flatOnly:true},{P:K,Q:Y2,t:nn(ky),flatOnly:true},{P:X2,Q:K,t:'',a:'√'+xk2,st:0},{P:X2,Q:Y2,t:'',a:r3(xy2),st:1,pos:.6}]);
+    F.angs=[{V:Y2,P:K,Q:X2,t:'',a:a1(an)+'°',st:2,r:28}];
+    F.flat=[{pts:[X2,W2,K],right:W2,at:[0]},{pts:[X2,K,Y2],right:K,at:[1,2],up:X2}];
+    var why2=K+Y2+' is perpendicular to the face that contains '+X2+K+', so ∠'+X2+K+Y2+' = 90°.';
+    text=give+' Find <b>(a)</b> the length of '+X2+K+', <b>(b)</b> the length of '+X2+Y2+', <b>(c)</b> ∠'+K+Y2+X2+'.';
+    steps=[NR('(a) Find '+X2+K+' (a diagonal of a side face: use Δ'+X2+W2+K+').',xk,T.pyH(X2+K,X2+W2,W2+K),'In Δ'+X2+W2+K+', '+X2+K+SQ+' = '+nn(xw2)+SQ+' + '+h+SQ+' = '+xk2+', '+X2+K+' = '+r3(xk)+' cm <span class="why">(Pythagoras’ Theorem)</span>',['Δ'+X2+W2+K+' is right-angled at '+W2+' ('+W2+K+' is vertical).'],{pre:X2+K+' ='}),
+      NR('(b) Find '+X2+Y2+' using Δ'+X2+K+Y2+'. ('+why2+')',xy2,T.pyH(X2+Y2,X2+K,K+Y2),'In Δ'+X2+K+Y2+', '+X2+Y2+SQ+' = '+xk2+' + '+nn(ky)+SQ+' = '+(xk2+ky*ky)+', '+X2+Y2+' = '+r3(xy2)+' cm <span class="why">(Pythagoras’ Theorem)</span>',[why2,X2+Y2+'² = '+X2+K+'² + '+K+Y2+'²'],{pre:X2+Y2+' ='}),
+      NR('(c) Find ∠'+K+Y2+X2+'.',an,T.tr('∠'+K+Y2+X2,X2+K,K+Y2,X2+Y2,[X2+K,K+Y2,X2+Y2]),'In Δ'+X2+K+Y2+', cos ∠'+K+Y2+X2+' = '+K+Y2+' ÷ '+X2+Y2+' = '+nn(ky)+' ÷ '+r3(xy2)+', ∠'+K+Y2+X2+' = '+a1(an)+'°',['From ∠'+K+Y2+X2+': '+K+Y2+' is adjacent and '+X2+Y2+' is the hypotenuse.'],{unit:'°',pre:'∠'+K+Y2+X2+' ='})];
+    fin='∠'+K+Y2+X2+' = '+a1(an)+'°. The right angle was at '+K+', even though it does not look like 90° in the drawing.';
+  }else if(k==='mid'){
+    P.M=[l/2,0,0];P.K=[l/2,w,h];F.lab={M:[0,22],K:[0,-12]};
+    var mb=l/2,mc2=mb*mb+w*w,mc=Math.sqrt(mc2),mg2=mc2+h*h,mg=Math.sqrt(mg2),eg=T.atan(h/mc),kmg=T.asin(mb/mg);
+    F.lines=[{a:'M',b:'C',st:0},{a:'M',b:'G',st:1},{a:'M',b:'H',st:3},{a:'M',b:'K',st:3,col:'#888',w:1.6,dash:'5 4'}];
+    F.tris=[{pts:['M','B','C'],st:0},{pts:['M','C','G'],st:1},{pts:['M','K','G'],st:3}];F.rights=[['B','M','C',0],['C','M','G',1],['K','M','G',3]];
+    F.lens=F.lens.concat([{P:'M',Q:'B',t:nn(mb),flatOnly:true},{P:'C',Q:'G',t:nn(h),flatOnly:true},{P:'K',Q:'G',t:nn(mb),flatOnly:true},{P:'M',Q:'C',t:'',a:r3(mc),st:0},{P:'M',Q:'G',t:'',a:r3(mg),st:1,pos:.6}]);
+    F.angs=[{V:'M',P:'G',Q:'C',t:'',a:a1(eg)+'°',st:2,r:30},{V:'M',P:'K',Q:'G',t:'',a:a1(kmg)+'°',st:3,r:44,until:3}];
+    F.flat=[{pts:['M','B','C'],right:'B',at:[0]},{pts:['M','C','G'],right:'C',at:[1,2]},{pts:['M','K','G'],right:'K',at:[3,4]}];
+    text=give+' M is the midpoint of AB and K is the midpoint of HG. Find <b>(a)</b> MC, <b>(b)</b> MG, <b>(c)</b> the angle of elevation of G from M, <b>(d)</b> ∠HMG.';
+    steps=[NR('(a) Find MC (use ΔMBC; MB = ½AB = '+nn(mb)+' cm).',mc,T.pyH('MC','MB','BC'),'In ΔMBC, MC'+SQ+' = '+nn(mb)+SQ+' + '+w+SQ+' = '+nn(mc2)+', MC = '+r3(mc)+' cm <span class="why">(Pythagoras’ Theorem)</span>',['ΔMBC is right-angled at B.'],{pre:'MC ='}),
+      NR('(b) Find MG (use ΔMCG).',mg,T.pyH('MG','MC','CG'),'In ΔMCG, MG'+SQ+' = '+nn(mc2)+' + '+h+SQ+' = '+nn(mg2)+', MG = '+r3(mg)+' cm <span class="why">(Pythagoras’ Theorem)</span>',['CG is vertical, so ∠MCG = 90°.'],{pre:'MG ='}),
+      NR('(c) Find the angle of elevation of G from M (that is ∠GMC).',eg,T.tr('∠GMC','CG','MC','MG',['CG','MC','MG']),'tan ∠GMC = CG ÷ MC = '+h+' ÷ '+r3(mc)+', angle of elevation = '+a1(eg)+'°',['The angle of elevation is measured from the horizontal line MC up to MG.'],{unit:'°',pre:'∠GMC ='}),
+      NR('(d) MH = MG, so ΔMHG is isosceles and MK ⟂ HG. Find ∠KMG in ΔMKG (KG = '+nn(mb)+' cm).',kmg,T.tr('∠KMG','KG','MK','MG',['KG','MG']),'In ΔMKG, sin ∠KMG = KG ÷ MG = '+nn(mb)+' ÷ '+r3(mg)+', ∠KMG = '+a1(kmg)+'°',['K is the midpoint of HG, so ∠MKG = 90°.','You know KG (opposite) and MG (hypotenuse).'],{unit:'°',pre:'∠KMG ='}),
+      NUM('(d) So ∠HMG = ?',2*kmg,'∠HMG = 2 × ∠KMG = '+a1(2*kmg)+'°',['MK cuts ∠HMG into two equal halves.'],{unit:'°',pre:'∠HMG ='})];
+    fin='Angle of elevation of G from M = '+a1(eg)+'° and ∠HMG = '+a1(2*kmg)+'°.';
+  }else{ /* rev: find the height from the angle */
+    var th2=pick([25,28,30,32,35,38,40,42,45,50]),ac2=l*l+w*w,ac=Math.sqrt(ac2),cg=ac*T.tan(th2),vol=l*w*cg;
+    F.P=T.cub(l,w,cg);
+    F.lens=[{P:'A',Q:'B',t:String(l)},{P:'B',Q:'C',t:String(w)},{P:'C',Q:'G',t:'',a:r3(cg),st:1},{P:'A',Q:'C',t:'',a:'√'+ac2,st:0}];
+    F.lines=[{a:'A',b:'C',st:0},{a:'A',b:'G',col:'#c2570a'}];F.tris=[{pts:['A','B','C'],st:0},{pts:['A','C','G'],st:1}];F.rights=[['B','A','C',0],['C','A','G',1]];
+    F.angs=[{V:'A',P:'G',Q:'C',t:th2+'°',r:30}];
+    F.flat=[{pts:['A','B','C'],right:'B',at:[0]},{pts:['A','C','G'],right:'C',at:[1,2]}];
+    text='ABCDEFGH is a cuboid with AB = '+l+' cm and BC = '+w+' cm. The diagonal AG makes an angle of '+th2+'° with the base ABCD. Find <b>(a)</b> AC, <b>(b)</b> the height CG, <b>(c)</b> the volume of the cuboid.';
+    steps=[NR('(a) Find AC.',ac,T.pyH('AC','AB','BC'),'AC'+SQ+' = '+l+SQ+' + '+w+SQ+' = '+ac2+', AC = '+r3(ac)+' cm <span class="why">(Pythagoras’ Theorem)</span>',['ΔABC is right-angled at B.'],{pre:'AC ='}),
+      NR('(b) The angle between AG and the base is ∠GAC = '+th2+'°. Find CG.',cg,T.tr('∠GAC','CG','AC','AG',['CG','AC']),'In ΔACG, tan '+th2+'° = CG ÷ AC, CG = √'+ac2+' × tan '+th2+'° = '+r3(cg)+' cm',['In ΔACG, CG is opposite ∠GAC and AC is adjacent.','CG = AC × tan '+th2+'°'],{pre:'CG ='}),
+      NUM('(c) Find the volume of the cuboid.',vol,'Volume = '+l+' × '+w+' × '+r3(cg)+' = '+r3(vol)+' cm³',['Volume = length × breadth × height. Use CG unrounded if you can.'],{unit:'cm³',pre:'Volume =',tol:Math.max(0.5,vol*0.008)})];
+    fin='Height = '+r3(cg)+' cm, volume = '+r3(vol)+' cm³.';
+  }
+  return {F:F,text:text,steps:steps,fin:fin};
+}
+var cuCard=T.card('cu',cuGen,['diag','edge','mid','rev']);
+window.__CU=function(k){return cuCard.make(k);};
+T.gen=T.gen||{};T.gen.cub=cuGen;T.kinds=T.kinds||{};T.kinds.cub=['diag','edge','mid','rev'];
+T.gen.see=seGen;
+})();
+</script>
+<script>
+/* ================= PYRAMIDS & PRISMS ================= */
+(function(){
+'use strict';
+var $=MT.$,T=window.T3,pick=T.pick,ri=T.ri,r3=T.r3,a1=T.a1,nn=T.nn,NR=T.NR,NUM=T.NUM,D=T.D;
+var SQ='²';
+T.pyr=function(a,b,h){return {A:[0,0,0],B:[a,0,0],C:[a,b,0],D:[0,b,0],N:[a/2,b/2,0],M:[a,b/2,0],V:[a/2,b/2,h]};};
+T.PYRF=[['A','B','C','D'],['A','B','V'],['B','C','V'],['C','D','V'],['D','A','V']];
+T.prism=function(q,p,L){var eh=Math.sqrt(p*p-q*q/4);return {A:[0,0,0],B:[q,0,0],E:[q/2,0,eh],D:[0,L,0],C:[q,L,0],F:[q/2,L,eh],N:[q/2,0,0]};};
+T.PRF=[['A','B','E'],['D','C','F'],['A','B','C','D'],['A','E','F','D'],['B','C','F','E']];
+T.tet=function(s,v){var am=s*Math.sqrt(3)/2;return {A:[0,0,0],B:[-s/2,-am,0],C:[s/2,-am,0],M:[0,-am,0],V:[0,0,v]};};
+T.TETF=[['A','B','C'],['A','B','V'],['B','C','V'],['C','A','V']];
+
+/* ---------------- explorer ---------------- */
+var pyMode='rect',pyV=T.view($('py_svg')),pyS={};
+T.vctl($('py_v'),pyV);
+T.modes($('py_modes'),[['rect','Right rectangular pyramid'],['prism','Triangular prism'],['tet','Vertical stick on a triangle']],function(m){pyMode=m;pyV.flatPick=null;pyCtl();pyDraw();},'rect');
+function pyCtl(){
+  var c=$('py_ctl');c.innerHTML='';
+  function sl(k,l,mn,mx,v){pyS[k]=T.slider(c,{l:l,min:mn,max:mx,val:v,fmt:function(x){return x+' cm';},on:function(){pyDraw(true);}});}
+  if(pyMode==='rect'){sl('a','AB',4,16,10);sl('b','BC',4,16,8);sl('h','Height VN',3,16,9);}
+  else if(pyMode==='prism'){sl('q','AB',4,12,6);sl('p','AE = BE',4,12,5);sl('L','BC',4,16,9);}
+  else{sl('s','Side of ΔABC',6,24,20);sl('v','Stick VA',6,24,21);}
+}
+function pyDraw(keep){
+  var m=pyMode,F,rows=[],tris=[];
+  if(m==='rect'){
+    var a=pyS.a.get(),b=pyS.b.get(),h=pyS.h.get(),P=T.pyr(a,b,h),ac2=a*a+b*b,an=Math.sqrt(ac2)/2,va=Math.sqrt(an*an+h*h),vm=Math.sqrt(h*h+a*a/4),ea=T.atan(h/an),fa=T.atan(h/(a/2));
+    F={P:P,faces:T.PYRF,view:[-30,18],lab:{N:[-6,20],M:[14,10]},edges:[['A','C',{col:'#9fb3c8',w:1.4}],['B','D',{col:'#9fb3c8',w:1.4}]],
+      lines:[{a:'V',b:'N',col:'#c2570a'},{a:'N',b:'M',col:'#c2570a'},{a:'V',b:'M',col:'#c2570a'}],
+      lens:[{P:'A',Q:'B',t:String(a)},{P:'B',Q:'C',t:String(b)},{P:'V',Q:'N',t:String(h),flatOnly:true}],rights:[['N','V','A'],['N','V','M'],['M','V','B']],
+      angs:[{V:'A',P:'V',Q:'N',t:a1(ea)+'°',r:26},{V:'M',P:'V',Q:'N',t:a1(fa)+'°',r:22}],
+      flat:[{pts:['V','N','A'],right:'N',lens:[{P:'A',Q:'N',t:r3(an)},{P:'V',Q:'A',t:r3(va)}]},{pts:['V','N','M'],right:'N',lens:[{P:'N',Q:'M',t:nn(a/2)},{P:'V',Q:'M',t:r3(vm)}]},{pts:['V','M','B'],right:'M',lens:[{P:'M',Q:'B',t:nn(b/2)},{P:'V',Q:'M',t:r3(vm)},{P:'V',Q:'B',t:r3(va)}]}]};
+    tris=[['ΔVNA','slant edge'],['ΔVNM','slant face'],['ΔVMB','on the face VBC']];
+    rows=[['ΔABC','AC² = '+a+'² + '+b+'² = '+ac2+', AN = ½AC','AN = '+r3(an)+' cm'],['ΔVNA (right angle at N)','VA² = VN² + AN²','VA = '+r3(va)+' cm'],['ΔVNA','tan ∠VAN = VN ÷ AN','edge VA makes '+a1(ea)+'° with the base'],['ΔVNM (right angle at N)','VM² = VN² + NM², NM = ½AB','VM = '+r3(vm)+' cm'],['ΔVNM','tan ∠VMN = VN ÷ NM','face VBC makes '+a1(fa)+'° with the base']];
+    $('py_msg').innerHTML='V is directly above the centre N of the base, so VN is vertical. Every triangle with VN as a side has a right angle at N. The face VBC is isosceles (VB = VC), so VM ⟂ BC at its midpoint M.';
+  }else if(m==='prism'){
+    var q=pyS.q.get(),p=Math.max(pyS.p.get(),q/2+1),L=pyS.L.get(),P2=T.prism(q,p,L),en=Math.sqrt(p*p-q*q/4),fn=Math.sqrt(en*en+L*L),enf=T.atan(L/en);
+    F={P:P2,faces:T.PRF,view:[-40,18],lab:{N:[0,22]},lines:[{a:'E',b:'N',col:'#c2570a'},{a:'F',b:'N',col:'#d6336c',w:3}],
+      lens:[{P:'A',Q:'B',t:String(q)},{P:'A',Q:'E',t:nn(p)},{P:'B',Q:'C',t:String(L)},{P:'E',Q:'F',t:String(L),flatOnly:true}],rights:[['N','B','E'],['E','N','F']],
+      angs:[{V:'N',P:'E',Q:'F',t:a1(enf)+'°',r:24}],
+      flat:[{pts:['A','N','E'],right:'N',lens:[{P:'A',Q:'N',t:nn(q/2)},{P:'E',Q:'N',t:r3(en)}]},{pts:['E','N','F'],right:'E',up:'N',lens:[{P:'E',Q:'N',t:r3(en)},{P:'F',Q:'N',t:r3(fn)}]}]};
+    tris=[['ΔANE','height of the end'],['ΔENF','across the prism']];
+    rows=[['ΔANE (right angle at N)','EN² = AE² − AN², AN = ½AB','EN = '+r3(en)+' cm'],['ΔENF (right angle at E)','FN² = EN² + EF², EF = BC','FN = '+r3(fn)+' cm'],['ΔENF','tan ∠ENF = EF ÷ EN','∠ENF = '+a1(enf)+'°']];
+    $('py_msg').innerHTML='AE = BE, so the end ABE is isosceles and EN ⟂ AB at the midpoint N. The edge EF runs along the prism, perpendicular to the end face, so ∠NEF = 90°.';
+  }else{
+    var s=pyS.s.get(),v=pyS.v.get(),P3=T.tet(s,v),am=s*Math.sqrt(3)/2,vm2=Math.sqrt(v*v+am*am),vba=T.atan(v/s),vma=T.atan(v/am);
+    F={P:P3,faces:T.TETF,view:[-145,20],lab:{M:[0,22]},lines:[{a:'A',b:'M',col:'#c2570a'},{a:'V',b:'M',col:'#d6336c',w:3}],
+      lens:[{P:'B',Q:'C',t:String(s)},{P:'V',Q:'A',t:String(v)},{P:'A',Q:'B',t:String(s),flatOnly:true}],rights:[['A','V','M'],['A','V','B'],['M','A','C']],
+      angs:[{V:'M',P:'V',Q:'A',t:a1(vma)+'°',r:24},{V:'B',P:'V',Q:'A',t:a1(vba)+'°',r:26}],
+      flat:[{pts:['A','M','B'],right:'M',lens:[{P:'B',Q:'M',t:nn(s/2)},{P:'A',Q:'M',t:r3(am)}]},{pts:['V','A','M'],right:'A',lens:[{P:'A',Q:'M',t:r3(am)},{P:'V',Q:'M',t:r3(vm2)}]},{pts:['V','A','B'],right:'A'}]};
+    tris=[['ΔAMB','in the base'],['ΔVAM','to M'],['ΔVAB','to B']];
+    rows=[['ΔAMB (right angle at M)','AM² = AB² − BM²','AM = '+r3(am)+' cm'],['ΔVAM (right angle at A)','VM² = VA² + AM²','VM = '+r3(vm2)+' cm'],['ΔVAB','tan ∠VBA = VA ÷ AB','∠VBA = '+a1(vba)+'°'],['ΔVAM','tan ∠VMA = VA ÷ AM','angle of elevation of V from M = '+a1(vma)+'°']];
+    $('py_msg').innerHTML='The stick VA is vertical, so it is perpendicular to every line on the horizontal board through A: ∠VAM = ∠VAB = 90°. In the equilateral triangle, AM ⟂ BC.';
+  }
+  $('py_tri').innerHTML='';
+  var ms=T.modes($('py_tri'),tris.map(function(t,i){return [String(i),t[0]+' ('+t[1]+')'];}),function(k){pyV.flatPick=+k;pyV.draw();},String(pyV.flatPick==null?0:Math.min(pyV.flatPick,tris.length-1)));pyV.flatPick=+ms.get();
+  if(keep&&pyV.F){var az=pyV.az,el=pyV.el;pyV.set(F,99);pyV.az=az;pyV.el=el;pyV.fit=null;pyV.draw();}else pyV.set(F,99);
+  T.tbl($('py_tbl'),['Triangle','Working','Result'],rows.map(function(r){return [{t:r[0],c:'l'},{t:r[1],c:'l'},{t:r[2],c:'g'}];}));
+}
+pyCtl();pyDraw();
+
+/* ---------------- problems ---------------- */
+function pyGen(k){
+  var F,text,steps,fin;
+  if(k==='rect'){
+    var d=pick([[30,16],[12,8],[10,6],[20,14],[16,12],[24,10],[18,8],[14,14]]),a=d[0],b=d[1],ac2=a*a+b*b,ac=Math.sqrt(ac2),an=ac/2,e=Math.ceil(an)+ri(4,16),vn=Math.sqrt(e*e-an*an),van=T.acos(an/e);
+    var P=T.pyr(a,b,vn);F={P:P,faces:T.PYRF,view:[-30,18],lab:{N:[-6,20]},nolab:['M'],
+      lines:[{a:'A',b:'C',st:0},{a:'V',b:'N',st:2}],
+      lens:[{P:'A',Q:'B',t:String(a)},{P:'B',Q:'C',t:String(b)},{P:'C',Q:'V',t:String(e)},{P:'A',Q:'V',t:String(e),flatOnly:true},{P:'A',Q:'C',t:'',a:'√'+ac2,st:0,pos:.3},{P:'A',Q:'N',t:'',a:r3(an),st:1,flatOnly:true},{P:'V',Q:'N',t:'',a:r3(vn),st:2}],
+      tris:[{pts:['A','B','C'],st:0},{pts:['V','N','A'],st:2}],rights:[['B','A','C',0],['N','V','A',2]],
+      angs:[{V:'A',P:'V',Q:'N',t:'',a:a1(van)+'°',st:3,r:28}],
+      flat:[{pts:['A','B','C'],right:'B',at:[0,1]},{pts:['V','N','A'],right:'N',at:[2,3]}]};
+    text='The diagram shows a right rectangular pyramid VABCD in which AB = '+a+' cm, BC = '+b+' cm and CV = '+e+' cm. N is the centre of the base. Find <b>(a)</b> AN, <b>(b)</b> the height VN, <b>(c)</b> the angle of elevation of V from A.';
+    steps=[NR('(a) First find the diagonal AC of the base.',ac,T.pyH('AC','AB','BC'),'In ΔABC, AC'+SQ+' = '+a+SQ+' + '+b+SQ+' = '+ac2+', AC = '+r3(ac)+' cm <span class="why">(Pythagoras’ Theorem)</span>',['ΔABC is right-angled at B.'],{pre:'AC ='}),
+      NUM('(a) N is the centre of the base, where the diagonals cross. Find AN.',an,'AN = ½AC = '+r3(an)+' cm',['The diagonals of a rectangle bisect each other.','AN = ½ × AC'],{unit:'cm',pre:'AN ='}),
+      NR('(b) Find the height VN. (VA = CV = '+e+' cm, because the pyramid is a right pyramid.)',vn,T.pyL('VN','VA','AN'),'In ΔVNA, VN'+SQ+' = VA'+SQ+' − AN'+SQ+' = '+e+SQ+' − '+r3(an)+SQ+', VN = '+r3(vn)+' cm <span class="why">(Pythagoras’ Theorem)</span>',['V is directly above N, so ∠VNA = 90° and VA is the hypotenuse.','VN² = VA² − AN²'],{pre:'VN ='}),
+      NR('(c) Find the angle of elevation of V from A (∠VAN).',van,T.tr('∠VAN','VN','AN','VA',['VN','AN','VA']),'In ΔVNA, cos ∠VAN = AN ÷ VA = '+r3(an)+' ÷ '+e+', ∠VAN = '+a1(van)+'°',['From ∠VAN: VN is opposite, AN is adjacent, VA is the hypotenuse.'],{unit:'°',pre:'∠VAN ='})];
+    fin='AN = '+r3(an)+' cm, VN = '+r3(vn)+' cm and the angle of elevation of V from A is '+a1(van)+'°.';
+  }else if(k==='sq'){
+    var s=pick([8,10,12,6,14]),th=pick([60,62,65,68,70,72,75]),an2=s*Math.SQRT2/2,vn2=an2*T.tan(th),nm2=s/2,vm=Math.sqrt(vn2*vn2+nm2*nm2),vol=s*s*vn2/3,vmn=T.atan(vn2/nm2);
+    var P2=T.pyr(s,s,vn2);F={P:P2,faces:T.PYRF,view:[-30,16],lab:{N:[-6,20],M:[14,12]},
+      lines:[{a:'A',b:'N',col:'#c2570a'},{a:'V',b:'N',st:1},{a:'N',b:'M',st:2},{a:'V',b:'M',st:2}],
+      lens:[{P:'A',Q:'B',t:String(s)},{P:'A',Q:'N',t:'',a:r3(an2),st:0,flatOnly:true},{P:'V',Q:'N',t:'',a:r3(vn2),st:1},{P:'N',Q:'M',t:nn(nm2),flatOnly:true},{P:'V',Q:'M',t:'',a:r3(vm),st:2,pos:.4}],
+      tris:[{pts:['V','N','A'],st:0},{pts:['V','N','M'],st:2}],rights:[['N','V','A'],['N','V','M',2]],
+      angs:[{V:'A',P:'V',Q:'N',t:th+'°',r:26},{V:'M',P:'V',Q:'N',t:'',a:a1(vmn)+'°',st:4,r:22}],
+      flat:[{pts:['V','N','A'],right:'N',at:[0,1]},{pts:['V','N','M'],right:'N',at:[2,3,4]}]};
+    text='VABCD is a right square pyramid with AB = '+s+' cm and ∠VAN = '+th+'°, where N is the centre of the base. M is the midpoint of BC. Find <b>(a)</b> VN, <b>(b)</b> VM, <b>(c)</b> the volume of the pyramid, <b>(d)</b> ∠VMN.';
+    steps=[NUM('First find AN, half of the diagonal AC.',an2,'AC = √('+s+SQ+' + '+s+SQ+') = √'+(2*s*s)+', AN = ½AC = '+r3(an2)+' cm',['AC² = AB² + BC² = '+s+'² + '+s+'²','AN = ½ × AC'],{unit:'cm',pre:'AN ='}),
+      NR('(a) Find VN.',vn2,T.tr('∠VAN','VN','AN','VA',['VN','AN']),'In ΔVNA, tan '+th+'° = VN ÷ AN, VN = '+r3(an2)+' × tan '+th+'° = '+r3(vn2)+' cm',['∠VNA = 90°. VN is opposite the '+th+'° angle and AN is adjacent.'],{pre:'VN ='}),
+      NR('(b) Find VM. (NM = ½AB = '+nn(nm2)+' cm.)',vm,T.pyH('VM','VN','NM'),'In ΔVNM, VM'+SQ+' = VN'+SQ+' + NM'+SQ+' = '+r3(vn2)+SQ+' + '+nn(nm2)+SQ+', VM = '+r3(vm)+' cm <span class="why">(Pythagoras’ Theorem)</span>',['ΔVNM is right-angled at N.'],{pre:'VM ='}),
+      NUM('(c) Find the volume of the pyramid.',vol,'Volume = ⅓ × '+s+SQ+' × '+r3(vn2)+' = '+r3(vol)+' cm³',['Volume of a pyramid = ⅓ × base area × height.'],{unit:'cm³',pre:'Volume =',tol:Math.max(0.5,vol*0.008)}),
+      NR('(d) Find ∠VMN, the angle between the face VBC and the base.',vmn,T.tr('∠VMN','VN','NM','VM',['VN','NM','VM']),'In ΔVNM, tan ∠VMN = VN ÷ NM = '+r3(vn2)+' ÷ '+nn(nm2)+', ∠VMN = '+a1(vmn)+'°',['From ∠VMN: VN is opposite and NM is adjacent.'],{unit:'°',pre:'∠VMN ='})];
+    fin='VN = '+r3(vn2)+' cm, VM = '+r3(vm)+' cm, volume = '+r3(vol)+' cm³, ∠VMN = '+a1(vmn)+'°.';
+  }else if(k==='prism'){
+    var d3=pick([[6,5,9],[8,5,12],[10,13,15],[6,4,10],[12,10,8],[16,10,14]]),q=d3[0],p=d3[1],L=d3[2],en=Math.sqrt(p*p-q*q/4),fn=Math.sqrt(en*en+L*L),enf=T.atan(L/en);
+    F={P:T.prism(q,p,L),faces:T.PRF,view:[-40,18],lab:{N:[0,22]},
+      lines:[{a:'E',b:'N',st:0},{a:'F',b:'N',st:1}],
+      lens:[{P:'A',Q:'B',t:String(q)},{P:'A',Q:'E',t:String(p)},{P:'B',Q:'E',t:String(p)},{P:'B',Q:'C',t:String(L)},{P:'E',Q:'F',t:String(L),flatOnly:true},{P:'A',Q:'N',t:nn(q/2),flatOnly:true},{P:'E',Q:'N',t:'',a:r3(en),st:0},{P:'F',Q:'N',t:'',a:r3(fn),st:1,pos:.6}],
+      tris:[{pts:['A','N','E'],st:0},{pts:['E','N','F'],st:1}],rights:[['N','B','E',0],['E','N','F',1]],
+      angs:[{V:'N',P:'E',Q:'F',t:'',a:a1(enf)+'°',st:2,r:24}],
+      flat:[{pts:['A','N','E'],right:'N',at:[0]},{pts:['E','N','F'],right:'E',up:'N',at:[1,2]}]};
+    text='The diagram shows a triangular prism in which AE = BE = '+p+' cm, AB = '+q+' cm, BC = '+L+' cm and EN ⟂ AB. Find <b>(a)</b> EN, <b>(b)</b> FN, <b>(c)</b> ∠ENF.';
+    steps=[NR('(a) Find EN. (N is the midpoint of AB, because ΔABE is isosceles.)',en,T.pyL('EN','AE','AN'),'In ΔANE, EN'+SQ+' = AE'+SQ+' − AN'+SQ+' = '+p+SQ+' − '+nn(q/2)+SQ+' = '+nn(p*p-q*q/4)+', EN = '+r3(en)+' cm <span class="why">(Pythagoras’ Theorem)</span>',['AN = ½AB = '+nn(q/2)+' cm.','AE is the hypotenuse of ΔANE.'],{pre:'EN ='}),
+      NR('(b) Find FN. (EF = BC = '+L+' cm and EF is perpendicular to the end face ABE.)',fn,T.pyH('FN','EN','EF'),'In ΔENF, FN'+SQ+' = EN'+SQ+' + EF'+SQ+' = '+nn(p*p-q*q/4)+' + '+L+SQ+', FN = '+r3(fn)+' cm <span class="why">(Pythagoras’ Theorem)</span>',['ΔENF is right-angled at E.'],{pre:'FN ='}),
+      NR('(c) Find ∠ENF.',enf,T.tr('∠ENF','EF','EN','FN',['EF','EN','FN']),'In ΔENF, tan ∠ENF = EF ÷ EN = '+L+' ÷ '+r3(en)+', ∠ENF = '+a1(enf)+'°',['From ∠ENF: EF is opposite and EN is adjacent.'],{unit:'°',pre:'∠ENF ='})];
+    fin='EN = '+r3(en)+' cm, FN = '+r3(fn)+' cm and ∠ENF = '+a1(enf)+'°.';
+  }else{ /* tet */
+    var s4=pick([20,16,12,24,18]),v=pick([21,15,10,25,14,18]),am=s4*Math.sqrt(3)/2,vm4=Math.sqrt(v*v+am*am),vba=T.atan(v/s4),vma=T.atan(v/am);
+    F={P:T.tet(s4,v),faces:T.TETF,view:[-145,20],lab:{M:[0,22]},
+      lines:[{a:'A',b:'M',st:0},{a:'V',b:'M',st:1}],
+      lens:[{P:'B',Q:'C',t:String(s4)},{P:'V',Q:'A',t:String(v)},{P:'A',Q:'B',t:String(s4),flatOnly:true},{P:'B',Q:'M',t:nn(s4/2),flatOnly:true},{P:'A',Q:'M',t:'',a:r3(am),st:0},{P:'V',Q:'M',t:'',a:r3(vm4),st:1}],
+      tris:[{pts:['A','M','B'],st:0},{pts:['V','A','M'],st:1},{pts:['V','A','B'],st:2}],rights:[['M','A','B',0],['A','V','M',1],['A','V','B',2]],
+      angs:[{V:'B',P:'V',Q:'A',t:'',a:a1(vba)+'°',st:2,r:26},{V:'M',P:'V',Q:'A',t:'',a:a1(vma)+'°',st:3,r:24}],
+      flat:[{pts:['A','M','B'],right:'M',at:[0]},{pts:['V','A','M'],right:'A',at:[1,3]},{pts:['V','A','B'],right:'A',at:[2]}]};
+    text='ΔABC is an equilateral triangle of side '+s4+' cm lying on a horizontal plane. VA is a vertical stick of length '+v+' cm standing at A, and M is the midpoint of BC. Find <b>(a)</b> VM, <b>(b)</b> ∠VBA, <b>(c)</b> the angle of elevation of V from M.';
+    steps=[NR('First find AM. (In an equilateral triangle, AM ⟂ BC.)',am,T.pyL('AM','AB','BM'),'In ΔAMB, AM'+SQ+' = AB'+SQ+' − BM'+SQ+' = '+s4+SQ+' − '+nn(s4/2)+SQ+' = '+nn(s4*s4*3/4)+', AM = '+r3(am)+' cm <span class="why">(Pythagoras’ Theorem)</span>',['BM = ½BC = '+nn(s4/2)+' cm and AB = '+s4+' cm.'],{pre:'AM ='}),
+      NR('(a) Find VM.',vm4,T.pyH('VM','VA','AM'),'In ΔVAM, VM'+SQ+' = '+v+SQ+' + '+nn(s4*s4*3/4)+', VM = '+r3(vm4)+' cm <span class="why">(Pythagoras’ Theorem)</span>',['VA is vertical, so ∠VAM = 90°.'],{pre:'VM ='}),
+      NR('(b) Find ∠VBA.',vba,T.tr('∠VBA','VA','AB','VB',['VA','AB']),'In ΔVAB, tan ∠VBA = VA ÷ AB = '+v+' ÷ '+s4+', ∠VBA = '+a1(vba)+'°',['∠VAB = 90°: VA is opposite ∠VBA and AB is adjacent.'],{unit:'°',pre:'∠VBA ='}),
+      NR('(c) Find the angle of elevation of V from M (∠VMA).',vma,T.tr('∠VMA','VA','AM','VM',['VA','AM','VM']),'In ΔVAM, tan ∠VMA = VA ÷ AM = '+v+' ÷ '+r3(am)+', angle of elevation = '+a1(vma)+'°',['From ∠VMA: VA is opposite and AM is adjacent.'],{unit:'°',pre:'∠VMA ='})];
+    fin='VM = '+r3(vm4)+' cm, ∠VBA = '+a1(vba)+'° and the angle of elevation of V from M is '+a1(vma)+'°.';
+  }
+  return {F:F,text:text,steps:steps,fin:fin};
+}
+var pyCard=T.card('py',pyGen,['rect','sq','prism','tet']);
+window.__PY=function(k){return pyCard.make(k);};
+T.gen.pyr=pyGen;T.kinds.pyr=['rect','sq','prism','tet'];
+})();
+</script>
+<script>
+/* ================= VERTICAL TOWERS + BEARINGS & HEIGHTS ================= */
+(function(){
+'use strict';
+var $=MT.$,T=window.T3,pick=T.pick,ri=T.ri,r3=T.r3,r5=T.r5,a1=T.a1,nn=T.nn,NR=T.NR,NUM=T.NUM,RAD=T.RAD,RADS=T.RADS,D=T.D,b3=T.b3;
+var SQ='²';
+function ground(pts,pad){var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
+  var px=(x1-x0)*pad+1,py=(y1-y0)*pad+1;return {pts:[[x0-px,y0-py,0],[x1+px,y0-py,0],[x1+px,y1+py,0],[x0-px,y1+py,0]]};}
+var E2={col:'#2b4a6b',w:2.2};
+
+/* ---------------- explorer: tower seen from A (due south) and B (due east) ---------------- */
+var twV=T.view($('tw_svg')),twH,twA,twB;
+T.vctl($('tw_v'),twV);
+twH=T.slider($('tw_ctl'),{l:'Height TC',min:10,max:120,val:43,fmt:function(v){return v+' m';},on:function(){twDraw(true);}});
+twA=T.slider($('tw_ctl'),{l:'Elevation of T from A',min:8,max:70,val:27,fmt:function(v){return v+'°';},on:function(){twDraw(true);}});
+twB=T.slider($('tw_ctl'),{l:'from B',min:8,max:70,val:56,fmt:function(v){return v+'°';},on:function(){twDraw(true);}});
+function twDraw(keep){
+  var h=twH.get(),al=twA.get(),be=twB.get(),ac=h/T.tan(al),bc=h/T.tan(be),ab=Math.hypot(ac,bc),abc=T.atan(ac/bc),br=270-abc;
+  var P={C:[0,0,0],T:[0,0,h],A:[0,-ac,0],B:[bc,0,0]};
+  var F={P:P,plain:true,view:[-30,20],planes:[ground([P.A,P.B,P.C],.18)],
+    edges:[['T','C',{col:'#5c4033',w:4}],['A','C',E2],['B','C',E2],['A','B',E2],['T','A',E2],['T','B',E2]],
+    norths:[{at:'C',L:Math.max(ac,bc)*.35},{at:'B',L:Math.max(ac,bc)*.35}],rights:[['C','T','A'],['C','T','B'],['C','A','B']],
+    angs:[{V:'A',P:'T',Q:'C',t:al+'°',r:30},{V:'B',P:'T',Q:'C',t:be+'°',r:26},{V:'B',P:'A',Q:'C',t:a1(abc)+'°',r:40,st:-1}],
+    lens:[{P:'T',Q:'C',t:h+' m'},{P:'A',Q:'C',t:r3(ac)},{P:'B',Q:'C',t:r3(bc)},{P:'A',Q:'B',t:r3(ab)}],
+    flat:[{pts:['T','C','A'],right:'C'},{pts:['T','C','B'],right:'C'},{pts:['A','C','B'],right:'C',title:'ΔACB on the ground (plan)'}]};
+  $('tw_tri').innerHTML='';
+  var ms=T.modes($('tw_tri'),[['0','ΔTCA (from A)'],['1','ΔTCB (from B)'],['2','ΔACB (on the ground)']],function(k){twV.flatPick=+k;twV.draw();},String(twV.flatPick==null?0:twV.flatPick));twV.flatPick=+ms.get();
+  if(keep&&twV.F){var az=twV.az,el=twV.el;twV.set(F,99);twV.az=az;twV.el=el;twV.fit=null;twV.draw();}else twV.set(F,99);
+  T.tbl($('tw_tbl'),['Triangle','Working','Result'],[
+    [{t:'ΔTCA (right angle at C)',c:'l'},{t:'tan '+al+'° = TC ÷ AC, AC = '+h+' ÷ tan '+al+'°',c:'l'},{t:'AC = '+r3(ac)+' m',c:'g'}],
+    [{t:'ΔTCB (right angle at C)',c:'l'},{t:'BC = '+h+' ÷ tan '+be+'°',c:'l'},{t:'BC = '+r3(bc)+' m',c:'g'}],
+    [{t:'ΔACB (right angle at C)',c:'l'},{t:'AB² = AC² + BC²',c:'l'},{t:'AB = '+r3(ab)+' m',c:'g'}],
+    [{t:'ΔACB',c:'l'},{t:'tan ∠ABC = AC ÷ BC = '+r3(ac)+' ÷ '+r3(bc),c:'l'},{t:'∠ABC = '+a1(abc)+'°',c:'g'}],
+    [{t:'Bearing of A from B',c:'l'},{t:'B looks West (270°) to C; A is ∠ABC further round towards South',c:'l'},{t:'270° − '+a1(abc)+'° = '+b3(br),c:'g'}]]);
+  $('tw_msg').innerHTML='The tower is vertical, so the triangles TCA and TCB both have their right angle at C, the foot of the tower. A is due south of C and B is due east of C, so ∠ACB = 90° on the ground too. Lay each triangle flat to work in it.';
+}
+twDraw();
+
+/* ---------------- problems on vertical towers ---------------- */
+function towBase(h,ac,bc){
+  var P={C:[0,0,0],T:[0,0,h],A:[0,-ac,0],B:[bc,0,0]};
+  return {P:P,plain:true,view:[-30,20],planes:[ground([P.A,P.B,P.C],.15)],edges:[['T','C',{col:'#5c4033',w:4}],['A','C',E2],['B','C',E2],['A','B',E2],['T','A',E2],['T','B',E2]],
+    norths:[{at:'C',L:Math.max(ac,bc)*.3},{at:'B',L:Math.max(ac,bc)*.3}],rights:[['C','T','A'],['C','T','B'],['C','A','B']]};
+}
+function twGen(k){
+  var F,text,steps,fin;
+  if(k==='findh'){
+    var al=ri(20,38),be=ri(42,62),ab=pick([90,61.6,120,150,200,75,180]),h=ab/Math.sqrt(1/Math.pow(T.tan(al),2)+1/Math.pow(T.tan(be),2)),ac=h/T.tan(al),bc=h/T.tan(be),abc=T.asin(ac/ab),br=270-abc;
+    var tA=T.tan(al),tB=T.tan(be);
+    F=towBase(h,ac,bc);
+    F.angs=[{V:'A',P:'T',Q:'C',t:al+'°',r:30},{V:'B',P:'T',Q:'C',t:be+'°',r:26},{V:'B',P:'A',Q:'C',t:'',a:a1(abc)+'°',st:4,r:40}];
+    F.lens=[{P:'T',Q:'C',t:'h'},{P:'A',Q:'B',t:String(ab)},{P:'A',Q:'C',t:'',a:'h ÷ tan '+al+'°',st:0,until:2},{P:'B',Q:'C',t:'',a:'h ÷ tan '+be+'°',st:1,until:2},{P:'A',Q:'C',t:'',a:r3(ac),st:3},{P:'B',Q:'C',t:'',a:r3(bc),st:3,flatOnly:true}];
+    F.tris=[{pts:['T','C','A'],st:0},{pts:['T','C','B'],st:1},{pts:['A','C','B'],st:2}];
+    F.flat=[{pts:['T','C','A'],right:'C',at:[0]},{pts:['T','C','B'],right:'C',at:[1]},{pts:['A','C','B'],right:'C',at:[2,3,4,5],title:'ΔACB on the ground (plan)'}];
+    text='TC is a vertical building of height h m. A, B and C are on level ground, with A due south of C and B due east of C. The angle of elevation of T from A is '+al+'° and from B is '+be+'°. AB = '+ab+' m. Find <b>(a)</b> AC and BC in terms of h, <b>(b)</b> h, <b>(c)</b> the bearing of A from B.';
+    steps=[RADS('(a)(i) In ΔTCA, which expression gives AC?',['AC = h ÷ tan '+al+'°','AC = h × tan '+al+'°','AC = h ÷ sin '+al+'°','AC = tan '+al+'° ÷ h'],'AC = h ÷ tan '+al+'° <span class="why">(tan ∠TAC = TC ÷ AC)</span>',['In ΔTCA the right angle is at C. TC = h is opposite the '+al+'° angle; AC is adjacent.','tan '+al+'° = h ÷ AC, so AC = h ÷ tan '+al+'°.']),
+      RADS('(a)(ii) In ΔTCB, which expression gives BC?',['BC = h ÷ tan '+be+'°','BC = h × tan '+be+'°','BC = h ÷ cos '+be+'°','BC = tan '+be+'° ÷ h'],'BC = h ÷ tan '+be+'°',['tan '+be+'° = h ÷ BC.']),
+      NR('(b) A is south and B is east of C, so ∠ACB = 90°. Use Pythagoras in ΔACB to find h.',h,{ok:['(h ÷ tan '+al+'°)'+SQ+' + (h ÷ tan '+be+'°)'+SQ+' = '+ab+SQ],bad:['(h ÷ tan '+al+'°) + (h ÷ tan '+be+'°) = '+ab,'(h × tan '+al+'°)'+SQ+' + (h × tan '+be+'°)'+SQ+' = '+ab+SQ,'(h ÷ tan '+al+'°)'+SQ+' − (h ÷ tan '+be+'°)'+SQ+' = '+ab+SQ]},
+        '(h ÷ tan '+al+'°)'+SQ+' + (h ÷ tan '+be+'°)'+SQ+' = '+ab+SQ+', h'+SQ+' × '+r5(1/(tA*tA)+1/(tB*tB))+' = '+nn(ab*ab)+', h = '+r3(h)+' <span class="why">(Pythagoras’ Theorem)</span>',['AC² + BC² = AB²','Factor out h²: h²(1 ÷ tan²'+al+'° + 1 ÷ tan²'+be+'°) = '+ab+'². Work out the bracket, divide, then square root.'],{unit:'m',pre:'h ='}),
+      NUM('(c) Work out AC.',ac,'AC = '+r3(h)+' ÷ tan '+al+'° = '+r3(ac)+' m',['AC = h ÷ tan '+al+'°. Use h unrounded if you can.'],{unit:'m',pre:'AC ='}),
+      NR('(c) Find ∠ABC in ΔACB.',abc,T.tr('∠ABC','AC','BC','AB',['AC','AB']),'In ΔACB, sin ∠ABC = AC ÷ AB = '+r3(ac)+' ÷ '+ab+', ∠ABC = '+a1(abc)+'°',['∠ACB = 90°: AC is opposite ∠ABC and AB is the hypotenuse.'],{unit:'°',pre:'∠ABC ='}),
+      NUM('(c) Find the bearing of A from B.',br,'Bearing of A from B = 270° − '+a1(abc)+'° = '+b3(br),['From B, C is due West (bearing 270°).','A is ∠ABC anticlockwise from West (towards South): 270° − ∠ABC.'],{unit:'°',tol:0.3,pre:'Bearing ='})];
+    fin='h = '+r3(h)+' m, and the bearing of A from B is '+b3(br)+'.';
+  }else if(k==='findab'){
+    var h2=pick([75,60,48,90,120]),al2=ri(25,40),be2=ri(42,60),ac2=h2/T.tan(al2),bc2=h2/T.tan(be2),ab2=Math.hypot(ac2,bc2),abc2=T.atan(ac2/bc2),br2=270-abc2,ar=ac2*bc2/2,sd=ac2*bc2/ab2;
+    F=towBase(h2,ac2,bc2);P2(F);
+    F.angs=[{V:'A',P:'T',Q:'C',t:al2+'°',r:30},{V:'B',P:'T',Q:'C',t:be2+'°',r:26},{V:'B',P:'A',Q:'C',t:'',a:a1(abc2)+'°',st:3,r:40}];
+    F.lens=[{P:'T',Q:'C',t:String(h2)},{P:'A',Q:'C',t:'',a:r3(ac2),st:0},{P:'B',Q:'C',t:'',a:r3(bc2),st:1},{P:'A',Q:'B',t:'',a:r3(ab2),st:2},{P:'C',Q:'K',t:'',a:r3(sd),st:6,flatOnly:true}];
+    F.tris=[{pts:['T','C','A'],st:0},{pts:['T','C','B'],st:1},{pts:['A','C','B'],st:2}];
+    F.lines=[{a:'C',b:'K',st:6,col:'#7048e8',w:2}];F.rights=F.rights.concat([['K','C','B',6]]);F.hide={K:6};
+    F.flat=[{pts:['T','C','A'],right:'C',at:[0]},{pts:['T','C','B'],right:'C',at:[1]},{pts:['A','C','B'],right:'C',at:[2,3,4,5],title:'ΔACB on the ground (plan)'},{pts:['C','K','B'],right:'K',at:[6],title:'ΔCKB on the ground (plan)'}];
+    text='A, B and C are three points on level ground. A vertical building TC of height '+h2+' m stands at C. A is due south of C and B is due east of C. The angle of elevation of T from A is '+al2+'° and from B is '+be2+'°. Find <b>(a)</b> AB, <b>(b)</b> the bearing of A from B, <b>(c)</b> the area of ΔABC and the shortest distance from C to AB.';
+    steps=[NR('Find AC.',ac2,T.tr('∠TAC','TC','AC','TA',['TC','AC']),'In ΔTCA, tan '+al2+'° = '+h2+' ÷ AC, AC = '+h2+' ÷ tan '+al2+'° = '+r3(ac2)+' m',['∠TCA = 90°. TC is opposite '+al2+'° and AC is adjacent.'],{unit:'m',pre:'AC ='}),
+      NR('Find BC.',bc2,T.tr('∠TBC','TC','BC','TB',['TC','BC']),'In ΔTCB, BC = '+h2+' ÷ tan '+be2+'° = '+r3(bc2)+' m',['tan '+be2+'° = TC ÷ BC.'],{unit:'m',pre:'BC ='}),
+      NR('(a) Find AB.',ab2,T.pyH('AB','AC','BC'),'In ΔACB, AB'+SQ+' = '+r3(ac2)+SQ+' + '+r3(bc2)+SQ+', AB = '+r3(ab2)+' m <span class="why">(Pythagoras’ Theorem)</span>',['∠ACB = 90° (south and east).'],{unit:'m',pre:'AB ='}),
+      NR('(b) Find ∠ABC.',abc2,T.tr('∠ABC','AC','BC','AB',['AC','BC','AB']),'tan ∠ABC = AC ÷ BC, ∠ABC = '+a1(abc2)+'°',['From ∠ABC: AC is opposite and BC is adjacent.'],{unit:'°',pre:'∠ABC ='}),
+      NUM('(b) Find the bearing of A from B.',br2,'Bearing of A from B = 270° − '+a1(abc2)+'° = '+b3(br2),['From B, C is due West (270°).'],{unit:'°',tol:0.3,pre:'Bearing ='}),
+      NUM('(c)(i) Find the area of ΔABC.',ar,'Area = ½ × AC × BC = ½ × '+r3(ac2)+' × '+r3(bc2)+' = '+r3(ar)+' m²',['AC and BC are perpendicular, so use them as base and height.'],{unit:'m²',pre:'Area =',tol:Math.max(1,ar*0.008)}),
+      NUM('(c)(ii) Hence find the shortest distance from C to AB.',sd,'½ × AB × CK = area, CK = 2 × '+r3(ar)+' ÷ '+r3(ab2)+' = '+r3(sd)+' m',['The shortest distance is the perpendicular CK. Use area = ½ × AB × CK.'],{unit:'m',pre:'CK ='})];
+    fin='AB = '+r3(ab2)+' m, bearing of A from B = '+b3(br2)+', area = '+r3(ar)+' m², shortest distance = '+r3(sd)+' m.';
+  }else if(k==='field'){
+    var ab3=ri(24,40),ad=ri(15,30),adc=pick([110,115,120,125,130]),el3=ri(20,34),dab=180-adc;
+    var P={A:[0,0,0],B:[ab3,0,0]};P.D=[ad*T.cos(dab),ad*T.sin(dab),0];P.C=[P.B[0]+P.D[0],P.D[1],0];
+    var ar3=ab3*ad*T.sin(dab),ac3=Math.sqrt(ab3*ab3+ad*ad-2*ab3*ad*T.cos(adc)),tc=ab3*T.tan(el3),tac=T.atan(tc/ac3);P.T=[P.C[0],P.C[1],tc];
+    F={P:P,plain:true,view:[-20,22],planes:[{pts:['A','B','C','D'],fill:'#f4c7c3',op:.5,stroke:'#d9a19b'}],
+      edges:[['A','B',E2],['B','C',E2],['C','D',E2],['D','A',E2],['T','C',{col:'#5c4033',w:4}],['T','D',E2]],
+      lines:[{a:'A',b:'C',st:1},{a:'T',b:'A',st:3}],
+      lens:[{P:'A',Q:'B',t:String(ab3)},{P:'A',Q:'D',t:String(ad)},{P:'D',Q:'C',t:String(ab3),flatOnly:true},{P:'B',Q:'C',t:String(ad),flatOnly:true},{P:'A',Q:'C',t:'',a:r3(ac3),st:1},{P:'T',Q:'C',t:'',a:r3(tc),st:2}],
+      angs:[{V:'D',P:'A',Q:'C',t:adc+'°',r:24},{V:'D',P:'T',Q:'C',t:el3+'°',r:30},{V:'B',P:'A',Q:'C',t:adc+'°',r:22,st:1,a:adc+'°'},{V:'A',P:'T',Q:'C',t:'',a:a1(tac)+'°',st:3,r:30}],
+      rights:[['C','T','D'],['C','T','A',3]],
+      tris:[{pts:['A','B','C'],st:1},{pts:['T','C','D'],st:2},{pts:['T','C','A'],st:3}],
+      flat:[{pts:['A','B','C'],at:[1],title:'ΔABC on the ground (plan)',noPlan:false},{pts:['T','C','D'],right:'C',at:[2]},{pts:['T','C','A'],right:'C',at:[3]}]};
+    text='The parallelogram ABCD is a horizontal field with AB = '+ab3+' m, AD = '+ad+' m and ∠ADC = '+adc+'°. TC is a vertical post at the corner C, and the angle of elevation of T from D is '+el3+'°. Find <b>(a)</b> the area of the field, <b>(b)</b> AC, <b>(c)</b> the angle of elevation of T from A.';
+    steps=[NUM('(a) Find the area of the field.',ar3,'∠DAB = 180° − '+adc+'° = '+dab+'°. Area = AB × AD × sin ∠DAB = '+ab3+' × '+ad+' × sin '+dab+'° = '+r3(ar3)+' m²',['Area of a parallelogram = 2 × ½ ab sin C = ab sin C.','∠DAB = 180° − ∠ADC (co-interior angles).'],{unit:'m²',pre:'Area =',tol:Math.max(1,ar3*0.008)}),
+      NR('(b) ∠ABC = ∠ADC = '+adc+'° (opposite angles of a parallelogram) and BC = AD. Find AC.',ac3,T.cr('AC','AB','BC','∠ABC'),'In ΔABC, AC'+SQ+' = '+ab3+SQ+' + '+ad+SQ+' − 2('+ab3+')('+ad+') cos '+adc+'°, AC = '+r3(ac3)+' m <span class="why">(cosine rule)</span>',['Two sides and the angle between them: use the cosine rule.','cos '+adc+'° is negative, so you add.'],{unit:'m',pre:'AC ='}),
+      NR('Find the height TC. (DC = AB = '+ab3+' m.)',tc,T.tr('∠TDC','TC','DC','TD',['TC','DC']),'In ΔTCD, tan '+el3+'° = TC ÷ '+ab3+', TC = '+r3(tc)+' m',['∠TCD = 90°: TC is opposite the '+el3+'° angle and DC is adjacent.'],{unit:'m',pre:'TC ='}),
+      NR('(c) Find the angle of elevation of T from A.',tac,T.tr('∠TAC','TC','AC','TA',['TC','AC']),'In ΔTCA, tan ∠TAC = '+r3(tc)+' ÷ '+r3(ac3)+', angle of elevation = '+a1(tac)+'°',['∠TCA = 90°: TC is opposite and AC is adjacent.'],{unit:'°',pre:'∠TAC ='})];
+    fin='Area = '+r3(ar3)+' m², AC = '+r3(ac3)+' m, angle of elevation of T from A = '+a1(tac)+'°.';
+  }else{ /* goal post and ball */
+    var w=7.32,gh=2.44,abp=ri(50,72),el4=ri(12,20),bp=gh/T.tan(el4),ar4=0.5*w*bp*T.sin(abp),sd4=bp*T.sin(abp),ap=Math.sqrt(w*w+bp*bp-2*w*bp*T.cos(abp)),dpa=T.atan(gh/ap);
+    var P4={A:[0,0,0],B:[w,0,0],C:[w,0,gh],D:[0,0,gh]};P4.P=[w-bp*T.cos(abp),-bp*T.sin(abp),0];
+    F={P:P4,plain:true,view:[-15,24],planes:[ground([P4.A,P4.B,P4.P],.12)],
+      edges:[['A','D',{col:'#555',w:4}],['B','C',{col:'#555',w:4}],['D','C',{col:'#555',w:4}],['A','B',E2],['A','P',E2],['B','P',E2],['C','P',E2]],
+      lines:[{a:'D',b:'P',st:4}],
+      lens:[{P:'D',Q:'C',t:'7.32'},{P:'B',Q:'C',t:'2.44'},{P:'A',Q:'D',t:'2.44',flatOnly:true},{P:'A',Q:'B',t:'7.32',flatOnly:true},{P:'B',Q:'P',t:'',a:r3(bp),st:0},{P:'A',Q:'P',t:'',a:r3(ap),st:3}],
+      angs:[{V:'B',P:'A',Q:'P',t:abp+'°',r:26},{V:'P',P:'C',Q:'B',t:el4+'°',r:34},{V:'P',P:'D',Q:'A',t:'',a:a1(dpa)+'°',st:4,r:40}],
+      rights:[['B','C','P'],['A','D','P',4]],
+      tris:[{pts:['C','B','P'],st:0},{pts:['A','B','P'],st:1},{pts:['D','A','P'],st:4}],
+      flat:[{pts:['C','B','P'],right:'B',at:[0]},{pts:['A','B','P'],at:[1,2,3],title:'ΔABP on the field (plan)'},{pts:['D','A','P'],right:'A',at:[4]}]};
+    text='ABCD is a vertical rectangular goal post with CD = 7.32 m and BC = 2.44 m. P is a ball on the horizontal field such that ∠ABP = '+abp+'°, and the angle of elevation of C from P is '+el4+'°. Find <b>(a)</b> BP, <b>(b)</b> the area of ΔABP, <b>(c)</b> the shortest distance from P to the goal line AB, <b>(d)</b> AP, <b>(e)</b> the angle of elevation of D from P.';
+    steps=[NR('(a) Find BP.',bp,T.tr('∠CPB','CB','BP','CP',['CB','BP']),'In ΔCBP, tan '+el4+'° = 2.44 ÷ BP, BP = 2.44 ÷ tan '+el4+'° = '+r3(bp)+' m',['The post BC is vertical, so ∠CBP = 90°.','CB is opposite the '+el4+'° angle; BP is adjacent.'],{unit:'m',pre:'BP ='}),
+      NUM('(b) Find the area of ΔABP.',ar4,'Area = ½ × AB × BP × sin ∠ABP = ½ × 7.32 × '+r3(bp)+' × sin '+abp+'° = '+r3(ar4)+' m²',['Area = ½ ab sin C, with C the angle between the two sides.'],{unit:'m²',pre:'Area ='}),
+      NUM('(c) Find the shortest distance from P to the goal line AB.',sd4,'Shortest distance = BP sin '+abp+'° = '+r3(sd4)+' m',['Drop a perpendicular from P to AB. In that right-angled triangle BP is the hypotenuse.','Or: ½ × AB × d = area.'],{unit:'m',pre:'Distance ='}),
+      NR('(d) Find AP.',ap,T.cr('AP','AB','BP','∠ABP'),'AP'+SQ+' = 7.32'+SQ+' + '+r3(bp)+SQ+' − 2(7.32)('+r3(bp)+') cos '+abp+'°, AP = '+r3(ap)+' m <span class="why">(cosine rule)</span>',['In ΔABP you know two sides and the angle between them.'],{unit:'m',pre:'AP ='}),
+      NR('(e) Find the angle of elevation of D from P.',dpa,T.tr('∠DPA','DA','AP','DP',['DA','AP']),'In ΔDAP, tan ∠DPA = 2.44 ÷ '+r3(ap)+', angle of elevation = '+a1(dpa)+'°',['The post AD is vertical, so ∠DAP = 90°.'],{unit:'°',pre:'∠DPA ='})];
+    fin='BP = '+r3(bp)+' m, area = '+r3(ar4)+' m², shortest distance = '+r3(sd4)+' m, AP = '+r3(ap)+' m, angle of elevation of D = '+a1(dpa)+'°.';
+  }
+  return {F:F,text:text,steps:steps,fin:fin};
+}
+/* foot of the perpendicular from C to AB (for the shortest distance) */
+function P2(F){var A=F.P.A,B=F.P.B,C=F.P.C,u=T.unit(T.sub(B,A)),t=T.dot(T.sub(C,A),u);F.P.K=T.add(A,T.mul(u,t));F.lab=F.lab||{};}
+var twCard=T.card('tw',twGen,['findh','findab','field','goal']);
+window.__TW=function(k){return twCard.make(k);};
+T.gen.tow=twGen;T.kinds.tow=['findh','findab','field','goal'];
+
+/* ---------------- explorer: greatest angle of elevation from a point on BC ---------------- */
+var gdV=T.view($('gd_svg')),gdT;
+T.vctl($('gd_v'),gdV);
+gdT=T.slider($('gd_ctl'),{l:'Move D along BC',min:0,max:100,val:30,fmt:function(v){return v+'%';},on:function(){gdDraw(true);}});
+var gdFoot=T.check($('gd_ctl'),{l:'Show the foot of the perpendicular from A',val:false,on:function(){gdDraw(true);}});
+function gdDraw(keep){
+  var ab=395,ac=310,b1=150,b2=285,el=26,A=[0,0,0],B=T.atB(A,b1,ab),C=T.atB(A,b2,ac),ah=ab*T.tan(el),t=gdT.get()/100,Dd=T.lerp(B,C,t);
+  var u=T.unit(T.sub(C,B)),tf=T.dot(T.sub(A,B),u)/T.dist(B,C),K=T.lerp(B,C,tf),ad=T.dist(A,Dd),hda=T.atan(ah/ad),amin=T.dist(A,K),hmax=T.atan(ah/amin);
+  var P={A:A,B:B,C:C,H:[0,0,ah],D:Dd};if(gdFoot.get())P.K=K;
+  var F={P:P,plain:true,view:[-25,32],planes:[ground([A,B,C],.1)],edges:[['A','B',E2],['A','C',E2],['B','C',E2],['H','A',{col:'#5c4033',w:3}],['H','B',E2],['H','C',E2]],
+    norths:[{at:'A',L:120}],lines:[{a:'H',b:'D',col:'#d6336c',w:3},{a:'A',b:'D',col:'#d6336c',w:3}].concat(gdFoot.get()?[{a:'A',b:'K',col:'#7048e8',w:2,dash:'6 4'}]:[]),
+    rights:[['A','H','D'],['A','H','B']].concat(gdFoot.get()?[['K','A','C']]:[]),
+    angs:[{V:'D',P:'H',Q:'A',t:a1(hda)+'°',r:30},{V:'B',P:'H',Q:'A',t:el+'°',r:30}],
+    lens:[{P:'A',Q:'B',t:'395'},{P:'A',Q:'C',t:'310'},{P:'A',Q:'D',t:r3(ad),flatOnly:true},{P:'H',Q:'A',t:r3(ah),flatOnly:true}],
+    flat:[{pts:['H','A','D'],right:'A'}],tris:[{pts:['H','A','D']}]};
+  if(keep&&gdV.F){var az=gdV.az,elv=gdV.el;gdV.set(F,99);gdV.az=az;gdV.el=elv;gdV.fit=null;gdV.draw();}else gdV.set(F,99);
+  T.tbl($('gd_tbl'),['','Now (D where you put it)','Greatest (D at the foot of the perpendicular)'],[
+    [{t:'AD',c:'l'},{t:r3(ad)+' m',c:'k'},{t:r3(amin)+' m (shortest)',c:'g'}],
+    [{t:'Angle of elevation of H from D',c:'l'},{t:a1(hda)+'°',c:'k'},{t:a1(hmax)+'°',c:'g'}]]);
+  var close=Math.abs(t-tf)<0.02;
+  $('gd_verdict').className='verdict '+(close?'good':'mid');
+  $('gd_verdict').innerHTML=close?'D is at the foot of the perpendicular from A to BC: AD is as short as it can be, so the angle of elevation of H is the greatest, '+a1(hmax)+'°.':'tan ∠HDA = AH ÷ AD. AH stays the same, so the angle is greatest when AD is <b>shortest</b>. Move D to make AD as short as possible.';
+}
+gdDraw();
+
+/* ---------------- problems: bearings on the ground, heights above it ---------------- */
+function gdGen(k){
+  var F,text,steps,fin;
+  if(k==='heli'){
+    var ab=ri(30,45)*10+5*ri(0,1),ac=ri(25,35)*10,b1=ri(13,17)*10,ang=ri(10,14)*10,b2=b1+ang,el=ri(20,34);
+    var bc=Math.sqrt(ab*ab+ac*ac-2*ab*ac*T.cos(ang)),abc=T.asin(ac*T.sin(ang)/bc),ah=ab*T.tan(el),ch=Math.hypot(ac,ah),ad=ab*T.sin(abc),hda=T.atan(ah/ad);
+    var A=[0,0,0],B=T.atB(A,b1,ab),C=T.atB(A,b2,ac),u=T.unit(T.sub(C,B)),Dd=T.add(B,T.mul(u,T.dot(T.sub(A,B),u)));
+    F={P:{A:A,B:B,C:C,H:[0,0,ah],D:Dd},plain:true,view:[-25,34],planes:[ground([A,B,C],.1)],hide:{D:5},
+      edges:[['A','B',E2],['A','C',E2],['B','C',E2],['H','A',{col:'#5c4033',w:3}],['H','B',E2]],norths:[{at:'A',L:ab*.35}],
+      lines:[{a:'H',b:'C',st:4},{a:'A',b:'D',st:5,col:'#7048e8'},{a:'H',b:'D',st:6}],
+      lens:[{P:'A',Q:'B',t:String(ab)},{P:'A',Q:'C',t:String(ac)},{P:'B',Q:'C',t:'',a:r3(bc),st:1},{P:'H',Q:'A',t:'',a:r3(ah),st:3},{P:'H',Q:'C',t:'',a:r3(ch),st:4},{P:'A',Q:'D',t:'',a:r3(ad),st:5}],
+      angs:[{V:'A',P:'B',Q:'C',t:'',a:ang+'°',st:0,r:30},{V:'B',P:'A',Q:'C',t:'',a:a1(abc)+'°',st:2,r:34},{V:'B',P:'H',Q:'A',t:el+'°',r:40},{V:'D',P:'H',Q:'A',t:'',a:a1(hda)+'°',st:6,r:30}],
+      rights:[['A','H','B'],['A','H','C',4],['D','A','B',5],['A','H','D',6]],
+      tris:[{pts:['A','B','C'],st:0},{pts:['H','A','B'],st:3},{pts:['H','A','C'],st:4},{pts:['A','D','B'],st:5},{pts:['H','A','D'],st:6}],
+      texts:[{p:T.atB(A,b1,ab*.42),t:'bearing '+b3(b1),fill:'#555',dy:18},{p:T.atB(A,b2,ac*.45),t:'bearing '+b3(b2),fill:'#555',dy:-12}],
+      flat:[{pts:['A','B','C'],at:[0,1,2],title:'ΔABC on the ground (plan)'},{pts:['H','A','B'],right:'A',at:[3]},{pts:['H','A','C'],right:'A',at:[4]},{pts:['A','D','B'],right:'D',at:[5],title:'ΔADB on the ground (plan)'},{pts:['H','A','D'],right:'A',at:[6]}]};
+    text='A, B and C are three points on horizontal ground, where AB = '+ab+' m and AC = '+ac+' m. The bearing of B from A is '+b3(b1)+' and that of C from A is '+b3(b2)+'. A helicopter H hovers vertically above A, and the angle of elevation of H from B is '+el+'°. Find <b>(a)</b> ∠ABC, <b>(b)</b> AH and CH, <b>(c)</b> the greatest possible angle of elevation of H from a point D on BC.';
+    steps=[NUM('Find ∠BAC.',ang,'∠BAC = '+b3(b2)+' − '+b3(b1)+' = '+ang+'°',['Both bearings are measured from the same North line at A.'],{unit:'°',tol:0.01,pre:'∠BAC ='}),
+      NR('Find BC.',bc,T.cr('BC','AB','AC','∠BAC'),'BC'+SQ+' = '+ab+SQ+' + '+ac+SQ+' − 2('+ab+')('+ac+') cos '+ang+'°, BC = '+r3(bc)+' m <span class="why">(cosine rule)</span>',['Two sides and the included angle: cosine rule.'],{unit:'m',pre:'BC ='}),
+      NR('(a) Find ∠ABC.',abc,T.sr('AC','∠ABC','BC','∠BAC'),'sin ∠ABC ÷ '+ac+' = sin '+ang+'° ÷ '+r3(bc)+', ∠ABC = '+a1(abc)+'° <span class="why">(sine rule)</span>',['Use the sine rule: the side opposite ∠ABC is AC.','∠ABC is acute: it is opposite a side shorter than BC.'],{unit:'°',pre:'∠ABC ='}),
+      NR('(b)(i) Find the height AH.',ah,T.tr('∠HBA','AH','AB','HB',['AH','AB']),'In ΔHAB, tan '+el+'° = AH ÷ '+ab+', AH = '+r3(ah)+' m',['H is vertically above A, so ∠HAB = 90°.'],{unit:'m',pre:'AH ='}),
+      NR('(b)(ii) Find CH.',ch,T.pyH('CH','AC','AH'),'In ΔHAC, CH'+SQ+' = '+ac+SQ+' + '+r3(ah)+SQ+', CH = '+r3(ch)+' m <span class="why">(Pythagoras’ Theorem)</span>',['∠HAC = 90° too.'],{unit:'m',pre:'CH ='}),
+      NR('(c) The angle of elevation of H from D is greatest when AD is shortest, so D is the foot of the perpendicular from A to BC. Find AD.',ad,T.tr('∠ABD','AD','BD','AB',['AD','AB']),'In ΔADB, AD = '+ab+' sin '+a1(abc)+'° = '+r3(ad)+' m',['∠ADB = 90°: AD is opposite ∠ABC and AB is the hypotenuse.'],{unit:'m',pre:'AD ='}),
+      NR('(c) Find the greatest angle of elevation of H from D.',hda,T.tr('∠HDA','AH','AD','HD',['AH','AD']),'In ΔHAD, tan ∠HDA = '+r3(ah)+' ÷ '+r3(ad)+', ∠HDA = '+a1(hda)+'°',['∠HAD = 90°: AH is opposite and AD is adjacent.'],{unit:'°',pre:'∠HDA ='})];
+    fin='∠ABC = '+a1(abc)+'°, AH = '+r3(ah)+' m, CH = '+r3(ch)+' m and the greatest angle of elevation is '+a1(hda)+'°.';
+  }else if(k==='south'){
+    var ab2,ac2,b,ba,el2=ri(18,30),bc2,g=0;
+    do{ab2=ri(150,200);ac2=ri(90,140);b=ri(11,15)*10;ba=180-b;bc2=Math.sqrt(ab2*ab2+ac2*ac2-2*ab2*ac2*T.cos(ba));}while(ab2*ab2>=ac2*ac2+bc2*bc2-200&&g++<200); /* ∠ACB acute, so the foot of the perpendicular is on BC */
+    var abc2=T.asin(ac2*T.sin(ba)/bc2),ta=ab2*T.tan(el2),ap=ab2*T.sin(abc2),dep=T.atan(ta/ap);
+    var A2=[0,0,0],B2=[0,-ab2,0],C2=T.atB(A2,b,ac2),u2=T.unit(T.sub(C2,B2)),P2_=T.add(B2,T.mul(u2,T.dot(T.sub(A2,B2),u2)));
+    F={P:{A:A2,B:B2,C:C2,T:[0,0,ta],P:P2_},plain:true,view:[-55,32],planes:[ground([A2,B2,C2],.1)],hide:{P:5},
+      edges:[['A','B',E2],['A','C',E2],['B','C',E2],['T','A',{col:'#5c4033',w:4}],['T','B',E2]],norths:[{at:'A',L:ab2*.3},{at:'B',L:ab2*.25}],
+      lines:[{a:'A',b:'P',st:5,col:'#7048e8'},{a:'T',b:'P',st:6}],
+      lens:[{P:'A',Q:'B',t:String(ab2)},{P:'A',Q:'C',t:String(ac2)},{P:'B',Q:'C',t:'',a:r3(bc2),st:1},{P:'T',Q:'A',t:'',a:r3(ta),st:4},{P:'A',Q:'P',t:'',a:r3(ap),st:5}],
+      angs:[{V:'A',P:'B',Q:'C',t:'',a:ba+'°',st:0,r:28},{V:'B',P:'A',Q:'C',t:'',a:a1(abc2)+'°',st:2,r:40},{V:'B',P:'T',Q:'A',t:el2+'°',r:30},{V:'P',P:'T',Q:'A',t:'',a:a1(dep)+'°',st:6,r:30}],
+      rights:[['A','T','B'],['P','A','B',5],['A','T','P',6]],
+      tris:[{pts:['A','B','C'],st:0},{pts:['T','A','B'],st:4},{pts:['A','P','B'],st:5},{pts:['T','A','P'],st:6}],
+      texts:[{p:T.atB(A2,b,ac2*.5),t:'bearing '+b3(b),fill:'#555',dy:-12}],
+      flat:[{pts:['A','B','C'],at:[0,1,2,3],title:'ΔABC on the ground (plan)'},{pts:['T','A','B'],right:'A',at:[4]},{pts:['A','P','B'],right:'P',at:[5],title:'ΔAPB on the ground (plan)'},{pts:['T','A','P'],right:'A',at:[6]}]};
+    text='A, B and C are three spots at the same level. B is '+ab2+' m due south of A. The bearing of C from A is '+b3(b)+' and AC = '+ac2+' m. TA is a vertical tower at A, and the angle of elevation of T from B is '+el2+'°. Find <b>(a)</b> BC and the bearing of C from B, <b>(b)</b> the height of the tower, <b>(c)</b> the largest angle of depression of a point P on BC from T.';
+    steps=[NUM('Find ∠BAC.',ba,'B is due south of A (bearing 180°), so ∠BAC = 180° − '+b+'° = '+ba+'°',['The bearing of B from A is 180°.'],{unit:'°',tol:0.01,pre:'∠BAC ='}),
+      NR('(a)(i) Find BC.',bc2,T.cr('BC','AB','AC','∠BAC'),'BC'+SQ+' = '+ab2+SQ+' + '+ac2+SQ+' − 2('+ab2+')('+ac2+') cos '+ba+'°, BC = '+r3(bc2)+' m <span class="why">(cosine rule)</span>',['Two sides and the included angle.'],{unit:'m',pre:'BC ='}),
+      NR('Find ∠ABC.',abc2,T.sr('AC','∠ABC','BC','∠BAC'),'sin ∠ABC ÷ '+ac2+' = sin '+ba+'° ÷ '+r3(bc2)+', ∠ABC = '+a1(abc2)+'° <span class="why">(sine rule)</span>',['AC is opposite ∠ABC.'],{unit:'°',pre:'∠ABC ='}),
+      NUM('(a)(ii) Find the bearing of C from B.',abc2,'North at B points along BA, so the bearing of C from B = ∠ABC = '+b3(abc2),['A is due north of B, so the North line at B lies along BA.'],{unit:'°',tol:0.3,pre:'Bearing ='}),
+      NR('(b) Find the height of the tower TA.',ta,T.tr('∠TBA','TA','AB','TB',['TA','AB']),'In ΔTAB, TA = '+ab2+' tan '+el2+'° = '+r3(ta)+' m',['∠TAB = 90°.'],{unit:'m',pre:'TA ='}),
+      NR('(c) The angle of depression of P from T equals the angle of elevation of T from P, which is largest when AP is shortest (AP ⟂ BC). Find AP.',ap,T.tr('∠ABP','AP','BP','AB',['AP','AB']),'In ΔAPB, AP = '+ab2+' sin '+a1(abc2)+'° = '+r3(ap)+' m',['∠APB = 90°, AB is the hypotenuse.'],{unit:'m',pre:'AP ='}),
+      NR('(c) Find the largest angle of depression of P from T.',dep,T.tr('∠TPA','TA','AP','TP',['TA','AP']),'In ΔTAP, tan ∠TPA = '+r3(ta)+' ÷ '+r3(ap)+', largest angle of depression = '+a1(dep)+'°',['The angle of depression from T equals the angle of elevation from P (alternate angles).'],{unit:'°',pre:'Angle ='})];
+    fin='BC = '+r3(bc2)+' m, bearing of C from B = '+b3(abc2)+', TA = '+r3(ta)+' m, largest angle of depression = '+a1(dep)+'°.';
+  }else{ /* mast at R */
+    var d1=ri(15,30),d2=ri(10,20),th=pick([45,30,60,40,50]),hh=ri(8,16),pqr=90+th,pr=Math.sqrt(d1*d1+d2*d2-2*d1*d2*T.cos(pqr)),tp=T.atan(hh/pr);
+    var Pp=[0,0,0],Q=[d1,0,0],R=T.atB(Q,th,d2);
+    F={P:{P:Pp,Q:Q,R:R,T:[R[0],R[1],hh]},plain:true,view:[-20,22],planes:[ground([Pp,Q,R],.15)],
+      edges:[['P','Q',E2],['Q','R',E2],['T','R',{col:'#5c4033',w:4}]],norths:[{at:'P',L:d1*.35},{at:'Q',L:d1*.35}],
+      lines:[{a:'P',b:'R',st:1},{a:'T',b:'P',st:2}],
+      lens:[{P:'P',Q:'Q',t:String(d1)},{P:'Q',Q:'R',t:String(d2)},{P:'T',Q:'R',t:String(hh)},{P:'P',Q:'R',t:'',a:r3(pr),st:1}],
+      angs:[{V:'Q',P:'P',Q:'R',t:'',a:pqr+'°',st:0,r:24},{V:'P',P:'T',Q:'R',t:'',a:a1(tp)+'°',st:2,r:34}],
+      rights:[['R','T','P',2]],
+      tris:[{pts:['P','Q','R'],st:0},{pts:['T','R','P'],st:2}],
+      flat:[{pts:['P','Q','R'],at:[0,1],title:'ΔPQR on the ground (plan)'},{pts:['T','R','P'],right:'R',at:[2]}]};
+    text='Three points P, Q and R lie on horizontal ground. Q is '+d1+' m due east of P and R is '+d2+' m from Q on a bearing of '+b3(th)+'. RT is a vertical mast of height '+hh+' m. Find <b>(a)</b> ∠PQR, <b>(b)</b> PR, <b>(c)</b> the angle of elevation of T from P.';
+    steps=[NUM('(a) Find ∠PQR.',pqr,'From Q, P is due West (270°) and R is on '+b3(th)+', so ∠PQR = 90° + '+th+'° = '+pqr+'°',['Draw the North line at Q. QP points West; QR is '+th+'° clockwise from North.','∠PQR = 90° (from West to North) + '+th+'°.'],{unit:'°',tol:0.01,pre:'∠PQR ='}),
+      NR('(b) Find PR.',pr,T.cr('PR','PQ','QR','∠PQR'),'PR'+SQ+' = '+d1+SQ+' + '+d2+SQ+' − 2('+d1+')('+d2+') cos '+pqr+'°, PR = '+r3(pr)+' m <span class="why">(cosine rule)</span>',['Two sides and the included angle: the cosine rule.'],{unit:'m',pre:'PR ='}),
+      NR('(c) Find the angle of elevation of T from P.',tp,T.tr('∠TPR','TR','PR','TP',['TR','PR']),'In ΔTRP, tan ∠TPR = '+hh+' ÷ '+r3(pr)+', angle of elevation = '+a1(tp)+'°',['The mast is vertical, so ∠TRP = 90°.'],{unit:'°',pre:'∠TPR ='})];
+    fin='∠PQR = '+pqr+'°, PR = '+r3(pr)+' m, angle of elevation of T from P = '+a1(tp)+'°.';
+  }
+  return {F:F,text:text,steps:steps,fin:fin};
+}
+var gdCard=T.card('gd',gdGen,['heli','south','mast']);
+window.__GD=function(k){return gdCard.make(k);};
+T.gen.gnd=gdGen;T.kinds.gnd=['heli','south','mast'];
+})();
+</script>
+<script>
+/* ================= SLOPES & TILTED PLANES + MIXED ================= */
+(function(){
+'use strict';
+var $=MT.$,T=window.T3,pick=T.pick,ri=T.ri,r3=T.r3,a1=T.a1,nn=T.nn,NR=T.NR,NUM=T.NUM,D=T.D,b3=T.b3;
+var SQ='²';
+var WEDF=[['A','B','C','D'],['A','B','E','F'],['B','C','E'],['A','D','F'],['D','C','E','F']];
+
+/* ---------------- explorer: a path up a slope ---------------- */
+var slV=T.view($('sl_svg')),slTh,slPh;
+T.vctl($('sl_v'),slV);
+slTh=T.slider($('sl_ctl'),{l:'Slope angle ∠FAD',min:10,max:50,val:25,fmt:function(v){return v+'°';},on:function(){slDraw(true);}});
+slPh=T.slider($('sl_ctl'),{l:'Path turned from the steepest line',min:0,max:65,val:38,fmt:function(v){return v+'°';},on:function(){slDraw(true);}});
+function slDraw(keep){
+  var th=slTh.get(),ph=slPh.get(),s=70,ad=s*T.cos(th),ht=s*T.sin(th),w=80,ay=ad/T.cos(ph),xx=Math.min(w,ad*T.tan(ph)),al=T.atan(ht/ay);
+  var P={A:[0,0,0],B:[w,0,0],C:[w,ad,0],D:[0,ad,0],E:[w,ad,ht],F:[0,ad,ht],X:[xx,ad,ht],Y:[xx,ad,0]};
+  var F={P:P,faces:WEDF,view:[-35,24],nolab:ph<1?['X','Y']:[],
+    lines:[{a:'A',b:'F',col:'#2b8a3e',w:3},{a:'A',b:'X',col:'#d6336c',w:3},{a:'A',b:'Y',col:'#c2570a',w:2,dash:'6 4'},{a:'X',b:'Y',col:'#888',w:1.6,dash:'5 4'}],
+    rights:[['D','A','F'],['Y','A','X']],
+    angs:[{V:'A',P:'F',Q:'D',t:th+'°',r:26},{V:'A',P:'X',Q:'Y',t:a1(al)+'°',r:44},{V:'A',P:'D',Q:'Y',t:ph+'°',r:60}],
+    lens:[{P:'A',Q:'F',t:'70'}],
+    flat:[{pts:['A','Y','X'],right:'Y',lens:[{P:'A',Q:'Y',t:r3(ay)},{P:'X',Q:'Y',t:r3(ht)}]},{pts:['A','D','F'],right:'D',lens:[{P:'A',Q:'D',t:r3(ad)},{P:'D',Q:'F',t:r3(ht)}]},{pts:['A','D','Y'],right:'D',title:'ΔADY on the ground (plan)'}]};
+  if(ph<1){F.lines=F.lines.slice(0,1);F.angs=F.angs.slice(0,1);F.rights=F.rights.slice(0,1);}
+  $('sl_tri').innerHTML='';
+  var opts=[['0','ΔAYX (the path)'],['1','ΔADF (the steepest line)'],['2','ΔADY (plan)']];
+  var ms=T.modes($('sl_tri'),opts,function(k){slV.flatPick=+k;slV.draw();},String(slV.flatPick==null?0:slV.flatPick));slV.flatPick=+ms.get();
+  if(ph<1&&slV.flatPick!==1){slV.flatPick=1;}
+  if(keep&&slV.F){var az=slV.az,el=slV.el;slV.set(F,99);slV.az=az;slV.el=el;slV.fit=null;slV.draw();}else slV.set(F,99);
+  T.tbl($('sl_tbl'),['Line up the slope','Horizontal length','Rise','Angle with the horizontal'],[
+    [{t:'AF (straight up the slope)',c:'l'},{t:'AD = '+r3(ad)+' m',c:'k'},{t:r3(ht)+' m',c:'k'},{t:th+'°',c:'g'}],
+    [{t:'AX (the path, turned '+ph+'°)',c:'l'},{t:'AY = AD ÷ cos '+ph+'° = '+r3(ay)+' m',c:'k'},{t:r3(ht)+' m',c:'k'},{t:a1(al)+'°',c:ph>0?'r':'g'}]]);
+  $('sl_msg').innerHTML='Both lines climb the same height, but the path AX covers a longer horizontal distance AY, so it is <b>less steep</b>. The steepest line, the <b>line of greatest slope</b>, goes straight up, perpendicular to AB. To find the angle a path makes with the horizontal, drop a vertical XY to the ground and use ΔAYX: tan ∠XAY = XY ÷ AY.';
+}
+slDraw();
+
+/* ---------------- problems ---------------- */
+function slGen(k){
+  var F,text,steps,fin;
+  if(k==='hill'){
+    var s=pick([70,60,80,50,90]),th=ri(15,32),ph=ri(25,50),bc=s*T.cos(th),ec=s*T.sin(th),ab=bc*T.tan(ph),ac=bc/T.cos(ph),eac=T.atan(ec/ac);
+    var P={A:[0,0,0],B:[ab,0,0],C:[ab,bc,0],D:[0,bc,0],E:[ab,bc,ec],F:[0,bc,ec]};
+    F={P:P,faces:WEDF,view:[-35,24],norths:[{at:'A',L:bc*.45}],
+      lines:[{a:'A',b:'E',col:'#c2570a',w:3},{a:'A',b:'C',st:1},{a:'E',b:'C',col:'#888',w:1.6,st:2}],
+      lens:[{P:'A',Q:'F',t:String(s)},{P:'B',Q:'E',t:String(s),flatOnly:true},{P:'B',Q:'C',t:'',a:r3(bc),st:0},{P:'A',Q:'C',t:'',a:r3(ac),st:1},{P:'E',Q:'C',t:'',a:r3(ec),st:2}],
+      angs:[{V:'B',P:'E',Q:'C',t:th+'°',r:28},{V:'A',P:'D',Q:'C',t:ph+'°',r:34},{V:'A',P:'E',Q:'C',t:'',a:a1(eac)+'°',st:3,r:46}],
+      rights:[['C','B','E'],['D','A','C',1],['C','A','E',3]],
+      tris:[{pts:['E','B','C'],st:0},{pts:['A','D','C'],st:1},{pts:['E','A','C'],st:3}],
+      flat:[{pts:['E','C','B'],right:'C',at:[0,2]},{pts:['A','D','C'],right:'D',at:[1],title:'ΔADC on the ground (plan)'},{pts:['E','C','A'],right:'C',at:[3]}]};
+    text='The diagram shows a hill slope. ABEF and ABCD are rectangles, ABCD is horizontal and E, F are vertically above C, D. AF = '+s+' m and ∠EBC = '+th+'°. AE is a path on the slope and the bearing of C from A is '+b3(ph)+' (AD points North). Find <b>(a)</b> BC, <b>(b)</b> AC, <b>(c)</b> the angle of elevation of E from A.';
+    steps=[NR('(a) Find BC. (BE = AF = '+s+' m.)',bc,T.tr('∠EBC','EC','BC','BE',['BC','BE']),'In ΔEBC, cos '+th+'° = BC ÷ '+s+', BC = '+r3(bc)+' m',['E is vertically above C, so ∠ECB = 90°.','BC is adjacent to the '+th+'° angle and BE is the hypotenuse.'],{unit:'m',pre:'BC ='}),
+      NR('(b) AD = BC and AD points North, so ∠DAC = '+ph+'°. Find AC.',ac,T.tr('∠DAC','DC','AD','AC',['AD','AC']),'In ΔADC, cos '+ph+'° = AD ÷ AC, AC = '+r3(bc)+' ÷ cos '+ph+'° = '+r3(ac)+' m',['ΔADC is a right-angled triangle on the ground, with the right angle at D.'],{unit:'m',pre:'AC ='}),
+      NR('Find EC, the height of E above the ground.',ec,T.tr('∠EBC','EC','BC','BE',['EC','BE']),'In ΔEBC, EC = '+s+' sin '+th+'° = '+r3(ec)+' m',['EC is opposite the '+th+'° angle.'],{unit:'m',pre:'EC ='}),
+      NR('(c) Find the angle of elevation of E from A.',eac,T.tr('∠EAC','EC','AC','AE',['EC','AC']),'In ΔECA, tan ∠EAC = '+r3(ec)+' ÷ '+r3(ac)+', angle of elevation = '+a1(eac)+'°',['∠ECA = 90°: EC is opposite and AC is adjacent.'],{unit:'°',pre:'∠EAC ='})];
+    fin='BC = '+r3(bc)+' m, AC = '+r3(ac)+' m, and the path AE rises at '+a1(eac)+'°, less than the '+th+'° of the slope itself.';
+  }else if(k==='wedge'){
+    var s2=pick([70,60,50,80]),th2=ri(20,35),be=ri(35,55),ab2=s2/T.tan(be),ad=s2*T.cos(th2),de=s2*T.sin(th2),ac2=Math.hypot(ab2,ad),fac=T.atan(de/ac2),cab=T.atan(ad/ab2);
+    var P2={A:[0,0,0],B:[ab2,0,0],C:[ab2,ad,0],D:[0,ad,0],E:[0,ad,de],F:[ab2,ad,de]};
+    F={P:P2,faces:[['A','B','C','D'],['A','B','F','E'],['A','D','E'],['B','C','F'],['D','C','F','E']],view:[-30,22],
+      lines:[{a:'A',b:'F',col:'#c2570a',w:2.6},{a:'A',b:'C',st:2}],
+      lens:[{P:'A',Q:'E',t:String(s2)},{P:'B',Q:'F',t:String(s2)},{P:'E',Q:'F',t:'',a:r3(ab2),st:0},{P:'A',Q:'B',t:'',a:r3(ab2),st:0,flatOnly:true},{P:'A',Q:'D',t:'',a:r3(ad),st:1,flatOnly:true},{P:'B',Q:'C',t:'',a:r3(ad),st:1,flatOnly:true},{P:'A',Q:'C',t:'',a:r3(ac2),st:2},{P:'F',Q:'C',t:'',a:r3(de),st:3}],
+      angs:[{V:'A',P:'E',Q:'D',t:th2+'°',r:26},{V:'F',P:'A',Q:'E',t:be+'°',r:30},{V:'A',P:'F',Q:'C',t:'',a:a1(fac)+'°',st:4,r:44},{V:'A',P:'C',Q:'B',t:'',a:a1(cab)+'°',st:5,r:36}],
+      rights:[['E','A','F',0],['D','A','E'],['C','B','F'],['B','A','C',2],['C','A','F',4]],
+      tris:[{pts:['A','E','F'],st:0},{pts:['A','D','E'],st:1},{pts:['A','B','C'],st:2},{pts:['A','C','F'],st:4}],
+      flat:[{pts:['A','E','F'],right:'E',at:[0]},{pts:['A','D','E'],right:'D',at:[1,3]},{pts:['A','B','C'],right:'B',at:[2,5],title:'ΔABC on the base (plan)'},{pts:['A','C','F'],right:'C',at:[4]}]};
+    text='The diagram shows a wedge in which the rectangular sloping surface ABFE is inclined at '+th2+'° to the horizontal rectangular base ABCD. E and F lie vertically above D and C. AE = BF = '+s2+' cm and ∠AFE = '+be+'°. Find <b>(a)</b> AC, <b>(b)</b> the angle of elevation of F from A, <b>(c)</b> ∠CAB.';
+    steps=[NR('First find EF (= AB) in the rectangle ABFE.',ab2,T.tr('∠AFE','AE','EF','AF',['AE','EF']),'In ΔAEF, tan '+be+'° = AE ÷ EF, EF = '+s2+' ÷ tan '+be+'° = '+r3(ab2)+' cm, so AB = '+r3(ab2)+' cm',['ABFE is a rectangle, so ∠AEF = 90°.','AE is opposite the '+be+'° angle; EF is adjacent.'],{pre:'EF ='}),
+      NR('Find AD.',ad,T.tr('∠EAD','ED','AD','AE',['AD','AE']),'In ΔADE, AD = '+s2+' cos '+th2+'° = '+r3(ad)+' cm',['E is vertically above D, so ∠ADE = 90°. The slope makes '+th2+'° with the base, so ∠EAD = '+th2+'°.'],{pre:'AD ='}),
+      NR('(a) Find AC. (BC = AD.)',ac2,T.pyH('AC','AB','BC'),'In ΔABC, AC'+SQ+' = '+r3(ab2)+SQ+' + '+r3(ad)+SQ+', AC = '+r3(ac2)+' cm <span class="why">(Pythagoras’ Theorem)</span>',['ΔABC is right-angled at B.'],{pre:'AC ='}),
+      NR('Find FC, the height of the wedge.',de,T.tr('∠EAD','ED','AD','AE',['ED','AE']),'FC = ED = '+s2+' sin '+th2+'° = '+r3(de)+' cm',['FC = ED, the height of the wedge.','In ΔADE, ED is opposite the '+th2+'° angle.'],{pre:'FC ='}),
+      NR('(b) Find the angle of elevation of F from A.',fac,T.tr('∠FAC','FC','AC','AF',['FC','AC']),'In ΔACF, tan ∠FAC = '+r3(de)+' ÷ '+r3(ac2)+', ∠FAC = '+a1(fac)+'°',['F is vertically above C, so ∠ACF = 90°.'],{unit:'°',pre:'∠FAC ='}),
+      NR('(c) Find ∠CAB.',cab,T.tr('∠CAB','BC','AB','AC',['BC','AB','AC']),'In ΔABC, tan ∠CAB = '+r3(ad)+' ÷ '+r3(ab2)+', ∠CAB = '+a1(cab)+'°',['BC is opposite ∠CAB and AB is adjacent.'],{unit:'°',pre:'∠CAB ='})];
+    fin='AC = '+r3(ac2)+' cm, the angle of elevation of F from A is '+a1(fac)+'° and ∠CAB = '+a1(cab)+'°.';
+  }else if(k==='door'){
+    var w=pick([1,0.9,1.2,0.8]),h=pick([2,2.1,2.2]),op=ri(30,60),ce=2*w*T.sin(op/2),ae=Math.hypot(h,w),cae=T.acos((2*ae*ae-ce*ce)/(2*ae*ae));
+    var P3={B:[0,0,0],A:[0,0,h],C:[w,0,0],D:[w,0,h],E:[w*T.cos(op),-w*T.sin(op),0],F:[w*T.cos(op),-w*T.sin(op),h]};
+    F={P:P3,plain:true,view:[-20,18],planes:[{pts:[[-.3,-1.3*w,0],[1.3*w,-1.3*w,0],[1.3*w,.3,0],[-.3,.3,0]],fill:'#eee6d8',op:.6,stroke:'#cfc2a8'}],
+      edges:[['A','B',{col:'#5c4033',w:3}],['A','D',{col:'#9aa7b8'}],['D','C',{col:'#9aa7b8'}],['B','C',{col:'#9aa7b8'}],['A','F',{col:'#2b4a6b'}],['F','E',{col:'#2b4a6b'}],['B','E',{col:'#2b4a6b'}]],
+      lines:[{a:'C',b:'E',st:0},{a:'A',b:'E',st:1},{a:'A',b:'C',st:1,col:'#9aa7b8',w:1.8}],
+      lens:[{P:'A',Q:'D',t:nn(w)},{P:'A',Q:'B',t:nn(h)},{P:'B',Q:'C',t:nn(w),flatOnly:true},{P:'B',Q:'E',t:nn(w),flatOnly:true},{P:'C',Q:'E',t:'',a:r3(ce),st:0},{P:'A',Q:'E',t:'',a:r3(ae),st:1},{P:'A',Q:'C',t:'',a:r3(ae),st:1,flatOnly:true}],
+      angs:[{V:'B',P:'C',Q:'E',t:op+'°',r:22},{V:'A',P:'C',Q:'E',t:'',a:a1(cae)+'°',st:2,r:36}],
+      rights:[['B','A','E',1]],
+      tris:[{pts:['B','C','E'],st:0},{pts:['A','B','E'],st:1},{pts:['A','C','E'],st:2}],
+      flat:[{pts:['B','C','E'],at:[0],title:'ΔBCE on the floor (plan)'},{pts:['A','B','E'],right:'B',at:[1]},{pts:['A','C','E'],at:[2]}]};
+    text='ABCD represents a rectangular door which is '+nn(w)+' m wide and '+nn(h)+' m tall. It is hinged along the vertical edge AB and opens by '+op+'° to the position ABEF. Find <b>(a)</b> the distance CE, <b>(b)</b> the length of AE, <b>(c)</b> ∠CAE.';
+    steps=[NR('(a) Find CE. (BC = BE = '+nn(w)+' m and ∠CBE = '+op+'°.)',ce,T.cr('CE','BC','BE','∠CBE'),'In ΔBCE, CE'+SQ+' = '+nn(w)+SQ+' + '+nn(w)+SQ+' − 2('+nn(w)+')('+nn(w)+') cos '+op+'°, CE = '+r3(ce)+' m <span class="why">(cosine rule)</span>',['ΔBCE lies on the floor. Two sides and the angle between them: the cosine rule.'],{unit:'m',pre:'CE ='}),
+      NR('(b) Find AE.',ae,T.pyH('AE','AB','BE'),'In ΔABE, AE'+SQ+' = '+nn(h)+SQ+' + '+nn(w)+SQ+', AE = '+r3(ae)+' m <span class="why">(Pythagoras’ Theorem)</span>',['The hinge AB is vertical, so ∠ABE = 90°.'],{unit:'m',pre:'AE ='}),
+      NR('(c) AC = AE (both are diagonals of the door). Find ∠CAE.',cae,T.cr('CE','AC','AE','∠CAE'),'In ΔCAE, cos ∠CAE = (AC'+SQ+' + AE'+SQ+' − CE'+SQ+') ÷ (2 × AC × AE), ∠CAE = '+a1(cae)+'° <span class="why">(cosine rule)</span>',['You know all three sides of ΔCAE: use the cosine rule for the angle.','cos ∠CAE = (AC² + AE² − CE²) ÷ (2 × AC × AE)'],{unit:'°',pre:'∠CAE ='})];
+    fin='CE = '+r3(ce)+' m, AE = '+r3(ae)+' m and ∠CAE = '+a1(cae)+'°, much smaller than the '+op+'° the door turned.';
+  }else{ /* board */
+    var bc=pick([80,60,50,90]),th3=ri(25,40),fi=ri(12,th3-6),cd=bc*T.sin(th3),bd=bc*T.cos(th3),adl=cd/T.tan(fi),abl=Math.sqrt(adl*adl-bd*bd),mb=Math.round(abl*0.55),md=Math.hypot(mb,bd),cmd=T.atan(cd/md),acb=T.atan(abl/bc);
+    var P4={B:[0,0,0],A:[-abl,0,0],D:[0,-bd,0],C:[0,-bd,cd],M:[-mb,0,0]};
+    F={P:P4,plain:true,view:[-25,20],planes:[ground([P4.A,P4.B,P4.D],.12)],lab:{M:[0,20]},
+      edges:[['A','B',{col:'#2b4a6b'}],['B','C',{col:'#2b4a6b'}],['A','C',{col:'#2b4a6b'}],['A','D',{col:'#9aa7b8',dash:'6 4'}],['B','D',{col:'#9aa7b8',dash:'6 4'}],['C','D',{col:'#888',w:1.6,dash:'5 4'}]],
+      lines:[{a:'M',b:'D',st:2},{a:'M',b:'C',st:3}],
+      lens:[{P:'B',Q:'C',t:String(bc)},{P:'M',Q:'B',t:String(mb)},{P:'C',Q:'D',t:'',a:r3(cd),st:0},{P:'B',Q:'D',t:'',a:r3(bd),st:1},{P:'M',Q:'D',t:'',a:r3(md),st:2},{P:'A',Q:'D',t:'',a:r3(adl),st:4},{P:'A',Q:'B',t:'',a:r3(abl),st:5}],
+      angs:[{V:'B',P:'C',Q:'D',t:th3+'°',r:24},{V:'A',P:'C',Q:'D',t:fi+'°',r:40},{V:'M',P:'C',Q:'D',t:'',a:a1(cmd)+'°',st:3,r:30},{V:'C',P:'A',Q:'B',t:'',a:a1(acb)+'°',st:6,r:24}],
+      rights:[['B','A','C'],['D','B','C',0],['B','M','D',2],['D','M','C',3],['B','A','D',5]],
+      tris:[{pts:['C','D','B'],st:0},{pts:['M','B','D'],st:2},{pts:['C','D','M'],st:3},{pts:['C','D','A'],st:4},{pts:['A','B','D'],st:5},{pts:['A','B','C'],st:6}],
+      flat:[{pts:['C','D','B'],right:'D',at:[0,1]},{pts:['M','B','D'],right:'B',at:[2],title:'ΔMBD on the table (plan)'},{pts:['C','D','M'],right:'D',at:[3]},{pts:['C','D','A'],right:'D',at:[4]},{pts:['A','B','D'],right:'B',at:[5],title:'ΔABD on the table (plan)'},{pts:['A','B','C'],right:'B',at:[6]}]};
+    text='ABC is a triangular board with ∠ABC = 90°, BC = '+bc+' cm and M on AB with MB = '+mb+' cm. It is tilted along the edge AB on a horizontal table and casts the shadow ABD, with D vertically below C. ∠CBD = '+th3+'° and ∠CAD = '+fi+'°. Find <b>(a)</b> CD, <b>(b)</b> ∠CMD, <b>(c)</b> ∠ACB.';
+    steps=[NR('(a) Find CD.',cd,T.tr('∠CBD','CD','BD','BC',['CD','BC']),'In ΔCDB, CD = '+bc+' sin '+th3+'° = '+r3(cd)+' cm',['C is vertically above D, so ∠CDB = 90°.'],{pre:'CD ='}),
+      NR('Find BD.',bd,T.tr('∠CBD','CD','BD','BC',['BD','BC']),'BD = '+bc+' cos '+th3+'° = '+r3(bd)+' cm',['BD is adjacent to the '+th3+'° angle.'],{pre:'BD ='}),
+      NR('Find MD. (BC ⟂ AB, so its shadow BD ⟂ AB too.)',md,T.pyH('MD','MB','BD'),'In ΔMBD, MD'+SQ+' = '+mb+SQ+' + '+r3(bd)+SQ+', MD = '+r3(md)+' cm <span class="why">(Pythagoras’ Theorem)</span>',['ΔMBD lies on the table, right-angled at B.'],{pre:'MD ='}),
+      NR('(b) Find ∠CMD.',cmd,T.tr('∠CMD','CD','MD','CM',['CD','MD']),'In ΔCDM, tan ∠CMD = '+r3(cd)+' ÷ '+r3(md)+', ∠CMD = '+a1(cmd)+'°',['∠CDM = 90°: CD is opposite and MD is adjacent.'],{unit:'°',pre:'∠CMD ='}),
+      NR('Find AD.',adl,T.tr('∠CAD','CD','AD','CA',['CD','AD']),'In ΔCDA, AD = '+r3(cd)+' ÷ tan '+fi+'° = '+r3(adl)+' cm',['∠CDA = 90°: CD is opposite the '+fi+'° angle and AD is adjacent.'],{pre:'AD ='}),
+      NR('Find AB.',abl,T.pyL('AB','AD','BD'),'In ΔABD, AB'+SQ+' = '+r3(adl)+SQ+' − '+r3(bd)+SQ+', AB = '+r3(abl)+' cm <span class="why">(Pythagoras’ Theorem)</span>',['ΔABD is right-angled at B, and AD is its hypotenuse.'],{pre:'AB ='}),
+      NR('(c) Find ∠ACB.',acb,T.tr('∠ACB','AB','BC','AC',['AB','BC']),'In ΔABC, tan ∠ACB = '+r3(abl)+' ÷ '+bc+', ∠ACB = '+a1(acb)+'°',['∠ABC = 90°: AB is opposite ∠ACB and BC is adjacent.'],{unit:'°',pre:'∠ACB ='})];
+    fin='CD = '+r3(cd)+' cm, ∠CMD = '+a1(cmd)+'° and ∠ACB = '+a1(acb)+'°.';
+  }
+  return {F:F,text:text,steps:steps,fin:fin};
+}
+function ground(pts,pad){var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
+  var px=(x1-x0)*pad+1,py=(y1-y0)*pad+1;return {pts:[[x0-px,y0-py,0],[x1+px,y0-py,0],[x1+px,y1+py,0],[x0-px,y1+py,0]]};}
+var slCard=T.card('sl',slGen,['hill','wedge','door','board']);
+window.__SL=function(k){return slCard.make(k);};
+T.gen.slope=slGen;T.kinds.slope=['hill','wedge','door','board'];
+
+/* ---------------- mixed problems (also what a lesson question opens) ---------------- */
+var GROUPS=['cub','pyr','tow','gnd','slope'],mxV=T.view($('mx_psvg')),mxG=null,mxInst=null;
+T.vctl($('mx_pv'),mxV);
+var FACTS='Find a right-angled triangle that contains what you want: a vertical line (a tower, a height, an edge going straight up) is perpendicular to every horizontal line through its foot. Lay that triangle flat, then use Pythagoras’ Theorem or sin, cos, tan. For a triangle on the ground that is not right-angled, use the sine rule or the cosine rule.';
+function mxNew(g,k,G0){
+  var sel=$('mx_sel').value;
+  if(G0){mxG=G0;g='lesson';k=null;}else{g=g||(sel==='mix'?pick(GROUPS):sel);k=k||pick(T.kinds[g]);mxG=T.widen(function(){return T.gen[g](k);});}
+  mxG.group=g;mxG.kind=k;
+  var emb=MT.inQ();
+  mxV.flatPick=null;mxV.set(mxG.F,emb&&!MT.showAns()?-1:0);
+  mxInst=T.QE($('mx_box'),{stem:mxG.text,steps:mxG.steps,fin:mxG.fin,onStep:function(i){if(!emb)mxV.step(i);}});
+  $('mx_facts').innerHTML=FACTS;
+  $('mx_wk').innerHTML=emb?'<div class="stem" style="font-weight:800;margin-bottom:6px">'+mxG.text+'</div>'+mxG.steps.filter(function(s){return s.w;}).map(function(s){return '<div>'+s.w+'</div>';}).join(''):'';
+  if(emb)mxV.step(MT.showAns()?mxG.steps.length:-1);
+  mxInst.G=mxG;mxInst.V=mxV;return mxInst;
+}
+$('mx_new').onclick=function(){mxNew();};$('mx_sel').onchange=function(){mxNew();};
+if(MT.reveal)MT.reveal.push(function(){if(mxG&&MT.inQ())mxV.step(MT.showAns()?mxG.steps.length:-1);});
+window.__MX=mxNew;
+/* questions sent by the lessons: {tab:'cub'|'pyr'|'tow'|'gnd'|'slope'|'see', k:kind}, {tab:'mix', g:group, k:kind},
+   or {tab:'mix', s:'box'|'mast'|'pole', ...the lesson's own numbers and letters} (built by T.qGen, further down) */
+var CARDS={see:window.__SE,cub:window.__CU,pyr:window.__PY,tow:window.__TW,gnd:window.__GD,slope:window.__SL};
+MT.onQ=function(q){
+  if(!q)return;
+  if(q.tab==='mix'&&q.s){var G=T.qGen?T.qGen(q):null;if(G){mxNew(null,null,G);return;}}
+  if(q.tab==='mix'){var g=GROUPS.indexOf(q.g)>=0?q.g:null;mxNew(g,g&&q.k&&T.kinds[g].indexOf(q.k)>=0?q.k:null);}
+  else if(CARDS[q.tab]&&q.k){CARDS[q.tab](q.k);}
+};
+mxNew();
+})();
+</script>
+<script>
+/* ================= QUESTIONS SENT BY THE LESSONS, WITH THEIR OWN NUMBERS AND LETTERS =================
+   {tab:'mix', s:'box',  n:[4 base letters, top letter above the 3rd], l, w, h, u, fl:'floor'|'base', sd:bool (space diagonal asked), an:bool (angle asked)}
+   {tab:'mix', s:'mast', n:[corner of the mast, next corner, opposite corner, last corner, top], a, b?, h?, en?, ep?, u, ask:['en','d','ep','h'], what, where}
+   {tab:'mix', s:'pole', side, h, u, e:bool, where} */
+(function(){
+'use strict';
+var T=window.T3,r3=T.r3,a1=T.a1,nn=T.nn,NR=T.NR,SQ='²';
+function ds(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):r3(x);}
+function ok(x){return typeof x==='number'&&isFinite(x)&&x>0;}
+function parts(list){return list.map(function(s,i){return '<b>('+'abcdef'.charAt(i)+')</b> '+s;}).join(', ');}
+
+function boxQ(q){
+  var u=q.u==='cm'?'cm':'m',l=+q.l,w=+q.w,h=+q.h;if(!ok(l)||!ok(w)||!ok(h))return null;
+  var named=Array.isArray(q.n)&&q.n.length===5&&q.n.every(function(c){return /^[A-Z]$/.test(c);});
+  var n=named?q.n:['A','B','C','D','G'],X=n[0],Y=n[1],Z=n[2],W=n[3],G=n[4],fl=q.fl==='floor'?'floor':'base';
+  var tp=named?{X:'·1',Y:'·2',W:'·4'}:{X:'E',Y:'F',W:'H'},P={};
+  P[X]=[0,0,0];P[Y]=[l,0,0];P[Z]=[l,w,0];P[W]=[0,w,0];P[tp.X]=[0,0,h];P[tp.Y]=[l,0,h];P[G]=[l,w,h];P[tp.W]=[0,w,h];
+  var F={P:P,faces:[[X,Y,Z,W],[tp.X,tp.Y,G,tp.W],[X,Y,tp.Y,tp.X],[Y,Z,G,tp.Y],[Z,W,tp.W,G],[W,X,tp.X,tp.W]],view:[-32,22],nolab:named?[tp.X,tp.Y,tp.W]:[]};
+  var xz2=l*l+w*w,xz=Math.sqrt(xz2),xg2=xz2+h*h,xg=Math.sqrt(xg2),th=T.atan(h/xz),up=!!(q.sd||q.an);
+  var steps=[],asks=['the length of '+X+Z],ks=-1,ka=-1;
+  steps.push(NR('Find '+X+Z+', the diagonal of the '+fl+'. Use Δ'+X+Y+Z+', right-angled at '+Y+'.',xz,T.pyH(X+Z,X+Y,Y+Z),
+    'In Δ'+X+Y+Z+', '+X+Z+SQ+' = '+X+Y+SQ+' + '+Y+Z+SQ+' = '+nn(l)+SQ+' + '+nn(w)+SQ+' = '+nn(xz2)+', so '+X+Z+' = √'+nn(xz2)+' = '+ds(xz)+' '+u+' <span class="why">(Pythagoras’ Theorem)</span>',
+    [X+Y+Z+W+' is a rectangle, so ∠'+X+Y+Z+' = 90°.',X+Z+'² = '+X+Y+'² + '+Y+Z+'²'],{unit:u,pre:X+Z+' ='}));
+  if(q.sd){ks=steps.length;asks.push('the length of '+X+G);
+    steps.push(NR('Find '+X+G+'. '+Z+G+' is vertical, so Δ'+X+Z+G+' is right-angled at '+Z+'.',xg,T.pyH(X+G,X+Z,Z+G),
+      'In Δ'+X+Z+G+', '+X+G+SQ+' = '+X+Z+SQ+' + '+Z+G+SQ+' = '+nn(xz2)+' + '+nn(h)+SQ+' = '+nn(xg2)+', so '+X+G+' = √'+nn(xg2)+' = '+ds(xg)+' '+u+' <span class="why">(Pythagoras’ Theorem)</span>',
+      [Z+G+' is vertical, so it is perpendicular to '+X+Z+', which lies in the '+fl+'.','Use '+X+Z+'² = '+nn(xz2)+': there is no need to round '+X+Z+' first.'],{unit:u,pre:X+G+' ='}));}
+  if(q.an){ka=steps.length;asks.push('the angle '+X+G+' makes with the '+fl);
+    steps.push(NR('Find the angle '+X+G+' makes with the '+fl+', that is ∠'+G+X+Z+'.',th,T.tr('∠'+G+X+Z,Z+G,X+Z,X+G,q.sd?[Z+G,X+Z,X+G]:[Z+G,X+Z]),
+      'In Δ'+X+Z+G+', tan ∠'+G+X+Z+' = '+Z+G+' ÷ '+X+Z+' = '+nn(h)+' ÷ '+ds(xz)+', so ∠'+G+X+Z+' = '+a1(th)+'°',
+      [X+Z+' is the shadow of '+X+G+' on the '+fl+', so the angle is between '+X+G+' and '+X+Z+'.','From ∠'+G+X+Z+': '+Z+G+' is opposite and '+X+Z+' is adjacent.','tan ∠'+G+X+Z+' = '+Z+G+' ÷ '+X+Z],{unit:'°',pre:'∠'+G+X+Z+' ='}));}
+  F.lens=[{P:X,Q:Y,t:nn(l)},{P:Y,Q:Z,t:nn(w)},{P:Z,Q:G,t:nn(h)},{P:X,Q:Z,t:'',a:ds(xz),st:0}];
+  if(q.sd)F.lens.push({P:X,Q:G,t:'',a:ds(xg),st:ks,pos:.6});
+  F.lines=[{a:X,b:Z,st:0}];if(up)F.lines.push({a:X,b:G,col:'#c2570a',w:2.6});
+  F.tris=[{pts:[X,Y,Z],st:0}];F.rights=[[Y,X,Z,0]];F.flat=[{pts:[X,Y,Z],right:Y,at:[0]}];
+  if(up){F.tris.push({pts:[X,Z,G],st:1});F.rights.push([Z,X,G,1]);F.flat.push({pts:[X,Z,G],right:Z,at:[1,2]});}
+  if(q.an)F.angs=[{V:X,P:G,Q:Z,t:'',a:a1(th)+'°',st:ka,r:30}];
+  var text=(named?'':'Letters are added to name the corners. ')+X+Y+Z+W+' is the horizontal rectangular '+fl+', with '+X+Y+' = '+nn(l)+' '+u+' and '+Y+Z+' = '+nn(w)+' '+u+'. '+G+' is vertically above '+Z+', and '+Z+G+' = '+nn(h)+' '+u+'. Find '+parts(asks)+'.';
+  var fin=X+Z+' = '+ds(xz)+' '+u+(q.sd?', '+X+G+' = '+ds(xg)+' '+u:'')+(q.an?', and the angle between '+X+G+' and the '+fl+' is '+a1(th)+'°':'')+'.';
+  return {F:F,text:text,steps:steps,fin:fin};
+}
+
+function mastQ(q){
+  var u=q.u==='cm'?'cm':'m',a=+q.a,b=q.b!=null?+q.b:null;if(!ok(a)||(b!=null&&!ok(b)))return null;
+  var n=Array.isArray(q.n)&&q.n.length===5&&q.n.every(function(c){return /^[A-Z]$/.test(c);})?q.n:['A','B','C','D','T'];
+  var M=n[0],Nn=n[1],Pp=n[2],Q=n[3],Tt=n[4],bb=b||Math.round(a*0.55),ask=Array.isArray(q.ask)?q.ask:[];
+  var hg=q.h!=null?+q.h:null,en=q.en!=null?+q.en:null,ep=q.ep!=null?+q.ep:null;
+  if(en!=null&&!(en>0&&en<90))return null;if(ep!=null&&!(ep>0&&ep<90))return null;
+  var mp2=b!=null?a*a+b*b:null,mp=mp2!=null?Math.sqrt(mp2):null;
+  var H=ok(hg)?hg:en!=null?a*T.tan(en):(ep!=null&&mp)?mp*T.tan(ep):null;if(!ok(H))return null;
+  if((ep!=null||ask.indexOf('ep')>=0||ask.indexOf('d')>=0)&&mp==null)return null;
+  var what=q.what||'mast',where=q.where||'field',steps=[],S={},asks=[];
+  function has(k){return ask.indexOf(k)>=0;}
+  var tMN='Δ'+Tt+M+Nn,tMP='Δ'+Tt+M+Pp;
+  if(!ok(hg)&&en!=null){S.h=steps.length;asks.push('the height '+Tt+M);
+    steps.push(NR('Find the height '+Tt+M+'. '+Tt+M+' is vertical, so '+tMN+' is right-angled at '+M+'.',H,T.tr('∠'+Tt+Nn+M,Tt+M,M+Nn,Tt+Nn,[Tt+M,M+Nn]),
+      'In '+tMN+', tan '+nn(en)+'° = '+Tt+M+' ÷ '+M+Nn+', so '+Tt+M+' = '+nn(a)+' × tan '+nn(en)+'° = '+r3(H)+' '+u+' (3 s.f.)',
+      ['The angle of elevation from '+Nn+' is ∠'+Tt+Nn+M+'. '+Tt+M+' is opposite it and '+M+Nn+' is adjacent.',Tt+M+' = '+M+Nn+' × tan '+nn(en)+'°'],{unit:u,pre:Tt+M+' ='}));}
+  if(ok(hg)&&has('en')){S.en=steps.length;asks.push('the angle of elevation of '+Tt+' from '+Nn);var e1=T.atan(H/a);
+    steps.push(NR('Find the angle of elevation of '+Tt+' from '+Nn+', that is ∠'+Tt+Nn+M+'.',e1,T.tr('∠'+Tt+Nn+M,Tt+M,M+Nn,Tt+Nn,[Tt+M,M+Nn]),
+      'In '+tMN+', tan ∠'+Tt+Nn+M+' = '+Tt+M+' ÷ '+M+Nn+' = '+nn(H)+' ÷ '+nn(a)+', so ∠'+Tt+Nn+M+' = '+a1(e1)+'°',
+      [Tt+M+' is vertical, so '+tMN+' is right-angled at '+M+'.','From ∠'+Tt+Nn+M+': '+Tt+M+' is opposite and '+M+Nn+' is adjacent.'],{unit:'°',pre:'∠'+Tt+Nn+M+' ='}));}
+  if(mp!=null&&(has('d')||has('ep')||ep!=null)){S.d=steps.length;asks.push('the diagonal '+M+Pp);
+    steps.push(NR('Find the diagonal '+M+Pp+' of the '+where+'. Use Δ'+M+Nn+Pp+', right-angled at '+Nn+'.',mp,T.pyH(M+Pp,M+Nn,Nn+Pp),
+      'In Δ'+M+Nn+Pp+', '+M+Pp+SQ+' = '+M+Nn+SQ+' + '+Nn+Pp+SQ+' = '+nn(a)+SQ+' + '+nn(b)+SQ+' = '+nn(mp2)+', so '+M+Pp+' = √'+nn(mp2)+' = '+ds(mp)+' '+u+' <span class="why">(Pythagoras’ Theorem)</span>',
+      [M+Nn+Pp+Q+' is a rectangle, so ∠'+M+Nn+Pp+' = 90°.',M+Pp+'² = '+M+Nn+'² + '+Nn+Pp+'²'],{unit:u,pre:M+Pp+' ='}));}
+  if(!ok(hg)&&en==null&&ep!=null){S.hp=steps.length;asks.push('the height '+Tt+M);
+    steps.push(NR('Find the height '+Tt+M+'. '+Tt+M+' is vertical, so '+tMP+' is right-angled at '+M+'.',H,T.tr('∠'+Tt+Pp+M,Tt+M,M+Pp,Tt+Pp,[Tt+M,M+Pp]),
+      'In '+tMP+', tan '+nn(ep)+'° = '+Tt+M+' ÷ '+M+Pp+', so '+Tt+M+' = '+ds(mp)+' × tan '+nn(ep)+'° = '+r3(H)+' '+u+' (3 s.f.)',
+      ['The angle of elevation from '+Pp+' is ∠'+Tt+Pp+M+'. '+Tt+M+' is opposite it and '+M+Pp+' is adjacent.',Tt+M+' = '+M+Pp+' × tan '+nn(ep)+'°'],{unit:u,pre:Tt+M+' ='}));}
+  if(has('ep')&&ep==null){S.ep=steps.length;asks.push('the angle of elevation of '+Tt+' from '+Pp);var e2=T.atan(H/mp);
+    steps.push(NR('Find the angle of elevation of '+Tt+' from '+Pp+', that is ∠'+Tt+Pp+M+'.',e2,T.tr('∠'+Tt+Pp+M,Tt+M,M+Pp,Tt+Pp,[Tt+M,M+Pp]),
+      'In '+tMP+', tan ∠'+Tt+Pp+M+' = '+Tt+M+' ÷ '+M+Pp+' = '+(ok(hg)?nn(H):r3(H))+' ÷ '+ds(mp)+', so ∠'+Tt+Pp+M+' = '+a1(e2)+'°',
+      [M+Pp+' is the shadow of '+Pp+Tt+' on the '+where+', and '+Tt+M+' is vertical, so '+tMP+' is right-angled at '+M+'.','Use the height unrounded if you found it in an earlier part.'],{unit:'°',pre:'∠'+Tt+Pp+M+' ='}));}
+  if(!steps.length)return null;
+  var P={};P[M]=[0,0,0];P[Nn]=[a,0,0];P[Pp]=[a,bb,0];P[Q]=[0,bb,0];P[Tt]=[0,0,H];
+  var F={P:P,plain:true,view:[-35,24],planes:[{pts:[M,Nn,Pp,Q]}],
+    edges:[[M,Nn,{col:'#6b7c93',w:2}],[Nn,Pp,{col:'#6b7c93',w:2}],[Pp,Q,{col:'#6b7c93',w:2}],[Q,M,{col:'#6b7c93',w:2}],[M,Tt,{col:'#5c4033',w:4}]],
+    lens:[{P:M,Q:Nn,t:nn(a)}],lines:[],tris:[],rights:[],flat:[],angs:[],lab:{}};
+  F.lab[Tt]=[-14,-6];
+  if(b!=null)F.lens.push({P:Nn,Q:Pp,t:nn(b)});
+  F.lens.push(ok(hg)?{P:M,Q:Tt,t:nn(hg)}:{P:M,Q:Tt,t:'',a:r3(H),st:S.h!=null?S.h:S.hp});
+  var kN=S.h!=null?S.h:S.en,kP=S.hp!=null?S.hp:S.ep;
+  if(en!=null||kN!=null){F.lines.push({a:Tt,b:Nn,col:'#c2570a',w:2.4});F.rights.push([M,Nn,Tt]);
+    if(kN!=null){F.tris.push({pts:[Tt,M,Nn],st:kN});F.flat.push({pts:[Tt,M,Nn],right:M,at:[kN]});}}
+  if(en!=null)F.angs.push({V:Nn,P:Tt,Q:M,t:nn(en)+'°',r:26});
+  else if(S.en!=null)F.angs.push({V:Nn,P:Tt,Q:M,t:'',a:a1(T.atan(H/a))+'°',st:S.en,r:26});
+  if(S.d!=null){F.lines.push({a:M,b:Pp,st:S.d});F.lens.push({P:M,Q:Pp,t:'',a:ds(mp),st:S.d,pos:.55});F.rights.push([Nn,M,Pp,S.d]);
+    F.tris.push({pts:[M,Nn,Pp],st:S.d});F.flat.push({pts:[M,Nn,Pp],right:Nn,at:[S.d]});}
+  if(ep!=null||kP!=null){F.lines.push({a:Tt,b:Pp,col:'#c2570a',w:2.4});F.rights.push([M,Pp,Tt]);
+    if(kP!=null){F.tris.push({pts:[Tt,M,Pp],st:kP});F.flat.push({pts:[Tt,M,Pp],right:M,at:[kP]});}}
+  if(ep!=null)F.angs.push({V:Pp,P:Tt,Q:M,t:nn(ep)+'°',r:26});
+  else if(S.ep!=null)F.angs.push({V:Pp,P:Tt,Q:M,t:'',a:a1(T.atan(H/mp))+'°',st:S.ep,r:26});
+  var text=Tt+M+' is a vertical '+what+' at the corner '+M+' of a horizontal rectangular '+where+' '+M+Nn+Pp+Q+', with '+M+Nn+' = '+nn(a)+' '+u+(b!=null?' and '+Nn+Pp+' = '+nn(b)+' '+u:'')+'. '
+    +(ok(hg)?'The '+what+' is '+nn(hg)+' '+u+' high. ':'')+(en!=null?'The angle of elevation of '+Tt+' from '+Nn+' is '+nn(en)+'°. ':'')+(ep!=null?'The angle of elevation of '+Tt+' from '+Pp+' is '+nn(ep)+'°. ':'')+'Find '+parts(asks)+'.';
+  var fin=[];                                   /* in the order the steps find them */
+  if(S.h!=null)fin.push([S.h,Tt+M+' = '+r3(H)+' '+u]);
+  if(S.en!=null)fin.push([S.en,'the angle of elevation from '+Nn+' is '+a1(T.atan(H/a))+'°']);
+  if(S.d!=null)fin.push([S.d,M+Pp+' = '+ds(mp)+' '+u]);
+  if(S.hp!=null)fin.push([S.hp,Tt+M+' = '+r3(H)+' '+u]);
+  if(S.ep!=null)fin.push([S.ep,'the angle of elevation from '+Pp+' is '+a1(T.atan(H/mp))+'°']);
+  fin=fin.sort(function(x,y){return x[0]-y[0];}).map(function(x){return x[1];});
+  return {F:F,text:text,steps:steps,fin:fin.join(', ').replace(/^./,function(c){return c.toUpperCase();})+'.'};
+}
+
+function poleQ(q){
+  var u=q.u==='cm'?'cm':'m',s=+q.side,h=+q.h;if(!ok(s)||!ok(h))return null;
+  var where=q.where||'square',hf=s/2,oc2=2*hf*hf,oc=Math.sqrt(oc2),e=T.atan(h/oc);
+  var P={A:[0,0,0],B:[s,0,0],C:[s,s,0],D:[0,s,0],O:[hf,hf,0],M:[s,hf,0],T:[hf,hf,h]};
+  var steps=[NR('Find OC. M is the midpoint of BC, so OM = MC = '+nn(hf)+' '+u+' and ∠OMC = 90°.',oc,T.pyH('OC','OM','MC'),
+    'In ΔOMC, OC'+SQ+' = OM'+SQ+' + MC'+SQ+' = '+nn(hf)+SQ+' + '+nn(hf)+SQ+' = '+nn(oc2)+', so OC = √'+nn(oc2)+' = '+ds(oc)+' '+u+' <span class="why">(Pythagoras’ Theorem)</span>',
+    ['O is the centre, so it is half a side from each edge.','OC² = OM² + MC²'],{unit:u,pre:'OC ='})];
+  if(q.e)steps.push(NR('Find the angle of elevation of the top T from C, that is ∠TCO.',e,T.tr('∠TCO','OT','OC','TC',['OT','OC']),
+    'In ΔTOC, tan ∠TCO = OT ÷ OC = '+nn(h)+' ÷ '+ds(oc)+', so ∠TCO = '+a1(e)+'°',
+    ['OT is vertical, so ΔTOC is right-angled at O.','From ∠TCO: OT is opposite and OC is adjacent.'],{unit:'°',pre:'∠TCO ='}));
+  var F={P:P,plain:true,view:[-30,24],planes:[{pts:['A','B','C','D']}],
+    edges:[['A','B',{col:'#6b7c93',w:2}],['B','C',{col:'#6b7c93',w:2}],['C','D',{col:'#6b7c93',w:2}],['D','A',{col:'#6b7c93',w:2}],['O','T',{col:'#5c4033',w:4}],['O','M',{col:'#9fb3c8',w:1.4}]],
+    lens:[{P:'A',Q:'B',t:nn(s)},{P:'O',Q:'T',t:nn(h)},{P:'O',Q:'M',t:nn(hf),flatOnly:true},{P:'M',Q:'C',t:nn(hf),flatOnly:true},{P:'O',Q:'C',t:'',a:ds(oc),st:0}],
+    lines:[{a:'O',b:'C',st:0}],tris:[{pts:['O','M','C'],st:0}],rights:[['M','O','C',0]],flat:[{pts:['O','M','C'],right:'M',at:[0]}],lab:{O:[-4,18],T:[-12,-6]}};
+  if(q.e){F.lines.push({a:'T',b:'C',col:'#c2570a',w:2.4});F.tris.push({pts:['T','O','C'],st:1});F.rights.push(['O','C','T']);
+    F.flat.push({pts:['T','O','C'],right:'O',at:[1]});F.angs=[{V:'C',P:'T',Q:'O',t:'',a:a1(e)+'°',st:1,r:26}];}
+  var text='A vertical pole OT, '+nn(h)+' '+u+' high, stands at the centre O of a horizontal '+where+' ABCD of side '+nn(s)+' '+u+'. Find '+parts(['the distance OC from O to the corner C'].concat(q.e?['the angle of elevation of T from C']:[]))+'.';
+  return {F:F,text:text,steps:steps,fin:'OC = '+ds(oc)+' '+u+(q.e?' and the angle of elevation of T from C is '+a1(e)+'°':'')+'.'};
+}
+
+T.qGen=function(q){try{return T.widen(function(){return q.s==='box'?boxQ(q):q.s==='mast'?mastQ(q):q.s==='pole'?poleQ(q):null;});}catch(e){return null;}};
+window.__Q=function(q){return T.qGen(q);};
+})();
+</script>
+<script>
+(function(){
+'use strict';
+['__SE','__CU','__PY','__TW','__GD','__SL'].forEach(function(f){if(window[f])window[f]();});
+MT.tabs();setTimeout(T3.redrawAll,0);
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

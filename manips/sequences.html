@@ -1,0 +1,343 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sequences &amp; Number Patterns — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<style>
+table.cmp td.num,table.cmp th.num{text-align:center}
+.pill{display:inline-block;min-width:2.4em;text-align:center;font-weight:900}
+</style>
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Sequences &amp; Number Patterns</h1>
+  </header>
+  <p class="lead">Build patterns from a rule, follow term-to-term rules (add, multiply, square numbers), find the nth term, solve “which term?”, and work out a rule from two terms.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="pat" aria-selected="false">Pattern builder</button>
+    <button class="tab" role="tab" data-tab="seq" aria-selected="false">Term-to-term rules</button>
+    <button class="tab" role="tab" data-tab="rule" aria-selected="false">Find the nth term</button>
+    <button class="tab" role="tab" data-tab="which" aria-selected="false">Which term?</button>
+    <button class="tab" role="tab" data-tab="two" aria-selected="false">From two terms</button>
+    <button class="tab" role="tab" data-tab="prac" aria-selected="false">Practice</button>
+  </div>
+
+  <!-- ===== Pattern builder ===== -->
+  <section class="panel" data-panel="pat" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Pattern</span>
+        <select id="pShape" aria-label="Pattern"><option value="dots">Rows of dots: nth term = an + b</option><option value="sq">Matchstick squares</option><option value="tri">Matchstick triangles</option><option value="tile">Tiles with a border</option></select>
+        <span class="lbl">nth term =</span><input type="number" id="pA" min="1" max="6" value="3"><b>n +</b><input type="number" id="pB" min="-5" max="8" value="1">
+        <span class="lbl">Show up to figure</span><input type="range" id="pN" min="2" max="8" value="5" aria-label="Number of figures"><b id="pNt"></b></div>
+      <svg class="fig" id="pSvg" viewBox="0 0 900 300" role="img" aria-label="Pattern figures"></svg>
+      <div class="tblwrap mt-tblwrap"><table class="cmp" id="pTab" style="margin-top:10px"></table></div>
+      <div class="msg hint mt-facts" id="pMsg"></div>
+    </div>
+    <div class="card mt-rv">
+      <div class="row"><span class="lbl">Use the rule: figure</span><input type="number" id="pK" min="1" max="500" value="20" style="width:90px"><b id="pKr"></b></div>
+      <div class="row" style="margin-top:8px"><span class="lbl">Which figure has</span><input type="number" id="pV" min="-500" max="5000" value="61" style="width:90px"><b id="pVr"></b></div>
+    </div>
+  </section>
+
+  <!-- ===== Term-to-term rules ===== -->
+  <section class="panel" data-panel="seq" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Sequence</span>
+        <select id="sK" aria-label="Kind of sequence">
+          <option value="ar">Arithmetic: add the same number</option><option value="ge">Geometric: multiply by the same number</option>
+          <option value="sq">Square numbers</option><option value="tr">Triangular numbers</option><option value="cu">Cube numbers</option><option value="fib">Fibonacci: add the two before</option><option value="p2">Powers of 2</option>
+        </select>
+        <span class="lbl">First term</span><input type="number" id="sA" value="4" step="any" style="width:90px">
+        <span id="sDw"><span class="lbl" id="sDl">Add</span><input type="number" id="sD" value="5" step="any" style="width:90px"></span>
+        <span class="lbl">Terms</span><input type="range" id="sN" min="4" max="10" value="7" aria-label="Number of terms"><b id="sNt"></b></div>
+      <svg class="fig" id="sSvg" viewBox="0 0 900 230" role="img" aria-label="Sequence with its rule"></svg>
+      <div class="msg hint mt-facts" id="sMsg"></div>
+    </div>
+  </section>
+
+  <!-- ===== Find the nth term ===== -->
+  <section class="panel" data-panel="rule" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="fNew">New sequence</button><label class="mt-tog"><input type="checkbox" id="fDec"> Include decreasing sequences</label></div>
+      <div class="mt-qtext mt-hide" id="fQ"></div>
+      <svg class="fig" id="fSvg" viewBox="0 0 900 170" role="img" aria-label="Sequence with differences"></svg>
+      <div class="msg hint mt-facts" id="fMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="fCoach"></div>
+      <div class="mt-steps" id="fSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="fChk">Check my working</button><button class="btn" id="fHint">Hint</button><button class="btn" id="fShow">Show the working</button></div>
+      <p class="msg" id="fRes"></p>
+      <div class="mt-wk" id="fWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Which term? ===== -->
+  <section class="panel" data-panel="which" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="wNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="wQ"></div>
+      <div class="msg hint mt-facts" id="wMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="wCoach"></div>
+      <div class="mt-steps" id="wSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="wChk">Check my working</button><button class="btn" id="wHint">Hint</button><button class="btn" id="wShow">Show the working</button></div>
+      <p class="msg" id="wRes"></p>
+      <div class="mt-wk" id="wWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== From two terms ===== -->
+  <section class="panel" data-panel="two" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="uNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="uQ"></div>
+      <svg class="fig" id="uSvg" viewBox="0 0 900 170" role="img" aria-label="Two known terms"></svg>
+      <div class="msg hint mt-facts" id="uMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="uCoach"></div>
+      <div class="mt-steps" id="uSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="uChk">Check my working</button><button class="btn" id="uHint">Hint</button><button class="btn" id="uShow">Show the working</button></div>
+      <p class="msg" id="uRes"></p>
+      <div class="mt-wk" id="uWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Practice ===== -->
+  <section class="panel" data-panel="prac" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Question</span>
+        <select id="qT" aria-label="Kind of question"><option value="mix">Mixed</option><option value="next">Next term (add)</option><option value="geo">Next term (multiply)</option><option value="tn">Use T<sub>n</sub> to find a term</option><option value="fnd">Find T<sub>k</sub> from the terms</option><option value="wh">Which term?</option></select>
+        <button class="btn pri" id="qNew">New question</button></div>
+      <div class="mt-qtype" id="qType"></div>
+      <div class="mt-qtext" id="qQ"></div>
+      <p class="mt-ask" id="qAsk"></p>
+      <div class="row" style="justify-content:center"><input type="number" id="qAns" step="any" style="width:150px" aria-label="Your answer"><button class="btn pri" id="qChk">Check</button><button class="btn" id="qHint">Hint</button><button class="btn" id="qShow">Show working</button></div>
+      <p class="msg" id="qRes"></p>
+      <div class="mt-wk" id="qWork" hidden></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS,pick=MT.pick,msg=MT.msg;
+function tnStr(a,b){var s=(a===1?'':a===-1?MINUS:sg(a))+'n';if(b>0)s+=' + '+b;else if(b<0)s+=' '+MINUS+' '+(-b);return s;}
+function fmtN(x){return Math.abs(x-Math.round(x))<1e-9?sg(Math.round(x)):sg(MT.round(x,4));}
+function listStr(a){return a.map(sg).join(', ');}
+
+/* ================= Pattern builder ================= */
+var SHAPES={sq:{a:3,b:1,name:'Each figure adds one more square: 3 more sticks, plus 1 stick at the start.'},tri:{a:2,b:1,name:'Each figure adds one more triangle: 2 more sticks, plus 1 stick at the start.'},tile:{a:3,b:2,name:'Each figure adds one grey tile with a white tile above and below: 3 more tiles, plus 2 white end tiles.'}};
+function stick(svg,x1,y1,x2,y2,c){svg.appendChild(el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,'stroke-width':4,'stroke-linecap':'round'}));}
+function pDraw(){
+  var shape=$('pShape').value,fixed=SHAPES[shape],a,b;
+  if(fixed){a=fixed.a;b=fixed.b;$('pA').value=a;$('pB').value=b;$('pA').disabled=true;$('pB').disabled=true;}
+  else{$('pA').disabled=false;$('pB').disabled=false;a=Math.round(MT.num('pA',1,6,3));b=Math.round(MT.num('pB',-5,8,1));}
+  var N=+$('pN').value,svg=$('pSvg');MT.clear(svg);$('pNt').textContent=N;
+  var w=900/N,n,i;
+  for(n=1;n<=N;n++){
+    var cx=(n-1)*w+w/2,cnt=a*n+b;
+    svg.appendChild(el('text',{x:cx,y:22,'text-anchor':'middle','font-size':15,'font-weight':800,fill:'#52563e'},'Figure '+n));
+    if(shape==='dots'){
+      var r=Math.min(9,w/(a+2)*0.9),cols=Math.max(1,a);
+      for(i=0;i<Math.max(cnt,0);i++){var gx=cx-(Math.min(cols,cnt)*(r*2+3))/2+(i%cols)*(r*2+3)+r,gy=40+Math.floor(i/cols)*(r*2+3)+r;if(gy<285)svg.appendChild(el('circle',{cx:gx,cy:gy,r:r,fill:i<a*n?'#4c9aff':'#ff922b',stroke:'#fff'}));}
+    }else if(shape==='sq'){
+      var s=Math.min(46,(w-14)/n),x0=cx-n*s/2,y0=120;
+      stick(svg,x0,y0,x0,y0+s,'#ff922b');
+      for(i=0;i<n;i++){var xx=x0+i*s;stick(svg,xx,y0,xx+s,y0,'#4c9aff');stick(svg,xx,y0+s,xx+s,y0+s,'#4c9aff');stick(svg,xx+s,y0,xx+s,y0+s,'#4c9aff');}
+    }else if(shape==='tri'){
+      var sw=Math.min(52,(w-14)/(n/2+0.6)),h=sw*0.86,x1=cx-(n+1)*sw/4,y1=130,V=[];
+      for(i=0;i<=n+1;i++)V.push([x1+i*sw/2,i%2===0?y1+h:y1]);
+      stick(svg,V[0][0],V[0][1],V[1][0],V[1][1],'#ff922b');
+      for(i=1;i<=n;i++)stick(svg,V[i][0],V[i][1],V[i+1][0],V[i+1][1],'#4c9aff');
+      for(i=0;i<n;i++)stick(svg,V[i][0],V[i][1],V[i+2][0],V[i+2][1],'#4c9aff');
+    }else{
+      var t=Math.min(26,(w-12)/(n+2)),x2=cx-(n+2)*t/2,y2=104;
+      for(i=0;i<n;i++){svg.appendChild(el('rect',{x:x2+(i+1)*t,y:y2,width:t-2,height:t-2,fill:'#adb5bd',stroke:'#fff'}));svg.appendChild(el('rect',{x:x2+(i+1)*t,y:y2-t,width:t-2,height:t-2,fill:'#4c9aff',stroke:'#fff'}));svg.appendChild(el('rect',{x:x2+(i+1)*t,y:y2+t,width:t-2,height:t-2,fill:'#4c9aff',stroke:'#fff'}));}
+      svg.appendChild(el('rect',{x:x2,y:y2,width:t-2,height:t-2,fill:'#ff922b',stroke:'#fff'}));svg.appendChild(el('rect',{x:x2+(n+1)*t,y:y2,width:t-2,height:t-2,fill:'#ff922b',stroke:'#fff'}));
+    }
+    svg.appendChild(el('text',{x:cx,y:292,'text-anchor':'middle','font-size':16,'font-weight':900,fill:'#302e20'},shape==='dots'?'':cnt+(shape==='tile'?' tiles':' sticks')));
+  }
+  var h='<tr><th>Figure number (n)</th>',t='<tr><th>Number of '+(shape==='dots'?'dots':shape==='tile'?'tiles':'sticks')+'</th>',d='<tr><th>Difference</th>';
+  for(var k=1;k<=N;k++){h+='<td>'+k+'</td>';t+='<td>'+sg(a*k+b)+'</td>';d+='<td>'+(k>1?'+'+a:'')+'</td>';}
+  $('pTab').innerHTML=h+'</tr>'+t+'</tr>'+d+'</tr>';
+  var unit=shape==='dots'?'dots':shape==='tile'?'tiles':'sticks';
+  $('pMsg').innerHTML=(fixed?fixed.name+'<br>':'')+'Each step adds <b>'+a+'</b>, so the rule starts with <b>'+a+'n</b>. Figure 1 has '+sg(a+b)+' and '+a+' × 1 = '+a+', so we add <b>'+sg(b)+'</b>: <b>nth term = '+tnStr(a,b)+'</b>. (Blue: '+a+' '+unit+' for each figure number. Orange: the extra '+sg(b)+'.)';
+  $('pKr').textContent='';$('pVr').textContent='';pCalc();
+}
+function pCalc(){
+  var shape=$('pShape').value,a=SHAPES[shape]?SHAPES[shape].a:Math.round(MT.num('pA',1,6,3)),b=SHAPES[shape]?SHAPES[shape].b:Math.round(MT.num('pB',-5,8,1)),k=Math.round(MT.num('pK',1,500,20)),v=MT.num('pV',-500,5000,61);
+  $('pKr').textContent='→ T'+k+' = '+a+' × '+k+' '+(b<0?MINUS+' '+(-b):'+ '+b)+' = '+sg(a*k+b);
+  var n=(v-b)/a;MT.setH($('pVr'),Math.abs(n-Math.round(n))<1e-9&&n>=1?'→ '+a+'n '+(b<0?MINUS+' '+(-b):'+ '+b)+' = '+v+', so n = '+Math.round(n)+' (figure '+Math.round(n)+')':'→ n = '+FR('('+v+' '+(b<0?'+ '+(-b):MINUS+' '+b)+')',a)+' = '+fmtN(n)+': not a whole number, so no figure has '+v+'.');
+}
+['pA','pB','pN','pShape'].forEach(function(i){$(i).oninput=pDraw;$(i).onchange=pDraw;});['pK','pV'].forEach(function(i){$(i).oninput=pCalc;});MT.reveal.push(pDraw);
+
+/* ================= Term-to-term rules ================= */
+function seqTerms(kind,a,d,N){
+  var t=[],i;
+  for(i=1;i<=N;i++){
+    t.push(kind==='ar'?a+(i-1)*d:kind==='ge'?a*Math.pow(d,i-1):kind==='sq'?i*i:kind==='tr'?i*(i+1)/2:kind==='cu'?i*i*i:kind==='fib'?(i<3?1:t[i-2]+t[i-3]):Math.pow(2,i));
+  }
+  return t;
+}
+function sDraw(){
+  var kind=$('sK').value,a=MT.num('sA',-1000,1000,4),d=MT.num('sD',-20,20,5),N=+$('sN').value,svg=$('sSvg');MT.clear(svg);$('sNt').textContent=N;
+  var special=kind!=='ar'&&kind!=='ge';
+  $('sDw').style.display=special?'none':'';$('sA').parentNode.style.opacity=special?'.4':'';$('sA').disabled=special;
+  $('sDl').textContent=kind==='ar'?'Add':'Multiply by';
+  if(kind==='ge'&&d===0){d=2;}
+  var t=seqTerms(kind,a,d,N),w=860/N,bw=Math.min(84,w-14),i,sa=MT.showAns();
+  var mx=Math.max.apply(null,t.map(Math.abs));
+  t.forEach(function(v,i){var x=20+i*w+w/2,txt=fmtN(v),fs=Math.min(22,bw/Math.max(2.2,txt.length*0.62));
+    svg.appendChild(el('rect',{x:x-bw/2,y:30,width:bw,height:48,rx:10,fill:i<N-2||sa?'#eef2de':'#fff',stroke:i<N-2||sa?'#385943':'#d6336c','stroke-width':2.5,'stroke-dasharray':i<N-2||sa?'':'6 4'}));
+    svg.appendChild(el('text',{x:x,y:63,'text-anchor':'middle','font-size':fs,'font-weight':900,fill:i<N-2||sa?'#302e20':'#d6336c'},i<N-2||sa?txt:'?'));
+    svg.appendChild(el('text',{x:x,y:20,'text-anchor':'middle','font-size':12,'font-weight':800,fill:'#52563e'},'T'+(i+1)));
+    if(i>0){var lab=kind==='ar'?(d>=0?'+':'')+sg(d):kind==='ge'?'×'+fmtN(d):'';
+      if(lab){svg.appendChild(el('path',{d:'M'+(x-w+bw/2-2)+' 82 Q'+(x-w/2)+' 108 '+(x-bw/2+2)+' 82',fill:'none',stroke:'#2b6cb0','stroke-width':2.5}));svg.appendChild(el('text',{x:x-w/2,y:122,'text-anchor':'middle','font-size':16,'font-weight':800,fill:'#2b6cb0'},lab));}}});
+  if(special){ /* first and second differences */
+    var d1=[],d2=[];for(i=1;i<N;i++)d1.push(t[i]-t[i-1]);for(i=1;i<d1.length;i++)d2.push(d1[i]-d1[i-1]);
+    svg.appendChild(el('text',{x:14,y:150,'font-size':13,'font-weight':800,fill:'#2b6cb0'},'1st differences: '+d1.map(fmtN).join(', ')));
+    svg.appendChild(el('text',{x:14,y:174,'font-size':13,'font-weight':800,fill:'#7048e8'},'2nd differences: '+d2.map(fmtN).join(', ')));
+  }
+  var f=[];
+  if(kind==='ar'){f.push('<b>Arithmetic sequence:</b> the <b>difference</b> between terms is always '+fmtN(d)+'. The rule is “add '+fmtN(d)+'”.');f.push('The next terms would be '+fmtN(t[N-1]+d)+' and '+fmtN(t[N-1]+2*d)+'. The nth term is <b>'+tnStr(d,a-d)+'</b>.');}
+  else if(kind==='ge'){f.push('<b>Geometric sequence:</b> each term is the one before <b>multiplied by '+fmtN(d)+'</b> (the common ratio '+fmtN(d)+'). Check: '+FR(fmtN(t[1]),fmtN(t[0]))+' = '+fmtN(d)+'.');f.push('The next terms would be '+fmtN(t[N-1]*d)+' and '+fmtN(t[N-1]*d*d)+'. The nth term is '+fmtN(a)+' × '+fmtN(d)+'<sup>n−1</sup>.');if(Math.abs(d)<1)f.push('The ratio is between −1 and 1, so the terms shrink.');if(d<0)f.push('A negative ratio makes the signs alternate.');}
+  else if(kind==='sq'){f.push('<b>Square numbers:</b> 1², 2², 3², … They make square arrays of dots. The nth term is <b>n²</b>.');f.push('The differences are the odd numbers 3, 5, 7, … and the <b>second differences are all 2</b>, because it is a quadratic sequence.');}
+  else if(kind==='tr'){f.push('<b>Triangular numbers:</b> 1, 3, 6, 10, … add 1 dot, then 2, then 3. The nth term is <b>'+FR('n(n + 1)',2)+'</b>.');f.push('The second differences are all 1.');}
+  else if(kind==='cu'){f.push('<b>Cube numbers:</b> 1³, 2³, 3³, … The nth term is <b>n³</b>.');f.push('The differences are not constant, and neither are the second differences: it is not a quadratic sequence.');}
+  else if(kind==='fib'){f.push('<b>Fibonacci sequence:</b> add the <b>two terms before</b> to get the next one: '+t[2]+' = '+t[0]+' + '+t[1]+', '+t[3]+' = '+t[1]+' + '+t[2]+', …');f.push('The differences are not constant, so there is no simple nth term formula like an + b.');}
+  else{f.push('<b>Powers of 2:</b> 2, 4, 8, 16, … each term is <b>doubled</b>. The nth term is <b>2<sup>n</sup></b>.');f.push('This is a geometric sequence with ratio 2: the differences themselves double.');}
+  $('sMsg').innerHTML=f.join('<br>');
+}
+['sK','sA','sD','sN'].forEach(function(i){$(i).oninput=sDraw;$(i).onchange=sDraw;});MT.reveal.push(sDraw);
+
+/* ================= helpers for the guided question tabs ================= */
+function tilesRow(svg,vals,hide,showDiff,d){
+  MT.clear(svg);var n=vals.length,w=860/n,bw=Math.min(90,w-16);
+  vals.forEach(function(v,i){var x=20+i*w+w/2,isH=hide.indexOf(i)>=0&&!MT.showAns(),txt=isH?'?':sg(v);
+    svg.appendChild(el('rect',{x:x-bw/2,y:30,width:bw,height:50,rx:10,fill:isH?'#fff':'#eef2de',stroke:isH?'#d6336c':'#385943','stroke-width':2.5,'stroke-dasharray':isH?'6 4':''}));
+    svg.appendChild(el('text',{x:x,y:63,'text-anchor':'middle','font-size':Math.min(24,bw/Math.max(2,txt.length*0.62)),'font-weight':900,fill:isH?'#d6336c':'#302e20'},txt));
+    svg.appendChild(el('text',{x:x,y:20,'text-anchor':'middle','font-size':12,'font-weight':800,fill:'#52563e'},'T'+(i+1)));
+    if(showDiff&&i>0&&!isH){svg.appendChild(el('path',{d:'M'+(x-w+bw/2-2)+' 86 Q'+(x-w/2)+' 108 '+(x-bw/2+2)+' 86',fill:'none',stroke:'#2b6cb0','stroke-width':2.5}));svg.appendChild(el('text',{x:x-w/2,y:126,'text-anchor':'middle','font-size':17,'font-weight':800,fill:'#2b6cb0'},(d>=0?'+':'')+sg(d)));}});
+}
+function genLinear(dec){var a=ri(2,9)*(dec&&Math.random()<0.45?-1:1),b=a>0?ri(-5,25):ri(30,70);return {a:a,b:b};}
+
+/* ================= Find the nth term ================= */
+var FQ=null;
+function fGen(){var g=genLinear($('fDec').checked);FQ={a:g.a,b:g.b,k:pick([15,20,25,30,40,50])};}
+function fBuild(){
+  var q=FQ,a=q.a,b=q.b,k=q.k,vals=[1,2,3,4].map(function(i){return a*i+b;}),Tk=a*k+b;
+  var G={};
+  $('fQ').textContent='The first four terms of a sequence are '+listStr(vals)+'. Find the nth term, then T'+k+'.';
+  G.steps=[
+    {label:'Common difference d',sub:'each term minus the one before',ans:a,tol:1e-9,hint:'Subtract: '+vals[1]+' − '+vals[0]+' = ? Check it is the same for the next pair.'},
+    {label:'The constant b',sub:'T₁ − d  (the term "before" the first)',ans:b,tol:1e-9,hint:'The rule starts with '+fmtN(a)+'n, which gives '+fmtN(a)+' for n = 1. The first term is '+vals[0]+', so b = '+vals[0]+' − ('+fmtN(a)+').'},
+    {label:'T'+k,sub:'put n = '+k+' into '+tnStr(a,b),ans:Tk,tol:1e-9,hint:'T'+k+' = '+fmtN(a)+' × '+k+' '+(b<0?MINUS+' '+(-b):'+ '+b)+'.'}
+  ];
+  G.final='T<sub>n</sub> = '+tnStr(a,b)+' and T'+k+' = '+sg(Tk)+'.';
+  G.facts='The terms '+(a>0?'increase':'decrease')+' by '+fmtN(Math.abs(a))+' each time: a <b>linear</b> sequence. Work out the common difference first.';
+  G.work='<div><b>Step 1.</b> d = '+vals[1]+' − '+vals[0]+' = <b>'+sg(a)+'</b> every time, so the rule starts with <b>'+fmtN(a)+'n</b>.</div><div><b>Step 2.</b> When n = 1, '+fmtN(a)+'n = '+fmtN(a)+', but T₁ = '+vals[0]+'. So b = '+vals[0]+' − ('+fmtN(a)+') = <b>'+sg(b)+'</b>.</div><div><b>Step 3.</b> T<sub>n</sub> = <b>'+tnStr(a,b)+'</b>. T'+k+' = '+fmtN(a)+' × '+k+' '+(b<0?MINUS+' '+(-b):'+ '+b)+' = <b>'+sg(Tk)+'</b>.</div><div>Check with T₂: '+fmtN(a)+' × 2 '+(b<0?MINUS+' '+(-b):'+ '+b)+' = '+vals[1]+' ✓</div>';
+  G.draw=function(sa){tilesRow($('fSvg'),vals.concat([a*5+b]),[4],sa,a);};
+  return G;
+}
+var FS=MT.Stepper('f',fBuild);
+$('fNew').onclick=function(){fGen();FS.go(false);};
+
+/* ================= Which term? ================= */
+var WQ=null;
+function wGen(){var a=ri(2,9)*(Math.random()<0.3?-1:1),b=a>0?ri(-4,20):ri(60,120),isTerm=Math.random()<0.6,n=ri(5,40),k=a*n+b;if(!isTerm){k+=pick([1,2,3].filter(function(x){return Math.abs(a)>x;}).concat([1]));}WQ={a:a,b:b,k:k};}
+function wBuild(){
+  var q=WQ,a=q.a,b=q.b,k=q.k,n=(k-b)/a,isInt=Math.abs(n-Math.round(n))<1e-9&&n>=1,G={};
+  $('wQ').innerHTML='The nth term of a sequence is T<sub>n</sub> = '+tnStr(a,b)+'. Is '+sg(k)+' a term of the sequence? If so, which term is it?';
+  G.steps=[
+    {label:'Move the constant over: '+fmtN(a)+'n = ?',sub:'k − b',ans:k-b,tol:1e-9,hint:'Write '+tnStr(a,b)+' = '+sg(k)+', then '+(b<0?'add '+(-b)+' to':'subtract '+b+' from')+' both sides.'},
+    {label:'n = '+FR('k − b',fmtN(a)),sub:'divide both sides by '+fmtN(a),ans:n,tol:0.006,hint:'n = '+FR(sg(k-b),fmtN(a))+'. Give it as a decimal if it does not divide exactly.'},
+    {label:'Is '+sg(k)+' a term?',sub:'n must be a positive whole number',choice:['Yes','No'],ans:isInt?'Yes':'No',hint:'The position n has to be a whole number (1, 2, 3, …). '+fmtN(n)+(isInt?' is.':' is not.')}
+  ];
+  G.final=isInt?sg(k)+' is the '+Math.round(n)+'th term.':sg(k)+' is not a term, because n = '+fmtN(n)+' is not a whole number.';
+  G.facts='<b>Method:</b> put T<sub>n</sub> equal to the number, solve for n, and check that n is a whole number.';
+  G.work='<div><b>Step 1.</b> '+tnStr(a,b)+' = '+sg(k)+' → '+fmtN(a)+'n = '+sg(k)+' '+(b<0?'+ '+(-b):MINUS+' '+b)+' = <b>'+sg(k-b)+'</b>.</div><div><b>Step 2.</b> n = '+FR(sg(k-b),fmtN(a))+' = <b>'+fmtN(n)+'</b>.</div><div><b>Step 3.</b> '+(isInt?'n is a positive whole number, so <b>'+sg(k)+' is the '+Math.round(n)+'th term</b>. Check: '+fmtN(a)+' × '+Math.round(n)+' '+(b<0?MINUS+' '+(-b):'+ '+b)+' = '+sg(k)+' ✓':'n is not a whole number, so <b>'+sg(k)+' is not a term</b>.')+'</div>';
+  return G;
+}
+var WS=MT.Stepper('w',wBuild);
+$('wNew').onclick=function(){wGen();WS.go(false);};
+
+/* ================= From two terms ================= */
+var UQ=null;
+function uGen(){var a=ri(2,9)*(Math.random()<0.3?-1:1),b=a>0?ri(-5,20):ri(40,90),p=ri(2,5),q=p+ri(2,6);UQ={a:a,b:b,p:p,q:q,k:pick([10,20,25,30,50])};}
+function uBuild(){
+  var Q=UQ,a=Q.a,b=Q.b,p=Q.p,q=Q.q,k=Q.k,u=a*p+b,v=a*q+b,G={};
+  $('uQ').innerHTML='In a linear sequence, T<sub>'+p+'</sub> = '+sg(u)+' and T<sub>'+q+'</sub> = '+sg(v)+'. Find the common difference, the nth term and T<sub>'+k+'</sub>.';
+  G.steps=[
+    {label:'Common difference d',sub:FR('change in the term','change in the position'),ans:a,tol:1e-9,hint:'From term '+p+' to term '+q+' there are '+(q-p)+' steps, and the value changes by '+sg(v)+' − ('+sg(u)+'). So d = '+FR(sg(v-u),(q-p))+'.'},
+    {label:'The constant b',sub:'b = T'+p+' − d × '+p,ans:b,tol:1e-9,hint:'Use T'+p+' = '+fmtN(a)+' × '+p+' + b = '+sg(u)+', so b = '+sg(u)+' − ('+fmtN(a*p)+').'},
+    {label:'T'+k,sub:'put n = '+k+' into '+tnStr(a,b),ans:a*k+b,tol:1e-9,hint:'T'+k+' = '+fmtN(a)+' × '+k+' '+(b<0?MINUS+' '+(-b):'+ '+b)+'.'}
+  ];
+  G.final='T<sub>n</sub> = '+tnStr(a,b)+' and T'+k+' = '+sg(a*k+b)+'.';
+  G.facts='Between T<sub>'+p+'</sub> and T<sub>'+q+'</sub> there are <b>'+(q-p)+' steps</b>, each adding the same common difference.';
+  G.work='<div><b>Step 1.</b> '+(q-p)+' steps change the term by '+sg(v)+' − ('+sg(u)+') = '+sg(v-u)+', so d = '+FR(sg(v-u),(q-p))+' = <b>'+sg(a)+'</b>.</div><div><b>Step 2.</b> T'+p+' = '+fmtN(a)+' × '+p+' + b = '+sg(u)+' → b = '+sg(u)+' − ('+fmtN(a*p)+') = <b>'+sg(b)+'</b>.</div><div><b>Step 3.</b> T<sub>n</sub> = <b>'+tnStr(a,b)+'</b>; T'+k+' = '+fmtN(a)+' × '+k+' '+(b<0?MINUS+' '+(-b):'+ '+b)+' = <b>'+sg(a*k+b)+'</b>.</div><div>Check with T'+q+': '+fmtN(a)+' × '+q+' '+(b<0?MINUS+' '+(-b):'+ '+b)+' = '+sg(v)+' ✓</div>';
+  G.draw=function(sa){
+    var svg=$('uSvg');MT.clear(svg);var w=860/(q+1),bw=Math.min(80,w-12),i;
+    for(i=1;i<=q;i++){var known=i===p||i===q,x=20+(i-1)*w+w/2,v2=a*i+b,show=known||sa;
+      svg.appendChild(el('rect',{x:x-bw/2,y:40,width:bw,height:44,rx:9,fill:known?'#fff7d9':'#fff',stroke:known?'#a76b00':'#c0c3ad','stroke-width':known?3:1.5,'stroke-dasharray':show?'':'5 4'}));
+      svg.appendChild(el('text',{x:x,y:70,'text-anchor':'middle','font-size':Math.min(20,bw/Math.max(2,sg(v2).length*0.62)),'font-weight':900,fill:known?'#302e20':sa?'#1c7ed6':'#aaa'},show?sg(v2):'?'));
+      svg.appendChild(el('text',{x:x,y:32,'text-anchor':'middle','font-size':12,'font-weight':800,fill:'#52563e'},'T'+i));}
+    svg.appendChild(el('text',{x:450,y:130,'text-anchor':'middle','font-size':15,'font-weight':800,fill:'#2b6cb0'},(q-p)+' steps between T'+p+' and T'+q));
+  };
+  return G;
+}
+var US=MT.Stepper('u',uBuild);
+$('uNew').onclick=function(){uGen();US.go(false);};
+
+/* ================= Practice ================= */
+var PQ=null,hn=0;
+function qGen(sel){
+  var t=sel==='mix'?pick(['next','geo','tn','fnd','wh']):sel,q={type:t},a,b;
+  if(t==='next'){a=ri(2,12)*(Math.random()<0.3?-1:1);b=ri(-10,40);var v=[0,1,2,3].map(function(i){return a*i+b+a;});q.text='The first four terms of a sequence are '+listStr(v)+'.';q.ask='Write down the next term.';q.ans=v[3]+a;q.hints=['Find the difference between neighbouring terms: '+sg(v[1])+' − ('+sg(v[0])+') = '+sg(a)+'.','Add '+sg(a)+' to the last term, '+sg(v[3])+'.'];q.work='<div>The difference is '+sg(a)+'. Next term = '+sg(v[3])+' + ('+sg(a)+') = <b>'+sg(q.ans)+'</b>.</div>';}
+  else if(t==='geo'){var r=pick([2,3,4,5,-2,0.5]),s=pick([1,2,3,4,5,8]);if(r===0.5)s=pick([16,32,48,64,80]);var v2=[0,1,2,3].map(function(i){return s*Math.pow(r,i);});q.text='The first four terms of a sequence are '+v2.map(fmtN).join(', ')+'.';q.ask='Write down the next term.';q.ans=v2[3]*r;q.hints=['Divide a term by the one before it: '+FR(fmtN(v2[1]),fmtN(v2[0]))+' = '+fmtN(r)+'.','Multiply the last term, '+fmtN(v2[3])+', by '+fmtN(r)+'.'];q.work='<div>Each term is the one before multiplied by '+fmtN(r)+'. Next term = '+fmtN(v2[3])+' × '+fmtN(r)+' = <b>'+fmtN(q.ans)+'</b>.</div>';}
+  else if(t==='tn'){a=ri(2,9)*(Math.random()<0.3?-1:1);b=a>0?ri(-8,12):ri(30,60);var k=ri(10,40);q.text='The nth term of a sequence is Tₙ = '+tnStr(a,b)+'.';q.ask='Find T'+k+'.';q.ans=a*k+b;q.hints=['Put n = '+k+' into the rule: '+fmtN(a)+' × '+k+' '+(b<0?MINUS+' '+(-b):'+ '+b)+'.'];q.work='<div>T'+k+' = '+fmtN(a)+' × '+k+' '+(b<0?MINUS+' '+(-b):'+ '+b)+' = <b>'+sg(q.ans)+'</b>.</div>';}
+  else if(t==='fnd'){a=ri(2,9)*(Math.random()<0.3?-1:1);b=a>0?ri(-5,15):ri(30,60);var kk=ri(12,40),vv=[1,2,3,4].map(function(i){return a*i+b;});q.text='The first four terms of a sequence are '+listStr(vv)+'.';q.ask='Find T'+kk+'.';q.ans=a*kk+b;q.hints=['The common difference is '+sg(a)+', so the rule starts with '+fmtN(a)+'n.','b = T₁ − d = '+vv[0]+' − ('+fmtN(a)+') = '+sg(b)+', so Tₙ = '+tnStr(a,b)+'.'];q.work='<div>d = '+sg(a)+', b = '+vv[0]+' − ('+fmtN(a)+') = '+sg(b)+'. Tₙ = '+tnStr(a,b)+'.</div><div>T'+kk+' = '+fmtN(a)+' × '+kk+' '+(b<0?MINUS+' '+(-b):'+ '+b)+' = <b>'+sg(q.ans)+'</b>.</div>';}
+  else{a=ri(2,9);b=ri(-4,20);var n=ri(6,40),kv=a*n+b;q.text='The nth term of a sequence is Tₙ = '+tnStr(a,b)+'. One term of the sequence is '+sg(kv)+'.';q.ask='Which term is it? (Type the value of n.)';q.ans=n;q.hints=['Solve '+tnStr(a,b)+' = '+sg(kv)+' for n.','First '+(b<0?'add '+(-b):'subtract '+b)+' on both sides, then divide by '+a+'.'];q.work='<div>'+tnStr(a,b)+' = '+sg(kv)+' → '+a+'n = '+sg(kv-b)+' → n = '+FR(sg(kv-b),a)+' = <b>'+n+'</b>.</div>';}
+  return q;
+}
+function qNew(){PQ=qGen($('qT').value);hn=0;$('qType').textContent=({next:'Next term',geo:'Geometric sequence',tn:'Use the rule',fnd:'Find the rule first',wh:'Which term?'})[PQ.type];$('qQ').textContent=PQ.text;$('qAsk').textContent=PQ.ask;$('qAns').value='';msg('qRes','');$('qWork').hidden=true;}
+$('qNew').onclick=qNew;$('qT').onchange=qNew;
+$('qChk').onclick=function(){var x=MT.parse($('qAns').value);if($('qAns').value.trim()===''){msg('qRes','Type your answer first.','warn');return;}if(x===null){msg('qRes','Type a number.','warn');return;}
+  if(Math.abs(x-PQ.ans)<1e-6){msg('qRes','','ok');$('qRes').className='msg ok';$('qRes').textContent='Correct! '+sg(PQ.ans);}else msg('qRes','Not yet. '+PQ.hints[0],'warn');};
+$('qHint').onclick=function(){var h=PQ.hints[Math.min(hn,PQ.hints.length-1)];hn++;msg('qRes','Hint '+hn+': '+h,'warn');};
+$('qShow').onclick=function(){$('qWork').innerHTML='<div class="mt-wk">'+PQ.work+'</div>';$('qWork').hidden=false;};
+
+/* ================= questions that open this tool ================= */
+function linFromTerms(t){var d=t[1]-t[0];for(var i=2;i<t.length;i++)if(t[i]-t[i-1]!==d)return null;return {a:d,b:t[0]-d};}
+MT.onQ=function(q){
+  if(q.tab==='pat'){$('pShape').value=q.shape||'dots';$('pA').value=q.a;$('pB').value=q.b;$('pN').value=q.N||5;pDraw();}
+  else if(q.tab==='rule'){var a=q.a,b=q.b;if(q.terms){var l=linFromTerms(q.terms);if(!l)return;a=l.a;b=l.b;}FQ={a:a,b:b,k:q.k||20};FS.go(false);}
+  else if(q.tab==='seq'){$('sK').value=q.kind||'ar';$('sA').value=q.first!=null?q.first:4;$('sD').value=q.step!=null?q.step:5;$('sN').value=q.N||6;sDraw();}
+  else if(q.tab==='which'){WQ={a:q.a,b:q.b,k:q.k};WS.go(false);}
+  else if(q.tab==='two'){UQ={a:q.a,b:q.b,p:q.p,q:q.q,k:q.k||20};US.go(false);}
+};
+pDraw();sDraw();fGen();FS.go(false);wGen();WS.go(false);uGen();US.go(false);qNew();
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

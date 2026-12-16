@@ -1,0 +1,2083 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Congruence &amp; Similarity — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<style>
+.qtype{font-weight:800;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;text-align:center}
+.sech{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sech b{font-size:1.02rem}
+.tog{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.88rem;cursor:pointer}
+.tog input{width:17px;height:17px;accent-color:var(--worked)}
+.tblwrap{overflow-x:auto;padding-bottom:4px}
+table.cmp td.k{background:#fffbe8}
+table.cmp td.g{background:#e6f7ea}
+table.cmp td.r{background:#ffe8e8}
+table.cmp th.l{text-align:left}
+.bigeq{font-size:1.5rem;font-weight:800;text-align:center;margin:6px 0}
+sup,sub{font-size:.72em;line-height:0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:6px 0}
+.ctl .v{font-weight:900;min-width:44px;display:inline-block}
+.ctl input[type=range]{min-width:150px}
+.verdict{border-radius:12px;padding:10px 14px;font-weight:800;margin-top:8px}
+.verdict.good{background:var(--good-bg);color:var(--good)}
+.verdict.bad{background:#fdecec;color:var(--bad)}
+.verdict.mid{background:var(--gold-bg);color:#8a4b00}
+.chk{display:inline-block;margin-right:6px}
+/* step questions */
+.qe .dots{margin-bottom:6px}
+.qe .dot{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;margin-right:5px;font-weight:800;font-size:.82rem;background:#fff;border:1px solid var(--line);color:#8a8d78}
+.qe .dot.done{background:#2b8a3e;color:#fff;border-color:#2b8a3e}
+.qe .dot.now{background:#a76b00;color:#fff;border-color:#a76b00}
+.qe .stem{font-weight:800;font-size:1.04rem;margin:4px 0 8px}
+.qe .done-step{font-weight:700;color:var(--good);background:var(--good-bg);border-radius:10px;padding:6px 12px;margin:5px 0}
+.qe .cur{border:2px solid #e8c56a;background:#fffdf3;border-radius:14px;padding:12px 14px;margin:8px 0}
+.qe .cur .q{font-weight:800;margin-bottom:8px}
+.qe .row input[type=text]{width:110px}
+.qe .rt input[type=text]{width:74px;text-align:center}
+.qe .mcq{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.qe .mcq label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;cursor:pointer;font-weight:700}
+.qe .mcq label.ok{background:var(--good-bg);border-color:#2b8a3e}
+.qe .mcq label.bad{background:#ffe3e3;border-color:#c92a2a}
+.qe .mcq input{margin-top:4px;accent-color:var(--worked)}
+.qe .work{margin-top:8px;line-height:1.7}
+.qe .fin{font-weight:800}
+.tabsub{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font-weight:800;font-size:.9rem;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--worked);color:#fff;border-color:var(--worked)}
+.fnote{font-size:.84rem;font-weight:700;color:var(--muted);text-align:center;margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;font-weight:700;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.pfrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.pfrow select{max-width:100%;width:auto;min-width:160px}
+.pfrow .n{font-weight:900;width:22px}
+.pfrow .r{font-weight:800}
+.pfrow .r.ok{color:var(--good)}.pfrow .r.bad{color:var(--bad)}
+body.mt-q .emb-hide,body.mt-q .card:has(.qe){display:none!important}
+.mpv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start;transition:grid-template-columns .3s ease}
+.mpv.min{grid-template-columns:minmax(0,1fr) 44px}
+.mpp{border:2px solid #302e20;border-radius:14px;overflow:hidden;background:#fff}
+.mpp svg{display:block;width:100%;height:auto}
+.mph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;background:#f1f8e9;border-bottom:2px solid #302e20;font-size:.92rem}
+.mpr .mph{background:#1f3a2a;color:#fff}
+.mph .sp{flex:1}
+.mph .btn{padding:2px 10px;font-size:.8rem}
+.mpr .mph .btn{background:transparent;color:#fff;border-color:#fff}
+.mpr .mph .btn.on{background:#fff;color:#1f3a2a}
+.mpn{margin:0;padding:3px 10px;font-size:.75rem;color:var(--muted);text-align:right}
+.mpstrip{display:none;writing-mode:vertical-rl;align-items:center;justify-content:center;gap:8px;background:#1f3a2a;color:#fff;font:inherit;font-weight:900;cursor:pointer;border:2px solid #302e20;border-radius:14px;padding:10px 0;min-height:200px}
+.mpv.min .mpr{display:none}
+.mpv.min .mpstrip{display:flex}
+@media(max-width:760px){.mpv,.mpv.min{grid-template-columns:1fr}.mpv.min .mpstrip{writing-mode:horizontal-tb;min-height:0;padding:8px}}
+</style>
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Congruence &amp; Similarity</h1>
+  </header>
+  <p class="lead">Enlarge shapes, investigate and prove the congruence and similarity tests, find missing lengths in similar figures, and use the scale factor for lengths, areas, volumes, maps and scale drawings.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="sim" aria-selected="false">Scale factor</button>
+    <button class="tab" role="tab" data-tab="cong" aria-selected="false">Congruent triangles</button>
+    <button class="tab" role="tab" data-tab="cp" aria-selected="false">Corresponding parts</button>
+    <button class="tab" role="tab" data-tab="proof" aria-selected="false">Prove congruence</button>
+    <button class="tab" role="tab" data-tab="simtest" aria-selected="false">Similar triangles</button>
+    <button class="tab" role="tab" data-tab="find" aria-selected="false">Missing length</button>
+    <button class="tab" role="tab" data-tab="config" aria-selected="false">Triangles in diagrams</button>
+    <button class="tab" role="tab" data-tab="area" aria-selected="false">Areas</button>
+    <button class="tab" role="tab" data-tab="vol" aria-selected="false">Volumes</button>
+    <button class="tab" role="tab" data-tab="ch" aria-selected="false">Challenge problems</button>
+    <button class="tab" role="tab" data-tab="scale" aria-selected="false">Maps &amp; scale drawings</button>
+  </div>
+
+  <!-- ============ scale factor ============ -->
+  <section class="panel" data-panel="sim" hidden>
+    <div class="card">
+      <div class="ctl"><span class="lbl">Shape</span>
+        <select id="sm_shape" aria-label="Shape"><option value="tri">Triangle</option><option value="rect">Rectangle</option><option value="para">Parallelogram</option><option value="circ">Circle</option><option value="cub">Cuboid</option><option value="cyl">Cylinder</option><option value="sph">Sphere</option></select>
+        <span class="lbl">Scale factor k</span><input type="range" id="sm_k" min="0.5" max="4" step="0.5" value="2" aria-label="Scale factor"><b class="v" id="sm_kt"></b>
+        <label class="tog" id="sm_gw"><input type="checkbox" id="sm_oGrid" checked> Show unit squares / cubes</label></div>
+      <svg class="fig" id="sm_svg" viewBox="0 0 900 350" role="img" aria-label="Original and enlarged shape"></svg>
+      <div class="tblwrap"><table class="cmp" id="sm_tbl" style="margin-top:10px"></table></div>
+      <p class="msg hint" id="sm_msg"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Test yourself</b><button class="btn pri" id="sm_qNew">New question</button></div>
+      <div id="sm_qBox" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ congruent triangles ============ -->
+  <section class="panel" data-panel="cong" hidden>
+    <div class="card">
+      <div class="sech"><b>Investigate: how many triangles fit the facts?</b></div>
+      <div class="tabsub" id="cg_modes"></div>
+      <div class="ctl" id="cg_ctl"></div>
+      <svg class="fig" id="cg_svg" viewBox="0 0 900 330" role="img" aria-label="All the triangles that fit the given facts"></svg>
+      <div class="verdict mid" id="cg_verdict"></div>
+      <p class="msg hint" id="cg_msg"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Are these triangles congruent?</b><button class="btn pri" id="ci_new">New pair</button></div>
+      <svg class="fig" id="ci_svg" viewBox="0 0 900 270" role="img" aria-label="Two triangles with equal parts marked"></svg>
+      <div class="fnote">Equal sides carry the same number of ticks; equal angles carry the same number of arcs. Not drawn to scale.</div>
+      <div id="ci_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ prove congruence ============ -->
+  <section class="panel" data-panel="proof" hidden>
+    <div class="card">
+      <div class="sech"><b>Write the proof, line by line</b><span class="row"><select id="pf_sel" aria-label="Diagram"></select><button class="btn pri" id="pf_new">New diagram</button></span></div>
+      <div class="big" id="pf_q" style="font-size:1.15rem"></div>
+      <svg class="fig" id="pf_svg" viewBox="0 0 900 290" role="img" aria-label="Diagram for the proof"></svg>
+      <div id="pf_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ similar triangles ============ -->
+  <section class="panel" data-panel="simtest" hidden>
+    <div class="card">
+      <div class="sech"><b>Investigate: change triangle XYZ and test for similarity</b><span class="row"><button class="btn" id="st_snap">Make XYZ similar to ABC</button><button class="btn" id="st_new">New triangle ABC</button></span></div>
+      <div class="tabsub" id="st_modes"></div>
+      <div class="ctl" id="st_ctl"></div>
+      <svg class="fig" id="st_svg" viewBox="0 0 900 290" role="img" aria-label="Triangles ABC and XYZ"></svg>
+      <div class="tblwrap"><table class="cmp" id="st_tbl" style="margin-top:10px"></table></div>
+      <div class="verdict mid" id="st_verdict"></div>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Are these triangles similar?</b><button class="btn pri" id="si_new">New pair</button></div>
+      <svg class="fig" id="si_svg" viewBox="0 0 900 270" role="img" aria-label="Two triangles"></svg>
+      <div class="fnote">Lengths are in cm. Not drawn to scale.</div>
+      <div id="si_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ missing length ============ -->
+  <section class="panel" data-panel="find" hidden>
+    <div class="card">
+      <div class="sech"><b>Find the missing length in similar figures</b>
+        <span class="row"><select id="fd_sel" aria-label="Kind of figure"><option value="mix">Mixed</option><option value="tri">Triangles</option><option value="rect">Rectangles</option><option value="para">Parallelograms</option><option value="house">Pentagons</option></select>
+        <button class="btn pri" id="fd_new">New question</button></span></div>
+      <svg class="fig" id="fd_svg" viewBox="0 0 900 280" role="img" aria-label="Two similar figures"></svg>
+      <div class="fnote">The figures are similar. Not drawn to scale.</div>
+      <div id="fd_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ similar triangles in diagrams ============ -->
+  <section class="panel" data-panel="config" hidden>
+    <div class="card">
+      <div class="sech"><b>Find the similar triangles hidden in the diagram</b>
+        <span class="row"><select id="cf_sel" aria-label="Diagram type"><option value="mix">Mixed</option><option value="nest">Parallel line inside a triangle</option><option value="bf">Crossing lines (parallel)</option><option value="alt">Right angle and the altitude</option><option value="trap">Trapezium diagonals</option><option value="shadow">Shadows</option></select>
+        <button class="btn pri" id="cf_new">New diagram</button></span></div>
+      <svg class="fig" id="cf_svg" viewBox="0 0 900 300" role="img" aria-label="Diagram with similar triangles"></svg>
+      <div class="fnote">Lengths are in cm unless stated. Not drawn to scale.</div>
+      <div id="cf_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ areas ============ -->
+  <section class="panel" data-panel="area" hidden>
+    <div class="card">
+      <div class="sech"><b>Explore: ratio of areas of similar figures</b></div>
+      <div class="ctl"><span class="lbl">Shape</span>
+        <select id="ar_shape" aria-label="Shape"><option value="tri">Triangle</option><option value="sq">Square</option><option value="rect">Rectangle</option><option value="circ">Circle</option><option value="pent">Regular pentagon</option></select>
+        <span class="lbl">Side ratio ℓ₂ : ℓ₁</span><input type="range" id="ar_k" min="0.5" max="4" step="0.5" value="2" aria-label="Scale factor"><b class="v" id="ar_kt"></b>
+        <label class="tog"><input type="checkbox" id="ar_oGrid" checked> Unit squares</label></div>
+      <svg class="fig" id="ar_svg" viewBox="0 0 900 300" role="img" aria-label="Two similar figures"></svg>
+      <div class="tblwrap"><table class="cmp" id="ar_tbl" style="margin-top:10px"></table></div>
+      <p class="msg hint" id="ar_msg"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Problems on areas</b>
+        <span class="row"><select id="ar_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="area">Find an unknown area</option><option value="len">Find an unknown length</option><option value="ratio">Ratio of sides from areas</option><option value="tri">Triangle cut by a parallel line</option><option value="base">Triangles with the same height</option><option value="word">Real-world</option></select>
+        <button class="btn pri" id="ar_new">New question</button></span></div>
+      <svg class="fig" id="ar_psvg" viewBox="0 0 900 250" role="img" aria-label="Figures for the problem"></svg>
+      <div id="ar_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ volumes ============ -->
+  <section class="panel" data-panel="vol" hidden>
+    <div class="card">
+      <div class="sech"><b>Explore: similar solids</b></div>
+      <div class="ctl"><span class="lbl">Solid</span>
+        <select id="vl_shape" aria-label="Solid"><option value="cube">Cube</option><option value="cub">Cuboid</option><option value="pyr">Square pyramid</option><option value="cyl">Cylinder</option><option value="cone">Cone</option><option value="sph">Sphere</option></select>
+        <span class="lbl">Length ratio ℓ₂ : ℓ₁</span><input type="range" id="vl_k" min="0.5" max="4" step="0.5" value="2" aria-label="Scale factor"><b class="v" id="vl_kt"></b></div>
+      <svg class="fig" id="vl_svg" viewBox="0 0 900 320" role="img" aria-label="Two similar solids"></svg>
+      <div class="tblwrap"><table class="cmp" id="vl_tbl" style="margin-top:10px"></table></div>
+      <p class="msg hint" id="vl_msg"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Problems on volumes</b>
+        <span class="row"><select id="vl_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="vol">Find an unknown volume</option><option value="len">Find an unknown length</option><option value="mass">Mass, area and volume</option><option value="cone">Water in a cone</option><option value="frus">Frustum</option></select>
+        <button class="btn pri" id="vl_new">New question</button></span></div>
+      <svg class="fig" id="vl_psvg" viewBox="0 0 900 280" role="img" aria-label="Solids for the problem"></svg>
+      <div id="vl_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ maps and scale drawings ============ -->
+  <section class="panel" data-panel="ch" hidden></section>
+  <section class="panel" data-panel="scale" hidden>
+    <div class="card">
+      <div class="sech"><b>Measure on the map</b>
+        <span class="row"><label class="lbl" for="mp_scale">Scale 1 :</label><select id="mp_scale" aria-label="Map scale"><option>10000</option><option>25000</option><option selected>50000</option><option>100000</option><option>200000</option></select>
+        <select id="mp_mode" aria-label="What to measure"><option value="d">Distance</option><option value="a">Area</option></select>
+        <button class="btn" id="mp_clear">Clear</button></span></div>
+      <div class="mpv" id="mp_views">
+        <div class="mpp">
+          <div class="mph"><b>🗺️ Map view</b></div>
+          <svg class="fig cv" id="mp_svg" viewBox="0 0 900 420" role="img" aria-label="Map with a 1 cm grid. Click to measure." style="cursor:crosshair"></svg>
+        </div>
+        <div class="mpp mpr" id="mp_rpane">
+          <div class="mph"><b>🛰️ Real world view</b><span class="sp"></span>
+            <button class="btn on" id="mp_lsat" aria-pressed="true">Satellite</button><button class="btn" id="mp_llab" aria-pressed="false">+ labels</button>
+            <button class="btn" id="mp_rmin" aria-expanded="true" aria-label="Minimise the real world view">– Minimise</button></div>
+          <svg class="fig" id="mp_rsvg" viewBox="70 14 760 380" role="img" aria-label="Aerial view of the same place as the map. Click to measure." style="cursor:crosshair"></svg>
+          <p class="mpn">A drawn imitation of an aerial photo, not a real photograph.</p>
+        </div>
+        <button class="mpstrip" id="mp_rstrip" aria-expanded="false" aria-label="Show the real world view">🛰️ Real world view ▸</button>
+      </div>
+      <p class="msg" id="mp_read">Click two points on the map to measure a distance (each square is 1 cm × 1 cm on the map).</p>
+      <div class="tblwrap"><table class="cmp" id="mp_tbl" style="margin-top:6px"></table></div>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Problems on scale</b>
+        <span class="row"><select id="mp_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="real">Real distance from the map</option><option value="map">Map length from real distance</option><option value="scale">Find the scale</option><option value="area">Areas on maps and plans</option><option value="drawing">Scale drawings</option></select>
+        <button class="btn pri" id="mp_new">New question</button></span></div>
+      <svg class="fig" id="mp_psvg" viewBox="0 0 900 190" role="img" aria-label="Scale problem" hidden></svg>
+      <div id="mp_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ corresponding parts ============ -->
+  <section class="panel" data-panel="cp" hidden>
+    <div class="card">
+      <div class="sech"><b>Corresponding angles and sides in congruent and similar figures</b>
+        <span class="row"><select id="cp_sel" aria-label="Kind of question"><option value="mix">Mixed</option><option value="cang">Congruent: corresponding angle</option><option value="cside">Congruent: corresponding side</option><option value="sang">Similar: corresponding angle</option><option value="sside">Similar: side from the scale factor</option><option value="sratio">Similar: side from two matching sides</option><option value="shadow">Similar: shadows and heights</option><option value="sarea">Similar: area from the scale factor</option><option value="ctest">Congruent? Name the test</option></select>
+        <button class="btn pri" id="cp_new">New question</button></span></div>
+      <svg class="fig" id="cp_svg" viewBox="0 0 900 260" role="img" aria-label="Two triangles"></svg>
+      <div class="fnote">Matching marks show the parts that correspond. Not drawn to scale.</div>
+      <div id="cp_box" class="qe"></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script src="challenge.js"></script>
+<script>
+/* ================= Shared helpers: geometry marks, number parsing, step-by-step questions ================= */
+(function(){
+'use strict';var FR=MT.fr;
+var el=MT.el,$=MT.$,MINUS=MT.MINUS;
+var CS=window.CS={};
+CS.pick=function(a){return a[Math.floor(Math.random()*a.length)];};
+CS.ri=MT.ri;
+CS.shuffle=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;};
+CS.gcd=function(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;};
+CS.f=function(n,d){d=d==null?2:d;var p=Math.pow(10,d);n=Math.round(n*p)/p;if(n===0)n=0;return n<0?MINUS+(-n):n;};
+CS.deg=function(r){return r*180/Math.PI;};
+/* a typed number: 12, -3.5, 3/4, 6 2/3, "24 cm²", "12π" */
+CS.num=function(s,pi){
+  s=String(s).replace(/[−–]/g,'-').replace(/,/g,'').trim();
+  if(pi)s=s.replace(/π|pi/gi,'');
+  s=s.replace(/\s*(?:km\/h|m\/s|cm[²³23]?|mm[²³23]?|km[²³23]?|m[²³23]?|kg|g|ml|l|litres|min|h|s|degrees|°|%)\s*$/i,'').trim();
+  if(s==='')return pi?1:null;
+  var m=s.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if(m)return (+m[1]<0?-1:1)*(Math.abs(+m[1])+(+m[2])/(+m[3]));
+  m=s.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  if(m)return +m[2]===0?null:(+m[1])/(+m[2]);
+  if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s))return null;
+  return parseFloat(s);
+};
+CS.tol=function(a){return Math.max(0.011,Math.abs(a)*0.005);};
+
+/* ---------- geometry ---------- */
+/* triangle from sides a = BC, b = CA, c = AB (maths coordinates, y up) */
+CS.tri=function(a,b,c){
+  var cosA=(b*b+c*c-a*a)/(2*b*c),A=Math.acos(Math.max(-1,Math.min(1,cosA)));
+  return [[0,0],[c,0],[b*Math.cos(A),b*Math.sin(A)]];
+};
+CS.dist=function(P,Q){return Math.hypot(P[0]-Q[0],P[1]-Q[1]);};
+CS.angle=function(P,V,Q){
+  var a1=Math.atan2(P[1]-V[1],P[0]-V[0]),a2=Math.atan2(Q[1]-V[1],Q[0]-V[0]),d=Math.abs(a1-a2);if(d>Math.PI)d=2*Math.PI-d;return CS.deg(d);
+};
+CS.angles=function(a,b,c){
+  function ac(x,y,z){return CS.deg(Math.acos(Math.max(-1,Math.min(1,(y*y+z*z-x*x)/(2*y*z)))));}
+  return [ac(a,b,c),ac(b,c,a),ac(c,a,b)];
+};
+CS.cen=function(p){var x=0,y=0;p.forEach(function(q){x+=q[0];y+=q[1];});return [x/p.length,y/p.length];};
+/* flip, rotate (radians, maths y-up) then place on screen: centre (cx,cy), scale s */
+CS.place=function(pts,o){
+  var fl=o.flip?-1:1,c=Math.cos(o.rot||0),s=Math.sin(o.rot||0),cen=CS.cen(pts);
+  var q=pts.map(function(p){var x=(p[0]-cen[0])*fl,y=p[1]-cen[1];return [x*c-y*s,x*s+y*c];});
+  var minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;q.forEach(function(p){minx=Math.min(minx,p[0]);maxx=Math.max(maxx,p[0]);miny=Math.min(miny,p[1]);maxy=Math.max(maxy,p[1]);});
+  var mx=(minx+maxx)/2,my=(miny+maxy)/2;
+  return q.map(function(p){return [o.cx+(p[0]-mx)*o.s,o.cy-(p[1]-my)*o.s];});
+};
+/* scale that makes a transformed shape fit w × h */
+CS.fitScale=function(pts,rot,w,h){
+  var c=Math.cos(rot||0),s=Math.sin(rot||0),cen=CS.cen(pts),minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+  pts.forEach(function(p){var x=p[0]-cen[0],y=p[1]-cen[1],X=x*c-y*s,Y=x*s+y*c;minx=Math.min(minx,X);maxx=Math.max(maxx,X);miny=Math.min(miny,Y);maxy=Math.max(maxy,Y);});
+  return Math.min(w/Math.max(maxx-minx,1e-6),h/Math.max(maxy-miny,1e-6));
+};
+CS.polygon=function(svg,pts,fill,stroke,w){
+  var p=el('polygon',{points:pts.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' '),fill:fill||'#cfe8ff',stroke:stroke||'#302e20','stroke-width':w||2.6,'stroke-linejoin':'round'});svg.appendChild(p);return p;
+};
+CS.text=function(svg,x,y,t,o){
+  o=o||{};var a={x:x,y:y,'text-anchor':o.anchor||'middle','font-size':o.size||15,'font-weight':o.weight||800,fill:o.fill||'#302e20'};
+  if(o.halo){a['paint-order']='stroke';a.stroke='#fff';a['stroke-width']=3.4;}
+  var e=el('text',a,t);svg.appendChild(e);return e;
+};
+/* a vertex letter just outside the shape */
+CS.vlabel=function(svg,P,cen,t,d,o){
+  var dx=P[0]-cen[0],dy=P[1]-cen[1],l=Math.hypot(dx,dy)||1;d=d||17;
+  o=o||{};o.size=o.size||17;o.weight=900;o.halo=true;
+  return CS.text(svg,P[0]+dx/l*d,P[1]+dy/l*d+5,t,o);
+};
+/* number of ticks on a side */
+CS.tick=function(svg,P,Q,n,col){
+  var mx=(P[0]+Q[0])/2,my=(P[1]+Q[1])/2,dx=Q[0]-P[0],dy=Q[1]-P[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,nx=-uy,ny=ux,i;
+  for(i=0;i<n;i++){var o=(i-(n-1)/2)*6;
+    svg.appendChild(el('line',{x1:mx+ux*o-nx*7,y1:my+uy*o-ny*7,x2:mx+ux*o+nx*7,y2:my+uy*o+ny*7,stroke:col||'#d6336c','stroke-width':2.6,'stroke-linecap':'round'}));}
+};
+/* parallel marks (arrows) */
+CS.para=function(svg,P,Q,n,col){
+  var mx=(P[0]+Q[0])/2,my=(P[1]+Q[1])/2,dx=Q[0]-P[0],dy=Q[1]-P[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,nx=-uy,ny=ux,i;
+  for(i=0;i<n;i++){var o=(i-(n-1)/2)*9;
+    svg.appendChild(el('path',{d:'M'+(mx+ux*(o-4)+nx*5)+' '+(my+uy*(o-4)+ny*5)+' L'+(mx+ux*(o+4))+' '+(my+uy*(o+4))+' L'+(mx+ux*(o-4)-nx*5)+' '+(my+uy*(o-4)-ny*5),fill:'none',stroke:col||'#1c7ed6','stroke-width':2.4,'stroke-linecap':'round','stroke-linejoin':'round'}));}
+};
+/* arcs at vertex V between the rays to P and Q */
+CS.arc=function(svg,V,P,Q,n,r,col){
+  var a1=Math.atan2(P[1]-V[1],P[0]-V[0]),a2=Math.atan2(Q[1]-V[1],Q[0]-V[0]),d=a2-a1;
+  while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  var i;r=r||24;
+  for(i=0;i<n;i++){var rr=r+i*5.5;
+    svg.appendChild(el('path',{d:'M'+(V[0]+rr*Math.cos(a1))+' '+(V[1]+rr*Math.sin(a1))+' A'+rr+' '+rr+' 0 0 '+(d>0?1:0)+' '+(V[0]+rr*Math.cos(a2))+' '+(V[1]+rr*Math.sin(a2)),fill:'none',stroke:col||'#d6336c','stroke-width':2.4}));}
+  return a1+d/2;
+};
+CS.right=function(svg,V,P,Q,s){
+  s=s||13;var a=Math.hypot(P[0]-V[0],P[1]-V[1])||1,b=Math.hypot(Q[0]-V[0],Q[1]-V[1])||1,
+    ux=(P[0]-V[0])/a,uy=(P[1]-V[1])/a,vx=(Q[0]-V[0])/b,vy=(Q[1]-V[1])/b;
+  svg.appendChild(el('path',{d:'M'+(V[0]+ux*s)+' '+(V[1]+uy*s)+' L'+(V[0]+(ux+vx)*s)+' '+(V[1]+(uy+vy)*s)+' L'+(V[0]+vx*s)+' '+(V[1]+vy*s),fill:'none',stroke:'#302e20','stroke-width':2}));
+};
+/* an angle value placed inside the angle */
+CS.angText=function(svg,V,P,Q,t,r,o){
+  var a1=Math.atan2(P[1]-V[1],P[0]-V[0]),a2=Math.atan2(Q[1]-V[1],Q[0]-V[0]),d=a2-a1;
+  while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  var m=a1+d/2;r=r||40;return CS.text(svg,V[0]+r*Math.cos(m),V[1]+r*Math.sin(m)+5,t,o||{size:13,halo:true});
+};
+/* a length written beside a side, away from the shape's centre */
+CS.sideText=function(svg,P,Q,cen,t,off,o){
+  var mx=(P[0]+Q[0])/2,my=(P[1]+Q[1])/2,dx=Q[0]-P[0],dy=Q[1]-P[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
+  if((mx-cen[0])*nx+(my-cen[1])*ny<0){nx=-nx;ny=-ny;}
+  off=off||15;o=o||{};o.size=o.size||14;o.halo=true;
+  return CS.text(svg,mx+nx*off,my+ny*off+5,t,o);
+};
+CS.seg=function(svg,P,Q,col,w,dash){
+  var a={x1:P[0],y1:P[1],x2:Q[0],y2:Q[1],stroke:col||'#302e20','stroke-width':w||2.6,'stroke-linecap':'round'};if(dash)a['stroke-dasharray']=dash;
+  svg.appendChild(el('line',a));
+};
+CS.dot=function(svg,P,r,col){svg.appendChild(el('circle',{cx:P[0],cy:P[1],r:r||4,fill:col||'#302e20',stroke:'#fff','stroke-width':1.4}));};
+CS.lerp=function(P,Q,t){return [P[0]+(Q[0]-P[0])*t,P[1]+(Q[1]-P[1])*t];};
+
+/* ---------- step-by-step question engine ----------
+   spec:{steps:[{kind:'num'|'ratio'|'radio'|'text'|'two',q,ans,tol,unit,pi,opts,ci,fields,check,hint,done,ok,bad}],work:[html],fin:html}  */
+CS.QE=function(host,spec){
+  host.classList.add('qe');
+  var steps=spec.steps,idx=0,doneHtml=[],hintN=0,showWork=false,inst={steps:steps};
+  function btn(txt,cls,fn){var b=document.createElement('button');b.type='button';b.className='btn'+(cls?' '+cls:'');b.textContent=txt;b.onclick=fn;return b;}
+  function mkInput(w,label){var i=document.createElement('input');i.type='text';i.autocomplete='off';i.style.width=(w||110)+'px';i.setAttribute('aria-label',label||'answer');return i;}
+  function render(){
+    host.innerHTML='';
+    var d=document.createElement('div');d.className='dots';
+    steps.forEach(function(s,i){var sp=document.createElement('span');sp.className='dot'+(i<idx?' done':i===idx?' now':'');sp.textContent=i<idx?'✓':(i+1);d.appendChild(sp);});
+    host.appendChild(d);
+    if(spec.stem){var st=document.createElement('div');st.className='stem';st.innerHTML=spec.stem;host.appendChild(st);}
+    doneHtml.forEach(function(h){var e=document.createElement('div');e.className='done-step';e.innerHTML='✔ '+h;host.appendChild(e);});
+    if(idx<steps.length)renderStep(steps[idx]);
+    else{
+      var f=document.createElement('div');f.className='msg ok fin';f.innerHTML=spec.fin||'All done — well done!';host.appendChild(f);
+      if(spec.onDone&&!inst.fired){inst.fired=true;try{spec.onDone();}catch(e){}}
+    }
+    if(spec.work&&spec.work.length){
+      var row=document.createElement('div');row.className='row';row.style.marginTop='8px';
+      row.appendChild(btn(showWork?'Hide the working':'Show the working','',function(){showWork=!showWork;render();}));host.appendChild(row);
+      if(showWork){var w=document.createElement('div');w.className='msg hint work';w.innerHTML=spec.work.join('<br>');host.appendChild(w);}
+    }
+  }
+  function renderStep(s){
+    var c=document.createElement('div');c.className='cur';
+    var q=document.createElement('div');q.className='q';q.innerHTML=s.q;c.appendChild(q);
+    var get,msg=document.createElement('p');msg.className='msg';msg.style.marginTop='8px';
+    if(s.kind==='radio'){
+      var box=document.createElement('div');box.className='mcq';var inputs=[];
+      s.opts.forEach(function(o,i){var l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='qe'+Math.random();r.value=i;var sp=document.createElement('span');sp.innerHTML=o;l.appendChild(r);l.appendChild(sp);box.appendChild(l);inputs.push(r);});
+      c.appendChild(box);
+      get=function(){for(var i=0;i<inputs.length;i++)if(inputs[i].checked)return i;return -1;};
+      s._mark=function(ok){inputs.forEach(function(r){r.parentNode.className=r.checked?(ok?'ok':'bad'):'';});};
+      s._set=function(i){inputs[i].checked=true;};
+    }else if(s.kind==='sel'){
+      var sr=document.createElement('div');sr.className='pfrow';var sels=[];
+      s.selects.forEach(function(sd){var wrap=document.createElement('span');if(sd.l){var lb=document.createElement('span');lb.className='lbl';lb.innerHTML=sd.l+' ';wrap.appendChild(lb);}
+        var se=document.createElement('select');se.setAttribute('aria-label',sd.l||'choice');var o0=document.createElement('option');o0.value='';o0.textContent='— choose —';se.appendChild(o0);
+        sd.opts.forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=o;se.appendChild(op);});wrap.appendChild(se);sr.appendChild(wrap);sels.push(se);});
+      c.appendChild(sr);get=function(){return sels.map(function(x){return x.value;});};s._set=function(v){sels.forEach(function(x,i){x.value=v[i];});};
+    }else if(s.kind==='ratio'){
+      var rt=document.createElement('div');rt.className='row rt';var a=mkInput(74,'first number'),b=mkInput(74,'second number');
+      rt.appendChild(a);rt.appendChild(document.createTextNode(' : '));rt.appendChild(b);c.appendChild(rt);
+      get=function(){return [CS.num(a.value),CS.num(b.value)];};s._set=function(v){a.value=v[0];b.value=v[1];};
+    }else if(s.kind==='two'){
+      var rw=document.createElement('div');rw.className='row';var ins=[];
+      s.fields.forEach(function(f){var l=document.createElement('span');l.className='lbl';l.innerHTML=f.l;rw.appendChild(l);var i=mkInput(f.w||90,f.l);rw.appendChild(i);ins.push(i);if(f.unit){var u=document.createElement('span');u.className='lbl';u.innerHTML=f.unit;rw.appendChild(u);}});
+      c.appendChild(rw);get=function(){return ins.map(function(i){return CS.num(i.value,s.pi);});};s._set=function(v){ins.forEach(function(i,k){i.value=v[k];});};
+    }else{ /* num | text */
+      var rw2=document.createElement('div');rw2.className='row';
+      if(s.pre){var p=document.createElement('span');p.className='lbl';p.innerHTML=s.pre;rw2.appendChild(p);}
+      var inp=mkInput(s.w||(s.kind==='text'?200:110),'answer');rw2.appendChild(inp);
+      if(s.unit){var u2=document.createElement('span');u2.className='lbl';u2.innerHTML=s.unit;rw2.appendChild(u2);}
+      c.appendChild(rw2);
+      get=function(){return s.kind==='text'?inp.value:CS.num(inp.value,s.pi);};s._set=function(v){inp.value=v;};
+      inp.onkeydown=function(e){if(e.key==='Enter')check();};
+    }
+    var row=document.createElement('div');row.className='row';row.style.marginTop='8px';
+    function check(){
+      var v=get(),res;
+      if(s.kind==='radio'){if(v<0){show('Choose an answer first.','warn');return;}res=v===s.ci;}
+      else if(s.kind==='ratio'){
+        if(v[0]===null||v[1]===null){show('Type both numbers.','warn');return;}
+        var A=s.ans[0],B=s.ans[1];
+        if(Math.abs(v[0]*B-v[1]*A)<1e-6*Math.max(1,A*B)){
+          if(s.simplest!==false&&(!Number.isInteger(v[0])||!Number.isInteger(v[1])||CS.gcd(v[0],v[1])>1)){show('The ratio is right, but write it in its simplest form (whole numbers with no common factor).','warn');return;}
+          res=true;}else res=false;
+      }
+      else if(s.kind==='sel'){
+        if(v.some(function(x){return x==='';})){show('Choose from every list first.','warn');return;}
+        var r2=s.check(v);if(r2===true)res=true;else{show(typeof r2==='string'?r2:(s.bad||'Not yet.'),'warn');return;}
+      }
+      else if(s.kind==='two'){
+        if(v.some(function(x){return x===null;})){show('Fill in every box with a number.','warn');return;}
+        res=s.fields.every(function(f,i){return Math.abs(v[i]-f.ans)<=(f.tol!=null?f.tol:CS.tol(f.ans));});
+      }
+      else if(s.kind==='text'){
+        if(String(v).trim()===''){show('Type your answer first.','warn');return;}
+        var r=s.check(v);if(r===true)res=true;else{show(typeof r==='string'?r:(s.bad||'Not yet.'),'warn');return;}
+      }
+      else{
+        if(v===null){show('Type a number (a fraction such as 5/2 is fine).','warn');return;}
+        res=Math.abs(v-s.ans)<=(s.tol!=null?s.tol:CS.tol(s.ans));
+        if(!res&&s.near&&s.near(v)){show(s.near(v),'warn');return;}
+      }
+      if(s._mark)s._mark(res);
+      if(res){
+        var dh=typeof s.done==='function'?s.done(v):(s.done||'Step '+(idx+1)+' complete.');
+        doneHtml.push(dh);idx++;hintN=0;render();
+        var okm=host.querySelector('.cur');
+        if(s.ok){var m=document.createElement('p');m.className='msg ok';m.innerHTML=s.ok;host.insertBefore(m,host.querySelector('.cur')||host.querySelector('.fin'));}
+      }else show(s.bad||'Not yet. Press Hint for a nudge.','warn');
+    }
+    function show(t,cls){msg.className='msg'+(cls?' '+cls:'');msg.innerHTML=t;}
+    row.appendChild(btn('Check','pri',check));
+    var hints=s.hint==null?[]:[].concat(s.hint);
+    if(hints.length)row.appendChild(btn('Hint','',function(){msg.className='msg hint';msg.innerHTML=hints[Math.min(hintN,hints.length-1)];if(s.onHint)s.onHint(hintN);hintN++;}));
+    c.appendChild(row);c.appendChild(msg);host.appendChild(c);
+  }
+  /* test helper: fills the current step correctly and presses Check */
+  inst.solve=function(){
+    if(idx>=steps.length)return false;var s=steps[idx];
+    if(s.kind==='radio')s._set(s.ci);
+    else if(s.kind==='ratio')s._set(s.ans);
+    else if(s.kind==='two')s._set(s.fields.map(function(f){return f.ans;}));
+    else if(s.kind==='text'||s.kind==='sel')s._set(s.sample);
+    else s._set(String(Math.round(s.ans*1e4)/1e4)+(s.pi?'π':''));
+    host.querySelector('.cur .btn.pri').click();return true;
+  };
+  inst.done=function(){return idx>=steps.length;};
+  inst.index=function(){return idx;};
+  render();
+  return inst;
+};
+/* congruence statement ΔABC ≡ ΔPQR: any consistent reordering is accepted */
+CS.stmtOK=function(txt,mapFrom,mapTo){
+  var t=String(txt).toUpperCase().replace(/[ΔΑ△≅]/g,'').replace(/[^A-Z≡~]/g,'');
+  var sym=t.indexOf('≡')>=0?'≡':t.indexOf('~')>=0?'~':null;
+  if(!sym&&t.length===3)return t===mapTo.join('')||t===mapFrom.join('');
+  var parts=sym?t.split(sym):[t.slice(0,3),t.slice(3,6)];
+  if(parts.length!==2||parts[0].length!==3||parts[1].length!==3)return false;
+  var ok=true,i;
+  for(i=0;i<3;i++){var j=mapFrom.indexOf(parts[0].charAt(i)),j2=mapTo.indexOf(parts[1].charAt(i));if(j<0||j2<0||j!==j2)ok=false;}
+  if(!ok){ // maybe written the other way round
+    ok=true;for(i=0;i<3;i++){var k1=mapTo.indexOf(parts[0].charAt(i)),k2=mapFrom.indexOf(parts[1].charAt(i));if(k1<0||k2<0||k1!==k2)ok=false;}
+  }
+  return ok;
+};
+})();
+</script>
+<script>
+/* ================= Scale factor · Missing length ================= */
+(function(){
+'use strict';var FR=MT.fr;
+var $=MT.$,el=MT.el,CS=window.CS,MINUS=MT.MINUS,pick=CS.pick,ri=CS.ri,f=CS.f;
+function kTxt(k){return CS.f(k,2);}
+function sq(k){return k*k;}
+
+/* ============ scale factor explorer ============ */
+var SH={
+  tri:{n:'Triangle',d:2,pts:[[0,0],[4,0],[0,3]],len:{t:'Base',v:4,u:'cm'},per:12,area:6,areaT:'6',perT:'12',lab:['4 cm','3 cm','5 cm'],ang:'The angles are 90°, 53.1° and 36.9° in both triangles.'},
+  rect:{n:'Rectangle',d:2,pts:[[0,0],[4,0],[4,2],[0,2]],len:{t:'Length',v:4,u:'cm'},per:12,area:8,areaT:'8',perT:'12',ang:'All four angles are 90° in both rectangles.'},
+  para:{n:'Parallelogram',d:2,pts:[[0,0],[5,0],[7,3],[2,3]],len:{t:'Base',v:5,u:'cm'},per:10+2*Math.sqrt(13),area:15,areaT:'15',perT:'20.21',ang:'The angles of the parallelogram (56.3° and 123.7°) do not change.'},
+  circ:{n:'Circle',d:2,r:2,len:{t:'Radius',v:2,u:'cm'},per:4*Math.PI,area:4*Math.PI,perT:'4π',areaT:'4π',ang:'Every circle is similar to every other circle.'},
+  cub:{n:'Cuboid',d:3,dims:[4,3,2],len:{t:'Length',v:4,u:'cm'},sa:52,vol:24,saT:'52',volT:'24'},
+  cyl:{n:'Cylinder',d:3,r:2,h:3,len:{t:'Radius',v:2,u:'cm'},sa:20*Math.PI,vol:12*Math.PI,saT:'20π',volT:'12π'},
+  sph:{n:'Sphere',d:3,r:2,len:{t:'Radius',v:2,u:'cm'},sa:16*Math.PI,vol:32*Math.PI/3,saT:'16π',volT:'32π/3'}
+};
+var smK=2,smS='tri';
+function bboxU(S){
+  if(S.pts){var xs=S.pts.map(function(p){return p[0];}),ys=S.pts.map(function(p){return p[1];});return [Math.max.apply(null,xs),Math.max.apply(null,ys)];}
+  if(S.r&&S.d===2)return [2*S.r,2*S.r];
+  if(S.dims)return [S.dims[0]+S.dims[1]*0.5,S.dims[2]+S.dims[1]*0.5];
+  if(S.h)return [2*S.r,S.h+S.r*0.8];
+  return [2*S.r,2*S.r];
+}
+/* draws one copy of a shape with its bottom-left at (x0,y0) (screen y of the base line) */
+function drawShape(svg,key,x0,y0,u,cell,fill,labels,k){
+  var S=SH[key],g=el('g',{}),id='cl'+Math.floor(Math.random()*1e9);svg.appendChild(g);
+  var grid=$('sm_oGrid').checked;
+  function gridLines(cx,cy,w,h,clipEl,unit){
+    var cg=el('g',{'clip-path':'url(#'+id+')'}),i;
+    for(i=0;i*unit<=w+1e-6;i++)cg.appendChild(el('line',{x1:cx+i*unit,y1:cy-h,x2:cx+i*unit,y2:cy,stroke:'#7aa6c2','stroke-width':1}));
+    for(i=0;i*unit<=h+1e-6;i++)cg.appendChild(el('line',{x1:cx,y1:cy-i*unit,x2:cx+w,y2:cy-i*unit,stroke:'#7aa6c2','stroke-width':1}));
+    var df=el('defs',{}),cp=el('clipPath',{id:id});cp.appendChild(clipEl);df.appendChild(cp);g.appendChild(df);g.appendChild(cg);
+  }
+  if(S.d===2&&S.pts){
+    var P=S.pts.map(function(p){return [x0+p[0]*u,y0-p[1]*u];}),bb=bboxU(S);
+    CS.polygon(g,P,fill);
+    if(grid){var cl=el('polygon',{points:P.map(function(q){return q.join(',');}).join(' ')});gridLines(x0,y0,bb[0]*u,bb[1]*u,cl,cell);CS.polygon(g,P,'none');}
+    if(labels){
+      var cen=CS.cen(P);
+      if(key==='tri'){CS.sideText(g,P[0],P[1],cen,labels[0],16);CS.sideText(g,P[2],P[0],cen,labels[1],16);CS.sideText(g,P[1],P[2],cen,labels[2],16);CS.right(g,P[0],P[1],P[2],12);}
+      else if(key==='rect'){CS.sideText(g,P[0],P[1],cen,labels[0],16);CS.sideText(g,P[1],P[2],cen,labels[1],18);}
+      else{CS.sideText(g,P[0],P[1],cen,labels[0],16);CS.seg(g,[x0+2*u,y0],[x0+2*u,y0-3*u],'#d6336c',2,'5 4');CS.text(g,x0+2*u+14,y0-1.5*u,labels[1],{size:14,halo:true,anchor:'start'});}
+    }
+  }else if(S.d===2){
+    var r=S.r*u,cx=x0+r,cy=y0-r;
+    g.appendChild(el('circle',{cx:cx,cy:cy,r:r,fill:fill,stroke:'#302e20','stroke-width':2.6}));
+    if(grid)gridLines(x0,y0,2*r,2*r,el('circle',{cx:cx,cy:cy,r:r}),cell);
+    g.appendChild(el('circle',{cx:cx,cy:cy,r:r,fill:'none',stroke:'#302e20','stroke-width':2.6}));
+    CS.seg(g,[cx,cy],[cx+r,cy],'#d6336c',2.4);CS.dot(g,[cx,cy],3);
+    if(labels)CS.text(g,cx+r/2,cy-8,labels[0],{size:14,halo:true});
+  }else if(key==='cub'){
+    var L=S.dims[0]*u,W=S.dims[1]*u*0.5,H=S.dims[2]*u,sk=0.5;
+    var A=[x0,y0],B=[x0+L,y0],C=[x0+L,y0-H],D=[x0,y0-H],dx=W*0.9,dy=-W*0.55;
+    var front=[A,B,C,D],top=[D,C,[C[0]+dx,C[1]+dy],[D[0]+dx,D[1]+dy]],side=[B,[B[0]+dx,B[1]+dy],[C[0]+dx,C[1]+dy],C];
+    CS.polygon(g,front,fill);CS.polygon(g,top,'#e7f2fb');CS.polygon(g,side,'#bcd7ee');
+    if(grid){
+      var nx=L/cell,nz=H/cell,ny=S.dims[1]*u/cell,i;
+      for(i=1;i<nx-1e-6;i++){CS.seg(g,[x0+i*cell,y0],[x0+i*cell,y0-H],'#7aa6c2',1);CS.seg(g,[x0+i*cell,y0-H],[x0+i*cell+dx,y0-H+dy],'#7aa6c2',1);}
+      for(i=1;i<nz-1e-6;i++){CS.seg(g,[x0,y0-i*cell],[x0+L,y0-i*cell],'#7aa6c2',1);CS.seg(g,[x0+L,y0-i*cell],[x0+L+dx,y0-i*cell+dy],'#7aa6c2',1);}
+      for(i=1;i<ny-1e-6;i++){var t=i/ny;CS.seg(g,[x0+dx*t,y0-H+dy*t],[x0+L+dx*t,y0-H+dy*t],'#7aa6c2',1);CS.seg(g,[x0+L+dx*t,y0+dy*t],[x0+L+dx*t,y0-H+dy*t],'#7aa6c2',1);}
+    }
+    if(labels){CS.text(g,x0+L/2,y0+17,labels[0],{size:14,halo:true});CS.text(g,x0-8,y0-H/2,labels[2],{size:14,halo:true,anchor:'end'});CS.text(g,x0+L+dx/2+12,y0+dy*0.35+14,labels[1],{size:14,halo:true,anchor:'start'});}
+  }else if(key==='cyl'){
+    var R=S.r*u,Hh=S.h*u,ry=R*0.32;
+    g.appendChild(el('path',{d:'M'+x0+' '+(y0-Hh)+' L'+x0+' '+y0+' A'+R+' '+ry+' 0 0 0 '+(x0+2*R)+' '+y0+' L'+(x0+2*R)+' '+(y0-Hh),fill:fill,stroke:'#302e20','stroke-width':2.6}));
+    g.appendChild(el('ellipse',{cx:x0+R,cy:y0-Hh,rx:R,ry:ry,fill:'#e7f2fb',stroke:'#302e20','stroke-width':2.6}));
+    if(labels){CS.seg(g,[x0+R,y0-Hh],[x0+2*R,y0-Hh],'#d6336c',2.2);CS.text(g,x0+R*1.5,y0-Hh-7,labels[0],{size:14,halo:true});CS.text(g,x0+2*R+10,y0-Hh/2,labels[1],{size:14,halo:true,anchor:'start'});}
+  }else{
+    var Rs=S.r*u,cxs=x0+Rs,cys=y0-Rs;
+    g.appendChild(el('circle',{cx:cxs,cy:cys,r:Rs,fill:fill,stroke:'#302e20','stroke-width':2.6}));
+    g.appendChild(el('ellipse',{cx:cxs,cy:cys,rx:Rs,ry:Rs*0.3,fill:'none',stroke:'#302e20','stroke-width':1.4,'stroke-dasharray':'5 4'}));
+    CS.seg(g,[cxs,cys],[cxs+Rs,cys],'#d6336c',2.4);CS.dot(g,[cxs,cys],3);
+    if(labels)CS.text(g,cxs+Rs/2,cys-8,labels[0],{size:14,halo:true});
+  }
+}
+function smDraw(){
+  var S=SH[smS],k=smK,svg=$('sm_svg');MT.clear(svg);
+  var bb=bboxU(S),ex=Math.max(k,1),u=Math.min(46,290/(bb[1]*ex),560/(bb[0]*ex));
+  var L1=bb[0]*u,L2=bb[0]*u*k;var x1=64,x2=x1+L1+(L2>0?90:0);
+  var y0=318;
+  var cell=u;
+  var labs1,labs2,v=S.len.v;
+  if(smS==='tri'){labs1=['4 cm','3 cm','5 cm'];labs2=[kTxt(4*k)+' cm',kTxt(3*k)+' cm',kTxt(5*k)+' cm'];}
+  else if(smS==='rect'){labs1=['4 cm','2 cm'];labs2=[kTxt(4*k)+' cm',kTxt(2*k)+' cm'];}
+  else if(smS==='para'){labs1=['5 cm','3 cm'];labs2=[kTxt(5*k)+' cm',kTxt(3*k)+' cm'];}
+  else if(smS==='circ'||smS==='sph'){labs1=['r = 2 cm'];labs2=['r = '+kTxt(2*k)+' cm'];}
+  else if(smS==='cub'){labs1=['4 cm','3 cm','2 cm'];labs2=[kTxt(4*k)+' cm',kTxt(3*k)+' cm',kTxt(2*k)+' cm'];}
+  else{labs1=['r = 2 cm','h = 3 cm'];labs2=['r = '+kTxt(2*k)+' cm','h = '+kTxt(3*k)+' cm'];}
+  drawShape(svg,smS,x1,y0,u,cell,'#cfe8ff',labs1,1);
+  drawShape(svg,smS,x2,y0,u*k,cell,'#ffd8a8',labs2,k);
+  CS.text(svg,x1+L1/2,24,'Original',{size:15});CS.text(svg,x2+L2/2,24,k>1?'Enlargement ×'+kTxt(k):k<1?'Reduction ×'+kTxt(k):'Congruent copy',{size:15});
+  // table
+  var rows=[],T=$('sm_tbl');
+  function row(name,o,p,fmtO,unit){var img=o*Math.pow(k,p),pw=p===0?'':'';rows.push('<tr><th class="l">'+name+'</th><td>'+fmtO(o)+' '+unit+'</td><td class="g">'+fmtO(img)+' '+unit+'</td><td class="k">× '+(p===1?kTxt(k):p===2?kTxt(k)+'² = '+kTxt(sq(k)):kTxt(k)+'³ = '+kTxt(k*k*k))+'</td></tr>');}
+  function pi(o,p){return o;}
+  function num(x){return CS.f(x,2);}
+  function withPi(txt,o,coef){return function(x){return coef!=null?num(x/Math.PI)+'π':num(x);};}
+  var isPi=smS==='circ'||smS==='cyl'||smS==='sph';
+  rows.push('<tr><th></th><th>Original</th><th>Image</th><th>Multiplied by</th></tr>');
+  row(S.len.t,S.len.v,1,num,'cm');
+  if(S.d===2){
+    if(smS==='circ'){row('Circumference',S.per,1,withPi('',0,1),'cm');row('Area',S.area,2,withPi('',0,1),'cm²');}
+    else{row('Perimeter',S.per,1,num,'cm');row('Area',S.area,2,num,'cm²');}
+    rows.push('<tr><th class="l">Angles</th><td>—</td><td class="g">—</td><td class="k">unchanged</td></tr>');
+  }else{
+    if(isPi){row('Surface area',S.sa,2,function(x){return smS==='sph'?num(x/Math.PI)+'π':num(x/Math.PI)+'π';},'cm²');row('Volume',S.vol,3,function(x){return num(x/Math.PI)+'π';},'cm³');}
+    else{row('Surface area',S.sa,2,num,'cm²');row('Volume',S.vol,3,num,'cm³');}
+  }
+  T.innerHTML=rows.join('');
+  $('sm_kt').textContent='× '+kTxt(k);
+  var m='All lengths are multiplied by '+kTxt(k)+'. ';
+  if(S.d===2)m+='Angles do not change. Perimeter × '+kTxt(k)+'. Area × '+kTxt(k)+'² = '+kTxt(sq(k))+'.'+(grid()?' (Count the unit squares: the enlargement holds '+kTxt(sq(k))+' times as many.)':'');
+  else m+='Surface area × '+kTxt(k)+'² = '+kTxt(sq(k))+'. Volume × '+kTxt(k)+'³ = '+kTxt(k*k*k)+'.';
+  if(k===1)m='With k = 1 the shapes are the same size as well as the same shape: they are congruent.';
+  if(k<1)m+=' Because k < 1 this is a reduction (the image is smaller).';
+  $('sm_msg').textContent=m;
+  $('sm_gw').hidden=!(S.d===2||smS==='cub');
+}
+function grid(){return $('sm_oGrid').checked&&(SH[smS].d===2||smS==='cub');}
+$('sm_k').oninput=function(){smK=parseFloat($('sm_k').value);smDraw();};
+$('sm_shape').onchange=function(){smS=$('sm_shape').value;smDraw();};
+$('sm_oGrid').onchange=smDraw;
+
+/* quick questions */
+var smQ=null;
+function smNew(){
+  var kinds=['area','vol','ratio','vol2','cong'],t=pick(kinds),k=pick([2,3,4,1.5,2.5,0.5]);
+  var host=$('sm_qBox'),spec;
+  if(t==='area'){
+    var A=pick([6,8,10,12,15,20,24,30]);
+    spec={stem:'A figure has area <b>'+A+' cm²</b>. It is enlarged with a scale factor of <b>'+kTxt(k)+'</b>.',steps:[
+      {kind:'num',q:'By what number is the <b>area</b> multiplied? (Lengths are multiplied by '+kTxt(k)+'.)',ans:sq(k),hint:'Area is length × length, so it is multiplied by k × k = k².',done:'Area scale factor = '+kTxt(k)+'² = '+kTxt(sq(k))+'.'},
+      {kind:'num',q:'Find the area of the enlarged figure.',unit:'cm²',ans:A*sq(k),hint:'New area = '+A+' × '+kTxt(sq(k))+'.',done:'New area = '+A+' × '+kTxt(sq(k))+' = '+kTxt(A*sq(k))+' cm².'}],
+      work:['Area scale factor = k² = '+kTxt(k)+'² = '+kTxt(sq(k))+'.','New area = '+A+' × '+kTxt(sq(k))+' = '+kTxt(A*sq(k))+' cm².']};
+  }else if(t==='vol'){
+    var V=pick([8,10,12,20,24,40]);
+    spec={stem:'A solid has volume <b>'+V+' cm³</b>. A similar solid is made with a length scale factor of <b>'+kTxt(k)+'</b>.',steps:[
+      {kind:'num',q:'By what number is the <b>volume</b> multiplied?',ans:k*k*k,hint:'Volume has three lengths multiplied, so it is multiplied by k³.',done:'Volume scale factor = '+kTxt(k)+'³ = '+kTxt(k*k*k)+'.'},
+      {kind:'num',q:'Find the volume of the new solid.',unit:'cm³',ans:V*k*k*k,hint:'New volume = '+V+' × '+kTxt(k*k*k)+'.',done:'New volume = '+kTxt(V*k*k*k)+' cm³.'}],
+      work:['Volume scale factor = k³ = '+kTxt(k)+'³ = '+kTxt(k*k*k)+'.','New volume = '+V+' × '+kTxt(k*k*k)+' = '+kTxt(V*k*k*k)+' cm³.']};
+  }else if(t==='ratio'){
+    var a=pick([2,3,4,5]),b=a+pick([1,2,3]);if(CS.gcd(a,b)>1)b=a+1;
+    spec={stem:'Two similar figures have corresponding lengths in the ratio <b>'+a+' : '+b+'</b>.',steps:[
+      {kind:'ratio',q:'Write the ratio of their <b>areas</b> in the form _ : _.',ans:[a*a,b*b],hint:'Square each number of the length ratio.',done:'Area ratio = '+a+'² : '+b+'² = '+a*a+' : '+b*b+'.'},
+      {kind:'ratio',q:'Write the ratio of their <b>volumes</b> (if they are solids).',ans:[a*a*a,b*b*b],hint:'Cube each number of the length ratio.',done:'Volume ratio = '+a+'³ : '+b+'³ = '+a*a*a+' : '+b*b*b+'.'}],
+      work:['Lengths '+a+' : '+b+', areas '+a*a+' : '+b*b+', volumes '+a*a*a+' : '+b*b*b+'.']};
+  }else if(t==='vol2'){
+    var p=pick([2,3,4]),Vs=pick([5,8,10,16]);
+    spec={stem:'The volume of a large solid is '+Vs*p*p*p+' cm³. A similar small solid has volume '+Vs+' cm³.',steps:[
+      {kind:'num',q:'Find the length scale factor from the small solid to the large solid. (Take the cube root of the volume ratio.)',ans:p,hint:'Volume ratio = '+p*p*p+'. What number multiplied by itself three times gives '+p*p*p+'?',done:'k³ = '+p*p*p+', so k = '+p+'.'},
+      {kind:'num',q:'Find the area scale factor.',ans:p*p,hint:'Area scale factor = k².',done:'Area scale factor = '+p+'² = '+p*p+'.'}],
+      work:['k³ = '+FR(Vs*p*p*p,Vs)+' = '+p*p*p+', so k = '+p+'.','Area scale factor = k² = '+p*p+'.']};
+  }else{
+    spec={stem:'Shape B is an enlargement of Shape A with scale factor 1.',steps:[
+      {kind:'radio',q:'What can you say about Shape A and Shape B?',opts:['They are congruent (same shape and same size).','They are similar but not congruent.','They are not similar.'],ci:0,hint:'With k = 1 every length stays the same.',done:'k = 1 means the shapes are identical in size and shape: congruent.'},
+      {kind:'radio',q:'Shape C is an enlargement of Shape A with scale factor 3. What can you say about A and C?',opts:['They are congruent.','They are similar but not congruent.','They are not similar.'],ci:1,hint:'Same shape, different size.',done:'k = 3: same shape, different size, so similar but not congruent.'}],
+      work:['Congruent figures have the same shape and size (k = 1). Similar figures have the same shape; the size may differ (k ≠ 1).']};
+  }
+  smQ=CS.QE(host,spec);
+}
+$('sm_qNew').onclick=smNew;
+window.__SIM={q:function(){return smQ;},set:function(k,s){smK=k;if(s){smS=s;$('sm_shape').value=s;}$('sm_k').value=k;smDraw();}};
+smDraw();smNew();
+(function(){var qp=MT.qp();if(qp&&qp.tab==='sim'){if(qp.shape&&SH[qp.shape]){smS=qp.shape;$('sm_shape').value=smS;}if(qp.k!=null){smK=+qp.k;$('sm_k').value=smK;}smDraw();}})();
+
+/* ============ missing length in similar figures ============ */
+var FT={
+  tri:function(m){var T=pick([[3,4,5],[4,5,6],[5,6,7],[6,7,9],[5,7,8],[6,8,10],[4,6,8],[7,8,10]]);return {name:'triangle',len:T.map(function(x){return x*m;}),pts:function(L){return CS.tri(L[0],L[1],L[2]);}, sides:[[1,2],[2,0],[0,1]]};},
+  rect:function(m){var w=pick([4,5,6,8])*m,h=pick([2,3,4,5])*m;if(w===h)w+=m;return {name:'rectangle',len:[w,h],pts:function(L){return [[0,0],[L[0],0],[L[0],L[1]],[0,L[1]]];},sides:[[0,1],[1,2]]};},
+  para:function(m){var T=pick([[5,3,4],[5,4,3]]);var b=pick([6,8,10])*m;return {name:'parallelogram',len:[b,T[0]*m],off:T[2]*m,h:T[1]*m,pts:function(L){var q=L[1]/T[0];return [[0,0],[L[0],0],[L[0]+T[2]*q,T[1]*q],[T[2]*q,T[1]*q]];},sides:[[0,1],[1,2]]};},
+  house:function(m){var w=6*m,h=pick([3,4,5])*m,r=4*m;return {name:'pentagon',len:[w,h,5*m],pts:function(L){var q=L[0]/6;return [[0,0],[L[0],0],[L[0],L[1]],[L[0]/2,L[1]+4*q],[0,L[1]]];},sides:[[0,1],[1,2],[2,3]]};}
+};
+var fdQ=null;
+function fdNew(){
+  var sel=$('fd_sel').value,kind=sel==='mix'?pick(['tri','rect','para','house']):sel;
+  var k=pick([1.5,2,2.5,3,0.5]),m=(k===1.5||k===2.5||k===0.5)?2:pick([1,2]);
+  var D=FT[kind](m),n=D.sides.length;
+  var pidx=ri(0,n-1),qidx=(pidx+1+ri(0,n-2))%n;
+  var L1=D.len.slice(),L2=D.len.map(function(x){return x*k;});
+  // the lengths that are labelled on a side
+  function sideLen(L,i){
+    if(kind==='tri')return L[i];
+    return L[i];
+  }
+  var a1=sideLen(L1,pidx),a2=sideLen(L2,pidx),b1=sideLen(L1,qidx),b2=sideLen(L2,qidx),xOn2=Math.random()<0.65;
+  fdQ={kind:kind,D:D,k:k,pidx:pidx,qidx:qidx,a1:a1,a2:a2,b1:b1,b2:b2,xOn2:xOn2,rot:(Math.random()-0.5)*1.0,flip:Math.random()<0.5,hi:false};
+  fdDraw();
+  var x=xOn2?b2:b1,ro=(function(){var o=[{t:(xOn2?b1:b2)+' cm',c:1},{t:(xOn2?a1:a2)+' cm'}];if(Math.random()<0.5)o.reverse();return {opts:o.map(function(z){return z.t;}),ci:o.findIndex(function(z){return z.c;})};})();
+  var steps=[
+    {kind:'radio',q:'Which side of the <b>'+(xOn2?'first':'second')+'</b> figure corresponds to the side marked <b>x</b>? (The figures are the same shape, so look at where each side is in the shape.)',
+      opts:ro.opts,ci:ro.ci,hint:['Corresponding sides are in the same position in the two figures (same place, same neighbouring sides). Press Hint again to colour them.','The coloured sides match: blue with blue, orange with orange.'],
+      onHint:function(){fdQ.hi=true;fdDraw();},done:'x corresponds to the side of length '+(xOn2?b1:b2)+' cm in the '+(xOn2?'first':'second')+' figure.'},
+    {kind:'num',q:'Find the <b>scale factor</b> from the first figure to the second: k = '+FR('length in figure 2','corresponding length in figure 1')+'. Use the pair of sides that are both known.',ans:a2/a1,hint:'The matching sides that are both given are '+a1+' cm and '+a2+' cm. Divide '+a2+' by '+a1+'.',done:'Scale factor k = '+FR(a2,a1)+' = '+CS.f(a2/a1,3)+'.'},
+    {kind:'num',q:'Find <b>x</b>.',unit:'cm',pre:'x =',ans:x===b2?b2:b1,hint:xOn2?'x is in the larger/second figure: multiply the matching side '+b1+' by the scale factor.':'x is in the first figure: divide the matching side '+b2+' by the scale factor (or multiply by '+FR(1,'k')+').',done:'x = '+(xOn2?b1+' × '+CS.f(a2/a1,3)+' = '+CS.f(b2,2):FR(b2,CS.f(a2/a1,3))+' = '+CS.f(b1,2))+' cm.'}
+  ];
+  steps[2].ans=xOn2?b2:b1;
+  var work=['Scale factor k = '+FR(a2,a1)+' = '+CS.f(a2/a1,3)+'.',xOn2?'x = '+b1+' × '+CS.f(a2/a1,3)+' = '+CS.f(b2,2)+' cm.':'x = '+FR(b2,CS.f(a2/a1,3))+' = '+CS.f(b1,2)+' cm.','Check with ratios: '+a1+' : '+a2+' = '+b1+' : '+b2+'.'];
+  fdQ.qe=CS.QE($('fd_box'),{stem:'The two figures are similar. Find the value of <b>x</b>.',steps:steps,work:work,fin:'Correct! x = '+CS.f(x,2)+' cm.'});
+}
+function fdDraw(){
+  var q=fdQ,svg=$('fd_svg');MT.clear(svg);
+  var D=q.D,L1=D.len,L2=D.len.map(function(x){return x*q.k;});
+  var P1=D.pts(L1),P2=D.pts(L2);
+  var s=Math.min(CS.fitScale(P1,0,400,200),CS.fitScale(P2,q.rot,400,200));
+  var Q1=CS.place(P1,{s:s,rot:0,flip:false,cx:230,cy:150}),Q2=CS.place(P2,{s:s,rot:q.rot,flip:q.flip,cx:670,cy:150});
+  var cols=['#1c7ed6','#e8590c'];
+  [[Q1,L1,1],[Q2,L2,2]].forEach(function(F){
+    var Q=F[0],L=F[1],which=F[2],cen=CS.cen(Q);
+    CS.polygon(svg,Q,which===1?'#cfe8ff':'#ffd8a8');
+    D.sides.forEach(function(sd,i){
+      if(i!==q.pidx&&i!==q.qidx)return;
+      var A=Q[sd[0]],B=Q[sd[1]],isP=i===q.pidx,txt,fill='#302e20';
+      var val=L[i];
+      if(!isP&&((which===2&&q.xOn2)||(which===1&&!q.xOn2))){txt='x';fill='#d6336c';}else txt=CS.f(val,2)+' cm';
+      CS.sideText(svg,A,B,cen,txt,18,{size:16,fill:fill});
+      if(q.hi)CS.seg(svg,A,B,isP?cols[0]:cols[1],5);
+    });
+  });
+  CS.text(svg,230,26,'Figure 1',{size:15});CS.text(svg,670,26,'Figure 2',{size:15});
+}
+$('fd_new').onclick=fdNew;$('fd_sel').onchange=fdNew;
+window.__FD={q:function(){return fdQ;},newQ:fdNew};
+fdNew();
+})();
+</script>
+<script>
+/* ================= Congruent triangles: investigate · identify · prove ================= */
+(function(){
+'use strict';var FR=MT.fr;
+var $=MT.$,el=MT.el,CS=window.CS,MINUS=MT.MINUS,pick=CS.pick,ri=CS.ri,f=CS.f,sin=Math.sin,cos=Math.cos,PI=Math.PI;
+function rad(d){return d*PI/180;}
+
+/* ============ investigate: how many triangles fit the facts ============ */
+var MODES=[
+  {id:'SSS',n:'SSS',ctl:[['a','Side BC',2,12,0.5,6],['b','Side CA',2,12,0.5,7],['c','Side AB',2,12,0.5,8]]},
+  {id:'SAS',n:'SAS',ctl:[['b','Side CA',2,12,0.5,7],['A','Angle A (between)',20,150,1,50],['c','Side AB',2,12,0.5,8]]},
+  {id:'ASA',n:'ASA',ctl:[['A','Angle A',20,100,1,50],['c','Side AB (between)',2,12,0.5,8],['B','Angle B',20,100,1,60]]},
+  {id:'AAS',n:'AAS',ctl:[['A','Angle A',20,100,1,50],['B','Angle B',20,100,1,60],['a','Side BC (not between)',2,12,0.5,7]]},
+  {id:'SSA',n:'SSA',ctl:[['c','Side AB',2,12,0.5,8],['a','Side BC',2,12,0.5,6],['A','Angle A (not between)',15,80,1,35]]},
+  {id:'AAA',n:'AAA',ctl:[['A','Angle A',20,100,1,50],['B','Angle B',20,100,1,60]]},
+  {id:'RHS',n:'RHS',ctl:[['h','Hypotenuse',3,13,0.5,10],['l','One other side',2,12,0.5,6]]}
+];
+var cgMode='SSS',cgV={};
+function buildModes(){
+  var h=$('cg_modes');h.innerHTML='';
+  MODES.forEach(function(m){var b=document.createElement('button');b.type='button';b.className='pill';b.textContent=m.n;b.setAttribute('aria-pressed',m.id===cgMode);b.onclick=function(){cgMode=m.id;buildModes();buildCtl();cgDraw();};h.appendChild(b);});
+}
+function buildCtl(){
+  var h=$('cg_ctl');h.innerHTML='';var M=MODES.filter(function(m){return m.id===cgMode;})[0];cgV={};
+  M.ctl.forEach(function(c){
+    cgV[c[0]]=c[5];
+    var l=document.createElement('span');l.className='lbl';l.textContent=c[1];
+    var r=document.createElement('input');r.type='range';r.min=c[2];r.max=c[3];r.step=c[4];r.value=c[5];r.setAttribute('aria-label',c[1]);
+    var v=document.createElement('b');v.className='v';v.textContent=c[5]+(c[0]==='A'||c[0]==='B'?'°':'');
+    r.oninput=function(){cgV[c[0]]=parseFloat(r.value);v.textContent=r.value+(c[0]==='A'||c[0]==='B'?'°':'');cgDraw();};
+    h.appendChild(l);h.appendChild(r);h.appendChild(v);
+  });
+}
+/* returns {sols:[{a,b,c}],given:{...},text,kind} */
+function cgSolve(){
+  var v=cgV,sols=[],note='',kind='good';
+  function pushABC(a,b,c){if(a>0&&b>0&&c>0&&a+b>c+1e-9&&b+c>a+1e-9&&a+c>b+1e-9)sols.push({a:a,b:b,c:c});}
+  if(cgMode==='SSS'){pushABC(v.a,v.b,v.c);}
+  else if(cgMode==='SAS'){var a=Math.sqrt(v.b*v.b+v.c*v.c-2*v.b*v.c*cos(rad(v.A)));pushABC(a,v.b,v.c);}
+  else if(cgMode==='ASA'||cgMode==='AAS'){
+    var C=180-v.A-v.B;if(C>1){
+      if(cgMode==='ASA'){var c=v.c;pushABC(c*sin(rad(v.A))/sin(rad(C)),c*sin(rad(v.B))/sin(rad(C)),c);}
+      else{var a2=v.a;pushABC(a2,a2*sin(rad(v.B))/sin(rad(v.A)),a2*sin(rad(C))/sin(rad(v.A)));}
+    }
+  }else if(cgMode==='SSA'){
+    var s=v.c*sin(rad(v.A))/v.a;
+    if(s<=1+1e-9){
+      var C1=Math.asin(Math.min(1,s))*180/PI,Cs=Math.abs(s-1)<1e-9?[C1]:[C1,180-C1];
+      Cs.forEach(function(Cd){var Bd=180-v.A-Cd;if(Bd>0.5){var b=v.a*sin(rad(Bd))/sin(rad(v.A));pushABC(v.a,b,v.c);}});
+    }
+  }else if(cgMode==='AAA'){
+    var C3=180-v.A-v.B;if(C3>1){var k=[1,1.5,2.2];k.forEach(function(q){var sa=sin(rad(v.A)),sb=sin(rad(v.B)),sc=sin(rad(C3));pushABC(sa*4*q,sb*4*q,sc*4*q);});}
+  }else{ // RHS
+    if(v.l<v.h-1e-9)pushABC(Math.sqrt(v.h*v.h-v.l*v.l),v.l,v.h);  // right angle at B? we draw with c=hyp across
+  }
+  return sols;
+}
+function cgDraw(){
+  var svg=$('cg_svg');MT.clear(svg);var sols=cgSolve(),vd=$('cg_verdict'),msg=$('cg_msg');
+  var v=cgV,cls='mid',txt='',m='';
+  function given(S,P,cen,k){ // mark the given parts on triangle S with points P
+    var A=P[0],B=P[1],C=P[2];
+    function side(i,j,n,t){CS.tick(svg,P[i],P[j],n);if(t)CS.sideText(svg,P[i],P[j],cen,t,16,{size:13});}
+    function ang(V,Pp,Q,n,t){CS.arc(svg,P[V],P[Pp],P[Q],n,22);if(t)CS.angText(svg,P[V],P[Pp],P[Q],t,48,{size:12,halo:true});}
+    if(cgMode==='SSS'){side(1,2,1,f(S.a,1)+' cm');side(2,0,2,f(S.b,1)+' cm');side(0,1,3,f(S.c,1)+' cm');}
+    else if(cgMode==='SAS'){side(2,0,1,f(S.b,1)+' cm');side(0,1,2,f(S.c,1)+' cm');ang(0,1,2,1,f(v.A,0)+'°');}
+    else if(cgMode==='ASA'){ang(0,1,2,1,f(v.A,0)+'°');ang(1,2,0,2,f(v.B,0)+'°');side(0,1,1,f(S.c,1)+' cm');}
+    else if(cgMode==='AAS'){ang(0,1,2,1,f(v.A,0)+'°');ang(1,2,0,2,f(v.B,0)+'°');side(1,2,1,f(S.a,1)+' cm');}
+    else if(cgMode==='SSA'){side(1,2,1,f(S.a,1)+' cm');side(0,1,2,f(S.c,1)+' cm');ang(0,1,2,1,f(v.A,0)+'°');}
+    else if(cgMode==='AAA'){ang(0,1,2,1,f(v.A,0)+'°');ang(1,2,0,2,f(v.B,0)+'°');ang(2,0,1,3,f(180-v.A-v.B,0)+'°');}
+  }
+  if(cgMode==='SSA'&&sols.length){
+    // construction: base AB, ray from A at angle A, circle about B of radius a
+    var c=v.c,a=v.a,A=v.A,sc=Math.min(26,300/(Math.max(c,a,c*0+a)+2)),ox=90,oy=290;
+    var P0=[ox,oy],Pb=[ox+c*sc,oy],dir=[cos(rad(A)),-sin(rad(A))];
+    CS.seg(svg,P0,[ox+dir[0]*sc*16,oy+dir[1]*sc*16],'#adb5bd',2,'6 5');
+    svg.appendChild(el('circle',{cx:Pb[0],cy:Pb[1],r:a*sc,fill:'none',stroke:'#adb5bd','stroke-width':1.6,'stroke-dasharray':'4 5'}));
+    var cols=['#1c7ed6','#e8590c'],fills=['rgba(28,126,214,.16)','rgba(232,89,12,.16)'];
+    var Cs=[];sols.forEach(function(S){Cs.push(S.b);});
+    Cs.forEach(function(b,i){var C=[ox+dir[0]*b*sc,oy+dir[1]*b*sc];
+      svg.appendChild(el('polygon',{points:[P0,Pb,C].map(function(q){return q.join(',');}).join(' '),fill:fills[i],stroke:cols[i],'stroke-width':3,'stroke-linejoin':'round'}));
+      CS.dot(svg,C,5,cols[i]);CS.text(svg,C[0]+10,C[1]-8,'C'+(Cs.length>1?(i+1):''),{size:16,halo:true,anchor:'start',fill:cols[i]});});
+    CS.dot(svg,P0,4);CS.dot(svg,Pb,4);CS.text(svg,P0[0]-14,P0[1]+6,'A',{size:17,halo:true});CS.text(svg,Pb[0]+4,Pb[1]+22,'B',{size:17,halo:true});
+    CS.arc(svg,P0,Pb,[P0[0]+dir[0]*40,P0[1]+dir[1]*40],1,28);CS.angText(svg,P0,Pb,[P0[0]+dir[0]*40,P0[1]+dir[1]*40],f(A,0)+'°',54,{size:12,halo:true});
+    CS.text(svg,(P0[0]+Pb[0])/2,oy+20,f(c,1)+' cm',{size:13,halo:true});
+    CS.text(svg,Pb[0]+a*sc*0.72,oy-a*sc*0.72,'BC = '+f(a,1)+' cm (arc)',{size:13,halo:true,anchor:'start',fill:'#6c757d'});
+    CS.text(svg,20,24,'Place A, draw the ray at angle A, then swing the arc of radius '+f(a,1)+' cm from B.',{size:13,anchor:'start',weight:700,fill:'#52563e'});
+  }else if(sols.length){
+    var n=sols.length,w=Math.min(280,820/n),cols2=['#cfe8ff','#ffd8a8','#d3f9d8'];
+    var tris=sols.map(function(S){return CS.tri(S.a,S.b,S.c);});
+    var sMax=Math.min.apply(null,tris.map(function(T){return CS.fitScale(T,0,w-50,230);}));
+    tris.forEach(function(T,i){
+      var cx=60+w*i+w/2+(i*0),P=CS.place(T,{s:cgMode==='AAA'?sMax:sMax,rot:0,flip:false,cx:cx+20*(i?1:0),cy:165});
+      var cen=CS.cen(P);CS.polygon(svg,P,cols2[i%3]);
+      ['A','B','C'].forEach(function(t,j){CS.vlabel(svg,P[j],cen,t,18);});
+      if(cgMode==='RHS'){CS.right(svg,P[2],P[0],P[1],13);CS.tick(svg,P[2],P[0],1);CS.sideText(svg,P[2],P[0],cen,f(sols[i].b,1)+' cm',16,{size:13});CS.tick(svg,P[0],P[1],2);CS.sideText(svg,P[0],P[1],cen,f(sols[i].c,1)+' cm',16,{size:13});}
+      else given(sols[i],P,cen,i);
+      if(n>1)CS.text(svg,cx+20*(i?1:0),26,'Triangle '+(i+1),{size:14});
+    });
+  }
+  // verdict
+  if(cgMode==='AAA'){
+    if(sols.length){cls='bad';txt='Infinitely many triangles fit: AAA is NOT a congruence test.';m='All of these triangles have the angles '+f(v.A,0)+'°, '+f(v.B,0)+'° and '+f(180-v.A-v.B,0)+'°, but they have different sizes. They are <b>similar</b> (same shape) but not <b>congruent</b>.';}
+    else{cls='mid';txt='These angles cannot make a triangle.';m='The angles of a triangle add up to 180°.';}
+  }else if(!sols.length){cls='mid';txt='No triangle fits these facts.';m=cgMode==='SSS'?'The sum of any two sides must be greater than the third.':cgMode==='SSA'?'Side BC is too short to reach the ray from A.':cgMode==='RHS'?'The hypotenuse must be longer than the other side.':'The angles in a triangle add up to 180°.';}
+  else if(cgMode==='SSA'){
+    if(sols.length===2){cls='bad';txt='TWO different triangles fit: SSA is NOT a congruence test.';m='The arc from B cuts the ray from A twice. Both triangles have AB = '+f(v.c,1)+' cm, BC = '+f(v.a,1)+' cm and ∠A = '+f(v.A,0)+'°, but they are not the same triangle. (The angle must be <b>between</b> the two sides for SAS.)';}
+    else{cls='mid';txt='Only one triangle fits these particular numbers — but SSA is still NOT a general congruence test.';m=v.a>=v.c?'Here BC ≥ AB, so the arc only cuts the ray once. Make BC shorter than AB and bigger than AB × sin A to see two triangles.':'The arc just touches the ray (a right angle at C), the special case that leads to RHS.';}
+  }else{
+    cls='good';
+    var T={SSS:'All three pairs of sides equal',SAS:'Two sides and the angle <b>between</b> them',ASA:'Two angles and the side <b>between</b> them',AAS:'Two angles and a side that is <b>not</b> between them',RHS:'A right angle, the hypotenuse and one other side'}[cgMode];
+    txt='Exactly ONE triangle fits: '+cgMode+' is a valid congruence test.';
+    m=T+' fix the triangle completely: every triangle you can draw from these facts is congruent to this one.'+(cgMode==='AAS'?' (The third angle is 180° − '+f(v.A,0)+'° − '+f(v.B,0)+'° = '+f(180-v.A-v.B,0)+'°, so AAS is really ASA in disguise.)':'');
+  }
+  vd.className='verdict '+cls;vd.textContent=txt;msg.innerHTML=m;
+}
+buildModes();buildCtl();cgDraw();
+window.__CG={set:function(mode,vals){cgMode=mode;buildModes();buildCtl();Object.keys(vals||{}).forEach(function(k){cgV[k]=vals[k];});cgDraw();},solve:cgSolve,verdict:function(){return $('cg_verdict').textContent;}};
+
+/* ============ identify the congruence test ============ */
+var TRIPLES=[[4,5,6],[5,6,7],[6,7,9],[5,7,8],[7,8,10],[4,6,8],[6,8,10],[5,12,13],[3,4,5],[8,9,12]];
+var LETTERS=[['P','Q','R'],['X','Y','Z'],['D','E','F'],['L','M','N'],['G','H','K'],['S','T','U']];
+var ciQ=null;
+function ciNew(){
+  var cases=['SSS','SAS','ASA','AAS','RHS','SSA','AAA','DIFF'],cs=pick(cases),nums=['SSS','SAS','RHS','DIFF'].indexOf(cs)>=0&&Math.random()<0.55;
+  var T=pick(TRIPLES);if(cs==='RHS')T=pick([[3,4,5],[6,8,10],[5,12,13],[9,12,15]]);
+  var a=T[0],b=T[1],c=T[2];
+  // T1 sides: a = BC, b = CA, c = AB (for RHS the right angle is at B: AB, BC legs, CA hypotenuse)
+  var s1=[a,b,c];if(cs==='RHS'){s1=[T[0],T[2],T[1]];} // a=BC leg, b=CA hyp, c=AB leg
+  var L=pick(LETTERS),perm=CS.shuffle([0,1,2]);   // T2 vertex j is called L[perm[j]]
+  var names2=perm.map(function(p){return L[p];});
+  var k=cs==='AAA'?pick([0.6,1.5,2]):1;
+  var s2=s1.map(function(x){return x*k;});
+  if(cs==='DIFF'){var i=ri(0,2);s2[i]=s2[i]+pick([1,2]);var P=CS.tri(s2[0],s2[1],s2[2]);if(!isFinite(P[2][1])||P[2][1]<0.3)s2[i]=s1[i]-1;}
+  var ans=cs==='DIFF'||cs==='SSA'||cs==='AAA'?'None':cs;
+  ciQ={cs:cs,nums:nums,s1:s1,s2:s2,names2:names2,k:k,rot:(Math.random()-0.5)*1.4,flip:Math.random()<0.5,ans:ans};
+  ciDraw();
+  var cong=ans!=='None',opts=['SSS','SAS','ASA','AAS','RHS','The triangles cannot be shown to be congruent'],ci=cong?['SSS','SAS','ASA','AAS','RHS'].indexOf(ans):5;
+  var why={SSS:'All three pairs of corresponding sides are equal.',SAS:'Two pairs of sides and the angle <b>between</b> them are equal.',ASA:'Two pairs of angles and the side <b>between</b> them are equal.',AAS:'Two pairs of angles and a side that is <b>not</b> between them are equal.',RHS:'A right angle, the hypotenuse and one other pair of sides are equal.',
+    SSA:'Two pairs of sides and an angle that is <b>not</b> between them (SSA) do not guarantee congruence.',AAA:'Three pairs of equal angles (AAA) only show the triangles are <b>similar</b>: they may be different sizes.',DIFF:'One pair of corresponding sides is not equal, so the triangles are not congruent.'}[cs];
+  var hint=cong?['Look at which parts are marked as equal. Count the sides (ticks) and the angles (arcs).','Is the marked angle between the two marked sides? Is there a right angle?']:['Which parts are marked? Do they match any of SSS, SAS, ASA, AAS, RHS?','Check whether the equal angle sits <b>between</b> the equal sides, or whether the angles are all that is given.'];
+  var steps=[{kind:'radio',q:'Which congruence test shows that the two triangles are congruent?',opts:opts,ci:ci,hint:hint,done:cong?'Test: <b>'+ans+'</b>. '+why:'Cannot be shown congruent. '+why,bad:'Not quite. '+(cs==='SSA'?'Is the equal angle between the two equal sides?':cs==='AAA'?'Equal angles alone do not fix the size.':'Compare the marked parts again.')}];
+  if(cong){
+    steps.push({kind:'text',q:'Write the congruence statement: Δ<b>ABC</b> ≡ Δ _ _ _ (write the vertices of the second triangle in the matching order, e.g. PQR).',w:150,sample:names2.join(''),
+      check:function(t){return CS.stmtOK(t,['A','B','C'],names2)?true:'Not yet. Match vertices in order: A ↔ ?, B ↔ ?, C ↔ ? (the angle at A equals the angle at ... ). The letters must be written in corresponding order.';},
+      hint:['A corresponds to the vertex of the second triangle where the same-marked angle (or same-length sides) meet.','Write ΔABC ≡ Δ then the three vertices matched to A, B, C.'],done:'ΔABC ≡ Δ'+names2.join('')+'.'});
+    if(nums&&(cs==='SAS'||cs==='RHS')){
+      steps.push({kind:'num',q:'Find the value of <b>x</b> (the side marked x in the second triangle).',pre:'x =',unit:'cm',ans:ciQ.xval,hint:'x is the side that corresponds to the unmarked side of the first triangle (corresponding sides of congruent triangles are equal).',done:'x = '+ciQ.xval+' cm (corr. sides of ≅ Δs).'});
+    }
+  }
+  var work=['Marked parts: '+(cs==='SSS'?'3 pairs of equal sides':cs==='SAS'||cs==='SSA'?'2 pairs of equal sides and an angle':cs==='ASA'||cs==='AAS'?'2 pairs of equal angles and a side':cs==='RHS'?'right angles, hypotenuse and one side':cs==='AAA'?'3 pairs of equal angles':'sides with different lengths')+'.',cong?'This is the '+ans+' test: '+why:why];
+  ciQ.qe=CS.QE($('ci_box'),{steps:steps,work:work,fin:cong?'Correct! ΔABC ≡ Δ'+names2.join('')+' ('+ans+').':'Correct! The triangles cannot be shown to be congruent.'});
+}
+function ciDraw(){
+  var q=ciQ,svg=$('ci_svg');MT.clear(svg);
+  var cs=q.cs,P1=CS.tri(q.s1[0],q.s1[1],q.s1[2]),P2raw=CS.tri(q.s2[0],q.s2[1],q.s2[2]);
+  if(cs==='RHS'){ // right angle at B: B=(0,0), A on y-axis? rebuild: legs AB(c) and BC(a)
+    var a=q.s1[0],cc=q.s1[2];P1=[[0,cc],[0,0],[a,0]];P2raw=[[0,cc*q.k],[0,0],[a*q.k,0]];
+  }
+  var s=Math.min(CS.fitScale(P1,0,330,200),CS.fitScale(P2raw,q.rot,330,200));
+  var Q1=CS.place(P1,{s:s,rot:0,flip:false,cx:230,cy:140}),Q2=CS.place(P2raw,{s:s,rot:q.rot,flip:q.flip,cx:670,cy:140});
+  var cens=[CS.cen(Q1),CS.cen(Q2)];
+  CS.polygon(svg,Q1,'#cfe8ff');CS.polygon(svg,Q2,'#ffd8a8');
+  var n2=q.names2;
+  ['A','B','C'].forEach(function(t,j){CS.vlabel(svg,Q1[j],cens[0],t,19);CS.vlabel(svg,Q2[j],cens[1],n2[j],19);});
+  // parts: sides index: a=BC (1,2), b=CA (2,0), c=AB (0,1); angles at vertex 0,1,2
+  function S(Q,i,j,n){CS.tick(svg,Q[i],Q[j],n);}
+  function A_(Q,v,n){var p=[(v+1)%3,(v+2)%3];CS.arc(svg,Q[v],Q[p[0]],Q[p[1]],n,22);}
+  function N(Q,idx,vals,cen,x){var pairs=[[1,2],[2,0],[0,1]][idx];CS.sideText(svg,Q[pairs[0]],Q[pairs[1]],cen,x==null?CS.f(vals[idx],1)+' cm':x,17,{size:14,fill:x==='x'?'#d6336c':'#302e20'});}
+  function both(fn){fn(Q1);fn(Q2);}
+  if(cs==='SSS'){
+    if(q.nums){[0,1,2].forEach(function(i){N(Q1,i,q.s1,cens[0]);N(Q2,i,q.s2,cens[1]);});}
+    else both(function(Q){S(Q,1,2,1);S(Q,2,0,2);S(Q,0,1,3);});
+  }else if(cs==='SAS'){
+    var v=pick([0,1,2]);if(q.v==null)q.v=v;v=q.v;
+    var sA=(v+1)%3,sB=(v+2)%3; // the two sides meeting at vertex v: side opposite sA... sides adjacent to v are b=CA(for v=0 or 2) etc
+    // sides adjacent to vertex v: [v,(v+1)%3] and [v,(v+2)%3]
+    var ia=idxOf(v,(v+1)%3),ib=idxOf(v,(v+2)%3),ic=idxOf((v+1)%3,(v+2)%3);
+    if(q.nums){N(Q1,ia,q.s1,cens[0]);N(Q2,ia,q.s2,cens[1]);N(Q1,ib,q.s1,cens[0]);N(Q2,ib,q.s2,cens[1]);N(Q1,ic,q.s1,cens[0]);N(Q2,ic,q.s2,cens[1],'x');q.xval=q.s1[ic];}
+    else both(function(Q){S(Q,Q===Q1?v:v,(v+1)%3,1);S(Q,v,(v+2)%3,2);});
+    both(function(Q){A_(Q,v,1);});
+  }else if(cs==='ASA'){
+    both(function(Q){A_(Q,0,1);A_(Q,1,2);S(Q,0,1,1);});
+  }else if(cs==='AAS'){
+    var side=pick([[1,2],[2,0]]);if(q.sd==null)q.sd=side;side=q.sd;
+    both(function(Q){A_(Q,0,1);A_(Q,1,2);S(Q,side[0],side[1],1);});
+  }else if(cs==='RHS'){
+    // right angle at B(vertex 1); legs AB (0,1) and BC (1,2); hypotenuse CA (2,0)
+    both(function(Q){CS.right(svg,Q[1],Q[0],Q[2],13);});
+    if(q.nums){N(Q1,2,q.s1,cens[0]);N(Q2,2,q.s2,cens[1]);N(Q1,1,q.s1,cens[0]);N(Q2,1,q.s2,cens[1]);N(Q1,0,q.s1,cens[0]);N(Q2,0,q.s2,cens[1],'x');q.xval=q.s1[0];}
+    else both(function(Q){S(Q,2,0,1);S(Q,1,2,2);});
+  }else if(cs==='SSA'){
+    both(function(Q){S(Q,1,2,1);S(Q,0,1,2);A_(Q,0,1);});   // angle at A, sides BC and AB: the angle is NOT between them
+  }else if(cs==='AAA'){
+    both(function(Q){A_(Q,0,1);A_(Q,1,2);A_(Q,2,3);});
+  }else if(cs==='DIFF'){
+    [0,1,2].forEach(function(i){N(Q1,i,q.s1,cens[0]);N(Q2,i,q.s2,cens[1]);});
+  }
+  CS.text(svg,230,22,'Triangle 1',{size:14,weight:700,fill:'#52563e'});CS.text(svg,670,22,'Triangle 2',{size:14,weight:700,fill:'#52563e'});
+}
+function idxOf(i,j){var m={'1,2':0,'2,1':0,'2,0':1,'0,2':1,'0,1':2,'1,0':2};return m[i+','+j];}
+$('ci_new').onclick=ciNew;
+window.__CI={q:function(){return ciQ;},newQ:ciNew};
+ciNew();
+
+/* ============ prove congruence ============ */
+function pt(x,y){return [x,y];}
+var PF=[
+  {id:'kite',t:'Kite',given:'In the diagram, AB = AD, BC = DC and ∠BAC = 45°.',tri:['ABC','ADC'],test:'SSS',
+   lines:[['AB = AD','given'],['BC = DC','given'],['AC = AC','common side']],
+   bad:['∠ABC = ∠ADC','∠BAC = ∠DAC','AB = BC'],find:{q:'Find the size of angle x = ∠DAC.',ans:45,unit:'°',reason:'corr. ∠s of ≅ Δs',w:'∠DAC = ∠BAC (corr. ∠s of ≅ Δs) = 45°.'},
+   draw:function(s){var A=pt(250,145),C=pt(650,145),B=pt(420,40),D=pt(420,250);[[A,B],[B,C],[C,D],[D,A],[A,C]].forEach(function(e,i){CS.seg(s,e[0],e[1],'#302e20',2.6);});
+     CS.tick(s,A,B,1);CS.tick(s,A,D,1);CS.tick(s,B,C,2);CS.tick(s,D,C,2);CS.arc(s,A,C,B,1,40);CS.angText(s,A,C,B,'45°',66);CS.arc(s,A,D,C,1,40);CS.angText(s,A,D,C,'x',66,{size:15,fill:'#d6336c',halo:true});
+     [['A',A,-18,6],['B',B,0,-10],['C',C,18,6],['D',D,0,22]].forEach(function(l){CS.text(s,l[1][0]+l[2],l[1][1]+l[3],l[0],{size:17,halo:true});});}},
+  {id:'iso',t:'Isosceles triangle',given:'In the diagram, AB = AC, M is the midpoint of BC and ∠ABM = 62°.',tri:['ABM','ACM'],test:'SSS',
+   lines:[['AB = AC','given'],['BM = CM','M is the midpoint of BC'],['AM = AM','common side']],bad:['∠ABM = ∠ACM','AM = BM','BM = BC'],
+   find:{q:'Find the size of angle x = ∠ACM.',ans:62,unit:'°',reason:'corr. ∠s of ≅ Δs',w:'∠ACM = ∠ABM (corr. ∠s of ≅ Δs) = 62°.'},
+   draw:function(s){var A=pt(450,30),B=pt(240,250),C=pt(660,250),M=pt(450,250);[[A,B],[B,C],[C,A],[A,M]].forEach(function(e){CS.seg(s,e[0],e[1],'#302e20',2.6);});
+     CS.tick(s,A,B,1);CS.tick(s,A,C,1);CS.tick(s,B,M,2);CS.tick(s,M,C,2);CS.arc(s,B,C,A,1,36);CS.angText(s,B,C,A,'62°',66);CS.arc(s,C,A,B,1,36);CS.angText(s,C,A,B,'x',66,{size:15,fill:'#d6336c',halo:true});
+     [['A',A,0,-10],['B',B,-16,16],['C',C,16,16],['M',M,0,22]].forEach(function(l){CS.text(s,l[1][0]+l[2],l[1][1]+l[3],l[0],{size:17,halo:true});});}},
+  {id:'bf',t:'Crossing lines',given:'In the diagram, AE and BD bisect each other at C and AB = 5 cm.',tri:['ABC','EDC'],test:'SAS',
+   lines:[['AC = EC','given'],['BC = DC','given'],['∠ACB = ∠ECD','vert. opp. ∠s']],bad:['AB = ED','∠CAB = ∠CED','AC = BC'],
+   find:{q:'Find the length of DE.',ans:5,unit:'cm',reason:'corr. sides of ≅ Δs',w:'DE = AB (corr. sides of ≅ Δs) = 5 cm.'},
+   draw:function(s){var C=pt(450,150),A=pt(270,50),E=pt(630,250),B=pt(270,250),D=pt(630,50);[[A,E],[B,D],[A,B],[D,E]].forEach(function(e){CS.seg(s,e[0],e[1],'#302e20',2.6);});
+     CS.tick(s,A,C,1);CS.tick(s,C,E,1);CS.tick(s,B,C,2);CS.tick(s,C,D,2);
+     CS.text(s,258,152,'5 cm',{size:15,halo:true,anchor:'end'});
+     [['A',A,-14,-6],['B',B,-14,18],['D',D,14,-6],['E',E,14,18],['C',C,0,-14]].forEach(function(l){CS.text(s,l[1][0]+l[2],l[1][1]+l[3],l[0],{size:17,halo:true});});}},
+  {id:'asa',t:'Parallel lines',given:'In the diagram, AB ∥ DC and AD and BC intersect at E, with AE = DE.',tri:['AEB','DEC'],test:'ASA',
+   lines:[['∠BAE = ∠CDE','alt. ∠s, AB ∥ DC'],['AE = DE','given'],['∠AEB = ∠DEC','vert. opp. ∠s']],bad:['AB = DC','BE = CE','∠ABE = ∠ECD'],
+   find:{q:'Given that BE = 7 cm, find the length of CE.',ans:7,unit:'cm',reason:'corr. sides of ≅ Δs',w:'CE = BE (corr. sides of ≅ Δs) = 7 cm.'},
+   draw:function(s){var A=pt(280,60),B=pt(620,60),D=pt(620,240),C=pt(280,240),E=pt(450,150);[[A,B],[C,D],[A,D],[B,C]].forEach(function(e){CS.seg(s,e[0],e[1],'#302e20',2.6);});
+     CS.para(s,A,B,1);CS.para(s,C,D,1);CS.tick(s,A,E,1);CS.tick(s,E,D,1);CS.text(s,545,150,'7 cm',{size:14,halo:true,anchor:'start'});
+     [['A',A,-14,-6],['B',B,14,-6],['C',C,-14,18],['D',D,14,18],['E',E,0,-14]].forEach(function(l){CS.text(s,l[1][0]+l[2],l[1][1]+l[3],l[0],{size:17,halo:true});});}},
+  {id:'rhs',t:'Right angle',given:'In the diagram, XY = XZ = 8 cm, YZ = 6 cm and ∠XNZ = 90°.',tri:['XNY','XNZ'],test:'RHS',
+   lines:[['∠XNY = 90°','adj. ∠s on a st. line'],['XY = XZ','given'],['XN = XN','common side']],bad:['∠XYN = ∠XZN','YN = XN','∠YXN = 90°'],
+   find:{q:'Find the length of YN.',ans:3,unit:'cm',reason:'corr. sides of ≅ Δs',w:'YN = ZN (corr. sides of ≅ Δs), so YN = ½ × 6 = 3 cm.'},
+   draw:function(s){var X=pt(450,30),Y=pt(230,250),Z=pt(670,250),N=pt(450,250);[[X,Y],[Y,Z],[Z,X],[X,N]].forEach(function(e){CS.seg(s,e[0],e[1],'#302e20',2.6);});
+     CS.right(s,N,X,Z,14);CS.tick(s,X,Y,1);CS.tick(s,X,Z,1);CS.text(s,310,124,'8 cm',{size:14,halo:true,anchor:'end'});CS.text(s,590,124,'8 cm',{size:14,halo:true,anchor:'start'});CS.text(s,450,278,'6 cm',{size:14,halo:true});
+     [['X',X,0,-10],['Y',Y,-16,16],['Z',Z,16,16],['N',N,0,-8]].forEach(function(l){CS.text(s,l[1][0]+l[2],l[1][1]+l[3],l[0],{size:17,halo:true});});}},
+  {id:'para',t:'Parallelogram',given:'ABCD is a parallelogram with AB = 7 cm. The diagonal AC is drawn.',tri:['ABC','CDA'],test:'ASA',
+   lines:[['∠BAC = ∠DCA','alt. ∠s, AB ∥ DC'],['AC = CA','common side'],['∠BCA = ∠DAC','alt. ∠s, AD ∥ BC']],bad:['AB = AD','∠ABC = ∠CDA','BC = AC'],
+   find:{q:'Find the length of CD.',ans:7,unit:'cm',reason:'corr. sides of ≅ Δs',w:'CD = AB (corr. sides of ≅ Δs) = 7 cm.'},
+   draw:function(s){var A=pt(250,250),B=pt(560,250),C=pt(690,50),D=pt(380,50);[[A,B],[B,C],[C,D],[D,A],[A,C]].forEach(function(e){CS.seg(s,e[0],e[1],'#302e20',2.6);});
+     CS.para(s,A,B,1);CS.para(s,D,C,1);CS.para(s,A,D,2);CS.para(s,B,C,2);CS.text(s,405,278,'7 cm',{size:14,halo:true});
+     [['A',A,-16,16],['B',B,16,16],['C',C,16,-6],['D',D,-16,-6]].forEach(function(l){CS.text(s,l[1][0]+l[2],l[1][1]+l[3],l[0],{size:17,halo:true});});}},
+  {id:'sq',t:'Square frame',given:'ABCD is a square and M is the midpoint of CD. Two strings AM and BM join A and B to M. AM = 6.5 m.',tri:['ADM','BCM'],test:'SAS',
+   lines:[['AD = BC','sides of a square'],['∠ADM = ∠BCM','∠s of a square (90°)'],['DM = CM','M is the midpoint of CD']],bad:['AM = BM','∠DAM = ∠CBM','AD = DM'],
+   find:{q:'Find the length of BM.',ans:6.5,unit:'m',reason:'corr. sides of ≅ Δs',w:'BM = AM (corr. sides of ≅ Δs) = 6.5 m.'},
+   draw:function(s){var D=pt(300,30),C=pt(600,30),A=pt(300,250),B=pt(600,250),M=pt(450,30);[[D,C],[C,B],[B,A],[A,D],[A,M],[B,M]].forEach(function(e){CS.seg(s,e[0],e[1],'#302e20',2.6);});
+     CS.tick(s,D,M,1);CS.tick(s,M,C,1);CS.right(s,D,C,A,14);CS.right(s,C,B,D,14);CS.text(s,372,160,'6.5 m',{size:14,halo:true,anchor:'end'});
+     [['D',D,-14,-6],['C',C,14,-6],['A',A,-14,18],['B',B,14,18],['M',M,0,-12]].forEach(function(l){CS.text(s,l[1][0]+l[2],l[1][1]+l[3],l[0],{size:17,halo:true});});}},
+  {id:'rect',t:'Rectangle',given:'ABCD is a rectangle with diagonal AC = 13 cm.',tri:['ABC','BAD'],test:'SAS',
+   lines:[['AB = BA','common side'],['∠ABC = ∠BAD','∠s of a rectangle (90°)'],['BC = AD','opp. sides of a rectangle']],bad:['AC = BD','∠BAC = ∠ABD','AB = BC'],
+   find:{q:'Find the length of the other diagonal, BD.',ans:13,unit:'cm',reason:'corr. sides of ≅ Δs',w:'BD = AC (corr. sides of ≅ Δs) = 13 cm.'},
+   draw:function(s){var D=pt(250,50),C=pt(650,50),A=pt(250,250),B=pt(650,250);[[D,C],[C,B],[B,A],[A,D],[A,C]].forEach(function(e){CS.seg(s,e[0],e[1],'#302e20',2.6);});CS.seg(s,B,D,'#302e20',2.6);
+     CS.right(s,A,B,D,14);CS.right(s,B,A,C,14);CS.right(s,C,D,B,14);CS.right(s,D,C,A,14);CS.text(s,372,98,'13 cm',{size:14,halo:true,anchor:'end'});
+     [['D',D,-14,-6],['C',C,14,-6],['A',A,-14,18],['B',B,14,18]].forEach(function(l){CS.text(s,l[1][0]+l[2],l[1][1]+l[3],l[0],{size:17,halo:true});});}}
+];
+PF.forEach(function(p){var o=document.createElement('option');o.value=p.id;o.textContent=p.t;$('pf_sel').appendChild(o);});
+var o0=document.createElement('option');o0.value='mix';o0.textContent='Any diagram';$('pf_sel').insertBefore(o0,$('pf_sel').firstChild);$('pf_sel').value='mix';
+var REASONS=['given','common side','vert. opp. ∠s','alt. ∠s, AB ∥ DC','alt. ∠s, AD ∥ BC','adj. ∠s on a st. line','M is the midpoint of BC','M is the midpoint of CD','sides of a square','∠s of a square (90°)','opp. sides of a rectangle','∠s of a rectangle (90°)','corr. ∠s, AB ∥ DC','base ∠s of isosceles Δ'];
+var pfQ=null;
+function pfNew(){
+  var sel=$('pf_sel').value,T=sel==='mix'?pick(PF):PF.filter(function(p){return p.id===sel;})[0];
+  pfQ={T:T};var svg=$('pf_svg');MT.clear(svg);T.draw(svg);
+  $('pf_q').innerHTML=T.given+'<br><span style="font-size:1rem">Prove that Δ'+T.tri[0]+' ≡ Δ'+T.tri[1]+'.</span>';
+  var stmts=CS.shuffle(T.lines.map(function(l){return l[0];}).concat(T.bad)),reasons=CS.shuffle(T.lines.map(function(l){return l[1];}).concat(CS.shuffle(REASONS.filter(function(r){return T.lines.every(function(l){return l[1]!==r;});})).slice(0,4)));
+  var used={};
+  function lineStep(n){
+    return {kind:'sel',q:'<b>Line '+n+'.</b> Choose a statement about the triangles and the reason for it. (Three lines are needed.)',selects:[{l:'Statement',opts:stmts},{l:'Reason',opts:reasons}],sample:null,
+      check:function(v){
+        var hit=-1;T.lines.forEach(function(l,i){if(l[0]===v[0]&&used[i]==null)hit=i;});
+        var any=T.lines.some(function(l,i){return l[0]===v[0];});
+        if(!any)return 'That statement is not one we can prove from the given facts. Look at which sides and angles are equal in the two triangles.';
+        if(hit<0)return 'You have already used that statement. Choose a different one.';
+        if(T.lines[hit][1]!==v[1])return 'The statement is true, but the reason is wrong. Why is '+v[0]+'? (given in the diagram, common side, vertically opposite angles…)';
+        used[hit]=true;return true;},
+      done:function(v){return v[0]+' &nbsp;<span style="color:#52563e">('+v[1]+')</span>';},
+      hint:['Look for facts given in the question, a side or angle the triangles share, and angle facts from parallel or crossing lines.','Choose the order that matches the test: for SAS the angle is between the two sides.']};
+  }
+  var steps=[lineStep(1),lineStep(2),lineStep(3)];
+  steps.forEach(function(s){Object.defineProperty(s,'sample',{configurable:true,get:function(){for(var j=0;j<T.lines.length;j++)if(used[j]==null)return [T.lines[j][0],T.lines[j][1]];return ['',''];}});});
+  steps.push({kind:'radio',q:'Which congruence test do these three lines prove?',opts:['SSS','SAS','ASA','AAS','RHS'],ci:['SSS','SAS','ASA','AAS','RHS'].indexOf(T.test),hint:'Count what you have: sides (S), angles (A) and a right angle (R). Is the angle between the sides?',
+    done:'Δ'+T.tri[0]+' ≡ Δ'+T.tri[1]+' ('+T.test+' congruence test).',bad:'Look at the order of the three lines: for example, side–angle–side with the angle between the two sides is SAS.'});
+  steps.push({kind:'text',q:'Write the conclusion: Δ'+T.tri[0]+' ≡ Δ _ _ _ (corresponding vertices in order).',w:160,sample:T.tri[1],
+    check:function(t){return CS.stmtOK(t,T.tri[0].split(''),T.tri[1].split(''))?true:'Not yet. Write the vertices of the second triangle in the same order as the first: A matches the vertex with the same marked angle/side.';},hint:'The vertices are written in corresponding order, so ΔABC ≡ ΔPQR means A↔P, B↔Q, C↔R.',done:'Δ'+T.tri[0]+' ≡ Δ'+T.tri[1]+'.'});
+  steps.push({kind:'num',q:T.find.q,unit:T.find.unit,ans:T.find.ans,hint:'Use the congruent triangles: corresponding parts of congruent triangles are equal.',done:T.find.w});
+  var work=['<b>Proof</b>','In Δ'+T.tri[0]+' and Δ'+T.tri[1]+',']
+    .concat(T.lines.map(function(l){return '&nbsp;&nbsp;'+l[0]+' &nbsp;<span style="color:#52563e">('+l[1]+')</span>';}))
+    .concat(['∴ Δ'+T.tri[0]+' ≡ Δ'+T.tri[1]+' &nbsp;('+T.test+' congruence test)',T.find.w]);
+  pfQ.qe=CS.QE($('pf_box'),{steps:steps,work:work,fin:'Proof complete: Δ'+T.tri[0]+' ≡ Δ'+T.tri[1]+' ('+T.test+').'});
+}
+$('pf_new').onclick=pfNew;$('pf_sel').onchange=pfNew;
+window.__PF={q:function(){return pfQ;},newQ:pfNew,PF:PF};
+pfNew();
+})();
+</script>
+<script>
+/* ================= Similar triangles: investigate · identify · triangles in diagrams ================= */
+(function(){
+'use strict';var FR=MT.fr;
+var $=MT.$,el=MT.el,CS=window.CS,MINUS=MT.MINUS,pick=CS.pick,ri=CS.ri,f=CS.f,sin=Math.sin,cos=Math.cos,PI=Math.PI;
+function rad(d){return d*PI/180;}
+function acosd(x){return CS.deg(Math.acos(Math.max(-1,Math.min(1,x))));}
+
+/* ============ investigate ============ */
+var TR=[[4,5,6],[5,6,7],[6,7,9],[5,7,8],[4,6,8],[3,4,5],[6,8,10],[7,8,10]];
+var stT=pick(TR),stMode='SSS',stV={};
+function abcAng(){return CS.angles(stT[0],stT[1],stT[2]);}   // A, B, C
+var STM=[{id:'SSS',n:'SSS similarity'},{id:'AA',n:'AA similarity'},{id:'SAS',n:'SAS similarity'}];
+function stBuild(){
+  var h=$('st_modes');h.innerHTML='';
+  STM.forEach(function(m){var b=document.createElement('button');b.type='button';b.className='pill';b.textContent=m.n;b.setAttribute('aria-pressed',m.id===stMode);b.onclick=function(){stMode=m.id;stBuild();stDraw();};h.appendChild(b);});
+  var C=$('st_ctl');C.innerHTML='';
+  var defs={SSS:[['z','XY',1,24,0.5],['x','YZ',1,24,0.5],['y','ZX',1,24,0.5]],AA:[['X','∠X',20,130,1],['Y','∠Y',20,130,1],['k','Scale factor k',0.5,4,0.5]],SAS:[['z','XY',1,24,0.5],['y','ZX',1,24,0.5],['X','∠X',20,150,1]]}[stMode];
+  var A=abcAng();
+  var init={SSS:{z:stT[2]*1.5,x:stT[0]*1.5,y:stT[1]*1.5+1},AA:{X:Math.round(A[0])+7,Y:Math.round(A[1]),k:1.5},SAS:{z:stT[2]*1.5,y:stT[1]*1.5+1,X:Math.round(A[0])}}[stMode];
+  stV=init;
+  defs.forEach(function(d){
+    var l=document.createElement('span');l.className='lbl';l.textContent=d[1];
+    var r=document.createElement('input');r.type='range';r.min=d[2];r.max=d[3];r.step=d[4];r.value=Math.max(d[2],Math.min(d[3],init[d[0]]));r.setAttribute('aria-label',d[1]);
+    var v=document.createElement('b');v.className='v';
+    function readSlider(){
+      var value=parseFloat(r.value),index=d[0]==='X'?0:d[0]==='Y'?1:-1;
+      // The integer tick nearest the reference angle snaps to its exact value.
+      if(index>=0 && value===Math.round(A[index])) value=A[index];
+      stV[d[0]]=value;
+      v.textContent=index>=0?f(value,1)+'°':String(value);
+      r.setAttribute('aria-valuetext',v.textContent);
+    }
+    readSlider();r.oninput=function(){readSlider();stDraw();};
+    r.id='st_r_'+d[0];C.appendChild(l);C.appendChild(r);C.appendChild(v);
+  });
+}
+function stXYZ(){ // sides XY, YZ, ZX of the second triangle (or null)
+  var a=stT[0],b=stT[1],c=stT[2],v=stV,XY,YZ,ZX;
+  if(stMode==='SSS'){XY=v.z;YZ=v.x;ZX=v.y;}
+  else if(stMode==='AA'){var Z=180-v.X-v.Y;if(Z<=1)return null;XY=c*v.k;YZ=XY*sin(rad(v.X))/sin(rad(Z));ZX=XY*sin(rad(v.Y))/sin(rad(Z));}
+  else{XY=v.z;ZX=v.y;YZ=Math.sqrt(XY*XY+ZX*ZX-2*XY*ZX*cos(rad(v.X)));}
+  if(!(XY>0&&YZ>0&&ZX>0)||XY+YZ<=ZX+1e-9||YZ+ZX<=XY+1e-9||XY+ZX<=YZ+1e-9)return null;
+  return [XY,YZ,ZX];
+}
+function stDraw(){
+  var svg=$('st_svg');MT.clear(svg);var T=stT,S=stXYZ(),vd=$('st_verdict'),tb=$('st_tbl');
+  var P1=CS.tri(T[0],T[1],T[2]),AngA=abcAng();
+  if(!S){
+    var s0=CS.fitScale(P1,0,300,200),Q1=CS.place(P1,{s:s0,rot:0,flip:false,cx:240,cy:150}),cen=CS.cen(Q1);CS.polygon(svg,Q1,'#cfe8ff');['A','B','C'].forEach(function(t,j){CS.vlabel(svg,Q1[j],cen,t,18);});
+    CS.text(svg,670,150,'These values do not make a triangle',{size:15,fill:'#c92a2a'});vd.className='verdict bad';vd.textContent='Triangle XYZ cannot be drawn with these values.';tb.innerHTML='';return;
+  }
+  var P2=CS.tri(S[1],S[2],S[0]),AngX=CS.angles(S[1],S[2],S[0]);   // X, Y, Z (opposite YZ, ZX, XY)
+  var sc=Math.min(CS.fitScale(P1,0,380,210),CS.fitScale(P2,0,380,210)),
+      Q1=CS.place(P1,{s:sc,rot:0,flip:false,cx:230,cy:150}),Q2=CS.place(P2,{s:sc,rot:0,flip:false,cx:670,cy:150}),c1=CS.cen(Q1),c2=CS.cen(Q2);
+  // ratios and equal parts
+  var rAB=S[0]/T[2],rBC=S[1]/T[0],rCA=S[2]/T[1];
+  function near(a,b,t){return Math.abs(a-b)<=t;}
+  var eqA=[near(AngX[0],AngA[0],1e-8),near(AngX[1],AngA[1],1e-8),near(AngX[2],AngA[2],1e-8)];
+  var rmax=Math.max(rAB,rBC,rCA),rmin=Math.min(rAB,rBC,rCA),sss=Math.abs(rmax-rmin)<1e-9;
+  var sas=Math.abs(rAB-rCA)<1e-9&&eqA[0];
+  var aa=eqA.filter(Boolean).length>=2;
+  var ok=stMode==='SSS'?sss:stMode==='AA'?aa:sas;
+  CS.polygon(svg,Q1,'#cfe8ff');CS.polygon(svg,Q2,ok?'#d3f9d8':'#ffd8a8');
+  ['A','B','C'].forEach(function(t,j){CS.vlabel(svg,Q1[j],c1,t,18);});['X','Y','Z'].forEach(function(t,j){CS.vlabel(svg,Q2[j],c2,t,18);});
+  // marks for equal angles
+  [0,1,2].forEach(function(j){var n=j+1;if(eqA[j]){CS.arc(svg,Q1[j],Q1[(j+1)%3],Q1[(j+2)%3],n,22);CS.arc(svg,Q2[j],Q2[(j+1)%3],Q2[(j+2)%3],n,22);}});
+  // side labels
+  var s1=[[1,2],[2,0],[0,1]];
+  [0,1,2].forEach(function(i){CS.sideText(svg,Q1[s1[i][0]],Q1[s1[i][1]],c1,f(T[i],1),16,{size:13});CS.sideText(svg,Q2[s1[i][0]],Q2[s1[i][1]],c2,f([S[1],S[2],S[0]][i],1),16,{size:13});});
+  // table
+  function cell(good,t){return '<td class="'+(good?'g':'r')+'">'+t+(good?' ✔':'')+'</td>';}
+  var rows=['<tr><th>Corresponding sides</th><th>Ratio '+FR('XYZ','ABC')+'</th><th>Corresponding angles</th><th>Equal?</th></tr>'];
+  var nm=[['AB','XY',S[0],T[2],rAB,'A','X',AngA[0],AngX[0],eqA[0]],['BC','YZ',S[1],T[0],rBC,'B','Y',AngA[1],AngX[1],eqA[1]],['CA','ZX',S[2],T[1],rCA,'C','Z',AngA[2],AngX[2],eqA[2]]];
+  nm.forEach(function(r){rows.push('<tr><th class="l">'+FR(r[1],r[0])+' = '+FR(f(r[2],1),f(r[3],1))+'</th><td>'+f(r[4],3)+'</td><td>∠'+r[6]+' = '+f(r[8],1)+'° , ∠'+r[5]+' = '+f(r[7],1)+'°</td>'+cell(r[9],r[9]?'equal':'different')+'</tr>');});
+  tb.innerHTML=rows.join('');
+  var text;
+  if(stMode==='SSS')text=sss?'All three pairs of corresponding sides are in the same ratio ('+f(rAB,2)+'), so ΔABC ~ ΔXYZ by the <b>SSS similarity test</b>.':'The ratios of the corresponding sides are not all equal ('+f(rAB,2)+', '+f(rBC,2)+', '+f(rCA,2)+'), so the triangles are NOT similar.';
+  else if(stMode==='AA')text=aa?'Two pairs of corresponding angles are equal ('+eqA.map(function(e,i){return e?['∠A = ∠X','∠B = ∠Y','∠C = ∠Z'][i]:null;}).filter(Boolean).join(' and ')+'), so ΔABC ~ ΔXYZ by the <b>AA similarity test</b>. (The third pair must then be equal too.)':'Fewer than two pairs of corresponding angles are equal, so the triangles are NOT similar by AA.';
+  else text=sas?'Two sides are in the same ratio ('+f(rAB,2)+' and '+f(rCA,2)+') and the angle <b>between</b> them is equal (∠X = ∠A = '+f(AngA[0],1)+'°), so ΔABC ~ ΔXYZ by the <b>SAS similarity test</b>.':(Math.abs(rAB-rCA)<1e-9?'The sides XY and ZX are in the right ratio, but the angle between them (∠X) is not equal to ∠A, so the triangles are NOT similar.':'The two sides XY, ZX are not in the same ratio as AB, CA, so the triangles are NOT similar.');
+  vd.className='verdict '+(ok?'good':'bad');vd.innerHTML=(ok?'✔ SIMILAR. ':'✘ NOT SIMILAR. ')+text;
+}
+$('st_new').onclick=function(){stT=pick(TR);stBuild();stDraw();};
+$('st_snap').onclick=function(){
+  var T=stT,A=abcAng(),k=pick([1.5,2]);
+  function set(id,val){var r=$('st_r_'+id);if(r){r.value=val;r.dispatchEvent(new Event('input'));}}
+  if(stMode==='SSS'){set('z',T[2]*k);set('x',T[0]*k);set('y',T[1]*k);}
+  else if(stMode==='AA'){set('X',Math.round(A[0]));set('Y',Math.round(A[1]));set('k',k);}
+  else{set('z',T[2]*k);set('y',T[1]*k);set('X',Math.round(A[0]));}
+};
+stBuild();stDraw();
+window.__ST={draw:stDraw,verdict:function(){return $('st_verdict').textContent;},T:function(){return stT;},setMode:function(m){stMode=m;stBuild();stDraw();},snap:function(){$('st_snap').click();}};
+
+/* ============ identify similar triangles ============ */
+var ANG=[[67,48,65],[35,120,25],[55,65,60],[40,70,70],[30,60,90],[50,85,45],[72,38,70],[100,30,50]];
+var LET=[['P','Q','R'],['X','Y','Z'],['D','E','F'],['L','M','N'],['G','H','K'],['S','T','U']];
+var siQ=null;
+function siNew(){
+  var cases=['AA','SSS','SAS','NOTAA','NOTSSS','NOTSAS'],cs=pick(cases);
+  var L=pick(LET),perm=CS.shuffle([0,1,2]),names2=perm.map(function(p){return L[p];});
+  var k=pick([1.5,2,2.5,3,0.5]),rot=(Math.random()-0.5)*1.3,flip=Math.random()<0.5;
+  siQ={cs:cs,names2:names2,k:k,rot:rot,flip:flip};
+  var T1,T2,shown1={},shown2={},unk=null;
+  if(cs==='AA'||cs==='NOTAA'){
+    var an=pick(ANG),sides=[sin(rad(an[0])),sin(rad(an[1])),sin(rad(an[2]))].map(function(x){return x*6;});
+    var a2=an.slice();if(cs==='NOTAA'){a2=[an[0],an[1]+pick([6,8,-6]),0];a2[2]=180-a2[0]-a2[1];if(a2[2]<5)a2=[an[0],an[1]-8,0],a2[2]=180-a2[0]-a2[1];}
+    T1=sides;T2=[sin(rad(a2[0])),sin(rad(a2[1])),sin(rad(a2[2]))].map(function(x){return x*6*k;});
+    var who=CS.shuffle([0,1,2]);   // two vertices whose angles are shown
+    shown1.ang=[who[0],who[1]].map(function(v){return [v,an[v]];});
+    shown2.ang=[who[0],who[1]].map(function(v){return [v,a2[v]];});
+    if(cs==='AA'){unk=who[2];shown2.unk=unk;shown1.ang.push([who[2],an[who[2]]]);}   // show third angle in ABC; x on the other
+    siQ.an=an;siQ.a2=a2;
+  }else{
+    var tr=pick(TR),s1=tr.slice();
+    T1=s1;
+    if(cs==='SSS'){T2=s1.map(function(x){return x*k;});shown1.sides=[0,1,2];shown2.sides=[0,1,2];}
+    else if(cs==='NOTSSS'){T2=s1.map(function(x){return x*k;});var i=ri(0,2);T2[i]=T2[i]+pick([2,3]);var P=CS.tri(T2[0],T2[1],T2[2]);if(!isFinite(P[2][1])||P[2][1]<0.3)T2[i]=s1[i]*k-1;shown1.sides=[0,1,2];shown2.sides=[0,1,2];}
+    else if(cs==='SAS'){T2=s1.map(function(x){return x*k;});var v=pick([0,1,2]);siQ.v=v;shown1.sides=[0,1,2];shown2.sides=[0,1,2];shown2.unk=idx((v+1)%3,(v+2)%3);shown2.sideX=true;shown1.angv=v;shown2.angv=v;}
+    else{ // NOTSAS: two proportional sides and a NON-included angle
+      T2=s1.map(function(x){return x*k;});var v2=pick([0,1,2]);siQ.v=v2;shown1.sides=[idx(v2,(v2+1)%3),idx(v2,(v2+2)%3)];shown2.sides=shown1.sides.slice();shown1.angv=(v2+1)%3;shown2.angv=(v2+1)%3;}
+  }
+  siQ.T1=T1;siQ.T2=T2;siQ.s1=shown1;siQ.s2=shown2;
+  siDraw();
+  var sim=cs==='AA'||cs==='SSS'||cs==='SAS';
+  var opts=['AA','SSS','SAS','The triangles cannot be shown to be similar'],ans=sim?cs:'No',ci=sim?['AA','SSS','SAS'].indexOf(cs):3;
+  var why={AA:'Two pairs of corresponding angles are equal.',SSS:'All three pairs of corresponding sides are in the same ratio.',SAS:'Two pairs of corresponding sides are in the same ratio and the angles <b>between</b> them are equal.',
+    NOTAA:'Only one pair of angles matches, so AA does not hold.',NOTSSS:'The ratios of the three pairs of sides are not equal, so the triangles are not similar.',NOTSAS:'The equal angle is <b>not</b> between the two proportional sides, so SAS similarity does not apply.'}[cs];
+  var steps=[{kind:'radio',q:'Which test shows that the two triangles are similar?',opts:opts,ci:ci,hint:['Look at what is given: angles, sides, or both?','For sides, work out the ratios of the corresponding pairs. For SAS the angle must be between the two sides.'],
+    done:sim?'<b>'+cs+'</b> similarity test. '+why:'Cannot be shown to be similar. '+why,bad:'Not quite. Check the corresponding parts again (use the vertex order).'}];
+  if(sim){
+    steps.push({kind:'text',q:'Write the similarity statement: Δ<b>ABC</b> ~ Δ _ _ _ (corresponding vertices in order).',w:150,sample:names2.join(''),
+      check:function(t){return CS.stmtOK(t,['A','B','C'],names2)?true:'Not yet. The first letters must match: A matches the vertex of the other triangle with the same angle (or the side in the same ratio).';},hint:'Match the equal angles, or the vertices between the proportional sides.',done:'ΔABC ~ Δ'+names2.join('')+'.'});
+    if(cs==='SSS'){steps.push({kind:'num',q:'Find the scale factor from ΔABC to Δ'+names2.join('')+' ('+FR('one side of the second triangle','the matching side of ABC')+').',ans:k,hint:'Divide a side of the second triangle by the corresponding side of ΔABC.',done:'Scale factor = '+f(k,2)+'.'});}
+    else if(cs==='AA'){steps.push({kind:'num',q:'Find the value of <b>x</b> (the unmarked angle of the second triangle).',unit:'°',pre:'x =',ans:siQ.an[unk],hint:'Corresponding angles of similar triangles are equal; or use the angle sum of a triangle (180°).',done:'x = '+siQ.an[unk]+'° (corr. ∠s of similar Δs).'});}
+    else{steps.push({kind:'num',q:'Find the value of <b>x</b> (cm).',unit:'cm',pre:'x =',ans:T2[shown2.unk],hint:'x is the side of the second triangle that corresponds to the unmarked side; multiply it by the scale factor '+f(k,2)+'.',done:'x = '+f(T2[shown2.unk],2)+' cm.'});}
+  }
+  var work=[why];if(cs==='SSS')work.push('Ratios: '+[0,1,2].map(function(i){return FR(f(T2[i],1),f(T1[i],1));}).join(' = ')+' = '+f(k,2)+'.');
+  siQ.qe=CS.QE($('si_box'),{steps:steps,work:work,fin:sim?'Correct! ΔABC ~ Δ'+names2.join('')+' ('+cs+').':'Correct! They cannot be shown to be similar.'});
+}
+function idx(i,j){var m={'1,2':0,'2,1':0,'2,0':1,'0,2':1,'0,1':2,'1,0':2};return m[i+','+j];}
+function siDraw(){
+  var q=siQ,svg=$('si_svg');MT.clear(svg);
+  var P1,P2;
+  if(q.cs==='AA'||q.cs==='NOTAA'){P1=CS.tri(q.T1[0],q.T1[1],q.T1[2]);P2=CS.tri(q.T2[0],q.T2[1],q.T2[2]);}
+  else{P1=CS.tri(q.T1[0],q.T1[1],q.T1[2]);P2=CS.tri(q.T2[0],q.T2[1],q.T2[2]);}
+  var sc=Math.min(CS.fitScale(P1,0,330,190),CS.fitScale(P2,q.rot,330,190));
+  var Q1=CS.place(P1,{s:sc,rot:0,flip:false,cx:230,cy:145}),Q2=CS.place(P2,{s:sc,rot:q.rot,flip:q.flip,cx:670,cy:145});
+  var c=[CS.cen(Q1),CS.cen(Q2)],names=['ABC'.split(''),q.names2];
+  CS.polygon(svg,Q1,'#cfe8ff');CS.polygon(svg,Q2,'#ffd8a8');
+  [[Q1,names[0],c[0]],[Q2,names[1],c[1]]].forEach(function(o){o[1].forEach(function(t,j){CS.vlabel(svg,o[0][j],o[2],t,19);});});
+  var pairs=[[1,2],[2,0],[0,1]];
+  function side(Q,cen,i,t,col){CS.sideText(svg,Q[pairs[i][0]],Q[pairs[i][1]],cen,t,17,{size:14,fill:col||'#302e20'});}
+  function ang(Q,v,t,col){CS.angText(svg,Q[v],Q[(v+1)%3],Q[(v+2)%3],t,36,{size:13,halo:true,fill:col||'#302e20'});}
+  if(q.cs==='AA'||q.cs==='NOTAA'){
+    q.s1.ang.forEach(function(a){ang(Q1,a[0],a[1]+'°');});
+    q.s2.ang.forEach(function(a){ang(Q2,a[0],a[1]+'°');});
+    if(q.s2.unk!=null)ang(Q2,q.s2.unk,'x°','#d6336c');
+  }else{
+    (q.s1.sides||[]).forEach(function(i){side(Q1,c[0],i,f(q.T1[i],1)+' cm');});
+    (q.s2.sides||[]).forEach(function(i){var isX=q.s2.sideX&&q.s2.unk===i;side(Q2,c[1],i,isX?'x':f(q.T2[i],1)+' cm',isX?'#d6336c':null);});
+    if(q.s1.angv!=null){var ang0=CS.angle(Q1[(q.s1.angv+1)%3],Q1[q.s1.angv],Q1[(q.s1.angv+2)%3]);var A0=CS.angles(q.T1[0],q.T1[1],q.T1[2])[q.s1.angv];CS.arc(svg,Q1[q.s1.angv],Q1[(q.s1.angv+1)%3],Q1[(q.s1.angv+2)%3],1,24);CS.arc(svg,Q2[q.s2.angv],Q2[(q.s2.angv+1)%3],Q2[(q.s2.angv+2)%3],1,24);ang(Q1,q.s1.angv,f(A0,0)+'°');ang(Q2,q.s2.angv,f(A0,0)+'°');}
+  }
+  CS.text(svg,230,22,'Triangle 1',{size:14,weight:700,fill:'#52563e'});CS.text(svg,670,22,'Triangle 2',{size:14,weight:700,fill:'#52563e'});
+}
+$('si_new').onclick=siNew;
+window.__SI={q:function(){return siQ;},newQ:siNew};
+siNew();
+
+/* ============ similar triangles in diagrams ============ */
+var cfQ=null;
+function L(P,Q,t){return CS.lerp(P,Q,t);}
+function lab(s,P,t,dx,dy,o){CS.text(s,P[0]+dx,P[1]+dy,t,o||{size:17,halo:true});}
+function len(s,P,Q,cen,t,off,col){CS.sideText(s,P,Q,cen,t,off||17,{size:15,fill:col||'#302e20'});}
+function rd(a,b){return b===0?0:a/b;}
+var CF={
+  nest:function(){
+    var uv=pick([[2,5],[3,5],[2,3],[1,2],[3,4],[1,3]]),u=uv[0],v=uv[1],variant=pick([1,2]),r=ri(1,3),m=ri(1,3);
+    var p,qq,n,x,PQ;
+    if(variant===1){p=u*m;qq=(v-u)*m;n=v*r;PQ=u*r;x=PQ;}
+    else{var s=ri(1,3);qq=(v-u)*s;p=u*s;PQ=u*r;n=v*r;x=p;}
+    var t=u/v,A=pt(450,26),B=pt(220,272),C=pt(680,272),P=L(A,B,t),Q=L(A,C,t),cen=CS.cen([A,B,C]);
+    return {title:'ΔABC with PQ ∥ BC',
+      draw:function(s){CS.polygon(s,[A,B,C],'#cfe8ff');CS.seg(s,P,Q,'#302e20',2.6);CS.para(s,P,Q,1);CS.para(s,B,C,1);
+        [['A',A,0,-10],['B',B,-16,16],['C',C,16,16],['P',P,-16,0],['Q',Q,16,0]].forEach(function(l){lab(s,l[1],l[0],l[2],l[3]);});
+        len(s,A,P,cen,variant===2?'x':p+' cm',17,variant===2?'#d6336c':null);len(s,P,B,cen,qq+' cm');len(s,B,C,cen,n+' cm');
+        CS.sideText(s,P,Q,A,variant===1?'x':PQ+' cm',17,{size:15,fill:variant===1?'#d6336c':'#302e20'});},
+      given:variant===1?'In the diagram, PQ ∥ BC, AP = '+p+' cm, PB = '+qq+' cm and BC = '+n+' cm. Find the length of PQ.':'In the diagram, PQ ∥ BC, PB = '+qq+' cm, PQ = '+PQ+' cm and BC = '+n+' cm. Find the length of AP.',
+      pair:'ΔAPQ ~ ΔABC',pairBad:['ΔAPQ ~ ΔACB','ΔAPQ ~ ΔPBC','ΔAPQ ~ ΔQBC'],
+      reason:'∠PAQ = ∠BAC (common ∠) and ∠APQ = ∠ABC (corr. ∠s, PQ ∥ BC): AA',reasonBad:['∠APQ = ∠PBC (alt. ∠s) and ∠AQP = ∠QCB: SAS','AP : PB = AQ : QC only, so SSS','∠PAQ = ∠BAC and PQ = BC: SAS'],
+      ratio:variant===1?'PQ/BC = AP/AB':'AP/AB = PQ/BC',ratioBad:variant===1?['PQ/BC = AP/PB','PQ/BC = PB/AB','PQ/AP = BC/AB']:['AP/PB = PQ/BC','AP/AB = BC/PQ','AB/AP = PQ/BC'],
+      ratioNote:variant===1?'PQ/'+n+' = '+p+'/'+(p+qq):'AP/(AP + '+qq+') = '+PQ+'/'+n,ans:x,unit:'cm',pre:variant===1?'PQ =':'AP =',
+      work:['ΔAPQ ~ ΔABC (AA: common ∠A, corr. ∠s PQ ∥ BC).',variant===1?'PQ/BC = AP/AB → PQ/'+n+' = '+p+'/'+(p+qq)+' → PQ = '+n+' × '+p+'/'+(p+qq)+' = '+PQ+' cm.':'AP/AB = PQ/BC → x/(x + '+qq+') = '+PQ+'/'+n+' → '+n+'x = '+PQ+'x + '+PQ*qq+' → x = '+p+' cm.']};
+  },
+  bf:function(){
+    var uv=pick([[3,4],[2,3],[3,5],[4,5],[1,2]]),u=uv[0],v=uv[1],s=ri(1,3),r=ri(1,3);
+    var BC=u*s,CD=v*s,CE=v*r,x=u*r,variant=pick([1,2]);
+    // variant 2: AB and ED known
+    var AB=u*s,ED=v*s,AC=u*r*1,CE2=v*r;
+    var A=pt(240,40),B=pt(660,40),Dd=pt(300,265),E=pt(600,265),C=pt(450,152),cen=C;
+    return {title:'Crossing lines with AB ∥ DE',
+      draw:function(s2){[[A,B],[Dd,E],[A,E],[B,Dd]].forEach(function(e){CS.seg(s2,e[0],e[1],'#302e20',2.6);});CS.para(s2,A,B,1);CS.para(s2,Dd,E,1);
+        [['A',A,-16,-4],['B',B,16,-4],['D',Dd,-16,18],['E',E,16,18],['C',C,0,-14]].forEach(function(l){lab(s2,l[1],l[0],l[2],l[3]);});
+        if(variant===1){len(s2,B,C,C,BC+' cm',-22);len(s2,C,Dd,C,CD+' cm',-22);len(s2,C,E,C,CE+' cm',22);len(s2,A,C,C,'x',-22,'#d6336c');}
+        else{len(s2,A,B,Dd,AB+' cm',16);len(s2,Dd,E,A,ED+' cm',16);len(s2,A,C,C,AC+' cm',-22);len(s2,C,E,C,'x',22,'#d6336c');}},
+      given:variant===1?'In the diagram, AB ∥ DE, BC = '+BC+' cm, CD = '+CD+' cm and CE = '+CE+' cm. Find the length of AC.':'In the diagram, AB ∥ DE, AB = '+AB+' cm, DE = '+ED+' cm and AC = '+AC+' cm. Find the length of CE.',
+      pair:'ΔABC ~ ΔEDC',pairBad:['ΔABC ~ ΔDEC','ΔABC ~ ΔEDB','ΔABC ~ ΔCDE'],
+      reason:'∠BAC = ∠DEC (alt. ∠s, AB ∥ DE) and ∠ACB = ∠ECD (vert. opp. ∠s): AA',reasonBad:['∠BAC = ∠DEC (corr. ∠s) and ∠ABC = ∠CDE (common ∠): AA','AC = EC and BC = DC: SAS','∠ACB = ∠ECD (vert. opp. ∠s) only: one pair of angles is enough'],
+      ratio:variant===1?'AC/EC = BC/DC':'AC/CE = AB/ED',ratioBad:variant===1?['AC/EC = DC/BC','AC/BC = EC/DC','AC/DC = BC/EC']:['AC/CE = ED/AB','AC/AB = ED/CE','CE/AC = AB/ED'],
+      ans:variant===1?x:rd(AC*ED,AB),unit:'cm',pre:variant===1?'AC =':'CE =',
+      work:['ΔABC ~ ΔEDC (AA: alt. ∠s AB ∥ DE, vert. opp. ∠s).',variant===1?'AC/EC = BC/DC → AC/'+CE+' = '+BC+'/'+CD+' → AC = '+CE+' × '+BC+'/'+CD+' = '+f(x,2)+' cm.':'AC/CE = AB/ED → '+AC+'/CE = '+AB+'/'+ED+' → CE = '+AC+' × '+ED+'/'+AB+' = '+f(AC*ED/AB,2)+' cm.']};
+  },
+  trap:function(){
+    var uv=pick([[2,3],[3,4],[3,5],[2,5]]),u=uv[0],v=uv[1],sc=ri(1,2),r=ri(1,3),variant=pick([1,2]);
+    var a=u*sc,c=v*sc,AE=u*r,EC=v*r;
+    var A=pt(300,40),B=pt(600,40),C=pt(710,265),D=pt(190,265),E=pt(450,121);
+    return {title:'Trapezium with its diagonals',
+      draw:function(s2){CS.polygon(s2,[A,B,C,D],'#cfe8ff');CS.seg(s2,A,C,'#302e20',2.6);CS.seg(s2,B,D,'#302e20',2.6);CS.para(s2,A,B,1);CS.para(s2,D,C,1);
+        [['A',A,-14,-6],['B',B,14,-6],['C',C,14,18],['D',D,-14,18],['E',E,0,-12]].forEach(function(l){lab(s2,l[1],l[0],l[2],l[3]);});
+        len(s2,A,B,D,a+' cm',-16);len(s2,D,C,A,c+' cm',16);
+        if(variant===1){len(s2,A,E,E,AE+' cm',-20);len(s2,E,C,E,'x',20,'#d6336c');}else{len(s2,A,E,E,'x',-20,'#d6336c');len(s2,E,C,E,EC+' cm',20);}},
+      given:variant===1?'ABCD is a trapezium with AB ∥ DC, AB = '+a+' cm and DC = '+c+' cm. The diagonals AC and BD meet at E and AE = '+AE+' cm. Find the length of EC.':'ABCD is a trapezium with AB ∥ DC, AB = '+a+' cm and DC = '+c+' cm. The diagonals AC and BD meet at E and EC = '+EC+' cm. Find the length of AE.',
+      pair:'ΔEAB ~ ΔECD',pairBad:['ΔEAB ~ ΔEDC','ΔEAB ~ ΔCDE','ΔEAB ~ ΔEBC'],
+      reason:'∠EAB = ∠ECD (alt. ∠s, AB ∥ DC) and ∠AEB = ∠CED (vert. opp. ∠s): AA',reasonBad:['∠EAB = ∠EDC (alt. ∠s) and ∠AEB = ∠CED: SAS','AE = EC and BE = ED: SAS','∠EAB = ∠ECD only: AA needs two pairs'],
+      ratio:'EA/EC = AB/CD',ratioBad:['EA/EC = CD/AB','EA/AB = CD/EC','EA/CD = AB/EC'],ans:variant===1?EC:AE,unit:'cm',pre:variant===1?'EC =':'AE =',
+      work:['ΔEAB ~ ΔECD (AA: alt. ∠s AB ∥ DC, vert. opp. ∠s).','EA/EC = AB/CD → '+(variant===1?AE+'/EC':'AE/'+EC)+' = '+a+'/'+c+' → '+(variant===1?'EC = '+AE+' × '+c+'/'+a+' = '+EC:'AE = '+EC+' × '+a+'/'+c+' = '+AE)+' cm.']};
+  },
+  alt:function(){
+    var m=pick([2,4]),BC=5*m,CD=4*m,BD=3*m,AC=rd(BC*BC,CD),AD=AC-CD,which=pick(['AD','AC']);
+    var B=pt(250,266),A=pt(250,30),C=pt(690,266),ab=[C[0]-A[0],C[1]-A[1]],tt=((B[0]-A[0])*ab[0]+(B[1]-A[1])*ab[1])/(ab[0]*ab[0]+ab[1]*ab[1]),D=[A[0]+ab[0]*tt,A[1]+ab[1]*tt];
+    return {title:'Right-angled triangle and the perpendicular BD',
+      draw:function(s2){CS.polygon(s2,[A,B,C],'#cfe8ff');CS.seg(s2,B,D,'#302e20',2.6);CS.right(s2,B,A,C,14);CS.right(s2,D,B,C,12);
+        [['A',A,0,-10],['B',B,-16,16],['C',C,16,16],['D',D,14,-6]].forEach(function(l){lab(s2,l[1],l[0],l[2],l[3]);});
+        len(s2,B,C,A,BC+' cm',16);len(s2,D,C,A,CD+' cm',16);
+        if(which==='AD')CS.sideText(s2,A,D,C,'x',16,{size:15,fill:'#d6336c'});else CS.sideText(s2,A,C,B,'x',-16,{size:15,fill:'#d6336c'});},
+      given:'ABC is a triangle with ∠ABC = 90°. D is a point on AC such that BD ⊥ AC. BC = '+BC+' cm and CD = '+CD+' cm. Find the length of '+which+'.',
+      pair:'ΔABC ~ ΔBDC',pairBad:['ΔABC ~ ΔDBC','ΔABC ~ ΔABD','ΔABC ~ ΔCBD'],
+      reason:'∠ABC = ∠BDC = 90° and ∠ACB = ∠BCD (common ∠): AA',reasonBad:['∠ABC = ∠BDC = 90° only: one pair is enough','∠BAC = ∠DBC (alt. ∠s) and ∠ABC = ∠BDC: AA','BC = BC (common side) and right angles: RHS'],
+      ratio:'AC/BC = BC/DC',ratioBad:['AC/BC = DC/BC','AC/DC = BC/BC','AB/BC = BD/DC'],
+      ans:which==='AC'?AC:AD,unit:'cm',pre:which+' =',extra:which==='AD'?{q:'Using AC found from the ratio, find <b>x = AD</b>. (AD = AC − CD.)',ans:AD,pre:'AD ='}:null,acAns:AC,
+      work:['ΔABC ~ ΔBDC (AA: ∠ABC = ∠BDC = 90°, common ∠C).','AC/BC = BC/DC → AC = '+FR(BC+'²',CD)+' = '+f(AC,2)+' cm.',which==='AD'?'AD = AC − CD = '+f(AC,2)+' − '+CD+' = '+f(AD,2)+' cm.':'']};
+  },
+  shadow:function(){
+    var h=pick([1.5,1.6,1.2,1.8]),sh=pick([2,2.5,3]),S=pick([5,6,7.5,8,10,12]),H=h*S/sh;
+    var gy=262,B=pt(220,gy),A=pt(220,gy-150),Cc=pt(420,gy),X=pt(600,gy),Y=pt(600,gy-70),Z=pt(720,gy);
+    return {title:'Shadows',
+      draw:function(s2){CS.seg(s2,pt(60,gy),pt(850,gy),'#868e96',3);CS.seg(s2,B,A,'#302e20',4);CS.seg(s2,X,Y,'#d6336c',4);CS.seg(s2,A,Cc,'#e8a600',2.4,'7 5');CS.seg(s2,Y,Z,'#e8a600',2.4,'7 5');
+        CS.right(s2,B,A,Cc,13);CS.right(s2,X,Y,Z,13);CS.text(s2,A[0],A[1]-12,'A',{size:17,halo:true});CS.text(s2,B[0]-14,B[1]+18,'B',{size:17,halo:true});CS.text(s2,Cc[0]+8,Cc[1]+19,'C',{size:17,halo:true});
+        CS.text(s2,Y[0]+12,Y[1]-8,'Y',{size:17,halo:true});CS.text(s2,X[0]-14,X[1]+18,'X',{size:17,halo:true});CS.text(s2,Z[0]+8,Z[1]+19,'Z',{size:17,halo:true});
+        CS.text(s2,A[0]-12,A[1]+74,'x m',{size:16,anchor:'end',fill:'#d6336c',halo:true});CS.text(s2,(B[0]+Cc[0])/2,gy+20,S+' m',{size:15,halo:true});
+        CS.text(s2,Y[0]-12,Y[1]+34,h+' m',{size:15,anchor:'end',halo:true});CS.text(s2,(X[0]+Z[0])/2,gy+20,sh+' m',{size:15,halo:true});
+        CS.text(s2,360,60,'Sun’s rays are parallel',{size:14,weight:700,fill:'#8a4b00',anchor:'start'});CS.text(s2,60,60,'Flagpole',{size:14,weight:700,fill:'#52563e',anchor:'start'});CS.text(s2,560,150,'Girl',{size:14,weight:700,fill:'#52563e',anchor:'start'});},
+      given:'A flagpole AB casts a shadow BC = '+S+' m long. At the same time a girl standing next to it, XY = '+h+' m tall, casts a shadow XZ = '+sh+' m long. Find the height AB of the flagpole.',
+      pair:'ΔABC ~ ΔYXZ',pairBad:['ΔABC ~ ΔXYZ','ΔABC ~ ΔZXY','ΔABC ~ ΔXZY'],
+      reason:'∠ABC = ∠YXZ = 90° (vertical objects) and ∠ACB = ∠YZX (corr. ∠s, parallel rays of light): AA',reasonBad:['∠BAC = ∠YXZ and ∠ABC = ∠XZY: AA','AB = XY and BC = XZ: SAS','∠ABC = ∠YXZ = 90° only: AA with one pair'],
+      ratio:'AB/YX = BC/XZ',ratioBad:['AB/YX = XZ/BC','AB/BC = XZ/YX','AB/XZ = BC/YX'],ans:H,unit:'m',pre:'AB =',
+      work:['ΔABC ~ ΔYXZ (AA: right angles; parallel rays give equal angles).','AB/YX = BC/XZ → AB/'+h+' = '+S+'/'+sh+' → AB = '+h+' × '+S+'/'+sh+' = '+f(H,2)+' m.']};
+  }
+};
+function cfNew(){
+  var sel=$('cf_sel').value,key=sel==='mix'?pick(['nest','bf','alt','trap','shadow']):sel;
+  var T=CF[key]();cfQ={key:key,T:T};
+  var svg=$('cf_svg');MT.clear(svg);T.draw(svg);
+  var opts1=CS.shuffle([T.pair].concat(T.pairBad)),opts2=CS.shuffle([T.reason].concat(T.reasonBad)),opts3=CS.shuffle([T.ratio].concat(T.ratioBad));
+  var steps=[
+    {kind:'radio',q:'Which pair of triangles are similar? (Write the vertices in corresponding order.)',opts:opts1,ci:opts1.indexOf(T.pair),hint:['Look for two triangles with the same angles. Redraw them separately to see which vertices match.','The order of the letters matters: matching angles must be written in matching positions.'],done:'Similar triangles: <b>'+T.pair+'</b>.',bad:'Not quite. Think about which angles are equal: common angles, parallel lines and vertically opposite angles give equal pairs.'},
+    {kind:'radio',q:'Why are they similar?',opts:opts2,ci:opts2.indexOf(T.reason),hint:'Equal angles come from parallel lines (alternate or corresponding angles), vertically opposite angles, common angles or right angles.',done:'Reason: '+T.reason+'.',bad:'Check which angles are really equal and why.'},
+    {kind:'radio',q:'Which equation links the sides of the similar triangles?',opts:opts3,ci:opts3.indexOf(T.ratio),hint:'Corresponding sides are opposite equal angles. Pair them in the same order as the vertices.',done:'Ratio of corresponding sides: <b>'+T.ratio+'</b>.',bad:'Not quite: write the sides in the same order as the similar triangles’ vertices.'},
+    {kind:'num',q:'Use the equation to find '+T.pre.replace(' =','')+'.',pre:T.pre,unit:T.unit,ans:T.key==='alt'&&T.extra?T.acAns:T.ans,hint:'Substitute the known lengths into the ratio equation, then solve for the unknown.',done:T.pre+' '+f(T.key==='alt'&&T.extra?T.acAns:T.ans,2)+' '+T.unit+'.'}
+  ];
+  if(T.extra)steps.push({kind:'num',q:T.extra.q,pre:T.extra.pre,unit:'cm',ans:T.extra.ans,hint:'AD is part of AC: AC = AD + DC.',done:T.extra.pre+' '+f(T.extra.ans,2)+' cm.'});
+  steps[0].opts=opts1;
+  cfQ.qe=CS.QE($('cf_box'),{stem:T.given,steps:steps,work:T.work.filter(Boolean),fin:'Correct! '+T.pre+' '+f(T.ans,2)+' '+T.unit+'.'});
+}
+$('cf_new').onclick=cfNew;$('cf_sel').onchange=cfNew;
+window.__CF={q:function(){return cfQ;},newQ:cfNew};
+cfNew();
+function pt(x,y){return [x,y];}
+})();
+</script>
+<script>
+/* ================= Areas and volumes of similar figures ================= */
+(function(){
+'use strict';var FR=MT.fr;
+var $=MT.$,el=MT.el,CS=window.CS,MINUS=MT.MINUS,pick=CS.pick,ri=CS.ri,f=CS.f,PI=Math.PI;
+function pt(x,y){return [x,y];}
+function red(a,b){var g=CS.gcd(a,b);return [a/g,b/g];}
+function kT(k){return f(k,2);}
+/* a polygon (unit coordinates, y up) drawn with bottom-left at (x0,y0) and u pixels per unit, with an optional unit-square grid of cell px */
+function polyDraw(svg,pts,x0,y0,u,fill,cell,wU,hU){
+  var P=pts.map(function(p){return [x0+p[0]*u,y0-p[1]*u];});
+  CS.polygon(svg,P,fill);
+  if(cell){
+    var id='cp'+Math.floor(Math.random()*1e9),df=el('defs',{}),cp=el('clipPath',{id:id});cp.appendChild(el('polygon',{points:P.map(function(q){return q.join(',');}).join(' ')}));df.appendChild(cp);svg.appendChild(df);
+    var g=el('g',{'clip-path':'url(#'+id+')'}),i;
+    for(i=0;i*cell<=wU*u+1e-6;i++)g.appendChild(el('line',{x1:x0+i*cell,y1:y0-hU*u,x2:x0+i*cell,y2:y0,stroke:'#7aa6c2','stroke-width':1}));
+    for(i=0;i*cell<=hU*u+1e-6;i++)g.appendChild(el('line',{x1:x0,y1:y0-i*cell,x2:x0+wU*u,y2:y0-i*cell,stroke:'#7aa6c2','stroke-width':1}));
+    svg.appendChild(g);CS.polygon(svg,P,'none');
+  }
+  return P;
+}
+var AS={
+  tri:{n:'Triangle',pts:[[0,0],[4,0],[0,3]],w:4,h:3,len:4,area:6,areaT:'6',lenName:'base'},
+  sq:{n:'Square',pts:[[0,0],[3,0],[3,3],[0,3]],w:3,h:3,len:3,area:9,areaT:'9',lenName:'side'},
+  rect:{n:'Rectangle',pts:[[0,0],[4,0],[4,2],[0,2]],w:4,h:2,len:4,area:8,areaT:'8',lenName:'length'},
+  circ:{n:'Circle',circ:true,w:4,h:4,len:2,area:4*PI,areaT:'4π',lenName:'radius'},
+  pent:{n:'Regular pentagon',pts:(function(){var s=3,R=s/(2*Math.sin(PI/5)),p=[],i;for(i=0;i<5;i++){var a=PI/2+2*PI*i/5;p.push([R*Math.cos(a)+R,R*Math.sin(a)+R]);}return p;})(),w:0,h:0,len:3,area:1.7205*9,areaT:'15.48',lenName:'side'}
+};
+AS.pent.w=Math.max.apply(null,AS.pent.pts.map(function(p){return p[0];}));AS.pent.h=Math.max.apply(null,AS.pent.pts.map(function(p){return p[1];}));
+var arK=2,arS='tri';
+function arDraw(){
+  var S=AS[arS],k=arK,svg=$('ar_svg');MT.clear(svg);
+  var ex=Math.max(k,1),u=Math.min(48,250/(S.h*ex),520/(S.w*ex)),cell=u,x1=60,y0=275,L1=S.w*u,x2=x1+L1+90;
+  var grid=$('ar_oGrid').checked&&arS!=='circ'&&arS!=='pent';
+  if(S.circ){
+    var r1=S.len*u,r2=r1*k;svg.appendChild(el('circle',{cx:x1+r1,cy:y0-r1,r:r1,fill:'#cfe8ff',stroke:'#302e20','stroke-width':2.6}));svg.appendChild(el('circle',{cx:x2+r2,cy:y0-r2,r:r2,fill:'#ffd8a8',stroke:'#302e20','stroke-width':2.6}));
+    CS.seg(svg,[x1+r1,y0-r1],[x1+2*r1,y0-r1],'#d6336c',2.4);CS.seg(svg,[x2+r2,y0-r2],[x2+2*r2,y0-r2],'#d6336c',2.4);CS.text(svg,x1+r1*1.5,y0-r1-6,'r = '+kT(S.len)+' cm',{size:13,halo:true});CS.text(svg,x2+r2*1.5,y0-r2-6,'r = '+kT(S.len*k)+' cm',{size:13,halo:true});
+  }else{
+    polyDraw(svg,S.pts,x1,y0,u,'#cfe8ff',grid?cell:0,S.w,S.h);polyDraw(svg,S.pts,x2,y0,u*k,'#ffd8a8',grid?cell:0,S.w,S.h);
+    CS.text(svg,x1+L1/2,y0+18,kT(S.len)+' cm',{size:13,halo:true});CS.text(svg,x2+S.w*u*k/2,y0+18,kT(S.len*k)+' cm',{size:13,halo:true});
+  }
+  CS.text(svg,x1+L1/2,22,'Figure 1',{size:15});CS.text(svg,x2+S.w*u*k/2,22,'Figure 2 (ℓ₂ : ℓ₁ = '+kT(k)+' : 1)',{size:15});
+  var A1=S.area,A2=S.area*k*k,isPi=S.circ;
+  function A(x){return isPi?f(x/PI,2)+'π':f(x,2);}
+  $('ar_tbl').innerHTML='<tr><th></th><th>Figure 1</th><th>Figure 2</th><th>Ratio Figure 2 : Figure 1</th></tr>'+
+   '<tr><th class="l">Length of the '+S.lenName+', ℓ</th><td>'+kT(S.len)+' cm</td><td class="g">'+kT(S.len*k)+' cm</td><td class="k">ℓ₂ : ℓ₁ = '+kT(k)+' : 1</td></tr>'+
+   '<tr><th class="l">Area, A</th><td>'+A(A1)+' cm²</td><td class="g">'+A(A2)+' cm²</td><td class="k">A₂ : A₁ = '+kT(k*k)+' : 1 &nbsp;= ('+kT(k)+')² : 1</td></tr>';
+  var m='The ratio of areas is the <b>square</b> of the ratio of lengths: (ℓ₂/ℓ₁)² = ('+kT(k)+')² = '+kT(k*k)+'.';
+  if(grid)m+=' Count the unit squares: Figure 2 has '+kT(k*k)+' times as many.';
+  $('ar_msg').innerHTML=m;$('ar_kt').textContent=kT(k)+' : 1';
+}
+$('ar_k').oninput=function(){arK=parseFloat($('ar_k').value);arDraw();};
+$('ar_shape').onchange=function(){arS=$('ar_shape').value;arDraw();};
+$('ar_oGrid').onchange=arDraw;
+arDraw();
+
+/* ---------- area problems ---------- */
+var FIG={rect:{pts:[[0,0],[3,0],[3,2],[0,2]],w:3,h:2},tri:{pts:[[0,0],[4,0],[0,3]],w:4,h:3},house:{pts:[[0,0],[3,0],[3,2],[1.5,3.2],[0,2]],w:3,h:3.2}};
+function pairDraw(svg,key,k,t1,t2,col2){
+  MT.clear(svg);var F=FIG[key],ex=Math.max(k,1/k,1),u=Math.min(52,190/(F.h*Math.max(k,1)),360/(F.w*Math.max(k,1)));
+  var x1=60,y0=215,L1=F.w*u,L2=F.w*u*k,x2=x1+L1+120;
+  var P1=polyDraw(svg,F.pts,x1,y0,u,'#cfe8ff'),P2=polyDraw(svg,F.pts,x2,y0,u*k,'#ffd8a8');
+  CS.text(svg,x1+L1/2,y0+20,t1.len,{size:15,fill:t1.lenCol||'#302e20',halo:true});CS.text(svg,x2+L2/2,y0+20,t2.len,{size:15,fill:t2.lenCol||'#302e20',halo:true});
+  CS.text(svg,x1+L1/2,y0-F.h*u/2+2,t1.area,{size:15,fill:t1.areaCol||'#302e20',halo:true});CS.text(svg,x2+L2/2,y0-F.h*u*k/2+2,t2.area,{size:15,fill:t2.areaCol||'#302e20',halo:true});
+  CS.text(svg,x1+L1/2,22,'Figure 1',{size:14,weight:700,fill:'#52563e'});CS.text(svg,x2+L2/2,22,'Figure 2',{size:14,weight:700,fill:'#52563e'});
+}
+function triCut(svg,T){ // triangle ABC with DE ∥ BC; labels
+  MT.clear(svg);var A=pt(450,20),B=pt(250,215),C=pt(650,215),t=T.t,D=CS.lerp(A,B,t),E=CS.lerp(A,C,t),cen=CS.cen([A,B,C]);
+  CS.polygon(svg,[A,B,C],'#cfe8ff');CS.seg(svg,D,E,'#302e20',2.6);CS.para(svg,D,E,1);CS.para(svg,B,C,1);
+  [['A',A,0,-8],['B',B,-16,16],['C',C,16,16],['D',D,-16,0],['E',E,16,0]].forEach(function(l){CS.text(svg,l[1][0]+l[2],l[1][1]+l[3],l[0],{size:17,halo:true});});
+  CS.sideText(svg,A,D,cen,T.l1,16,{size:14});CS.sideText(svg,D,B,cen,T.l2,16,{size:14});
+  CS.text(svg,450,(D[1]+A[1])/2+26,T.areaTxt,{size:15,fill:'#d6336c',halo:true});
+}
+function baseTri(svg,T){
+  MT.clear(svg);var A=pt(300,20),B=pt(150,215),C=pt(430,215),D=pt(700,215);
+  CS.polygon(svg,[A,B,C],'#cfe8ff');CS.polygon(svg,[A,C,D],'#ffd8a8');CS.seg(svg,pt(150,215),pt(700,215),'#302e20',2.6);CS.seg(svg,A,C,'#302e20',2.6);
+  CS.seg(svg,A,pt(300,215),'#d6336c',1.8,'5 4');CS.text(svg,308,150,'h',{size:15,fill:'#d6336c',anchor:'start'});
+  [['A',A,0,-8],['B',B,-14,16],['C',C,0,22],['D',D,14,16]].forEach(function(l){CS.text(svg,l[1][0]+l[2],l[1][1]+l[3],l[0],{size:17,halo:true});});
+  CS.text(svg,290,236,T.bc,{size:14,halo:true});CS.text(svg,565,236,T.cd,{size:14,halo:true});CS.text(svg,260,130,T.a1,{size:15,fill:'#302e20',halo:true});
+  CS.text(svg,430,196,'',{size:1});
+}
+var arQ=null;
+function arNew(){
+  var sel=$('ar_sel').value,t=sel==='mix'?pick(['area','len','ratio','tri','base','word']):sel,svg=$('ar_psvg'),spec;
+  svg.removeAttribute('hidden');
+  if(t==='area'||t==='len'){
+    var ab=pick([[2,3],[3,4],[3,5],[2,5],[4,5],[1,2],[1,3],[3,2],[5,3],[4,3]]),a=ab[0],b=ab[1],c=ri(1,3),w=ri(1,5),key=pick(['rect','tri','house']);
+    var l1=b*c,l2=a*c,A1=b*b*w,A2=a*a*w,k=a/b,u='cm';
+    if(t==='area'){
+      pairDraw(svg,key,k,{len:l1+' cm',area:'A₁ = '+A1+' cm²'},{len:l2+' cm',area:'A₂ = ?',areaCol:'#d6336c'});
+      spec={stem:'The two figures are similar. Find the unknown area <b>A₂</b>.',steps:[
+        {kind:'ratio',q:'Write the ratio of corresponding lengths ℓ₂ : ℓ₁ in its simplest form.',ans:[a,b],hint:'Divide both '+l2+' and '+l1+' by their highest common factor.',done:'ℓ₂ : ℓ₁ = '+l2+' : '+l1+' = '+a+' : '+b+'.'},
+        {kind:'ratio',q:'Write the ratio of the areas A₂ : A₁ in its simplest form. (The ratio of areas is the square of the ratio of lengths.)',ans:[a*a,b*b],hint:'Square both numbers: '+a+'² : '+b+'².',done:'A₂ : A₁ = '+a+'² : '+b+'² = '+a*a+' : '+b*b+'.'},
+        {kind:'num',q:'Find A₂.',pre:'A₂ =',unit:'cm²',ans:A2,hint:'A₂ = A₁ × (ℓ₂/ℓ₁)² = '+A1+' × '+a*a+'/'+b*b+'.',done:'A₂ = '+A1+' × '+a*a+'/'+b*b+' = '+A2+' cm².'}],
+        work:['A₂/A₁ = (ℓ₂/ℓ₁)² = ('+l2+'/'+l1+')² = ('+a+'/'+b+')² = '+a*a+'/'+b*b+'.','A₂ = '+A1+' × '+a*a+'/'+b*b+' = '+A2+' cm².']};
+    }else{
+      pairDraw(svg,key,k,{len:l1+' cm',area:'A₁ = '+A1+' cm²'},{len:'x cm',lenCol:'#d6336c',area:'A₂ = '+A2+' cm²'});
+      spec={stem:'The two figures are similar. Find the unknown length <b>x</b>.',steps:[
+        {kind:'ratio',q:'Write the ratio of the areas A₂ : A₁ in its simplest form.',ans:[a*a,b*b],hint:'Write '+A2+' : '+A1+' and divide both numbers by their highest common factor.',done:'A₂ : A₁ = '+A2+' : '+A1+' = '+a*a+' : '+b*b+'.'},
+        {kind:'ratio',q:'The ratio of lengths ℓ₂ : ℓ₁ is the <b>square root</b> of the ratio of areas. Write it in simplest form.',ans:[a,b],hint:'√'+a*a+' : √'+b*b+'.',done:'ℓ₂ : ℓ₁ = √'+a*a+' : √'+b*b+' = '+a+' : '+b+'.'},
+        {kind:'num',q:'Find <b>x</b>.',pre:'x =',unit:'cm',ans:l2,hint:'x = '+l1+' × '+a+'/'+b+'.',done:'x = '+l1+' × '+a+'/'+b+' = '+l2+' cm.'}],
+        work:['(ℓ₂/ℓ₁)² = A₂/A₁ = '+A2+'/'+A1+' = '+a*a+'/'+b*b+', so ℓ₂/ℓ₁ = '+a+'/'+b+'.','x = '+l1+' × '+a+'/'+b+' = '+l2+' cm.']};
+    }
+  }else if(t==='ratio'){
+    var p=pick([[2,3],[3,4],[3,5],[4,5],[5,6],[2,5]]),pa=p[0],pb=p[1],var1=Math.random()<0.5;
+    MT.clear(svg);svg.hidden=true;
+    if(var1){
+      spec={stem:'The areas of two regular pentagons are <b>'+pa*pa+' cm²</b> and <b>'+pb*pb+' cm²</b>. Find the ratio of the lengths of their corresponding sides.',steps:[
+        {kind:'ratio',q:'Write the ratio of the areas (smaller : larger) in its simplest form.',ans:[pa*pa,pb*pb],done:'Area ratio = '+pa*pa+' : '+pb*pb+'.',hint:'The numbers may already be in simplest form.'},
+        {kind:'ratio',q:'Find the ratio of corresponding sides (smaller : larger).',ans:[pa,pb],hint:'Take the square root of each number: √'+pa*pa+' : √'+pb*pb+'.',done:'Sides: √'+pa*pa+' : √'+pb*pb+' = '+pa+' : '+pb+'.'}],
+        work:['a² : b² = '+pa*pa+' : '+pb*pb+' (ratio of areas is the square of the ratio of sides).','a : b = √'+pa*pa+' : √'+pb*pb+' = '+pa+' : '+pb+'.']};
+    }else{
+      var P1=pa*6,P2=pb*6;
+      spec={stem:'The perimeters of two similar pentagons are <b>'+P1+' cm</b> and <b>'+P2+' cm</b>. Find the ratio of their areas.',steps:[
+        {kind:'ratio',q:'The perimeters are in the same ratio as the corresponding sides. Write the ratio of the perimeters (smaller : larger) in simplest form.',ans:[pa,pb],hint:'Divide both '+P1+' and '+P2+' by their highest common factor.',done:'Ratio of lengths = '+P1+' : '+P2+' = '+pa+' : '+pb+'.'},
+        {kind:'ratio',q:'Write the ratio of their areas (smaller : larger).',ans:[pa*pa,pb*pb],hint:'Square each number.',done:'Ratio of areas = '+pa+'² : '+pb+'² = '+pa*pa+' : '+pb*pb+'.'}],
+        work:['Perimeters are lengths: ratio '+pa+' : '+pb+'.','Areas: '+pa+'² : '+pb+'² = '+pa*pa+' : '+pb*pb+'.']};
+    }
+  }else if(t==='tri'){
+    var uv=pick([[1,2],[2,3],[1,3],[3,4],[2,5],[3,5]]),uu=uv[0],vv=uv[1],m=ri(1,3),ws=ri(1,4);
+    var AD=uu*m,AB=vv*m,DB=AB-AD,areaS=uu*uu*ws,areaL=vv*vv*ws;
+    triCut(svg,{t:uu/vv,l1:AD+' cm',l2:DB+' cm',areaTxt:'area ADE = '+areaS+' cm²'});
+    spec={stem:'In the diagram, DE ∥ BC, AD = '+AD+' cm, DB = '+DB+' cm and the area of ΔADE = '+areaS+' cm². Find the area of (a) ΔABC, (b) BCED.',steps:[
+      {kind:'ratio',q:'ΔADE ~ ΔABC (AA). Write the ratio AD : AB in its simplest form.',ans:[uu,vv],hint:'AB = AD + DB = '+AD+' + '+DB+' = '+AB+'.',done:'AD : AB = '+AD+' : '+AB+' = '+uu+' : '+vv+'.'},
+      {kind:'ratio',q:'Write the ratio of the areas ΔADE : ΔABC in its simplest form.',ans:[uu*uu,vv*vv],hint:'Square the ratio of lengths.',done:'Area ratio = '+uu*uu+' : '+vv*vv+'.'},
+      {kind:'num',q:'(a) Find the area of ΔABC.',unit:'cm²',ans:areaL,hint:'Area ABC = '+areaS+' × '+vv*vv+'/'+uu*uu+'.',done:'Area of ΔABC = '+areaL+' cm².'},
+      {kind:'num',q:'(b) Find the area of BCED.',unit:'cm²',ans:areaL-areaS,hint:'BCED = ΔABC − ΔADE.',done:'Area of BCED = '+areaL+' − '+areaS+' = '+(areaL-areaS)+' cm².'}],
+      work:['AB = '+AB+' cm; ratio of areas = ('+AD+'/'+AB+')² = '+uu*uu+'/'+vv*vv+'.','Area ABC = '+areaS+' × '+vv*vv+'/'+uu*uu+' = '+areaL+' cm².','BCED = '+areaL+' − '+areaS+' = '+(areaL-areaS)+' cm².']};
+  }else if(t==='base'){
+    var bc=pick([4,6,8,10]),cd=pick([3,5,6,9,12,15]),g=CS.gcd(bc,cd),aA=ri(2,8)*bc;
+    var aACD=aA*cd/bc;
+    baseTri(svg,{bc:'BC = '+bc+' cm',cd:'CD = '+cd+' cm',a1:'area ABC = '+aA+' cm²'});
+    var rr=red(bc,cd);
+    spec={stem:'B, C and D lie on a straight line, BC = '+bc+' cm and CD = '+cd+' cm. The area of ΔABC is '+aA+' cm². Find the area of ΔACD.',steps:[
+      {kind:'radio',q:'ΔABC and ΔACD are <b>not</b> similar, but they have the same height h from A. What is the ratio of their areas?',opts:['Area ABC : Area ACD = BC : CD','Area ABC : Area ACD = BC² : CD²','Area ABC : Area ACD = BD : CD'],ci:0,hint:'Area = ½ × base × h, and h is the same for both.',done:'Same height: the ratio of areas = the ratio of bases BC : CD.'},
+      {kind:'ratio',q:'Write BC : CD in simplest form.',ans:rr,hint:'Divide both '+bc+' and '+cd+' by their highest common factor.',done:'BC : CD = '+bc+' : '+cd+' = '+rr[0]+' : '+rr[1]+'.'},
+      {kind:'num',q:'Find the area of ΔACD.',unit:'cm²',ans:aACD,hint:'Area ACD = '+aA+' × '+cd+'/'+bc+'.',done:'Area of ΔACD = '+aA+' × '+cd+'/'+bc+' = '+f(aACD,2)+' cm².'}],
+      work:['Both triangles have the same height h, so Area ABC : Area ACD = ½ × BC × h : ½ × CD × h = BC : CD.','Area ACD = '+aA+' × '+cd+'/'+bc+' = '+f(aACD,2)+' cm².']};
+  }else{
+    var w=pick(['lawn','pizza','photo']);MT.clear(svg);
+    if(w==='lawn'){
+      var k2=pick([1.5,2,2.5]),la=pick([40,60,80]),mins=pick([20,24,30]);
+      var key2='rect';pairDraw(svg,key2,k2,{len:la+' m',area:'Lawn A'},{len:f(la*k2,1)+' m',area:'Lawn B'});
+      spec={stem:'Two similar rectangular lawns: lawn A has length '+la+' m and lawn B has length '+f(la*k2,1)+' m. It takes '+mins+' minutes to mow lawn A. Assume the rate of mowing is the same.',steps:[
+        {kind:'num',q:'Find the scale factor from lawn A to lawn B ('+FR('ℓ<sub>B</sub>','ℓ<sub>A</sub>')+').',ans:k2,hint:FR(f(la*k2,1),la)+'.',done:'k = '+FR(f(la*k2,1),la)+' = '+kT(k2)+'.'},
+        {kind:'num',q:'Find the ratio of the area of lawn B to the area of lawn A (write it as a single number: '+FR('area B','area A')+').',ans:k2*k2,hint:'Area scale factor = k².',done:''+FR('Area B','area A')+' = '+kT(k2)+'² = '+kT(k2*k2)+'.'},
+        {kind:'num',q:'How long does it take to mow lawn B?',unit:'min',ans:mins*k2*k2,hint:'Time is proportional to the area to be mowed.',done:'Time = '+mins+' × '+kT(k2*k2)+' = '+kT(mins*k2*k2)+' minutes.'}],
+        work:['Areas are in the ratio k² = '+kT(k2*k2)+' : 1.','Time for B = '+mins+' × '+kT(k2*k2)+' = '+kT(mins*k2*k2)+' minutes.']};
+    }else if(w==='pizza'){
+      var d1=pick([20,24,30]),d2=pick([30,36,40,45]),cost=pick([6,8,9,10]);if(d2<=d1)d2=d1+10;
+      var kk=d2/d1;
+      spec={stem:'A pizza of diameter '+d1+' cm costs $'+cost+'. A pizza of diameter '+d2+' cm is made of the same ingredients and the same thickness. Assume the price is proportional to the area.',steps:[
+        {kind:'num',q:'Find the ratio of the diameters ('+FR('large','small')+') as a number.',ans:kk,hint:FR(d2,d1)+'.',done:'Length ratio = '+d2+'/'+d1+' = '+f(kk,3)+'.'},
+        {kind:'num',q:'Find the ratio of the areas ('+FR('large','small')+').',ans:kk*kk,hint:'Square the length ratio.',done:'Area ratio = '+f(kk,3)+'² = '+f(kk*kk,3)+'.'},
+        {kind:'num',q:'How much should the large pizza cost?',pre:'$',ans:cost*kk*kk,hint:'Cost = $'+cost+' × area ratio.',done:'Cost = $'+cost+' × '+f(kk*kk,3)+' = $'+f(cost*kk*kk,2)+'.'}],
+        work:['Area ratio = ('+d2+'/'+d1+')² = '+f(kk*kk,3)+'.','Cost = '+cost+' × '+f(kk*kk,3)+' = $'+f(cost*kk*kk,2)+'.']};
+    }else{
+      var ph=pick([[10,15,60],[12,18,96],[8,12,40],[15,20,150]]),kp=ph[1]/ph[0];
+      spec={stem:'A photograph '+ph[0]+' cm long has an area of '+ph[2]+' cm². It is enlarged so that the length becomes '+ph[1]+' cm.',steps:[
+        {kind:'num',q:'Find the scale factor of the enlargement.',ans:kp,hint:FR(ph[1],ph[0])+'.',done:'k = '+ph[1]+'/'+ph[0]+' = '+kT(kp)+'.'},
+        {kind:'num',q:'Find the area of the enlarged photograph.',unit:'cm²',ans:ph[2]*kp*kp,hint:'New area = '+ph[2]+' × k².',done:'New area = '+ph[2]+' × '+kT(kp*kp)+' = '+f(ph[2]*kp*kp,2)+' cm².'}],
+        work:['k = '+kT(kp)+'; area scale factor k² = '+kT(kp*kp)+'.','Area = '+ph[2]+' × '+kT(kp*kp)+' = '+f(ph[2]*kp*kp,2)+' cm².']};
+    }
+  }
+  arQ={t:t,qe:CS.QE($('ar_box'),spec)};
+}
+$('ar_new').onclick=arNew;$('ar_sel').onchange=arNew;
+window.__AR={q:function(){return arQ;},newQ:arNew,set:function(k,s){arK=k;if(s){arS=s;$('ar_shape').value=s;}$('ar_k').value=k;arDraw();}};
+arNew();
+
+/* ============ volumes ============ */
+function sphEll(svg,cx,cy,R,fill){svg.appendChild(el('circle',{cx:cx,cy:cy,r:R,fill:fill,stroke:'#302e20','stroke-width':2.6}));svg.appendChild(el('ellipse',{cx:cx,cy:cy,rx:R,ry:R*0.3,fill:'none',stroke:'#302e20','stroke-width':1.4,'stroke-dasharray':'5 4'}));}
+/* solids drawn with their base-left corner at (x0,y0); u px per unit */
+function solid(svg,key,x0,y0,u,fill,labs){
+  var top='#e7f2fb',side='#bcd7ee';
+  if(key==='cube'||key==='cub'){
+    var d=key==='cube'?[2,2,2]:[3,2,2],L=d[0]*u,H=d[2]*u,W=d[1]*u*0.5,dx=W*0.9,dy=-W*0.55;
+    var A=[x0,y0],B=[x0+L,y0],C=[x0+L,y0-H],D=[x0,y0-H];
+    CS.polygon(svg,[A,B,C,D],fill);CS.polygon(svg,[D,C,[C[0]+dx,C[1]+dy],[D[0]+dx,D[1]+dy]],top);CS.polygon(svg,[B,[B[0]+dx,B[1]+dy],[C[0]+dx,C[1]+dy],C],side);
+    if(labs){CS.text(svg,x0+L/2,y0+17,labs[0],{size:13,halo:true});}
+    return L+dx;
+  }
+  if(key==='pyr'){
+    var b=4*u,h=3*u,dx2=b*0.3,dy2=-b*0.22;
+    var A2=[x0,y0],B2=[x0+b,y0],C2=[x0+b+dx2,y0+dy2],D2=[x0+dx2,y0+dy2],apex=[x0+b/2+dx2/2,y0-h];
+    CS.polygon(svg,[A2,B2,C2,D2],'#eef6fc');CS.polygon(svg,[A2,B2,apex],fill);CS.polygon(svg,[B2,C2,apex],side);CS.seg(svg,D2,apex,'#302e20',1.4,'5 4');CS.seg(svg,A2,D2,'#302e20',1.4,'5 4');CS.seg(svg,D2,C2,'#302e20',1.4,'5 4');
+    if(labs)CS.text(svg,x0+b/2,y0+17,labs[0],{size:13,halo:true});
+    return b+dx2;
+  }
+  if(key==='cyl'){
+    var R=1.5*u,Hh=3*u,ry=R*0.32;
+    svg.appendChild(el('path',{d:'M'+x0+' '+(y0-Hh)+' L'+x0+' '+y0+' A'+R+' '+ry+' 0 0 0 '+(x0+2*R)+' '+y0+' L'+(x0+2*R)+' '+(y0-Hh),fill:fill,stroke:'#302e20','stroke-width':2.6}));
+    svg.appendChild(el('ellipse',{cx:x0+R,cy:y0-Hh,rx:R,ry:ry,fill:top,stroke:'#302e20','stroke-width':2.6}));
+    if(labs)CS.text(svg,x0+R,y0+ry+16,labs[0],{size:13,halo:true});
+    return 2*R;
+  }
+  if(key==='cone'){
+    var Rc=1.5*u,Hc=3*u,ryc=Rc*0.32;
+    svg.appendChild(el('path',{d:'M'+x0+' '+y0+' L'+(x0+Rc)+' '+(y0-Hc)+' L'+(x0+2*Rc)+' '+y0+' A'+Rc+' '+ryc+' 0 0 1 '+x0+' '+y0,fill:fill,stroke:'#302e20','stroke-width':2.6}));
+    if(labs)CS.text(svg,x0+Rc,y0+ryc+16,labs[0],{size:13,halo:true});
+    return 2*Rc;
+  }
+  var Rs=1.5*u;sphEll(svg,x0+Rs,y0-Rs,Rs,fill);if(labs)CS.text(svg,x0+Rs,y0+16,labs[0],{size:13,halo:true});return 2*Rs;
+}
+var VS={
+  cube:{n:'Cube',len:2,u:'side',sa:24,vol:8,w:3.1,h:3},cub:{n:'Cuboid',len:3,u:'length',sa:2*(6+3+2)*2/2*1,vol:12,w:4.1,h:3,sa2:2*(3*2+3*2+2*2)},
+  pyr:{n:'Square pyramid',len:4,u:'base side',sa:16+4*0.5*4*Math.sqrt(13),vol:16,w:5.2,h:3},
+  cyl:{n:'Cylinder',len:1.5,u:'radius',sa:2*PI*1.5*(1.5+3),vol:PI*2.25*3,w:3,h:3.5,pi:true},
+  cone:{n:'Cone',len:1.5,u:'radius',sa:PI*1.5*(1.5+Math.sqrt(2.25+9)),vol:PI*2.25*3/3,w:3,h:3.5,pi:true},
+  sph:{n:'Sphere',len:1.5,u:'radius',sa:4*PI*2.25,vol:4/3*PI*3.375,w:3,h:3,pi:true}
+};
+VS.cub.sa=2*(3*2+3*2+2*2);
+var vlK=2,vlS='cube';
+function vlDraw(){
+  var S=VS[vlS],k=vlK,svg=$('vl_svg');MT.clear(svg);
+  var ex=Math.max(k,1),u=Math.min(44,280/(S.h*ex),(870-190)/((S.w)*(1+k)));
+  var x1=40;var w1=solid(svg,vlS,x1,300,u,'#cfe8ff',[kT(S.len)+' cm']);var x2=x1+S.w*u+90;solid(svg,vlS,x2,300,u*k,'#ffd8a8',[kT(S.len*k)+' cm']);
+  CS.text(svg,x1+S.w*u/2,22,'Solid 1',{size:15});CS.text(svg,x2+S.w*u*k/2,22,'Solid 2 (ℓ₂ : ℓ₁ = '+kT(k)+' : 1)',{size:15});
+  function A(x,p){return p?f(x/PI,2)+'π':f(x,2);}
+  var pi=!!S.pi;
+  $('vl_tbl').innerHTML='<tr><th></th><th>Solid 1</th><th>Solid 2</th><th>Ratio Solid 2 : Solid 1</th></tr>'+
+   '<tr><th class="l">Length ('+S.u+'), ℓ</th><td>'+kT(S.len)+' cm</td><td class="g">'+kT(S.len*k)+' cm</td><td class="k">ℓ₂ : ℓ₁ = '+kT(k)+' : 1</td></tr>'+
+   '<tr><th class="l">Surface area, S</th><td>'+A(S.sa,pi)+' cm²</td><td class="g">'+A(S.sa*k*k,pi)+' cm²</td><td class="k">S₂ : S₁ = '+kT(k)+'² : 1 = '+kT(k*k)+' : 1</td></tr>'+
+   '<tr><th class="l">Volume, V</th><td>'+A(S.vol,pi)+' cm³</td><td class="g">'+A(S.vol*k*k*k,pi)+' cm³</td><td class="k">V₂ : V₁ = '+kT(k)+'³ : 1 = '+kT(k*k*k)+' : 1</td></tr>';
+  $('vl_msg').innerHTML='Lengths are in the ratio '+kT(k)+' : 1. Areas (including surface areas) are in the ratio '+kT(k)+'² = '+kT(k*k)+' : 1. Volumes are in the ratio '+kT(k)+'³ = '+kT(k*k*k)+' : 1.';
+  $('vl_kt').textContent=kT(k)+' : 1';
+}
+$('vl_k').oninput=function(){vlK=parseFloat($('vl_k').value);vlDraw();};
+$('vl_shape').onchange=function(){vlS=$('vl_shape').value;vlDraw();};
+vlDraw();
+
+var vlQ=null;
+function coneWater(svg,T){
+  MT.clear(svg);var A=pt(300,20),B=pt(120,230),C=pt(480,230);
+  // inverted cone: wide at top
+  var top=pt(250,30),L=pt(130,30),R=pt(370,30),tip=pt(250,230);
+  svg.appendChild(el('polygon',{points:[L,R,tip].map(function(q){return q.join(',');}).join(' '),fill:'#fff',stroke:'#302e20','stroke-width':2.6}));
+  var t=T.t,wl=CS.lerp(tip,L,t),wr=CS.lerp(tip,R,t);
+  svg.appendChild(el('polygon',{points:[wl,wr,tip].map(function(q){return q.join(',');}).join(' '),fill:'#a5d8ff',stroke:'#1c7ed6','stroke-width':2.2}));
+  svg.appendChild(el('ellipse',{cx:250,cy:30,rx:120,ry:12,fill:'#f1f3f5',stroke:'#302e20','stroke-width':2}));
+  CS.seg(svg,pt(250,30),pt(250,230),'#868e96',1.6,'5 4');
+  CS.text(svg,258,130,'18 cm'.replace('18',T.H),{size:14,anchor:'start',halo:true});CS.text(svg,250,248,'V',{size:16,halo:true});
+  CS.text(svg,540,100,T.cap,{size:15,anchor:'start',weight:700});CS.text(svg,540,126,'(water shaded blue)',{size:13,anchor:'start',weight:700,fill:'#52563e'});
+}
+function frustum(svg,T){
+  MT.clear(svg);var V=pt(300,16),A=pt(110,230),B=pt(490,230),t=T.t,C=CS.lerp(V,A,t),D=CS.lerp(V,B,t);
+  svg.appendChild(el('polygon',{points:[A,B,V].map(function(q){return q.join(',');}).join(' '),fill:'#fff',stroke:'#adb5bd','stroke-width':2,'stroke-dasharray':'5 4'}));
+  svg.appendChild(el('polygon',{points:[C,D,B,A].map(function(q){return q.join(',');}).join(' '),fill:'#cfe8ff',stroke:'#302e20','stroke-width':2.6}));
+  svg.appendChild(el('ellipse',{cx:300,cy:230,rx:190,ry:16,fill:'none',stroke:'#302e20','stroke-width':2.2}));svg.appendChild(el('ellipse',{cx:(C[0]+D[0])/2,cy:C[1],rx:(D[0]-C[0])/2,ry:8,fill:'#e7f2fb',stroke:'#302e20','stroke-width':2}));
+  CS.seg(svg,V,pt(300,230),'#868e96',1.6,'5 4');CS.dot(svg,pt(300,C[1]),3);CS.dot(svg,pt(300,230),3);
+  CS.text(svg,V[0]+8,V[1]+10,'V',{size:16,anchor:'start',halo:true});CS.text(svg,308,C[1]+4,'N',{size:15,anchor:'start',halo:true});CS.text(svg,308,244,'M',{size:15,anchor:'start',halo:true});
+  CS.text(svg,300,26+(C[1]-16)/2,'',{size:1});
+  CS.text(svg,520,80,T.l1,{size:14,anchor:'start',weight:700});CS.text(svg,520,104,T.l2,{size:14,anchor:'start',weight:700});CS.text(svg,520,128,T.l3,{size:14,anchor:'start',weight:700});
+  CS.text(svg,205,(C[1]+8)-2,'',{size:1});
+}
+function vlNew(){
+  var sel=$('vl_sel').value,t=sel==='mix'?pick(['vol','len','mass','cone','frus']):sel,svg=$('vl_psvg'),spec;
+  svg.removeAttribute('hidden');MT.clear(svg);
+  if(t==='vol'||t==='len'){
+    var ab=pick([[2,3],[3,4],[1,2],[2,5],[3,5],[4,5],[3,2],[5,3],[2,1]]),a=ab[0],b=ab[1],c=ri(1,3),w=ri(1,4),key=pick(['cub','pyr','cyl','cone','cube']);
+    var l1=b*c,l2=a*c,V1=b*b*b*w,V2=a*a*a*w,k=a/b;
+    var Sx=VS[key],u=Math.min(40,170/(Sx.h*Math.max(k,1)),300/(Sx.w*Math.max(k,1)));
+    solid(svg,key,60,225,u,'#cfe8ff',[(t==='vol'?l1+' cm':l1+' cm')]);var x2=60+Sx.w*u+150;solid(svg,key,x2,225,u*k,'#ffd8a8',[t==='vol'?l2+' cm':'x cm']);
+    CS.text(svg,60+Sx.w*u/2,22,'V₁ = '+V1+' cm³',{size:15,weight:800});CS.text(svg,x2+Sx.w*u*k/2,22,t==='vol'?'V₂ = ?':'V₂ = '+V2+' cm³',{size:15,weight:800,fill:t==='vol'?'#d6336c':'#302e20'});
+    if(t==='vol'){spec={stem:'The two solids are similar. Find the unknown volume <b>V₂</b>.',steps:[
+      {kind:'ratio',q:'Write the ratio of corresponding lengths ℓ₂ : ℓ₁ in simplest form.',ans:[a,b],hint:'Divide both '+l2+' and '+l1+' by their highest common factor.',done:'ℓ₂ : ℓ₁ = '+a+' : '+b+'.'},
+      {kind:'ratio',q:'Write the ratio of the volumes V₂ : V₁ in simplest form. (The ratio of volumes is the <b>cube</b> of the ratio of lengths.)',ans:[a*a*a,b*b*b],hint:'Cube both numbers: '+a+'³ : '+b+'³.',done:'V₂ : V₁ = '+a+'³ : '+b+'³ = '+a*a*a+' : '+b*b*b+'.'},
+      {kind:'num',q:'Find V₂.',pre:'V₂ =',unit:'cm³',ans:V2,hint:'V₂ = '+V1+' × '+a*a*a+'/'+b*b*b+'.',done:'V₂ = '+V1+' × '+a*a*a+'/'+b*b*b+' = '+V2+' cm³.'}],
+      work:['V₂/V₁ = (ℓ₂/ℓ₁)³ = ('+a+'/'+b+')³ = '+a*a*a+'/'+b*b*b+'.','V₂ = '+V1+' × '+a*a*a+'/'+b*b*b+' = '+V2+' cm³.']};}
+    else{spec={stem:'The two solids are similar. Find the unknown length <b>x</b>.',steps:[
+      {kind:'ratio',q:'Write the ratio of the volumes V₂ : V₁ in simplest form.',ans:[a*a*a,b*b*b],hint:'Write '+V2+' : '+V1+' and divide by the highest common factor.',done:'V₂ : V₁ = '+a*a*a+' : '+b*b*b+'.'},
+      {kind:'ratio',q:'The ratio of lengths is the <b>cube root</b> of the ratio of volumes. Write ℓ₂ : ℓ₁ in simplest form.',ans:[a,b],hint:'∛'+a*a*a+' : ∛'+b*b*b+'.',done:'ℓ₂ : ℓ₁ = ∛'+a*a*a+' : ∛'+b*b*b+' = '+a+' : '+b+'.'},
+      {kind:'num',q:'Find <b>x</b>.',pre:'x =',unit:'cm',ans:l2,hint:'x = '+l1+' × '+a+'/'+b+'.',done:'x = '+l1+' × '+a+'/'+b+' = '+l2+' cm.'}],
+      work:['(ℓ₂/ℓ₁)³ = V₂/V₁ = '+V2+'/'+V1+' = '+a*a*a+'/'+b*b*b+', so ℓ₂/ℓ₁ = '+a+'/'+b+'.','x = '+l1+' × '+a+'/'+b+' = '+l2+' cm.']};}
+  }else if(t==='mass'){
+    var pq=pick([[3,4],[2,3],[1,2],[3,5],[4,5]]),s=pq[0],L_=pq[1],w2=ri(1,6),H=pick([12,16,20,24,30,10]),sm=pick([810,540,1080,270]);
+    var Vs=s*s*s*w2*3,Vl=L_*L_*L_*w2*3,mL=sm*L_*L_*L_/(s*s*s),hs=H*s/L_;
+    MT.clear(svg);var u=40;solid(svg,'cyl',100,225,u*0.8,'#cfe8ff',['smaller']);solid(svg,'cyl',360,225,u*1.15,'#ffd8a8',['larger']);
+    CS.text(svg,520,100,'Smaller: volume '+Vs+' cm³, mass '+sm+' g',{size:15,anchor:'start',weight:800});CS.text(svg,520,128,'Larger: volume '+Vl+' cm³, height '+H+' cm',{size:15,anchor:'start',weight:800});
+    spec={stem:'Two figurines, made of the same material, are similar. The larger has volume '+Vl+' cm³ and height '+H+' cm; the smaller has volume '+Vs+' cm³ and mass '+sm+' g.',steps:[
+      {kind:'num',q:'(a) Find the mass of the larger figurine. (Mass is proportional to volume.)',unit:'g',ans:mL,hint:'Mass larger = '+sm+' × '+Vl+'/'+Vs+'.',done:'Mass of larger = '+sm+' × '+Vl+'/'+Vs+' = '+f(mL,2)+' g.'},
+      {kind:'ratio',q:'(b) First find the ratio of the heights, smaller : larger, using the cube root of the volume ratio '+Vs+' : '+Vl+'. Write it in simplest form.',ans:[s,L_],hint:'Volume ratio simplest = '+s*s*s+' : '+L_*L_*L_+'. Take cube roots.',done:'Heights: smaller : larger = '+s+' : '+L_+'.'},
+      {kind:'num',q:'Find the height of the smaller figurine.',unit:'cm',ans:hs,hint:'Height small = '+H+' × '+s+'/'+L_+'.',done:'Height of smaller = '+H+' × '+s+'/'+L_+' = '+f(hs,2)+' cm.'},
+      {kind:'num',q:'(c) The ratio of the total surface area of the smaller figurine to the larger can be written as k : 1. Find k (a fraction such as 9/16 is fine).',ans:s*s/(L_*L_),hint:'Surface areas are in the ratio (s/L)² = ('+s+'/'+L_+')².',done:'Area ratio = ('+s+'/'+L_+')² = '+s*s+'/'+L_*L_+', so k = '+f(s*s/(L_*L_),4)+'.'}],
+      work:['V ratio simplest = '+s*s*s+' : '+L_*L_*L_+', so lengths '+s+' : '+L_+'.','Mass = '+f(mL,2)+' g; height small = '+f(hs,2)+' cm; surface area ratio = '+s*s+' : '+L_*L_+'.']};
+  }else if(t==='cone'){
+    var uv=pick([[2,3],[1,2],[3,4]]),uu=uv[0],vv=uv[1],Hh=pick([12,18,24,15,20,30].filter(function(h){return h%vv===0;}));var Vw=pick([100,50,200,16]);
+    var depth=Hh*uu/vv,areaR=(uu*uu)/(vv*vv),tot=Vw*vv*vv*vv/(uu*uu*uu),add=tot-Vw,frac=uu*uu*uu+'/'+vv*vv*vv;
+    coneWater(svg,{t:uu/vv,H:Hh+' cm',cap:'Inverted cone of height '+Hh+' cm'});
+    spec={stem:'The diagram shows an inverted open cone of height '+Hh+' cm. It contains water of volume <b>'+frac+'</b> of the capacity of the cone.',steps:[
+      {kind:'ratio',q:'The cone of water is similar to the whole cone. The volume ratio (water : cone) is '+uu*uu*uu+' : '+vv*vv*vv+'. Write the ratio of the depth of the water to the height of the cone, in simplest form.',ans:[uu,vv],hint:'Take the cube root of each number.',done:'Depth : height = '+uu+' : '+vv+'.'},
+      {kind:'num',q:'(a) Find the depth of the water.',unit:'cm',ans:depth,hint:'Depth = '+Hh+' × '+uu+'/'+vv+'.',done:'Depth = '+Hh+' × '+uu+'/'+vv+' = '+f(depth,2)+' cm.'},
+      {kind:'num',q:'(b) Find the value of '+FR('area of cone in contact with water','curved surface area of cone')+' Give a fraction or decimal.',ans:areaR,hint:'Areas are in the ratio of lengths squared: ('+uu+'/'+vv+')².',done:'Area ratio = ('+uu+'/'+vv+')² = '+uu*uu+'/'+vv*vv+'.'},
+      {kind:'num',q:'(c) There is already <b>'+Vw+'π cm³</b> of water in the cone. Find the additional volume needed to fill it. Give your answer in terms of π (type the number, π is optional).',pi:true,unit:'π cm³',ans:add,hint:'Whole cone volume = '+Vw+'π × '+vv*vv*vv+'/'+uu*uu*uu+'. Then subtract the water already there.',done:'Cone = '+f(tot,2)+'π; additional = '+f(tot,2)+'π − '+Vw+'π = '+f(add,2)+'π cm³.'}],
+      work:['Volumes '+uu*uu*uu+' : '+vv*vv*vv+' so lengths '+uu+' : '+vv+'.','Depth = '+Hh+' × '+uu+'/'+vv+' = '+f(depth,2)+' cm.','Area ratio = '+uu*uu+'/'+vv*vv+'.','Cone volume = '+Vw+'π × '+vv*vv*vv+'/'+uu*uu*uu+' = '+f(tot,2)+'π; extra = '+f(add,2)+'π cm³.']};
+  }else{
+    /* the volume of the small cone is worked out from the drawn dimensions (V = r²h/3 in units of π), so the figure and the answers agree */
+    var uv2,uu2,vv2,Rr,rr,Hf,hs2,Vsm,Vbig,Vfr,tr2=0;
+    do{
+      uv2=pick([[1,2],[2,3],[1,3],[3,4]]);uu2=uv2[0];vv2=uv2[1];Rr=pick([6,8,9,12,15,18]);Hf=pick([6,8,9,10,12,15]);
+      rr=Rr*uu2/vv2;hs2=Hf*uu2/vv2;Vsm=rr*rr*hs2/3;Vbig=Rr*Rr*Hf/3;tr2++;
+    }while(tr2<300&&!(Number.isInteger(rr)&&Number.isInteger(hs2)&&Number.isInteger(Vsm)&&Number.isInteger(Vbig)&&Vbig<=1500));
+    Vfr=Vbig-Vsm;
+    frustum(svg,{t:uu2/vv2,l1:'Big cone VAB: height '+Hf+' cm, base radius '+Rr+' cm',l2:'Small cone VCD cut off: base radius '+rr+' cm',l3:'Volume of small cone: '+Vsm+'π cm³'});
+    spec={stem:'A frustum is formed by cutting a small cone VCD off the top of a cone VAB. The big cone has height '+Hf+' cm and base radius '+Rr+' cm; the small cone has base radius '+rr+' cm and volume '+Vsm+'π cm³.',steps:[
+      {kind:'ratio',q:'The two cones are similar. Write the ratio of their base radii (small : big) in simplest form.',ans:[uu2,vv2],hint:'Divide '+rr+' and '+Rr+' by their highest common factor.',done:'Small : big = '+rr+' : '+Rr+' = '+uu2+' : '+vv2+'.'},
+      {kind:'num',q:'(a) Find the height VN of the small cone.',unit:'cm',ans:hs2,hint:'VN = '+Hf+' × '+uu2+'/'+vv2+'.',done:'VN = '+Hf+' × '+uu2+'/'+vv2+' = '+f(hs2,2)+' cm.'},
+      {kind:'num',q:'(b) Find the ratio '+FR('area of the upper base of the frustum','area of its lower base')+' Give a fraction or decimal.',ans:uu2*uu2/(vv2*vv2),hint:'Bases are circles: area ratio = (radius ratio)² = ('+uu2+'/'+vv2+')².',done:'Area ratio = '+uu2*uu2+'/'+vv2*vv2+'.'},
+      {kind:'num',q:'(c) Find the volume of the frustum in terms of π (type the number, π optional).',pi:true,unit:'π cm³',ans:Vfr,hint:'Big cone volume = '+Vsm+'π × '+vv2*vv2*vv2+'/'+uu2*uu2*uu2+'. Frustum = big cone − small cone.',done:'Big cone = '+f(Vbig,2)+'π; frustum = '+f(Vbig,2)+'π − '+Vsm+'π = '+f(Vfr,2)+'π cm³.'}],
+      work:['Radii '+uu2+' : '+vv2+' (similar cones) so heights '+uu2+' : '+vv2+'; VN = '+f(hs2,2)+' cm.','Area ratio = '+uu2*uu2+'/'+vv2*vv2+'.','Volumes '+uu2*uu2*uu2+' : '+vv2*vv2*vv2+': big = '+f(Vbig,2)+'π; frustum = '+f(Vfr,2)+'π cm³.']};
+  }
+  vlQ={t:t,qe:CS.QE($('vl_box'),spec)};
+}
+$('vl_new').onclick=vlNew;$('vl_sel').onchange=vlNew;
+window.__VL={q:function(){return vlQ;},newQ:vlNew,set:function(k,s){vlK=k;if(s){vlS=s;$('vl_shape').value=s;}$('vl_k').value=k;vlDraw();}};
+vlNew();
+})();
+</script>
+<script>
+/* ================= Maps and scale drawings ================= */
+(function(){
+'use strict';var FR=MT.fr;
+var $=MT.$,el=MT.el,CS=window.CS,pick=CS.pick,ri=CS.ri,f=CS.f;
+function pt(x,y){return [x,y];}
+function big(n){return Number(Math.round(n*1e6)/1e6).toLocaleString('en-US');}
+var X0=70,Y0=14,CELL=38,W=20,H=10;   // map: 20 cm × 10 cm, 1 cm = 38 px
+function mx(cm){return X0+cm*CELL;}function my(cm){return Y0+(H-cm)*CELL;}
+var TOWNS=[['A',3,7.5],['B',16,8],['C',9,2],['D',18,2.5]];
+var mpPts=[];
+function mapBase(svg){
+  MT.clear(svg);
+  svg.appendChild(el('rect',{x:X0,y:Y0,width:W*CELL,height:H*CELL,fill:'#f1f8e9',stroke:'#9aa07f','stroke-width':1.5}));
+  // lake and sea
+  svg.appendChild(el('path',{d:'M'+mx(11)+' '+my(7)+' q'+CELL*1.5+' '+(-CELL*1.6)+' '+CELL*3+' '+(-CELL*0.2)+' q'+CELL*0.6+' '+CELL*1.8+' '+(-CELL*1.6)+' '+CELL*2.1+' q'+(-CELL*2.2)+' '+(-CELL*0.4)+' '+(-CELL*1.4)+' '+(-CELL*1.9)+'z',fill:'#a5d8ff',stroke:'#4c9aff','stroke-width':1.6}));
+  svg.appendChild(el('path',{d:'M'+mx(0)+' '+my(0)+' L'+mx(7)+' '+my(0)+' q'+CELL*2+' '+(-CELL*1.2)+' '+CELL*3+' '+(-CELL*0.2)+' L'+mx(0)+' '+my(1.5)+'z',fill:'#cfe8ff',stroke:'none'}));
+  var i;
+  for(i=0;i<=W;i++){svg.appendChild(el('line',{x1:mx(i),y1:my(0),x2:mx(i),y2:my(H),stroke:i%5===0?'#9aa07f':'#cdd6b8','stroke-width':i%5===0?1.3:0.8}));if(i%2===0)CS.text(svg,mx(i),my(0)+16,String(i),{size:11,fill:'#52563e'});}
+  for(i=0;i<=H;i++){svg.appendChild(el('line',{x1:mx(0),y1:my(i),x2:mx(W),y2:my(i),stroke:i%5===0?'#9aa07f':'#cdd6b8','stroke-width':i%5===0?1.3:0.8}));CS.text(svg,mx(0)-8,my(i)+4,String(i),{size:11,anchor:'end',fill:'#52563e'});}
+  CS.text(svg,mx(W/2),my(0)+34,'distance on the map (cm)',{size:12,fill:'#52563e'});
+  // roads
+  svg.appendChild(el('path',{d:'M'+mx(3)+' '+my(7.5)+' L'+mx(9)+' '+my(2)+' L'+mx(18)+' '+my(2.5),fill:'none',stroke:'#e8590c','stroke-width':3,'stroke-linecap':'round'}));
+  svg.appendChild(el('path',{d:'M'+mx(3)+' '+my(7.5)+' L'+mx(16)+' '+my(8),fill:'none',stroke:'#e8590c','stroke-width':2,'stroke-dasharray':'8 5'}));
+  TOWNS.forEach(function(t){svg.appendChild(el('circle',{cx:mx(t[1]),cy:my(t[2]),r:6,fill:'#c92a2a',stroke:'#fff','stroke-width':2}));CS.text(svg,mx(t[1])+10,my(t[2])-9,t[0],{size:16,anchor:'start',halo:true});});
+}
+function snapCm(sx,sy){
+  var x=(sx-X0)/CELL,y=H-(sy-Y0)/CELL;
+  var near=TOWNS.filter(function(t){return Math.hypot(mx(t[1])-sx,my(t[2])-sy)<14;})[0];
+  if(near)return {x:near[1],y:near[2],town:near[0]};
+  return {x:Math.round(x*2)/2,y:Math.round(y*2)/2};
+}
+/* ---- real world view: a drawn aerial picture of the same place, on the same coordinates as the map ---- */
+var ROAD1=[[3,7.5],[9,2],[18,2.5]],ROAD2=[[3,7.5],[16,8]];
+function rrng(seed){var s=seed>>>0;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function rtxt(g,x,y,s,o){o=o||{};var t=el('text',{x:x,y:y,'text-anchor':o.anchor||'middle','font-size':o.size||14,'font-weight':900,fill:o.fill||'#fff'},s);t.setAttribute('paint-order','stroke');t.setAttribute('stroke',o.halo||'rgba(0,0,0,.65)');t.setAttribute('stroke-width','3.5');g.appendChild(t);return t;}
+function polyD(a){return a.map(function(p,i){return (i?'L':'M')+mx(p[0])+' '+my(p[1]);}).join(' ');}
+function lakeD(){return 'M'+mx(11)+' '+my(7)+' q'+CELL*1.5+' '+(-CELL*1.6)+' '+CELL*3+' '+(-CELL*0.2)+' q'+CELL*0.6+' '+CELL*1.8+' '+(-CELL*1.6)+' '+CELL*2.1+' q'+(-CELL*2.2)+' '+(-CELL*0.4)+' '+(-CELL*1.4)+' '+(-CELL*1.9)+'z';}
+function seaD(){return 'M'+mx(0)+' '+my(0)+' L'+mx(7)+' '+my(0)+' q'+CELL*2+' '+(-CELL*1.2)+' '+CELL*3+' '+(-CELL*0.2)+' L'+mx(0)+' '+my(1.5)+'z';}
+function dSeg(px,py,a,b){var x1=mx(a[0]),y1=my(a[1]),x2=mx(b[0]),y2=my(b[1]),dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy)));return Math.hypot(px-(x1+t*dx),py-(y1+t*dy));}
+function nearRoad(px,py,m){return dSeg(px,py,ROAD1[0],ROAD1[1])<m||dSeg(px,py,ROAD1[1],ROAD1[2])<m||dSeg(px,py,ROAD2[0],ROAD2[1])<m;}
+function inLake(px,py){var cx=mx(12.5),cy=my(6.4);return Math.pow((px-cx)/(CELL*2.3),2)+Math.pow((py-cy)/(CELL*1.25),2)<1;}
+function nearTown(px,py,m){return TOWNS.some(function(t){return Math.hypot(mx(t[1])-px,my(t[2])-py)<m;});}
+var rvBuilt=false,rvLabels=false;
+function rvBuild(){
+  var svg=$('mp_rsvg');if(!svg||rvBuilt)return;rvBuilt=true;MT.clear(svg);
+  var R=rrng(2468),i,j,k,defs=el('defs',{});
+  defs.innerHTML=
+   '<filter id="rvGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.035 0.05" numOctaves="4" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.38  0 0 0 0 0.50  0 0 0 0 0.24  0 0 0 0.9 0"/></filter>'+
+   '<filter id="rvGrain2"><feTurbulence type="fractalNoise" baseFrequency="0.4" numOctaves="2" seed="3"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0.18"/></feComponentTransfer></filter>'+
+   '<filter id="rvSoft"><feGaussianBlur stdDeviation="1.2"/></filter>'+
+   '<radialGradient id="rvLake" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#15506b"/><stop offset=".6" stop-color="#2a7fa0"/><stop offset="1" stop-color="#4fb0c2"/></radialGradient>'+
+   '<linearGradient id="rvSea" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0d3b66"/><stop offset="1" stop-color="#2d89a8"/></linearGradient>'+
+   '<radialGradient id="rvVig" cx="50%" cy="50%" r="75%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>'+
+   '<clipPath id="rvClip"><rect x="'+X0+'" y="'+Y0+'" width="'+W*CELL+'" height="'+H*CELL+'"/></clipPath>';
+  svg.appendChild(defs);
+  var g=el('g',{'clip-path':'url(#rvClip)'});svg.appendChild(g);
+  g.appendChild(el('rect',{x:X0,y:Y0,width:W*CELL,height:H*CELL,fill:'#7d9a4f'}));
+  g.appendChild(el('rect',{x:X0,y:Y0,width:W*CELL,height:H*CELL,filter:'url(#rvGrain)'}));
+  var cols=['#9bb15f','#b3b96e','#8aa354','#c7bd7b','#6f8f4a','#a9a85f','#d1c585'];
+  for(i=0;i<W;i+=2)for(j=0;j<H;j+=2){
+    var cx=mx(i+R()*0.6),cy=my(j+2-R()*0.6),w=CELL*(1+R()*1.0),h=CELL*(0.8+R()*1.1);
+    if(nearTown(cx+w/2,cy-h/2,110)||inLake(cx+w/2,cy-h/2)||(cy>my(1.8)&&cx<mx(10)))continue;
+    var rot=(R()-.5)*18,tr='rotate('+rot+' '+(cx+w/2)+' '+(cy-h/2)+')';
+    g.appendChild(el('rect',{x:cx,y:cy-h,width:w,height:h,fill:cols[Math.floor(R()*cols.length)],'fill-opacity':.78,stroke:'#5b7740','stroke-width':.8,transform:tr}));
+    for(k=0;k<4;k++)g.appendChild(el('line',{x1:cx+3,y1:cy-h+6+k*(h/4.4),x2:cx+w-3,y2:cy-h+6+k*(h/4.4),stroke:'rgba(60,70,30,.22)','stroke-width':1,transform:tr}));
+  }
+  for(i=0;i<520;i++){
+    var fx=mx(R()*W),fy=my(R()*H),zone=Math.sin(fx*0.011)+Math.cos(fy*0.017)+Math.sin((fx+fy)*0.008);
+    if(zone<0.9||nearRoad(fx,fy,16)||nearTown(fx,fy,60)||inLake(fx,fy)||(fy>my(1.9)&&fx<mx(10.4)))continue;
+    var rr=3.5+R()*4;
+    g.appendChild(el('circle',{cx:fx+2,cy:fy+2.5,r:rr,fill:'rgba(10,30,10,.35)'}));
+    g.appendChild(el('circle',{cx:fx,cy:fy,r:rr,fill:R()<.5?'#3d6b35':'#325a2d'}));
+    g.appendChild(el('circle',{cx:fx-rr*.3,cy:fy-rr*.3,r:rr*.45,fill:'#5b8f4a','fill-opacity':.7}));
+  }
+  g.appendChild(el('path',{d:lakeD(),fill:'none',stroke:'#d9ca9a','stroke-width':9,'stroke-linejoin':'round',opacity:.9}));
+  g.appendChild(el('path',{d:lakeD(),fill:'url(#rvLake)',stroke:'#e9f3ee','stroke-width':1.5}));
+  for(i=0;i<9;i++)g.appendChild(el('path',{d:'M'+mx(11.4+R()*2.8)+' '+my(6.1+R()*1.3)+' q6 -3 12 0',fill:'none',stroke:'rgba(255,255,255,.35)','stroke-width':1.2}));
+  g.appendChild(el('path',{d:seaD(),fill:'none',stroke:'#e3d6a8','stroke-width':10}));
+  g.appendChild(el('path',{d:seaD(),fill:'url(#rvSea)'}));
+  for(i=0;i<22;i++){var wx=mx(R()*8.5),wy=my(R()*1.2);g.appendChild(el('path',{d:'M'+wx+' '+wy+' q7 -4 14 0 t14 0',fill:'none',stroke:'rgba(255,255,255,.32)','stroke-width':1.2}));}
+  g.appendChild(el('path',{d:polyD(ROAD2),fill:'none',stroke:'#3a3a3a','stroke-width':5,'stroke-linecap':'round',opacity:.35,transform:'translate(1.5 2)'}));
+  g.appendChild(el('path',{d:polyD(ROAD2),fill:'none',stroke:'#a39b86','stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round'}));
+  g.appendChild(el('path',{d:polyD(ROAD1),fill:'none',stroke:'#2b2b2b','stroke-width':9,'stroke-linecap':'round',opacity:.3,transform:'translate(1.5 2.5)'}));
+  g.appendChild(el('path',{d:polyD(ROAD1),fill:'none',stroke:'#5d5d5d','stroke-width':7,'stroke-linecap':'round','stroke-linejoin':'round'}));
+  g.appendChild(el('path',{d:polyD(ROAD1),fill:'none',stroke:'#f5f5f5','stroke-width':1.2,'stroke-dasharray':'9 8','stroke-linecap':'round','stroke-linejoin':'round'}));
+  var roof=['#c9a98a','#b88f73','#dcd6c8','#9aa0a6','#c46b4f','#e5ddd0','#a6745a'];
+  TOWNS.forEach(function(t,ti){
+    var cx=mx(t[1]),cy=my(t[2]),size=ti===0?1.15:(ti===2?1:0.8),rad=52*size,a,b,p;
+    g.appendChild(el('circle',{cx:cx,cy:cy,r:rad+10,fill:'#9a9a8a',opacity:.28,filter:'url(#rvSoft)'}));
+    for(a=0;a<7;a++){var ang=a*Math.PI/7+.3;g.appendChild(el('line',{x1:cx-Math.cos(ang)*rad,y1:cy-Math.sin(ang)*rad,x2:cx+Math.cos(ang)*rad,y2:cy+Math.sin(ang)*rad,stroke:'#cfcabb','stroke-width':2.2}));}
+    for(b=0;b<Math.round(70*size);b++){
+      var r2=rad*Math.sqrt(R()),th=R()*6.283,bx=cx+Math.cos(th)*r2,by=cy+Math.sin(th)*r2,bw=5+R()*8,bh=5+R()*7,bt='rotate('+((R()-.5)*50)+' '+bx+' '+by+')';
+      g.appendChild(el('rect',{x:bx+1.5,y:by+2,width:bw,height:bh,fill:'rgba(0,0,0,.28)',transform:bt}));
+      g.appendChild(el('rect',{x:bx,y:by,width:bw,height:bh,fill:roof[Math.floor(R()*roof.length)],stroke:'rgba(0,0,0,.25)','stroke-width':.6,transform:bt}));
+    }
+    for(p=0;p<10;p++)g.appendChild(el('circle',{cx:cx+(R()-.5)*rad*2.1,cy:cy+(R()-.5)*rad*2.1,r:2.6+R()*2,fill:'#4c7a3c',opacity:.9}));
+  });
+  g.appendChild(el('rect',{x:X0,y:Y0,width:W*CELL,height:H*CELL,filter:'url(#rvGrain2)',opacity:.7}));
+  g.appendChild(el('rect',{x:X0,y:Y0,width:W*CELL,height:H*CELL,fill:'url(#rvVig)'}));
+  svg.appendChild(el('rect',{x:X0,y:Y0,width:W*CELL,height:H*CELL,fill:'none',stroke:'#302e20','stroke-width':2}));
+  var lab=el('g',{id:'mp_rlab'});
+  TOWNS.forEach(function(t){rtxt(lab,mx(t[1])+4,my(t[2])-22,'Town '+t[0],{size:15});});
+  rtxt(lab,mx(12.5),my(6.4)+4,'Lake',{size:13,fill:'#dff1ff'});rtxt(lab,mx(3.2),my(0.6)+4,'Sea',{size:13,fill:'#dff1ff'});
+  svg.appendChild(lab);lab.style.display=rvLabels?'':'none';
+}
+function rvSet(on){rvLabels=on;var l=$('mp_rlab');if(l)l.style.display=on?'':'none';$('mp_lsat').classList.toggle('on',!on);$('mp_llab').classList.toggle('on',on);$('mp_lsat').setAttribute('aria-pressed',String(!on));$('mp_llab').setAttribute('aria-pressed',String(on));}
+function rvOver(n,mode,P){
+  var svg=$('mp_rsvg');if(!svg)return;rvBuild();
+  var old=svg.querySelector('#mp_rov');if(old)old.remove();
+  var g=el('g',{id:'mp_rov'});svg.appendChild(g);
+  var pxPerM=CELL/(n/100),nice=[10,20,50,100,200,500,1000,2000,5000,10000,20000],len=nice.filter(function(v){return v*pxPerM>=70&&v*pxPerM<=200;})[0]||nice[nice.length-1],bw=len*pxPerM;
+  g.appendChild(el('rect',{x:mx(0.4),y:my(H)+8,width:bw+10,height:24,rx:6,fill:'rgba(0,0,0,.55)'}));
+  g.appendChild(el('rect',{x:mx(0.4)+5,y:my(H)+22,width:bw,height:5,fill:'#fff'}));
+  var st=el('text',{x:mx(0.4)+5,y:my(H)+19,'font-size':11,'font-weight':900,fill:'#fff'},(len>=1000?(len/1000)+' km':len+' m'));g.appendChild(st);
+  if(P.length===2){
+    var A0=P[0],B0=P[1],lab;
+    if(mode==='d'){
+      var L=Math.round(Math.hypot(B0.x-A0.x,B0.y-A0.y)*10)/10,m=L*n/100;
+      g.appendChild(el('line',{x1:mx(A0.x),y1:my(A0.y),x2:mx(B0.x),y2:my(B0.y),stroke:'#ffd43b','stroke-width':3.6,'stroke-linecap':'round'}));
+      lab=m>=1000?big(Math.round(m/10)/100)+' km':big(Math.round(m))+' m';
+      rtxt(g,(mx(A0.x)+mx(B0.x))/2,(my(A0.y)+my(B0.y))/2-10,lab,{size:14,fill:'#ffd43b'});
+    }else{
+      var a=Math.abs(B0.x-A0.x),b=Math.abs(B0.y-A0.y),rm=a*b*n*n/1e4,rkm=rm/1e6;
+      g.appendChild(el('rect',{x:Math.min(mx(A0.x),mx(B0.x)),y:Math.min(my(A0.y),my(B0.y)),width:a*CELL,height:b*CELL,fill:'rgba(255,212,59,.22)',stroke:'#ffd43b','stroke-width':3}));
+      lab=rkm>=0.1?big(Math.round(rkm*100)/100)+' km²':big(Math.round(rm))+' m²';
+      rtxt(g,(mx(A0.x)+mx(B0.x))/2,(my(A0.y)+my(B0.y))/2+5,lab,{size:14,fill:'#ffd43b'});
+    }
+  }
+  P.forEach(function(p){g.appendChild(el('circle',{cx:mx(p.x),cy:my(p.y),r:6,fill:'#ffd43b',stroke:'#302e20','stroke-width':2}));});
+}
+function mpXh(p){
+  ['mp_svg','mp_rsvg'].forEach(function(id){
+    var s=$(id),o=s.querySelector('.mp-xh');if(o)o.remove();if(!p)return;
+    var c=el('g',{'class':'mp-xh','pointer-events':'none'}),col=id==='mp_rsvg'?'rgba(255,255,255,.75)':'rgba(28,126,214,.55)',sc=id==='mp_rsvg'?'#fff':'#1c7ed6';
+    c.appendChild(el('line',{x1:mx(p.x),y1:my(0),x2:mx(p.x),y2:my(H),stroke:col,'stroke-width':1,'stroke-dasharray':'4 4'}));
+    c.appendChild(el('line',{x1:mx(0),y1:my(p.y),x2:mx(W),y2:my(p.y),stroke:col,'stroke-width':1,'stroke-dasharray':'4 4'}));
+    c.appendChild(el('circle',{cx:mx(p.x),cy:my(p.y),r:5,fill:'none',stroke:sc,'stroke-width':2}));
+    s.appendChild(c);
+  });
+}
+function mpDraw(){
+  var svg=$('mp_svg');mapBase(svg);var n=+$('mp_scale').value,mode=$('mp_mode').value,P=mpPts,rd=$('mp_read'),tb=$('mp_tbl');
+  P.forEach(function(p){svg.appendChild(el('circle',{cx:mx(p.x),cy:my(p.y),r:5,fill:'#1c7ed6',stroke:'#fff','stroke-width':2}));});
+  tb.innerHTML='';
+  if(mode==='d'){
+    if(P.length===2){
+      CS.seg(svg,[mx(P[0].x),my(P[0].y)],[mx(P[1].x),my(P[1].y)],'#1c7ed6',3.4);
+      var L=Math.round(Math.hypot(P[1].x-P[0].x,P[1].y-P[0].y)*10)/10,cm=L*n,m=cm/100,km=cm/100000;
+      CS.text(svg,(mx(P[0].x)+mx(P[1].x))/2,(my(P[0].y)+my(P[1].y))/2-10,f(L,2)+' cm',{size:14,halo:true,fill:'#1c7ed6'});
+      rd.className='msg ok';rd.innerHTML='Map distance = <b>'+f(L,2)+' cm</b>. Scale 1 : '+big(n)+' means 1 cm on the map = '+big(n)+' cm in real life.';
+      tb.innerHTML='<tr><th>Step</th><th>Working</th></tr><tr><td class="k">Real distance in cm</td><td>'+f(L,2)+' × '+big(n)+' = '+big(cm)+' cm</td></tr><tr><td class="k">in metres (divide by 100)</td><td>'+big(m)+' m</td></tr><tr><td class="k">in kilometres (divide by 1000)</td><td class="g"><b>'+big(km)+' km</b></td></tr>';
+    }else{rd.className='msg';rd.textContent=P.length===0?'Click two points on the map or the real world view to measure a distance (a click near a town snaps to it).':'Now click the second point.';}
+  }else{
+    if(P.length===2){
+      var a=Math.abs(P[1].x-P[0].x),b=Math.abs(P[1].y-P[0].y);
+      svg.appendChild(el('rect',{x:Math.min(mx(P[0].x),mx(P[1].x)),y:Math.min(my(P[0].y),my(P[1].y)),width:a*CELL,height:b*CELL,fill:'rgba(28,126,214,.18)',stroke:'#1c7ed6','stroke-width':3}));
+      var A=a*b,rcm=A*n*n,rm=rcm/1e4,rkm=rcm/1e10;
+      rd.className='msg ok';rd.innerHTML='The rectangle is <b>'+f(a,2)+' cm by '+f(b,2)+' cm</b>, so its area on the map is <b>'+f(A,2)+' cm²</b>.';
+      tb.innerHTML='<tr><th>Step</th><th>Working</th></tr><tr><td class="k">Area scale factor</td><td>('+big(n)+')² = '+big(n*n)+'</td></tr><tr><td class="k">Real area in cm²</td><td>'+f(A,2)+' × '+big(n*n)+' = '+big(rcm)+' cm²</td></tr><tr><td class="k">in m² (divide by 10 000)</td><td>'+big(rm)+' m²</td></tr><tr><td class="k">in km² (divide by 10 000 000 000)</td><td class="g"><b>'+big(rkm)+' km²</b></td></tr>';
+    }else{rd.className='msg';rd.textContent=P.length===0?'Click two opposite corners of a rectangle on the map to measure an area.':'Now click the opposite corner.';}
+  }
+  rvOver(n,mode,P);
+}
+function mpEv(e,id){var svg=$(id),r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,sx=vb.x+(e.clientX-r.left)/r.width*vb.width,sy=vb.y+(e.clientY-r.top)/r.height*vb.height;if(sx<X0||sx>X0+W*CELL||sy<Y0||sy>Y0+H*CELL)return null;return snapCm(sx,sy);}
+['mp_svg','mp_rsvg'].forEach(function(id){
+  $(id).addEventListener('click',function(e){var p=mpEv(e,id);if(!p||p.x<0||p.x>W||p.y<0||p.y>H)return;if(mpPts.length>=2)mpPts=[];mpPts.push(p);mpDraw();});
+  $(id).addEventListener('mousemove',function(e){mpXh(mpEv(e,id));});
+  $(id).addEventListener('mouseleave',function(){mpXh(null);});
+});
+function mpMin(on){
+  $('mp_views').classList.toggle('min',on);$('mp_rmin').setAttribute('aria-expanded',String(!on));$('mp_rstrip').setAttribute('aria-expanded',String(!on));
+  try{localStorage.setItem('mp_rmin',on?'1':'0');}catch(e){}
+}
+$('mp_rmin').onclick=function(){mpMin(true);};
+$('mp_rstrip').onclick=function(){mpMin(false);$('mp_rmin').focus();};
+$('mp_lsat').onclick=function(){rvSet(false);};
+$('mp_llab').onclick=function(){rvSet(true);};
+(function(){var st=null;try{st=localStorage.getItem('mp_rmin');}catch(e){}
+  var dflt=document.body.classList.contains('mt-q')||/[?&]embed=1/.test(location.search)||(window.innerWidth>0&&window.innerWidth<760);
+  $('mp_views').classList.toggle('min',st===null?dflt:st==='1');
+  var mn=$('mp_views').classList.contains('min');$('mp_rmin').setAttribute('aria-expanded',String(!mn));$('mp_rstrip').setAttribute('aria-expanded',String(!mn));})();
+$('mp_clear').onclick=function(){mpPts=[];mpDraw();};
+$('mp_scale').onchange=mpDraw;$('mp_mode').onchange=function(){mpPts=[];mpDraw();};
+mpDraw();
+
+/* ---------- problems ---------- */
+function ruler(svg,lbl1,lbl2,len,sub){
+  MT.clear(svg);svg.removeAttribute('hidden');
+  CS.seg(svg,pt(150,95),pt(750,95),'#1c7ed6',4);CS.dot(svg,pt(150,95),7,'#c92a2a');CS.dot(svg,pt(750,95),7,'#c92a2a');
+  CS.text(svg,150,70,lbl1,{size:17,halo:true});CS.text(svg,750,70,lbl2,{size:17,halo:true});CS.text(svg,450,80,len,{size:17,halo:true,fill:'#1c7ed6'});if(sub)CS.text(svg,450,150,sub,{size:15,weight:700,fill:'#52563e'});
+}
+function plan(svg,wTxt,hTxt,lbl,sub){
+  MT.clear(svg);svg.removeAttribute('hidden');
+  svg.appendChild(el('rect',{x:300,y:30,width:300,height:110,fill:'#fff3bf',stroke:'#302e20','stroke-width':3}));
+  CS.text(svg,450,162,wTxt,{size:16,halo:true});CS.text(svg,290,90,hTxt,{size:16,anchor:'end',halo:true});CS.text(svg,450,92,lbl,{size:17,halo:true});if(sub)CS.text(svg,450,184,sub,{size:14,weight:700,fill:'#52563e'});
+}
+var mpQ=null;
+function mpNew(opt){
+  opt=(opt&&typeof opt==='object'&&opt.t)?opt:{};
+  var sel=$('mp_sel').value,t=opt.t||(sel==='mix'?pick(['real','map','scale','area','drawing']):sel),spec,svg=$('mp_psvg');
+  svg.removeAttribute('hidden');
+  var N=pick([20000,25000,40000,50000,100000,200000]);
+  if(t==='real'){
+    var d=opt.d||pick([3,4,4.5,5,6,7.5,8,9,12.5]),plan_=opt.plan!=null?!!opt.plan:Math.random()<0.35,n=opt.n||(plan_?pick([500,1000,2000]):N),cm=d*n;
+    var inM=plan_,real=inM?cm/100:cm/100000;
+    ruler(svg,'Town A','Town B',d+' cm','Scale 1 : '+big(n));
+    spec={stem:'On a map with scale <b>1 : '+big(n)+'</b>, two places are <b>'+d+' cm</b> apart. Find the real distance in '+(inM?'metres':'kilometres')+'.',steps:[
+      {kind:'num',q:'1 cm on the map represents '+big(n)+' cm in real life. Find the real distance in <b>cm</b>.',unit:'cm',ans:cm,hint:'Multiply the map distance by '+big(n)+'.',done:d+' × '+big(n)+' = '+big(cm)+' cm.'},
+      {kind:'num',q:'Convert to '+(inM?'metres (100 cm = 1 m)':'kilometres (100 000 cm = 1 km)')+'.',unit:inM?'m':'km',ans:real,hint:inM?'Divide by 100.':'Divide by 100 000: 100 cm = 1 m and 1000 m = 1 km.',done:'Real distance = '+big(real)+(inM?' m.':' km.')}],
+      work:['Real distance = map distance × scale = '+d+' × '+big(n)+' = '+big(cm)+' cm.','= '+big(real)+(inM?' m.':' km.')]};
+    if(opt.unit==='cm'){spec.steps=spec.steps.slice(0,1);spec.stem=spec.stem.replace(/in (metres|kilometres)\./,'in centimetres.');spec.work=spec.work.slice(0,1);}
+  }else if(t==='map'){
+    var D=opt.D||pick([2,3,4.5,6,7.5,10,12]),nn=opt.n||pick([50000,100000,200000,25000]),cmReal=D*100000,mapL=cmReal/nn;
+    ruler(svg,'Town A','Town B','? cm','Scale 1 : '+big(nn)+'   (real distance '+D+' km)');
+    spec={stem:'Two towns are <b>'+D+' km</b> apart. A map has scale <b>1 : '+big(nn)+'</b>. How far apart are the towns on the map?',steps:[
+      {kind:'num',q:'Change '+D+' km into <b>cm</b>. (1 km = 1000 m = 100 000 cm)',unit:'cm',ans:cmReal,hint:'Multiply by 100 000.',done:D+' km = '+big(cmReal)+' cm.'},
+      {kind:'num',q:'Find the distance on the map.',unit:'cm',ans:mapL,hint:'Map distance = '+FR('real distance',big(nn))+'.',done:'Map distance = '+FR(big(cmReal),big(nn))+' = '+f(mapL,2)+' cm.'}],
+      work:['Real distance = '+big(cmReal)+' cm.','Map distance = '+FR(big(cmReal),big(nn))+' = '+f(mapL,2)+' cm.']};
+  }else if(t==='scale'){
+    var dd=opt.dd||pick([2,2.5,4,5,8]),n3=opt.n3||pick([20000,25000,40000,50000,100000,200000]),DD=dd*n3/100000;
+    ruler(svg,'Town A','Town B',dd+' cm','Real distance: '+big(DD)+' km');
+    spec={stem:'The distance between two towns on a map is <b>'+dd+' cm</b>. The real distance is <b>'+big(DD)+' km</b>.',steps:[
+      {kind:'num',q:'Change the real distance to <b>cm</b>.',unit:'cm',ans:DD*100000,hint:'1 km = 100 000 cm.',done:big(DD)+' km = '+big(DD*100000)+' cm.'},
+      {kind:'ratio',q:'Write the scale of the map in the form 1 : n. (Divide the real distance by the map distance; then write 1 : n.)',ans:[1,n3],hint:'n = '+FR(big(DD*100000),dd)+'.',simplest:false,done:'Scale = '+dd+' : '+big(DD*100000)+' = 1 : '+big(n3)+'.'},
+      {kind:'num',q:'How many kilometres does <b>1 cm</b> on the map represent?',unit:'km',ans:n3/100000,hint:'1 cm represents '+big(n3)+' cm = '+FR(big(n3),'100 000')+' km.',done:'1 cm represents '+big(n3/100000)+' km.'}],
+      work:['Real distance in cm = '+big(DD*100000)+'.','Scale = '+dd+' : '+big(DD*100000)+' = 1 : '+big(n3)+'.','1 cm : '+big(n3/100000)+' km.']};
+  }else if(t==='area'){
+    var v=pick(['plan','map','back']);
+    if(v==='plan'){
+      var np=pick([100,200,250,500]),A=pick([6,8,12,15,20,24,30]),k=np/100,areaR=A*k*k;
+      plan(svg,'? m','? m','area = '+A+' cm²','Plan scale 1 : '+np);
+      spec={stem:'A rectangular garden is drawn on a plan with scale <b>1 : '+np+'</b>. The area of the garden on the plan is <b>'+A+' cm²</b>. Find the real area in m².',steps:[
+        {kind:'num',q:'1 cm on the plan represents how many <b>metres</b>?',unit:'m',ans:k,hint:'1 cm represents '+np+' cm = '+FR(np,100)+' m.',done:'1 cm represents '+k+' m.'},
+        {kind:'num',q:'1 cm² on the plan represents how many <b>m²</b>? (Square the length scale.)',unit:'m²',ans:k*k,hint:'1 cm² = 1 cm × 1 cm represents '+k+' m × '+k+' m.',done:'1 cm² represents '+k+'² = '+f(k*k,4)+' m².'},
+        {kind:'num',q:'Find the real area of the garden.',unit:'m²',ans:areaR,hint:A+' × '+f(k*k,4)+'.',done:'Real area = '+A+' × '+f(k*k,4)+' = '+f(areaR,2)+' m².'}],
+        work:['Length scale: 1 cm : '+k+' m, so area scale 1 cm² : '+f(k*k,4)+' m².','Area = '+A+' × '+f(k*k,4)+' = '+f(areaR,2)+' m².']};
+    }else if(v==='map'){
+      var nm=pick([20000,50000,100000]),Am=pick([4,6,8,10,12.5,16]),kk=nm/100000;
+      plan(svg,'? km','? km','area = '+Am+' cm²','Map scale 1 : '+big(nm));
+      spec={stem:'A lake on a map with scale <b>1 : '+big(nm)+'</b> has an area of <b>'+Am+' cm²</b>. Find the real area of the lake in km².',steps:[
+        {kind:'num',q:'1 cm on the map represents how many <b>km</b>?',unit:'km',ans:kk,hint:'1 cm represents '+big(nm)+' cm = '+FR(big(nm),'100 000')+' km.',done:'1 cm represents '+kk+' km.'},
+        {kind:'num',q:'1 cm² on the map represents how many <b>km²</b>?',unit:'km²',ans:kk*kk,hint:'Square '+kk+'.',done:'1 cm² represents '+kk+'² = '+f(kk*kk,4)+' km².'},
+        {kind:'num',q:'Find the real area of the lake.',unit:'km²',ans:Am*kk*kk,hint:Am+' × '+f(kk*kk,4)+'.',done:'Area = '+Am+' × '+f(kk*kk,4)+' = '+f(Am*kk*kk,4)+' km².'}],
+        work:['1 cm : '+kk+' km, so 1 cm² : '+f(kk*kk,4)+' km².','Area = '+Am+' × '+f(kk*kk,4)+' = '+f(Am*kk*kk,4)+' km².']};
+    }else{
+      var nb=pick([50000,100000]),kb=nb/100000,Ar=pick([4,9,16,25,36]),Amap=Ar/(kb*kb);
+      plan(svg,'','','real area = '+Ar+' km²','Map scale 1 : '+big(nb));
+      spec={stem:'A forest has a real area of <b>'+Ar+' km²</b>. It is drawn on a map with scale <b>1 : '+big(nb)+'</b>. Find the area of the forest on the map in cm².',steps:[
+        {kind:'num',q:'1 cm² on the map represents how many <b>km²</b>?',unit:'km²',ans:kb*kb,hint:'1 cm represents '+kb+' km, so 1 cm² represents '+kb+'² km².',done:'1 cm² represents '+f(kb*kb,4)+' km².'},
+        {kind:'num',q:'Find the area on the map.',unit:'cm²',ans:Amap,hint:'Area on map = '+FR(Ar,f(kb*kb,4))+'.',done:'Map area = '+FR(Ar,f(kb*kb,4))+' = '+f(Amap,2)+' cm².'}],
+        work:['1 cm² : '+f(kb*kb,4)+' km².','Map area = '+FR(Ar,f(kb*kb,4))+' = '+f(Amap,2)+' cm².']};
+    }
+  }else{
+    var room=pick([[6,4],[8,5],[10,6],[7.5,5],[9,6]]),sc=pick([50,100,200,25]),wd=room[0]*100/sc,hd=room[1]*100/sc;
+    plan(svg,room[0]+' m','',room[1]+' m real size','Scale drawing 1 : '+sc);
+    spec={stem:'A room is <b>'+room[0]+' m long and '+room[1]+' m wide</b>. It is to be drawn to a scale of <b>1 : '+sc+'</b>.',steps:[
+      {kind:'num',q:'Find the length of the room on the drawing.',unit:'cm',ans:wd,hint:'Change '+room[0]+' m to cm (× 100), then divide by '+sc+'.',done:room[0]+' m = '+room[0]*100+' cm; '+FR(room[0]*100,sc)+' = '+f(wd,2)+' cm.'},
+      {kind:'num',q:'Find the width of the room on the drawing.',unit:'cm',ans:hd,hint:'Same method: '+room[1]+' m = '+room[1]*100+' cm, then divide by '+sc+'.',done:room[1]+' m = '+room[1]*100+' cm; '+FR(room[1]*100,sc)+' = '+f(hd,2)+' cm.'},
+      {kind:'num',q:'Find the area of the room on the drawing.',unit:'cm²',ans:wd*hd,hint:'Area = length × width on the drawing.',done:'Area = '+f(wd,2)+' × '+f(hd,2)+' = '+f(wd*hd,2)+' cm².'},
+      {kind:'num',q:'The real area is '+room[0]*room[1]+' m². By what number is the area on the drawing multiplied to give the real area? (Hint: it is the square of the length scale.)',ans:sc*sc,hint:'Area scale = '+sc+'² (in cm² to cm²).',done:'Real area (cm²) = drawing area × '+big(sc*sc)+'.'}],
+      work:['Length on drawing = '+FR(room[0]*100,sc)+' = '+f(wd,2)+' cm; width = '+FR(room[1]*100,sc)+' = '+f(hd,2)+' cm.','Area on drawing = '+f(wd*hd,2)+' cm²; area scale = '+sc+'² = '+big(sc*sc)+'.']};
+  }
+  mpQ={t:t,qe:CS.QE($('mp_box'),spec)};
+}
+$('mp_new').onclick=function(){mpNew();};$('mp_sel').onchange=function(){mpNew();};
+window.__MP={q:function(){return mpQ;},newQ:mpNew,click:function(x,y){mpPts.push({x:x,y:y});if(mpPts.length>2)mpPts=[{x:x,y:y}];mpDraw();},read:function(){return $('mp_read').textContent+' '+$('mp_tbl').innerText.replace(/\s+/g,' ');}};
+mpNew();
+/* opened from a question (?qp={"tab":"scale","q":{...}}): that problem only, without the map */
+(function(){var qp=MT.qp();if(!qp||qp.tab!=='scale'||!qp.q||!qp.q.t)return;
+  var st=document.createElement('style');st.textContent='[data-panel=scale]>.card:first-child,[data-panel=scale] .sech .row{display:none}body.mt-q [data-panel=scale] .card:has(.qe){display:block!important}';document.head.appendChild(st);
+  mpNew(qp.q);})();
+})();
+</script>
+<script>
+/* ================= Corresponding parts: angles and sides of congruent and similar figures ================= */
+(function(){
+'use strict';
+var CS=window.CS,el=MT.el,$=MT.$,pick=CS.pick,ri=CS.ri,FR=MT.fr,f=CS.f;
+function nn(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):String(MT.round(x,4));}
+var NAMES2=[['D','E','F'],['P','Q','R'],['X','Y','Z']];
+/* three angles (degrees) from one given angle, all between 25 and 130 */
+function anglesFrom(alpha){var rest=180-alpha,b=Math.round(rest*pick([0.36,0.44,0.52,0.6]));if(rest<50)b=Math.round(rest/2);else{if(b<25)b=25;if(rest-b<25)b=rest-25;}return [alpha,b,rest-b];}
+/* a triangle from its angles (sine rule), vertex A at the origin: [A,B,C] */
+function triFromAngles(an,scale){var s=an.map(function(a){return Math.sin(a*Math.PI/180);});return CS.tri(s[0]*scale,s[1]*scale,s[2]*scale);}
+var cpQ=null;
+function cpGen(sel){
+  sel=sel||$('cp_sel').value;var k=sel==='mix'?pick(['cang','cside','sang','sside','sratio','shadow','sarea','ctest']):sel,q={k:k,n2:pick(NAMES2)},alpha=ri(32,105);
+  q.ang=anglesFrom(alpha);q.i=ri(0,2);q.j=(q.i+1+ri(0,1))%3;
+  if(k==='cang'||k==='sang')q.val=q.ang[q.i];
+  else if(k==='cside'){q.val=ri(4,15);}
+  else if(k==='sside'){q.kf=pick([2,3,4,5,6,1.5,2.5]);q.val=ri(3,12);}
+  else if(k==='sratio'){q.a=pick([2,3,4,5,6]);q.kf=pick([2,3,1.5,2.5,4]);q.b=q.a*q.kf;q.val=ri(3,12);}
+  else if(k==='shadow'){q.h=pick([2,3,4,5]);q.s=pick([2,3,4]);q.S=q.s*pick([2,3,4,5]);}
+  else if(k==='sarea'){q.kf=pick([2,3,4,5,6,7,8]);q.val=pick([3,4,5,6,8,10,12]);}
+  else if(k==='ctest'){q.test=pick(['SSS','SAS','ASA','AAA']);q.a=ri(4,9);q.b=ri(5,11);q.c=ri(5,12);q.angs=[ri(35,80),ri(40,75)];}
+  return q;
+}
+/* the figure: triangle 1 on the left, triangle 2 on the right (flipped, turned, larger or smaller when similar) */
+function cpDraw(Q,done){
+  var svg=$('cp_svg');MT.clear(svg);svg.setAttribute('viewBox','0 0 900 260');
+  var k=Q.k;
+  if(k==='shadow'){shadowDraw(svg,Q,done);return;}
+  if(k==='ctest'){ctestDraw(svg,Q);return;}
+  var kf=(k==='sside'||k==='sarea'||k==='sratio')?Q.kf:(k==='sang'?(Q.draw||(Q.draw=pick([1.5,2]))):1);
+  var kd=Math.min(kf,2.6),t1=triFromAngles(Q.ang,1),t2=triFromAngles(Q.ang,kd);   /* the figure is not to scale: a big scale factor would leave the small triangle a dot */
+  var rot1=0.12,rot2=-0.35,u=Math.min(CS.fitScale(t1,rot1,300,170),CS.fitScale(t2,rot2,300,170));
+  var p1=CS.place(t1,{cx:230,cy:128,s:u,rot:rot1}),p2=CS.place(t2,{cx:670,cy:128,s:u,rot:rot2,flip:true});
+  var n1=Q.n1||['A','B','C'],n2=Q.n2||['D','E','F'];
+  [[p1,n1,'#cfe8ff'],[p2,n2,'#ffe3c2']].forEach(function(pp){var P=pp[0],names=pp[1],cen=CS.cen(P);CS.polygon(svg,P,pp[2]);P.forEach(function(v,i){CS.vlabel(svg,v,cen,names[i],20);});});
+  var c1=CS.cen(p1),c2=CS.cen(p2);
+  if(k==='cang'||k==='sang'){
+    var i=Q.i,a=(i+1)%3,b=(i+2)%3;
+    CS.arc(svg,p1[i],p1[a],p1[b],1,26);CS.angText(svg,p1[i],p1[a],p1[b],nn(Q.val)+'°',50);
+    CS.arc(svg,p2[i],p2[a],p2[b],1,26);CS.angText(svg,p2[i],p2[a],p2[b],done?nn(Q.val)+'°':'?',50,{size:14,halo:true,fill:'#d6336c'});
+  }else if(k==='cside'){
+    var i2=Q.i,j2=Q.j;
+    CS.tick(svg,p1[i2],p1[j2],1);CS.tick(svg,p2[i2],p2[j2],1);
+    CS.sideText(svg,p1[i2],p1[j2],c1,nn(Q.val)+' cm',16);CS.sideText(svg,p2[i2],p2[j2],c2,done?nn(Q.val)+' cm':'?',16,{size:15,fill:'#d6336c'});
+  }else if(k==='sside'){
+    var i3=Q.i,j3=Q.j;CS.tick(svg,p1[i3],p1[j3],1);CS.tick(svg,p2[i3],p2[j3],1);
+    CS.sideText(svg,p1[i3],p1[j3],c1,nn(Q.val)+' cm',16);CS.sideText(svg,p2[i3],p2[j3],c2,done?nn(Q.val*Q.kf)+' cm':'?',16,{size:15,fill:'#d6336c'});
+    CS.text(svg,450,248,'scale factor = '+nn(Q.kf),{size:14,fill:'#52563e'});
+  }else if(k==='sratio'){
+    var i4=Q.i,j4=Q.j;
+    CS.tick(svg,p1[i4],p1[j4],1);CS.tick(svg,p2[i4],p2[j4],1);
+    CS.sideText(svg,p1[i4],p1[j4],c1,nn(Q.a)+' cm',16);CS.sideText(svg,p2[i4],p2[j4],c2,nn(Q.b)+' cm',16);
+    var oth=[0,1,2].filter(function(x){return x!==i4&&x!==j4;})[0],x1=(oth===i4?j4:i4),x2=oth;
+    CS.tick(svg,p1[x1],p1[x2],2);CS.tick(svg,p2[x1],p2[x2],2);
+    CS.sideText(svg,p1[x1],p1[x2],c1,nn(Q.val)+' cm',16);CS.sideText(svg,p2[x1],p2[x2],c2,done?nn(Q.val*Q.kf)+' cm':'?',16,{size:15,fill:'#d6336c'});
+  }else if(k==='sarea'){
+    CS.text(svg,230,128,'area = '+nn(Q.val)+' cm²',{size:15,halo:true});CS.text(svg,670,128,done?'area = '+nn(Q.val*Q.kf*Q.kf)+' cm²':'area = ?',{size:15,halo:true,fill:'#d6336c'});
+    CS.text(svg,450,248,'length scale factor = '+nn(Q.kf),{size:14,fill:'#52563e'});
+  }
+}
+function ctestDraw(svg,Q){
+  var T=Q.test,an=T==='ASA'||T==='AAA'?[Q.angs[0],Q.angs[1],180-Q.angs[0]-Q.angs[1]]:(T==='SAS'?anglesFrom(Q.angs[0]+20):[60,60,60]);
+  if(T==='SSS'){an=[58,64,58];an[2]=180-an[0]-an[1];}
+  var t1=triFromAngles(an,1),t2=triFromAngles(an,T==='AAA'?1.7:1),rot1=0.1,rot2=-0.3,u=Math.min(CS.fitScale(t1,rot1,300,170),CS.fitScale(t2,rot2,300,170));
+  var p1=CS.place(t1,{cx:230,cy:125,s:u,rot:rot1}),p2=CS.place(t2,{cx:670,cy:125,s:u,rot:rot2,flip:true}),n2=Q.n2||['D','E','F'];
+  [[p1,['A','B','C'],'#cfe8ff'],[p2,n2,'#ffe3c2']].forEach(function(pp){var P=pp[0],cen=CS.cen(P);CS.polygon(svg,P,pp[2]);P.forEach(function(v,i){CS.vlabel(svg,v,cen,pp[1][i],20);});});
+  [p1,p2].forEach(function(P,ti){var c=CS.cen(P);
+    function side(i,j,n,lab){CS.tick(svg,P[i],P[j],n);if(lab)CS.sideText(svg,P[i],P[j],c,lab,16);}
+    function ang(i,n,lab){var a=(i+1)%3,b=(i+2)%3;CS.arc(svg,P[i],P[a],P[b],n,26);if(lab)CS.angText(svg,P[i],P[a],P[b],lab,52);}
+    if(T==='SSS'){side(0,1,1,Q.a+' cm');side(1,2,2,Q.b+' cm');side(2,0,3,Q.c+' cm');}
+    else if(T==='SAS'){side(0,1,1,Q.a+' cm');side(0,2,2,Q.b+' cm');ang(0,1,Q.angs[0]+'°');}
+    else if(T==='ASA'){ang(0,1,Q.angs[0]+'°');ang(1,2,Q.angs[1]+'°');side(0,1,1,Q.c+' cm');}
+    else{ang(0,1,Q.angs[0]+'°');ang(1,2,Q.angs[1]+'°');ang(2,3,(180-Q.angs[0]-Q.angs[1])+'°');}});
+  CS.text(svg,450,250,T==='AAA'?'the second triangle is larger':'same marks = same size',{size:13,fill:'#52563e'});
+}
+function shadowDraw(svg,Q,done){
+    /* small: pole height h, shadow s;  large: tree, shadow S, height ? ; drawn as two right-angled triangles */
+  var sc2=Math.min(300/Q.S,170/(Q.h*Q.S/Q.s)),s1=sc2*Q.s,h1=sc2*Q.h,s2=sc2*Q.S,h2=sc2*Q.h*Q.S/Q.s;
+  function tri(x,y,w,h,fill,lab1,lab2,lab3){svg.appendChild(el('polygon',{points:x+','+y+' '+(x+w)+','+y+' '+x+','+(y-h),fill:fill,stroke:'#302e20','stroke-width':2.6,'stroke-linejoin':'round'}));
+    CS.right(svg,[x,y],[x+w,y],[x,y-h],12);CS.text(svg,x+w/2,y+20,lab2,{size:15,halo:true});CS.text(svg,x-8,y-h/2+5,lab1,{size:15,halo:true,anchor:'end',fill:lab1==='?'||/\?/.test(lab1)?'#d6336c':'#302e20'});CS.text(svg,x+(w>0?4:0),y-h-8,lab3,{size:14,halo:true,anchor:'start',fill:'#52563e'});}
+  tri(110,225,s1,h1,'#cfe8ff',nn(Q.h)+' m',nn(Q.s)+' m','pole');
+  tri(520,225,s2,h2,'#ffe3c2',done?nn(Q.h*Q.S/Q.s)+' m':'? m',nn(Q.S)+' m','tree');
+  CS.text(svg,450,252,'same time of day: the sun makes the same angle',{size:13,fill:'#52563e'});
+}
+function ordinal(i){return ['first','second','third'][i];}
+function cpMake(Q){
+  var k=Q.k,n1=Q.n1||['A','B','C'],n2=Q.n2||['D','E','F'],i=Q.i,j=Q.j;
+  function tname(a){return '&Delta;'+a.join('');}
+  var stem,steps=[],work=[],fin;
+  if(k==='cang'||k==='sang'){
+    var cong=k==='cang',v=Q.val;
+    stem=Q.stem||('Triangles <b>'+n1.join('')+'</b> and <b>'+n2.join('')+'</b> are '+(cong?'congruent':'similar')+'. &ang;'+n1[i]+' = <b>'+nn(v)+'°</b> and it corresponds to &ang;'+n2[i]+'. Find &ang;'+n2[i]+'.');
+    steps=[{kind:'radio',q:'What do you know about <b>corresponding angles</b> in '+(cong?'congruent':'similar')+' triangles?',opts:['They are equal','The second is twice the first','They add up to 180°','They add up to 90°'],ci:0,hint:cong?'Congruent triangles are exactly the same shape and size, so every pair of corresponding angles is equal.':'Similar triangles have the same shape: corresponding angles are equal even though the sizes differ.',done:'Corresponding angles are equal.'},
+      {kind:'num',q:'Find &ang;'+n2[i]+' (°).',unit:'°',ans:v,hint:'&ang;'+n2[i]+' = &ang;'+n1[i]+' = '+nn(v)+'°.',done:'&ang;'+n2[i]+' = '+nn(v)+'°.'}];
+    work=['Corresponding angles are equal.','&ang;'+n2[i]+' = &ang;'+n1[i]+' = '+nn(v)+'°.'];fin='&ang;'+n2[i]+' = '+nn(v)+'°.';
+  }else if(k==='cside'){
+    var s1=n1[i]+n1[j],s2=n2[i]+n2[j],L=Q.val;
+    stem=Q.stem||('Triangles <b>'+n1.join('')+'</b> and <b>'+n2.join('')+'</b> are congruent. <b>'+s1+' = '+nn(L)+' cm</b> and it corresponds to <b>'+s2+'</b>. Find '+s2+'.');
+    steps=[{kind:'radio',q:'What do you know about <b>corresponding sides</b> of congruent triangles?',opts:['They are equal in length','The second is twice as long','They are parallel','They add up to the third side'],ci:0,hint:'Congruent triangles are exactly the same size, so corresponding sides are equal.',done:'Corresponding sides are equal.'},
+      {kind:'num',q:'Find '+s2+' (cm).',unit:'cm',ans:L,hint:s2+' = '+s1+' = '+nn(L)+' cm.',done:s2+' = '+nn(L)+' cm.'}];
+    work=['Corresponding sides of congruent triangles are equal.',s2+' = '+s1+' = '+nn(L)+' cm.'];fin=s2+' = '+nn(L)+' cm.';
+  }else if(k==='sside'){
+    var kf=Q.kf,L2=Q.val*kf;
+    stem=Q.stem||('Two triangles are similar with scale factor <b>'+nn(kf)+'</b> (from the smaller to the larger). A side of <b>'+nn(Q.val)+' cm</b> on the smaller triangle corresponds to which length on the larger triangle?');
+    steps=[{kind:'radio',q:'Going from the <b>smaller</b> triangle to the <b>larger</b> one, do you multiply or divide by the scale factor?',opts:['Multiply by '+nn(kf),'Divide by '+nn(kf),'Add '+nn(kf),'Subtract '+nn(kf)],ci:0,hint:'The larger triangle is the enlargement: every length is multiplied by the scale factor.',done:'Multiply by the scale factor.'},
+      {kind:'num',q:'Find the length on the larger triangle (cm).',unit:'cm',ans:L2,hint:nn(Q.val)+' × '+nn(kf)+'.',done:nn(Q.val)+' × '+nn(kf)+' = '+nn(L2)+' cm.'}];
+    work=['Larger length = smaller length × scale factor.',nn(Q.val)+' × '+nn(kf)+' = '+nn(L2)+' cm.'];fin='The matching side is '+nn(L2)+' cm.';
+  }else if(k==='sratio'){
+    var L3=Q.val*Q.kf;
+    stem=Q.stem||('Two triangles are similar. Sides of <b>'+nn(Q.a)+' cm</b> and <b>'+nn(Q.b)+' cm</b> correspond. A second side on the smaller triangle is <b>'+nn(Q.val)+' cm</b>. Find the matching side on the larger triangle.');
+    steps=[{kind:'num',q:'Find the scale factor from the smaller to the larger triangle. (Divide the larger matching side by the smaller one.)',ans:Q.kf,hint:'Scale factor = '+FR(nn(Q.b),nn(Q.a))+'.',done:'Scale factor = '+nn(Q.b)+' ÷ '+nn(Q.a)+' = '+nn(Q.kf)+'.'},
+      {kind:'num',q:'Find the matching side on the larger triangle (cm).',unit:'cm',ans:L3,hint:nn(Q.val)+' × '+nn(Q.kf)+'.',done:nn(Q.val)+' × '+nn(Q.kf)+' = '+nn(L3)+' cm.'}];
+    work=['Scale factor = '+nn(Q.b)+' ÷ '+nn(Q.a)+' = '+nn(Q.kf)+'.','Matching side = '+nn(Q.val)+' × '+nn(Q.kf)+' = '+nn(L3)+' cm.'];fin='The matching side is '+nn(L3)+' cm.';
+  }else if(k==='shadow'){
+    var kk=Q.S/Q.s,H=Q.h*kk;
+    stem=Q.stem||('A <b>'+nn(Q.h)+' m</b> pole casts a shadow <b>'+nn(Q.s)+' m</b> long. At the same time a tree casts a shadow <b>'+nn(Q.S)+' m</b> long. Find the height of the tree.');
+    steps=[{kind:'num',q:'The pole and the tree make similar triangles with their shadows. Find the scale factor (tree shadow ÷ pole shadow).',ans:kk,hint:'Scale factor = '+FR(nn(Q.S),nn(Q.s))+'.',done:'Scale factor = '+nn(Q.S)+' ÷ '+nn(Q.s)+' = '+nn(kk)+'.'},
+      {kind:'num',q:'Find the height of the tree (m).',unit:'m',ans:H,hint:'The heights are in the same ratio: '+nn(Q.h)+' × '+nn(kk)+'.',done:'Height = '+nn(Q.h)+' × '+nn(kk)+' = '+nn(H)+' m.'}];
+    work=['Scale factor = '+nn(Q.S)+' ÷ '+nn(Q.s)+' = '+nn(kk)+'.','Tree height = '+nn(Q.h)+' × '+nn(kk)+' = '+nn(H)+' m.'];fin='The tree is '+nn(H)+' m tall.';
+  }else if(k==='ctest'){
+    var T=Q.test,yes=T!=='AAA',facts={SSS:'sides <b>'+Q.a+' cm</b>, <b>'+Q.b+' cm</b> and <b>'+Q.c+' cm</b>',SAS:'sides <b>'+Q.a+' cm</b> and <b>'+Q.b+' cm</b> with a <b>'+Q.angs[0]+'°</b> angle between them',ASA:'angles <b>'+Q.angs[0]+'°</b> and <b>'+Q.angs[1]+'°</b> with the included side <b>'+Q.c+' cm</b>',AAA:'the same three angles, <b>'+Q.angs[0]+'°</b>, <b>'+Q.angs[1]+'°</b> and <b>'+(180-Q.angs[0]-Q.angs[1])+'°</b>, but unknown sides'}[T],
+      desc={SSS:'three pairs of equal sides',SAS:'two pairs of equal sides and the equal angle between them',ASA:'two pairs of equal angles and the equal side between them',AAA:'three pairs of equal angles only'}[T];
+    stem=Q.stem||('Two triangles each have '+facts+'. Are they congruent?');
+    steps=[{kind:'radio',q:'What do the facts give you? Choose the matching description.',opts:['SSS: three pairs of equal sides','SAS: two sides and the angle between them','ASA: two angles and the side between them','AAA: three pairs of equal angles only'],ci:['SSS','SAS','ASA','AAA'].indexOf(T),hint:'Count what is given: '+desc+'.',done:'The facts are '+T+': '+desc+'.'},
+      {kind:'radio',q:'Are the triangles congruent?',opts:['Yes, they are congruent','No, not necessarily congruent'],ci:yes?0:1,hint:yes?T+' is one of the tests for congruent triangles: the triangles must be the same size and shape.':'AAA is <b>not</b> a congruence test: triangles with the same angles can have different sizes (they are only similar).',done:yes?'Yes: '+T+' proves the triangles congruent.':'No: equal angles alone only prove similarity.'}];
+    work=['Facts: '+desc+' = '+T+'.',yes?T+' is a congruence test, so the triangles are congruent.':'AAA is not a congruence test: the triangles are similar, but not necessarily the same size.'];fin=yes?'Congruent ('+T+').':'Not necessarily congruent (AAA only shows similar).';
+  }else{
+    var ak=Q.kf*Q.kf,A2=Q.val*ak;
+    stem=Q.stem||('Two similar figures have length scale factor <b>'+nn(Q.kf)+'</b>. A region of area <b>'+nn(Q.val)+' cm²</b> on the small figure corresponds to what area on the large figure?');
+    steps=[{kind:'num',q:'Lengths are multiplied by '+nn(Q.kf)+'. By what number are <b>areas</b> multiplied? (Square the length scale factor.)',ans:ak,hint:'Area scale factor = '+nn(Q.kf)+'² = '+nn(Q.kf)+' × '+nn(Q.kf)+'.',done:'Area scale factor = '+nn(Q.kf)+'² = '+nn(ak)+'.'},
+      {kind:'num',q:'Find the area on the large figure (cm²).',unit:'cm²',ans:A2,hint:nn(Q.val)+' × '+nn(ak)+'.',done:nn(Q.val)+' × '+nn(ak)+' = '+nn(A2)+' cm².'}];
+    work=['Area scale factor = '+nn(Q.kf)+'² = '+nn(ak)+'.','Area = '+nn(Q.val)+' × '+nn(ak)+' = '+nn(A2)+' cm².'];fin='The area is '+nn(A2)+' cm².';
+  }
+  return {stem:stem,steps:steps,work:work,fin:fin,onDone:function(){cpDraw(Q,true);}};
+}
+function cpNew(opt){
+  cpQ=(opt&&typeof opt==='object'&&opt.k)?opt:cpGen();
+  if(!cpQ.n2)cpQ.n2=pick(NAMES2);
+  if((cpQ.k==='cang'||cpQ.k==='sang')&&cpQ.val!=null&&!cpQ.ang){cpQ.ang=anglesFrom(+cpQ.val);cpQ.angI=cpQ.i==null?0:cpQ.i;if(cpQ.angI!==0){var a0=cpQ.ang[0];cpQ.ang[0]=cpQ.ang[cpQ.angI];cpQ.ang[cpQ.angI]=a0;}cpQ.i=cpQ.angI;}
+  if(!cpQ.ang)cpQ.ang=anglesFrom(ri(32,105));if(cpQ.i==null){cpQ.i=ri(0,2);cpQ.j=(cpQ.i+1)%3;}if(cpQ.j==null||cpQ.j===cpQ.i)cpQ.j=(cpQ.i+1)%3;
+  cpDraw(cpQ,false);
+  var spec=cpMake(cpQ);cpQ.qe=CS.QE($('cp_box'),spec);
+}
+$('cp_new').onclick=function(){cpNew(cpGen());};$('cp_sel').onchange=function(){cpNew(cpGen());};
+window.__CP={q:function(){return cpQ;},newQ:cpNew,gen:cpGen};
+cpNew(cpGen());
+/* opened from a question (?qp={"tab":"cp","q":{...}}): that question only */
+(function(){var qp=MT.qp();if(!qp||qp.tab!=='cp'||!qp.q||!qp.q.k)return;
+  var st=document.createElement('style');st.textContent='[data-panel=cp] .sech .row{display:none}body.mt-q [data-panel=cp] .card:has(.qe){display:block!important}';document.head.appendChild(st);
+  cpNew(qp.q);})();
+})();
+</script>
+<script>
+if(window.CH){var CHM=CH.mount(document.querySelector('[data-panel="ch"]'),'cong');CH.hook(CHM);window.__CH=CHM;}else{var chb=document.querySelector('[data-tab="ch"]');if(chb)chb.style.display='none';}
+MT.tabs();
+MT.qHide();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

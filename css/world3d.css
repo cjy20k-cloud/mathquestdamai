@@ -182,3 +182,12 @@ h3{font:800 20px var(--disp);margin:14px 0 6px}
 .panel.build .swatch{display:flex;gap:4px}
 .panel.build .swatch button{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);cursor:pointer;padding:0}
 .panel.build .swatch button.on{outline:3px solid #38d6ff;outline-offset:1px}
+
+/* maths tool window (main app manipulatives in an iframe) */
+#toolwin{position:fixed;inset:0;z-index:60;background:#1b1f4b;display:flex;flex-direction:column}
+#toolwin[hidden]{display:none}
+#toolwin .tbar{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#ffc83a;border-bottom:3px solid var(--ink);font-family:var(--disp)}
+#toolwin .tname{font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toolwin .tstars{font-weight:800}
+#toolwin .x{white-space:nowrap;border:3px solid var(--ink);background:#fff;border-radius:12px;padding:6px 12px;font:800 14px inherit;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+#toolwin iframe{flex:1;border:0;width:100%;background:#fff}

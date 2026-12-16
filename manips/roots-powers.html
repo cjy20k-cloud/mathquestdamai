@@ -1,0 +1,304 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Square &amp; Cube Roots — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Square &amp; Cube Roots</h1>
+  </header>
+  <p class="lead">Build squares and cubes from unit blocks, estimate roots that are not perfect, find roots by prime factorisation, make a number a perfect square or cube, and solve area and volume problems.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="sq" aria-selected="false">Square roots</button>
+    <button class="tab" role="tab" data-tab="cu" aria-selected="false">Cube roots</button>
+    <button class="tab" role="tab" data-tab="est" aria-selected="false">Estimate a root</button>
+    <button class="tab" role="tab" data-tab="prime" aria-selected="false">Roots by prime factors</button>
+    <button class="tab" role="tab" data-tab="perfect" aria-selected="false">Make a perfect square or cube</button>
+    <button class="tab" role="tab" data-tab="real" aria-selected="false">Area &amp; volume problems</button>
+    <button class="tab" role="tab" data-tab="prac" aria-selected="false">Practice</button>
+  </div>
+  <section class="panel" data-panel="sq" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Unit squares</span><input type="number" id="sqN" min="1" max="2500" value="49"><input type="range" id="sqR" min="1" max="200" value="49" aria-label="Number of unit squares">
+        <button class="btn pri" id="sqNew">New perfect square</button></div>
+      <div class="big" id="sqEq"></div>
+      <svg class="fig" id="sqSvg" viewBox="0 0 900 330" role="img" aria-label="Unit squares arranged into the biggest square"></svg>
+      <p class="msg hint" id="sqMsg"></p>
+      <div class="row"><span class="lbl">Your answer: the square root is</span><input type="number" id="sqAns" step="any"><button class="btn pri" id="sqChk">Check</button><span class="msg" id="sqRes" style="margin:0"></span></div>
+      <p class="lead" style="margin-top:10px">Make the squares into a bigger square. The side length of that square is the <b>square root</b> of the number of squares.</p>
+    </div>
+  </section>
+  <section class="panel" data-panel="cu" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Side length</span><input type="range" id="cuR" min="1" max="15" value="3" aria-label="Side length of the cube"><b id="cuT"></b>
+        <button class="btn pri" id="cuNew">New perfect cube</button></div>
+      <div class="big" id="cuEq"></div>
+      <svg class="fig" id="cuSvg" viewBox="0 0 900 360" role="img" aria-label="A cube built from unit cubes"></svg>
+      <p class="msg hint" id="cuMsg"></p>
+      <div class="row"><span class="lbl">Cube root of the number of unit cubes</span><input type="number" id="cuAns"><button class="btn pri" id="cuChk">Check</button><span class="msg" id="cuRes" style="margin:0"></span></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="est" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Find the root of</span><input type="number" id="esN" min="1" max="400" value="50" step="any"><select id="esK"><option value="2">square root</option><option value="3">cube root</option></select>
+        <button class="btn pri" id="esNew">New number</button></div>
+      <div class="row" style="margin-top:10px"><span class="lbl">My guess</span><input type="range" id="esG" min="0" max="20" step="0.01" value="5" style="min-width:260px" aria-label="Guess"><b id="esGt"></b></div>
+      <svg class="fig" id="esSvg" viewBox="0 0 900 150" role="img" aria-label="Number line for the root estimate"></svg>
+      <div class="big" id="esEq"></div>
+      <p class="msg hint" id="esMsg"></p>
+    </div>
+  </section>
+  <!-- ===== Roots by prime factors ===== -->
+  <section class="panel" data-panel="prime" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Find</span><select id="pmT" aria-label="Square or cube root"><option value="mix">Mixed</option><option value="sq">a square root</option><option value="cu">a cube root</option></select><button class="btn pri" id="pmNew">New number</button></div>
+      <div class="mt-qtext mt-hide" id="pmQ"></div>
+      <svg class="fig" id="pmSvg" viewBox="0 0 900 190" role="img" aria-label="Prime factors in groups"></svg>
+      <div class="msg hint mt-facts" id="pmMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="pmCoach"></div>
+      <div class="mt-steps" id="pmSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="pmChk">Check</button><button class="btn" id="pmHint">Hint</button><button class="btn" id="pmShow">Show the working</button></div>
+      <p class="msg" id="pmRes"></p><div class="mt-wk" id="pmWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Make a perfect square or cube ===== -->
+  <section class="panel" data-panel="perfect" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Question</span><select id="pfT" aria-label="Kind"><option value="mix">Mixed</option><option value="sqmul">multiply to get a perfect square</option><option value="cumul">multiply to get a perfect cube</option><option value="sqdiv">divide to get a perfect square</option><option value="cudiv">divide to get a perfect cube</option></select><button class="btn pri" id="pfNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="pfQ"></div>
+      <svg class="fig" id="pfSvg" viewBox="0 0 900 190" role="img" aria-label="Prime factors in groups"></svg>
+      <div class="msg hint mt-facts" id="pfMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="pfCoach"></div>
+      <div class="mt-steps" id="pfSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="pfChk">Check</button><button class="btn" id="pfHint">Hint</button><button class="btn" id="pfShow">Show the working</button></div>
+      <p class="msg" id="pfRes"></p><div class="mt-wk" id="pfWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Area and volume problems ===== -->
+  <section class="panel" data-panel="real" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="rlNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="rlQ"></div>
+      <svg class="fig" id="rlSvg" viewBox="0 0 900 260" role="img" aria-label="A square or a cube"></svg>
+      <div class="msg hint mt-facts" id="rlMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="rlCoach"></div>
+      <div class="mt-steps" id="rlSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="rlChk">Check</button><button class="btn" id="rlHint">Hint</button><button class="btn" id="rlShow">Show the working</button></div>
+      <p class="msg" id="rlRes"></p><div class="mt-wk" id="rlWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Practice ===== -->
+  <section class="panel" data-panel="prac" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Question</span><select id="prT" aria-label="Kind"><option value="mix">Mixed</option><option value="sqf">square root of a fraction or decimal</option><option value="cuf">cube root of a fraction or negative</option><option value="ord">which whole number is it nearest to?</option><option value="pow">value of a root expression</option></select><button class="btn pri" id="prNew">New question</button></div>
+      <div class="mt-qtype" id="prType"></div>
+      <div class="mt-qtext" id="prQ"></div>
+      <p class="mt-ask" id="prAsk"></p>
+      <div class="row" style="justify-content:center"><input type="text" id="prAns" style="width:150px" aria-label="Your answer" autocomplete="off"><button class="btn pri" id="prChk">Check</button><button class="btn" id="prHint">Hint</button><button class="btn" id="prShow">Show working</button></div>
+      <p class="msg" id="prRes"></p><div class="mt-wk" id="prWork" hidden></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS,pick=MT.pick;
+
+/* ---------- squares ---------- */
+function sqDraw(){
+  var N=Math.round(MT.num('sqN',1,2500,49)),k=Math.floor(Math.sqrt(N+1e-9)),rem=N-k*k,svg=$('sqSvg');
+  $('sqR').value=N;MT.clear(svg);
+  var c=Math.min(26,300/Math.max(k+1,4));
+  for(var i=0;i<k;i++)for(var j=0;j<k;j++)svg.appendChild(el('rect',{x:20+j*c,y:15+i*c,width:c-2,height:c-2,rx:3,fill:'#3ec28f',stroke:'#2f9e55'}));
+  var rx=40+k*c+20,per=Math.max(1,Math.floor((880-rx)/c));
+  for(var m=0;m<rem;m++)svg.appendChild(el('rect',{x:rx+(m%per)*c,y:15+Math.floor(m/per)*c,width:c-2,height:c-2,rx:3,fill:'#ff922b',stroke:'#e67700'}));
+  svg.appendChild(el('text',{x:20+k*c/2,y:15+k*c+22,'text-anchor':'middle','font-size':18,'font-weight':800,fill:'#256536'},k+' × '+k+' = '+(k*k)));
+  if(rem)svg.appendChild(el('text',{x:rx,y:14+Math.ceil(rem/per)*c+24,'font-size':16,'font-weight':800,fill:'#c2570a'},rem+' left over'));
+  $('sqEq').textContent=rem?'√'+N+' is between '+k+' and '+(k+1):'√'+N+' = '+k;
+  $('sqMsg').textContent=rem?N+' is not a perfect square: '+k+'² = '+(k*k)+' and '+(k+1)+'² = '+((k+1)*(k+1))+', so √'+N+' ≈ '+MT.round(Math.sqrt(N),2)+'.':N+' is a perfect square: the squares fit exactly. '+k+'² = '+N+', so √'+N+' = '+k+'.';
+  $('sqRes').textContent='';$('sqRes').className='msg';
+}
+$('sqN').oninput=sqDraw;$('sqR').oninput=function(){$('sqN').value=$('sqR').value;sqDraw();};
+$('sqNew').onclick=function(){var k=ri(2,14);$('sqN').value=k*k;$('sqAns').value='';sqDraw();};
+MT.checker('sqAns','sqChk','sqRes',function(){var N=Math.round(MT.num('sqN',1,2500,49)),r=Math.sqrt(N);return {v:r,tol:0.01,show:'√'+N+' ≈ '+MT.round(r,2),hint:'Not yet. Rearrange the squares into the biggest square you can.'};});
+/* ---------- cubes ---------- */
+function cuDraw(){
+  var n=+$('cuR').value,svg=$('cuSvg');MT.clear(svg);$('cuT').textContent=n;
+  var c=Math.min(40,260/n),d=c*0.45;
+  for(var l=n-1;l>=0;l--){
+    var ox=60+l*d;
+    for(var i=0;i<n;i++)for(var j=0;j<n;j++){
+      var x=ox+j*c,y=330-(i+1)*c-l*d;
+      svg.appendChild(el('rect',{x:x,y:y,width:c-1.5,height:c-1.5,fill:l%2?'#74c69d':'#95d5b2',stroke:'#2d6a4f','stroke-width':1}));
+    }
+  }
+  $('cuEq').textContent=n+' × '+n+' × '+n+' = '+(n*n*n)+' unit cubes';
+  $('cuMsg').textContent='A cube with side '+n+' has '+n+'³ = '+(n*n*n)+' unit cubes, so ∛'+(n*n*n)+' = '+n+'. ('+n+' layers, each '+n+' × '+n+' = '+(n*n)+' cubes.)';
+  $('cuRes').textContent='';$('cuRes').className='msg';
+}
+$('cuR').oninput=cuDraw;$('cuNew').onclick=function(){$('cuR').value=ri(2,8);$('cuAns').value='';cuDraw();};
+MT.checker('cuAns','cuChk','cuRes',function(){var n=+$('cuR').value;return {v:n,show:'∛'+(n*n*n)+' = '+n,hint:'Not yet. Count the cubes in one layer, then the layers.'};});
+/* ---------- estimate ---------- */
+function esDraw(){
+  var N=MT.num('esN',1,400,50),k=+$('esK').value,g=+$('esG').value,svg=$('esSvg');
+  var root=Math.pow(N,1/k),lo=Math.max(0,Math.floor(root)-1),hi=lo+3;
+  $('esG').max=Math.max(5,Math.ceil(root)+3);
+  if(g>+$('esG').max)g=+$('esG').max;
+  $('esGt').textContent=g.toFixed(2);
+  MT.clear(svg);
+  var m=40,W=900;function X(v){return m+(v-lo)/(hi-lo)*(W-2*m);}
+  svg.appendChild(el('line',{x1:m-10,y1:90,x2:W-m+10,y2:90,stroke:'#302e20','stroke-width':3}));
+  for(var v=lo;v<=hi;v+=0.5){var big=v===Math.round(v);svg.appendChild(el('line',{x1:X(v),y1:90-(big?12:7),x2:X(v),y2:90+(big?12:7),stroke:'#302e20','stroke-width':2}));
+    if(big)svg.appendChild(el('text',{x:X(v),y:122,'text-anchor':'middle','font-size':16,'font-weight':800},v));}
+  var gx=Math.max(m,Math.min(W-m,X(g)));
+  svg.appendChild(el('circle',{cx:gx,cy:90,r:9,fill:'#4c9aff',stroke:'#fff','stroke-width':2}));
+  svg.appendChild(el('text',{x:gx,y:66,'text-anchor':'middle','font-size':15,'font-weight':800,fill:'#2b6cb0'},'guess'));
+  var p=Math.pow(g,k);
+  $('esEq').textContent=g.toFixed(2)+(k===2?'²':'³')+' = '+MT.round(p,3);
+  var diff=p-N,close=Math.abs(diff)<0.05*Math.max(1,N/20);
+  $('esMsg').textContent=(close?'Very close to '+N+'! ':diff<0?'Too small: '+MT.round(p,2)+' is less than '+N+'. Increase your guess. ':'Too big: '+MT.round(p,2)+' is more than '+N+'. Decrease your guess. ')+
+    (k===2?'√':'∛')+N+' is between '+Math.floor(root)+' and '+(Math.floor(root)+1)+(Math.abs(root-Math.round(root))<1e-9?' (it is exactly '+Math.round(root)+')':' (≈ '+MT.round(root,2)+')')+'.';
+}
+['esN','esK','esG'].forEach(function(i){$(i).oninput=esDraw;});
+$('esNew').onclick=function(){var k=+$('esK').value;$('esN').value=ri(k===2?5:10,k===2?200:300);$('esG').value=1;esDraw();};
+
+/* ================= prime factor helpers ================= */
+var PR=[2,3,5,7,11,13];
+function factor(n){var e={},p;for(var i=0;i<PR.length;i++){p=PR[i];while(n%p===0){e[p]=(e[p]||0)+1;n/=p;}}if(n>1)e[n]=(e[n]||0)+1;return e;}
+function fstr(e){var ks=Object.keys(e).map(Number).sort(function(a,b){return a-b;});return ks.map(function(p){return e[p]>1?p+'<sup>'+e[p]+'</sup>':''+p;}).join(' × ');}
+function fplain(e){var ks=Object.keys(e).map(Number).sort(function(a,b){return a-b;});return ks.map(function(p){return e[p]>1?p+'^'+e[p]:''+p;}).join(' × ');}
+function tx(svg,x,y,s,o){o=o||{};svg.appendChild(el('text',{x:x,y:y,'text-anchor':o.a||'middle','font-size':o.s||16,'font-weight':o.w||800,fill:o.f||'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3},s));}
+/* each prime is a coloured tile; full groups of k are solid, the left-over ones are dashed */
+function drawGroups(svg,e,k){
+  MT.clear(svg);var ks=Object.keys(e).map(Number).sort(function(a,b){return a-b;}),x=30,cols=['#4c9aff','#ff922b','#2f9e55','#d6336c','#7048e8','#0c8599'];
+  ks.forEach(function(p,pi){var n=e[p];for(var i=0;i<n;i++){var inG=(Math.floor(i/k)+1)*k<=n;if(i%k===0&&i>0)x+=14;
+    svg.appendChild(el('rect',{x:x,y:60,width:38,height:38,rx:8,fill:cols[pi%6],'fill-opacity':inG?0.9:0.35,stroke:inG?'#302e20':'#c92a2a','stroke-width':inG?1.5:3,'stroke-dasharray':inG?'':'4 3'}));tx(svg,x+19,86,p,{s:17,f:'#fff'});x+=44;}
+    x+=22;});
+  tx(svg,450,30,'Each group of '+k+' equal primes gives one prime in the root',{s:14,f:'#52563e',w:700});
+}
+/* ================= Roots by prime factors ================= */
+var PMQ=null;
+function pmGen(){
+  var sel=$('pmT').value,k=sel==='sq'?2:sel==='cu'?3:pick([2,3]);
+  for(var t=0;t<300;t++){var primes=[2,3,5,7].filter(function(){return Math.random()<0.6;});if(primes.length<2)primes=[2,pick([3,5])];var e={},N=1;primes.forEach(function(p){var x=k*ri(1,k===2?3:2);e[p]=x;N*=Math.pow(p,x);});
+    if(N>(k===2?90000:60000)||N<(k===2?100:200))continue;PMQ={k:k,e:e,N:N,root:Math.round(Math.pow(N,1/k))};return;}
+  PMQ={k:2,e:{2:2,3:2,5:2},N:900,root:30};
+}
+function pmBuild(){
+  var Q=PMQ,k=Q.k,ks=Object.keys(Q.e).map(Number).sort(function(a,b){return a-b;}),G={},rt=k===2?'√':'∛';
+  $('pmQ').innerHTML='Use prime factorisation to find '+rt+Q.N+' without a calculator.';
+  G.steps=ks.map(function(p){return {label:'How many times does '+p+' divide '+Q.N+'?',sub:'the power of '+p+' in the prime factorisation',ans:Q.e[p],tol:1e-9,hint:'Divide '+Q.N+' by '+p+' again and again until it no longer divides exactly. Count the divisions.'};});
+  G.steps.push({label:rt+Q.N+' =',sub:'take '+(k===2?'half':'a third')+' of each power, then multiply',ans:Q.root,tol:1e-9,hint:'In the root, each prime appears '+(k===2?'half':'a third')+' as many times: '+ks.map(function(p){return p+'^'+(Q.e[p]/k);}).join(' × ')+'. Multiply them.'});
+  G.final=Q.N+' = '+fplain(Q.e)+', so '+rt+Q.N+' = '+Q.root+'.';
+  G.facts='<b>Prime factorise first.</b> For a square root, pair up the primes; for a cube root, group them in threes. Each group gives <b>one</b> prime in the answer.';
+  G.work='<div>'+Q.N+' = '+fstr(Q.e)+'</div><div>'+rt+Q.N+' = '+ks.map(function(p){return p+(Q.e[p]/k>1?'<sup>'+Q.e[p]/k+'</sup>':'');}).join(' × ')+' = <b>'+Q.root+'</b></div>';
+  G.draw=function(sa){drawGroups($('pmSvg'),Q.e,k);if(sa)tx($('pmSvg'),450,150,'root = '+ks.map(function(p){var s=[];for(var i=0;i<Q.e[p]/k;i++)s.push(p);return s.join(' × ');}).join(' × ')+' = '+Q.root,{s:17,f:'#2f9e55'});};
+  return G;
+}
+var PMS=MT.Stepper('pm',pmBuild);$('pmNew').onclick=function(){pmGen();PMS.go(false);};$('pmT').onchange=function(){pmGen();PMS.go(false);};
+
+/* ================= Make a perfect square or cube ================= */
+var PFQ=null;
+function pfGen(){
+  var sel=$('pfT').value,t=sel==='mix'?pick(['sqmul','cumul','sqdiv','cudiv']):sel;
+  for(var tr=0;tr<400;tr++){var primes=pick([[2,3],[2,5],[2,7],[3,5],[2,3,5],[3,7],[2,3,7]]),e={},N=1,k=t.slice(0,2)==='sq'?2:3;primes.forEach(function(p){var x=ri(1,k===2?5:7);e[p]=x;N*=Math.pow(p,x);});
+    var adj=1;Object.keys(e).forEach(function(pk){var p=+pk,x=e[p],need=(t.slice(2)==='mul')?(k-x%k)%k:(x%k);adj*=Math.pow(p,need);});
+    var res=t.slice(2)==='mul'?N*adj:N/adj;if(adj===1||N>20000||res<4||res>2e6)continue;
+    var root=Math.round(Math.pow(res,1/k));if(Math.pow(root,k)!==res)continue;
+    PFQ={t:t,k:k,e:e,N:N,adj:adj,res:res,root:root};return;}
+  PFQ={t:'sqmul',k:2,e:{2:3,7:2},N:392,adj:2,res:784,root:28};
+}
+function pfBuild(){
+  var Q=PFQ,G={},k=Q.k,mul=Q.t.slice(2)==='mul',ks=Object.keys(Q.e).map(Number).sort(function(a,b){return a-b;}),kw=k===2?'square':'cube';
+  $('pfQ').innerHTML='Given that '+Q.N+' = '+fstr(Q.e)+', find the smallest whole number by which '+Q.N+' must be '+(mul?'multiplied':'divided')+' so that the '+(mul?'product':'quotient')+' is a perfect '+kw+'. Then find the '+kw+' root of the result.';
+  var isPerf=ks.every(function(p){return Q.e[p]%k===0;});
+  G.steps=[{label:'Is '+Q.N+' already a perfect '+kw+'?',sub:'are all the powers multiples of '+k+'?',choice:['Yes','No'],ans:isPerf?'Yes':'No',hint:'A perfect '+kw+' has every power a multiple of '+k+'. Look at the powers '+ks.map(function(p){return Q.e[p];}).join(', ')+'.'},
+    {label:'Smallest number to '+(mul?'multiply':'divide')+' by',sub:mul?'fill each power up to a multiple of '+k:'remove the extra primes',ans:Q.adj,tol:1e-9,hint:ks.map(function(p){var x=Q.e[p];return 'power of '+p+' is '+x+': '+(mul?((k-x%k)%k===0?'already fine':'needs '+((k-x%k)%k)+' more'):(x%k===0?'already fine':'remove '+(x%k)));}).join('; ')+'.'},
+    {label:'The '+kw+' root of the result',sub:'the root of '+(mul?'the product':'the quotient'),ans:Q.root,tol:1e-9,hint:'The result is '+Q.res+'. Halve (square) or divide by 3 (cube) each prime power, then multiply.'}];
+  G.final='Smallest number '+(mul?'to multiply by':'to divide by')+' is '+Q.adj+'. The result is '+Q.res+' and its '+kw+' root is '+Q.root+'.';
+  G.facts='<b>A perfect '+kw+'</b> has every prime power a multiple of '+k+'. '+(mul?'Multiply by the missing primes to fill each power up.':'Divide by the extra primes that are left over.');
+  var e2={};ks.forEach(function(p){var x=Q.e[p];e2[p]=mul?x+(k-x%k)%k:x-x%k;});
+  G.work='<div>Powers: '+ks.map(function(p){return p+'<sup>'+Q.e[p]+'</sup>';}).join(', ')+'. A perfect '+kw+' needs multiples of '+k+'.</div><div>'+(mul?'Multiply':'Divide')+' by '+ks.filter(function(p){return (mul?(k-Q.e[p]%k)%k:Q.e[p]%k)>0;}).map(function(p){var d=mul?(k-Q.e[p]%k)%k:Q.e[p]%k;return p+(d>1?'<sup>'+d+'</sup>':'');}).join(' × ')+' = <b>'+Q.adj+'</b>.</div><div>Result = '+fstr(e2)+' = '+Q.res+'; root = <b>'+Q.root+'</b>.</div>';
+  G.draw=function(sa){drawGroups($('pfSvg'),Q.e,k);};
+  return G;
+}
+var PFS=MT.Stepper('pf',pfBuild);$('pfNew').onclick=function(){pfGen();PFS.go(false);};$('pfT').onchange=function(){pfGen();PFS.go(false);};
+
+/* ================= Area and volume problems ================= */
+var RLQ=null;
+function rlGen(){var t=pick(['area','vol']);if(t==='area'){RLQ={t:t,s:ri(8,60),thing:pick(['garden','playground','car park','courtyard','mat'])};}else{RLQ={t:t,s:ri(3,15),thing:pick(['water tank','storage box','block of ice','cube of cheese'])};}}
+function rlBuild(){
+  var Q=RLQ,G={},s=Q.s;
+  if(Q.t==='area'){var A=s*s;$('rlQ').innerHTML='A square '+Q.thing+' has an area of '+A+' m². Find the length of one side and the perimeter.';
+    G.steps=[{label:'Side length (m)',sub:'√'+A,ans:s,tol:1e-9,hint:'Area = side × side, so the side is √'+A+'. Which number multiplied by itself gives '+A+'?'},{label:'Perimeter (m)',sub:'4 × side',ans:4*s,tol:1e-9,hint:'A square has 4 equal sides: 4 × '+s+'.'}];
+    G.final='Side = '+s+' m, perimeter = '+4*s+' m.';G.facts='<b>Area of a square = side²</b>, so side = √area. The perimeter uses the side, not the area.';G.work='<div>Side = √'+A+' = <b>'+s+' m</b>.</div><div>Perimeter = 4 × '+s+' = <b>'+4*s+' m</b>.</div>';
+    G.draw=function(sa){var v=$('rlSvg');MT.clear(v);var u=150;v.appendChild(el('rect',{x:80,y:40,width:u,height:u,fill:'#b8ecd3',stroke:'#385943','stroke-width':3}));tx(v,80+u/2,40+u/2+6,'area = '+A+' m²',{s:15});tx(v,80+u/2,32,sa?s+' m':'? m',{s:16,f:sa?'#2f9e55':'#d6336c'});tx(v,60,40+u/2,sa?s+' m':'? m',{s:16,a:'end',f:sa?'#2f9e55':'#d6336c'});};}
+  else{var V=s*s*s;$('rlQ').innerHTML='A cube-shaped '+Q.thing+' has a volume of '+V+' cm³. Find the length of one edge and the area of one face.';
+    G.steps=[{label:'Edge length (cm)',sub:'∛'+V,ans:s,tol:1e-9,hint:'Volume = edge × edge × edge, so the edge is ∛'+V+'.'},{label:'Area of one face (cm²)',sub:'edge²',ans:s*s,tol:1e-9,hint:'A face is a square with side '+s+' cm: '+s+' × '+s+'.'}];
+    G.final='Edge = '+s+' cm, one face = '+s*s+' cm².';G.facts='<b>Volume of a cube = edge³</b>, so edge = ∛volume.';G.work='<div>Edge = ∛'+V+' = <b>'+s+' cm</b>.</div><div>Face area = '+s+'² = <b>'+s*s+' cm²</b>.</div>';
+    G.draw=function(sa){var v=$('rlSvg');MT.clear(v);var u=110,d=45;v.appendChild(el('rect',{x:100,y:70,width:u,height:u,fill:'#b8ecd3',stroke:'#385943','stroke-width':3}));v.appendChild(el('polygon',{points:'100,70 '+(100+d)+',25 '+(100+u+d)+',25 '+(100+u)+',70',fill:'#95d5b2',stroke:'#385943','stroke-width':3}));v.appendChild(el('polygon',{points:(100+u)+',70 '+(100+u+d)+',25 '+(100+u+d)+','+(25+u)+' '+(100+u)+','+(70+u),fill:'#74c69d',stroke:'#385943','stroke-width':3}));tx(v,100+u/2,70+u/2+6,'V = '+V+' cm³',{s:15});tx(v,100+u/2,200,sa?'edge = '+s+' cm':'edge = ? cm',{s:16,f:sa?'#2f9e55':'#d6336c'});};}
+  return G;
+}
+var RLS=MT.Stepper('rl',rlBuild);$('rlNew').onclick=function(){rlGen();RLS.go(false);};
+
+/* ================= Practice ================= */
+var PQ2=null,phn=0;
+function prGen(sel){
+  var t=sel==='mix'?pick(['sqf','cuf','ord','pow']):sel,q={type:t};
+  if(t==='sqf'){var a=ri(1,12),b=ri(2,13);if(Math.random()<0.5){q.text='Find √('+a*a+'/'+b*b+').';q.ask='Give your answer as a fraction (like 3/5) or a decimal.';q.ans=a/b;q.hints=['Take the square root of the top and of the bottom separately.','√'+a*a+' = '+a+' and √'+b*b+' = '+b+'.'];q.work='√('+a*a+'/'+b*b+') = '+FR('√'+a*a,'√'+b*b)+' = <b>'+a+'/'+b+'</b>.';}else{var d=pick([0.04,0.09,0.16,0.25,0.36,0.49,0.64,0.81,1.21,1.44,2.25]),rr=MT.round(Math.sqrt(d),3);q.text='Find √'+d+'.';q.ask='Give your answer as a decimal.';q.ans=Math.sqrt(d);q.hints=['Think of '+d+' as a fraction over 100.','√'+d+' = '+rr+', because '+rr+' × '+rr+' = '+d+'.'];q.work=rr+' × '+rr+' = '+d+', so √'+d+' = <b>'+rr+'</b>.';}}
+  else if(t==='cuf'){var neg=Math.random()<0.4,c=ri(2,9);if(neg){q.text='Find ∛('+MINUS+c*c*c+').';q.ask='Give your answer as a whole number (it can be negative).';q.ans=-c;q.hints=['A negative number multiplied by itself three times stays negative.','∛'+c*c*c+' = '+c+', so ∛(−'+c*c*c+') = −'+c+'.'];q.work='(−'+c+')³ = −'+c*c*c+', so ∛(−'+c*c*c+') = <b>−'+c+'</b>.';}else{var a2=ri(1,5),b2=ri(2,6);q.text='Find ∛('+a2*a2*a2+'/'+b2*b2*b2+').';q.ask='Give your answer as a fraction (like 2/5) or a decimal.';q.ans=a2/b2;q.hints=['Take the cube root of the top and of the bottom.','∛'+a2*a2*a2+' = '+a2+' and ∛'+b2*b2*b2+' = '+b2+'.'];q.work='∛('+a2*a2*a2+'/'+b2*b2*b2+') = <b>'+a2+'/'+b2+'</b>.';}}
+  else if(t==='ord'){var n=ri(10,150),k=pick([2,3]),root=Math.pow(n,1/k),nr=Math.round(root);if(Math.abs(root-nr)<0.15||Math.abs(root-Math.floor(root)-0.5)<0.06)return prGen(sel);q.text='Which whole number is '+(k===2?'√':'∛')+n+' nearest to?';q.ask='Type the whole number.';q.ans=nr;q.hints=['Find the perfect '+(k===2?'squares':'cubes')+' on either side of '+n+'.',Math.floor(root)+(k===2?'²':'³')+' = '+Math.pow(Math.floor(root),k)+' and '+(Math.floor(root)+1)+(k===2?'²':'³')+' = '+Math.pow(Math.floor(root)+1,k)+'. Which is '+n+' closer to?'];q.work=Math.floor(root)+(k===2?'²':'³')+' = '+Math.pow(Math.floor(root),k)+' and '+(Math.floor(root)+1)+(k===2?'²':'³')+' = '+Math.pow(Math.floor(root)+1,k)+'. '+n+' is closer to '+(nr===Math.floor(root)?Math.pow(Math.floor(root),k):Math.pow(Math.floor(root)+1,k))+', so the nearest whole number is <b>'+nr+'</b>.';}
+  else{var a3=pick([3,5,6,8,9,12]),b3=pick([2,4,5,7]);if(Math.random()<0.5){var v=a3*a3+b3*b3,r=Math.sqrt(v);if(Math.abs(r-Math.round(r))>1e-9)return prGen(sel);q.text='Find √('+a3+'² + '+b3+'²).';q.ask='Give a whole number.';q.ans=r;q.hints=['Work out the inside first: '+a3+'² + '+b3+'².','Then take the square root of '+v+'.'];q.work='√('+a3*a3+' + '+b3*b3+') = √'+v+' = <b>'+r+'</b>.';}else{var c3=ri(2,6),d3=ri(2,6);q.text='Find ∛'+c3*c3*c3+' + √'+d3*d3+'.';q.ask='Give a whole number.';q.ans=c3+d3;q.hints=['Find each root separately.','∛'+c3*c3*c3+' = '+c3+' and √'+d3*d3+' = '+d3+'.'];q.work='∛'+c3*c3*c3+' + √'+d3*d3+' = '+c3+' + '+d3+' = <b>'+(c3+d3)+'</b>.';}}
+  return q;
+}
+function prNew(){PQ2=prGen($('prT').value);phn=0;$('prType').textContent=({sqf:'Square root',cuf:'Cube root',ord:'Estimate',pow:'Roots in an expression'})[PQ2.type];$('prQ').textContent=PQ2.text;$('prAsk').textContent=PQ2.ask;$('prAns').value='';MT.msg('prRes','');$('prWork').hidden=true;}
+$('prNew').onclick=prNew;$('prT').onchange=prNew;
+$('prChk').onclick=function(){var x=MT.parse($('prAns').value);if($('prAns').value.trim()===''){MT.msg('prRes','Type your answer first.','warn');return;}if(x===null){MT.msg('prRes','Type a number or a fraction like 3/5.','warn');return;}
+  if(Math.abs(x-PQ2.ans)<1e-6){MT.msg('prRes','','ok');$('prRes').className='msg ok';$('prRes').textContent='Correct!';}else MT.msg('prRes','Not yet. '+PQ2.hints[0],'warn');};
+$('prHint').onclick=function(){var h=PQ2.hints[Math.min(phn,PQ2.hints.length-1)];phn++;MT.msg('prRes','Hint '+phn+': '+h,'warn');};
+$('prShow').onclick=function(){$('prWork').innerHTML='<div>'+PQ2.work+'</div>';$('prWork').hidden=false;};
+MT.onQ=function(q){
+  if(q.tab==='prime'){var k=q.kind==='cu'?3:2;PMQ={k:k,e:factor(q.N),N:q.N,root:Math.round(Math.pow(q.N,1/k))};PMS.go(false);}
+  else if(q.tab==='perfect'){PFQ=q;PFS.go(false);}
+  else if(q.tab==='real'){RLQ={t:q.kind==='vol'?'vol':'area',s:q.s,thing:q.thing||'shape'};RLS.go(false);}
+  else if(q.tab==='sq'){$('sqN').value=q.N;sqDraw();}
+  else if(q.tab==='cu'){$('cuR').value=q.n;cuDraw();}
+  else if(q.tab==='est'){$('esN').value=q.N;$('esK').value=q.k||2;$('esG').value=1;esDraw();}
+};
+sqDraw();cuDraw();esDraw();pmGen();PMS.go(false);pfGen();PFS.go(false);rlGen();RLS.go(false);prNew();
+
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

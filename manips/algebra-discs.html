@@ -1,0 +1,2185 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Algebraic Fractions &amp; Fraction Discs — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<script defer src="mp-track.js"></script>
+<style>
+:root{--bad-bg:#fdecec;--px:#3ec28f;--p1:#ffd43b;--nx:#f06595;--n1:#ff922b}
+.tabs .tab{padding:8px 13px}
+.sech{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sech b{font-size:1.02rem}
+.sech .row{max-width:100%;flex-wrap:wrap}
+.sech select{max-width:100%}
+.af-tiles{margin:10px 0;border:1px solid var(--line);border-radius:14px;background:#f4faf0;padding:8px 12px}.af-tiles[hidden]{display:none}
+.af-tiles .aft-h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;font-weight:700}.af-tiles .aft-h b{font-size:1.05rem;white-space:nowrap}
+.af-tiles .aft-f{margin-top:8px}.af-tiles .aft-f[hidden]{display:none}.af-tiles iframe{display:block;width:100%;height:560px;border:1px solid var(--line);border-radius:12px;background:#fffdf8}
+.ownrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px}
+.ownrow input[type=text]{flex:1;min-width:180px}
+.ownrow .lbl{font-size:.74rem}
+svg.fig2{width:100%;height:auto;display:block;background:#fffdf8;border:1px solid var(--line);border-radius:14px}
+.fnote{font-size:.84rem;font-weight:700;color:var(--muted);margin-top:6px}
+.fnote code{background:#f1f3e6;border-radius:5px;padding:0 4px;font-family:inherit;font-weight:800}
+sup,sub{font-size:.72em;line-height:0}
+/* step questions */
+.qe .dots{margin-bottom:6px}
+.qe .dot{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;margin-right:5px;font-weight:800;font-size:.82rem;background:#fff;border:1px solid var(--line);color:#8a8d78}
+.qe .dot.done{background:#2b8a3e;color:#fff;border-color:#2b8a3e}
+.qe .dot.now{background:#a76b00;color:#fff;border-color:#a76b00}
+.qe .stem{font-weight:800;font-size:1.06rem;margin:4px 0 8px;line-height:1.7}
+.qe .done-step{font-weight:700;color:var(--good);background:var(--good-bg);border-radius:10px;padding:6px 12px;margin:5px 0;line-height:1.75}
+.qe .cur{border:2px solid #e8c56a;background:#fffdf3;border-radius:14px;padding:12px 14px;margin:8px 0}
+.qe .cur .q{font-weight:800;margin-bottom:8px;line-height:1.75}
+.qe .row input[type=text]{width:110px}
+.qe .row .lbl{text-transform:none;letter-spacing:0;font-size:.92rem}
+.qe .eqrow input[type=text]{text-align:center}
+.qe .eqrow .eqs{font-size:1.25rem;color:var(--muted)}
+.qe .prev{font-weight:800;font-size:1.05rem;margin-top:6px;min-height:1.4em;line-height:1.9}
+.qe .prev .lbl{font-size:.72rem;margin-right:6px}
+.qe .mcq{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.qe .mcq label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;cursor:pointer;font-weight:700;line-height:1.75}
+.qe .mcq label.ok{background:var(--good-bg);border-color:#2b8a3e}
+.qe .mcq label.bad{background:#ffe3e3;border-color:#c92a2a}
+.qe .mcq input{margin-top:6px;accent-color:var(--worked)}
+.qe .work{margin-top:8px;line-height:2}
+.qe .fin{font-weight:800;line-height:1.8}
+@media(max-width:560px){.qe .row input[type=text]{max-width:100%}.qe .eqrow input[type=text]{width:100%!important}.qe .eqrow .eqs{width:100%;text-align:center}}
+/* the working board: each line appears as its step is answered */
+.board{border:1px solid var(--line);border-radius:14px;background:#fffdf8;padding:6px 14px;margin:8px 0}
+.board:empty{display:none}
+.bl{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,auto);gap:2px 14px;align-items:center;padding:7px 0;border-top:1px dashed var(--line);font-size:1.15rem;font-weight:800;line-height:1.8}
+.bl:first-child{border-top:0}
+.bl .be{overflow-x:auto;overflow-y:hidden;padding:3px 0}
+.bl .bn{font-size:.82rem;color:var(--muted);font-weight:700;text-align:right}
+.bl .bq{color:var(--muted);margin-right:8px}
+.bl.now .ph{display:inline-block;min-width:64px;border:2px dashed #d6336c;border-radius:8px;color:#d6336c;text-align:center;padding:0 12px}
+.bl.now .bn{color:#d6336c}
+.bl.fin{background:var(--good-bg);border-radius:10px;padding:7px 10px;border-top-color:transparent}
+.bl.fin .bn{color:var(--good)}
+.bl.new .be{animation:blin .5s ease}
+@keyframes blin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.chips{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;padding:2px 0}
+.ch{display:inline-block;border:1.5px solid #c9ccb5;border-radius:8px;padding:0 7px;background:#fff;line-height:1.55}
+.ch.c1{background:#d0ebff;border-color:#1c6fb0}.ch.c2{background:#ffe8cc;border-color:#e8590c}.ch.c3{background:#e5dbff;border-color:#7048e8}.ch.c4{background:#d3f9d8;border-color:#2b8a3e}.ch.c5{background:#fff3bf;border-color:#a76b00}.ch.c6{background:#ffdeeb;border-color:#c2255c}
+.ch.x{text-decoration:line-through;text-decoration-thickness:2.5px;opacity:.6}
+.chs{font-weight:900;margin-right:2px}
+.sv{color:#c2255c;background:#fff0f6;border-radius:6px;padding:0 3px}
+.bnote{color:#8a4b00}
+@media(max-width:560px){.bl{grid-template-columns:1fr;font-size:1.05rem}.bl .bn{text-align:left}}
+.glegend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.84rem;font-weight:700;color:var(--muted);margin-top:6px}
+.glegend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.glegend i.dash{height:0;border-top:2px dashed #c92a2a;background:none}
+details.reasons{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fffefa}
+details.reasons summary{cursor:pointer;font-weight:800}
+details.reasons ul,details.reasons ol{margin:6px 0 2px 20px;padding:0;line-height:1.85;font-weight:600}
+.movebox{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;box-shadow:var(--soft)}
+.discnote{margin-top:10px;font-size:.86rem;font-weight:700;color:var(--muted);background:#f4f6ea;border-radius:10px;padding:7px 12px}
+/* embedded in a lesson: the problem with its board; the working appears with "Show the working" */
+body.mt-q .emb-hide,body.mt-q .qe,body.mt-q .sech .row{display:none!important}
+body.mt-q.mt-prob .tabs{display:none}
+.pwk{margin-top:8px;display:none}
+body.mt-q .pwk{display:block}
+.pstem{font-weight:800;font-size:1.04rem;line-height:1.75;margin:8px 0 4px;display:none}
+body.mt-q .pstem{display:block}
+/* ===== the disc tabs (unchanged look) ===== */
+</style>
+<style>
+.guide{background:var(--gold-bg);border:1px solid #e8d48a;border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.msg{min-height:1.6em;font-weight:700;margin-top:10px}
+.msg.ok{color:var(--good);background:var(--good-bg);padding:8px 12px;border-radius:10px}
+.msg.warn{color:var(--bad)}
+.msg.hint{color:var(--gold);background:var(--gold-bg);padding:8px 12px;border-radius:10px}
+.eqtxt{font-size:1.6rem;font-weight:800;text-align:center;margin:4px 0 10px;min-height:2.6rem}
+.wk{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fffefa}
+.wk .wkh{font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.wk .wkr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) minmax(0,1.3fr);gap:0 12px;align-items:center;padding:5px 0;border-top:1px dashed var(--line);font-size:1.1rem;font-weight:800}
+.wk .wkh+.wkr{border-top:0}
+.wk .wl{text-align:right}.wk .wsg{text-align:center;color:var(--muted)}.wk .wr{text-align:left}
+.wk .wkn{font-size:.82rem;font-weight:700;color:var(--muted)}
+.wk .wkr.one{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.wk .wkr.one .wl{text-align:left}
+.wk .wkr.last{background:var(--good-bg);border-radius:8px;padding-left:8px;padding-right:8px}
+.wk .wkr.last .wkn{color:var(--good)}
+@media(max-width:640px){.wk .wkr{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);font-size:1rem}.wk .wkr .wkn{grid-column:1/-1;text-align:left;padding-top:1px}.wk .wkr.one{grid-template-columns:minmax(0,1fr)}}
+/* fraction inputs */
+.fin{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.fin hr{width:100%;border:0;border-top:3px solid var(--ink)}
+.opbig{font-size:1.6rem;font-weight:900;color:var(--muted)}
+/* figures */
+.step{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 14px;margin-bottom:10px}
+.step .stxt{font-weight:700}
+.step .sn{display:inline-block;background:var(--worked);color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;font-weight:800;margin-right:8px;font-size:.85rem;line-height:24px}
+.figs{display:flex;flex-wrap:wrap;gap:18px;margin-top:8px;align-items:flex-end}
+.fig .figrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fig .cap{font-weight:800;font-size:.85rem;color:var(--muted);margin-top:3px}
+.fig svg{display:block}
+.final{background:var(--good-bg);border-color:#a8d5b3}
+/* algebra discs */
+.mat{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+.side{border:2px dashed var(--line);border-radius:14px;background:#fff;min-height:120px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-content:center;align-items:center;justify-content:center}
+.side .zero{color:#8a8d78;font-weight:900;font-size:1.6rem}
+.eqsign{font-size:2.2rem;font-weight:900;align-self:center;color:var(--muted)}
+.dc{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;font-weight:900;font-size:.8rem;color:rgba(0,0,0,.7);border:2px solid rgba(0,0,0,.25);flex:0 0 auto}
+.dc.x.pos{background:var(--px)}.dc.x.neg{background:repeating-linear-gradient(45deg,var(--nx),var(--nx) 6px,#faa2c1 6px,#faa2c1 12px)}
+.dc.u.pos{background:var(--p1)}.dc.u.neg{background:repeating-linear-gradient(45deg,var(--n1),var(--n1) 5px,#ffc078 5px,#ffc078 10px)}
+.dc.zp{outline:3px solid #7048e8;outline-offset:1px;cursor:pointer}.dc.zp:hover{filter:brightness(.9)}
+.more{font-weight:800;font-size:.8rem;color:var(--muted);align-self:center}
+.tf{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
+.tn{display:flex;flex-wrap:wrap;gap:3px;max-width:250px;justify-content:center;padding:5px 7px;border:2px solid #aab0a0;border-radius:14px;background:#f7f8f0}
+.tf .bar{align-self:stretch;height:4px;background:var(--ink);border-radius:2px}
+.tf .td{font-weight:900;font-size:1.25rem;line-height:1.1}
+.gbox{display:inline-flex;flex-wrap:wrap;gap:3px;border:2px dashed #7048e8;border-radius:10px;padding:3px;justify-content:center}
+.tdg{display:flex;gap:4px}
+.tdg .gbox{font-weight:900;padding:1px 8px}
+.opsym{font-size:1.5rem;font-weight:900;color:var(--muted);padding:0 2px}
+.dlegend{display:flex;gap:14px;flex-wrap:wrap;font-weight:700;font-size:.85rem;color:var(--muted);align-items:center;margin-top:8px}
+.dlegend .dc{width:22px;height:22px;font-size:.62rem;margin-right:4px;vertical-align:middle}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+details summary{cursor:pointer;font-weight:800;color:var(--worked)}
+.unit{margin-left:8px}
+@media(max-width:560px){.mat{grid-template-columns:1fr}.eqsign{text-align:center}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Algebraic Fractions &amp; Fraction Discs</h1>
+  </header>
+  <p class="lead">See why fractions work with discs, then do algebraic fractions the textbook way, one step at a time: factorise and cancel, multiply and divide, add and subtract over the lowest common denominator, solve equations with fractions (and reject answers that make a denominator zero), and change the subject of a formula. Each step checks what you type, and the working builds up as you go.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="fr" aria-selected="false">Fraction discs</button>
+    <button class="tab" role="tab" data-tab="ad" aria-selected="false">Algebra discs</button>
+    <button class="tab" role="tab" data-tab="simp" aria-selected="false">Simplify</button>
+    <button class="tab" role="tab" data-tab="md" aria-selected="false">Multiply &amp; divide</button>
+    <button class="tab" role="tab" data-tab="as" aria-selected="false">Add &amp; subtract</button>
+    <button class="tab" role="tab" data-tab="ed" aria-selected="false">Equations on a balance</button>
+    <button class="tab" role="tab" data-tab="solve" aria-selected="false">Solve equations</button>
+    <button class="tab" role="tab" data-tab="subj" aria-selected="false">Change the subject</button>
+    <button class="tab" role="tab" data-tab="mix" aria-selected="false">Practice by topic</button>
+  </div>
+
+  <!-- ===== FRACTIONS ===== -->
+  <section class="panel" data-panel="fr" id="pFr" hidden>
+    <div class="card">
+      <div class="row" style="margin-bottom:10px">
+        <span class="lbl">Operation</span>
+        <select id="frOp" aria-label="Fraction operation">
+          <option value="+">Add (+)</option>
+          <option value="-">Subtract (&minus;)</option>
+          <option value="*">Multiply (&times;)</option>
+          <option value="/">Divide (&divide;)</option>
+          <option value="s">Simplify one fraction</option>
+        </select>
+        <span class="lbl" style="margin-left:8px">Show as</span>
+        <select id="frView" aria-label="Picture style"><option value="pie">Pie discs</option><option value="bar">Bars</option></select>
+        <button class="btn pri" id="frNew">New problem</button>
+      </div>
+      <div class="row" style="justify-content:center;gap:16px;margin:10px 0">
+        <span class="fin"><input type="number" id="fa" min="0" max="40" value="1" aria-label="First numerator"><hr><input type="number" id="fb" min="1" max="12" value="2" aria-label="First denominator"></span>
+        <span class="opbig" id="frSym">+</span>
+        <span class="fin" id="frSecond"><input type="number" id="fc" min="0" max="40" value="1" aria-label="Second numerator"><hr><input type="number" id="fd" min="1" max="12" value="3" aria-label="Second denominator"></span>
+        <button class="btn pri" id="frGo">Show me</button>
+      </div>
+      <div class="guide" id="frGuide">Type two fractions (or press <b>New problem</b>), then press <b>Show me</b>. Each step adds a picture &mdash; <b>Next step</b> reveals the next one. Try to predict what comes next before you press it!</div>
+      <div id="frSteps"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn pri" id="frNext" disabled>Next step</button>
+        <button class="btn" id="frAll" disabled>Show all</button>
+        <button class="btn" id="frRestart" disabled>Restart</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl" style="margin-bottom:6px">Your turn &mdash; type the answer in simplest form</div>
+      <div class="row">
+        <span class="fin"><input type="number" id="frAn" aria-label="Answer numerator"><hr><input type="number" id="frAd" aria-label="Answer denominator"></span>
+        <button class="btn pri" id="frCheck">Check</button>
+      </div>
+      <div class="msg" id="frMsg" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ===== ALGEBRAIC FRACTIONS ===== -->
+  <section class="panel" data-panel="ad" id="pAf" hidden>
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <span class="lbl">Level</span>
+        <select id="afLevel" aria-label="Algebraic fraction level">
+          <option value="1">1 · Add: same denominator</option>
+          <option value="2" selected>2 · Subtract: same denominator</option>
+          <option value="3">3 · One denominator is a multiple</option>
+          <option value="4">4 · Different denominators</option>
+          <option value="5">5 · Simplify one fraction</option>
+          <option value="6">6 · Combine, then simplify</option>
+        </select>
+        <button class="btn pri" id="afNew">New problem</button>
+        <button class="btn" id="afReset">Restart</button>
+        <button class="btn" id="afUndo">Undo</button>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <span class="lbl">Teacher: type an expression</span>
+        <input type="text" id="afInput" placeholder="e.g. (x+1)/2 + (2x-1)/3, or use y, a, b ..." aria-label="Type an algebraic fraction expression with one letter" autocomplete="off" spellcheck="false" style="flex:1;min-width:170px">
+        <button class="btn pri" id="afShow">Show discs</button>
+      </div>
+      <div class="guide" id="afGuide"></div>
+      <div class="eqtxt" id="afText" aria-live="polite"></div>
+      <div class="side" id="afSide" aria-label="Fraction discs"></div>
+      <div class="dlegend" id="afLegend"></div>
+      <div class="movebox">
+        <div class="lbl" style="margin-bottom:6px">Choose your next move</div>
+      <div class="ctrl">
+        <button class="btn sm" id="afFlip">Flip signs after a minus</button>
+        <span class="unit">Make every denominator</span>
+        <input type="number" id="afL" min="1" max="60" placeholder="?" aria-label="Common denominator" style="width:64px">
+        <button class="btn sm" id="afLcd">Rewrite fractions</button>
+        <button class="btn sm" id="afComb">Combine tops</button>
+        <button class="btn sm" id="afZp">Remove zero pairs</button>
+        <button class="btn sm" id="afSimp">Simplify (cancel groups)</button>
+        <button class="btn sm" id="afHint" style="margin-left:auto">Hint</button>
+      </div>
+      </div>
+      <div class="msg" id="afMsg" aria-live="polite"></div>
+      <div class="wk" id="afWork" aria-label="Working so far"></div>
+    </div>
+    <p class="discnote">Discs show fractions with <b>number</b> bottoms. For a letter on the bottom, such as 3/(x − 2), use the <b>Simplify</b>, <b>Multiply &amp; divide</b> and <b>Add &amp; subtract</b> tabs.</p>
+  </section>
+
+  <!-- ===== EQUATIONS ===== -->
+  <section class="panel" data-panel="ed" id="pEq" hidden>
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <span class="lbl">Level</span>
+        <select id="eqLevel" aria-label="Equation level">
+          <option value="1">1 · x ÷ a = b</option>
+          <option value="2" selected>2 · x ÷ a + b = c</option>
+          <option value="3">3 · (x + b) ÷ a = c</option>
+          <option value="4">4 · Two fractions with x</option>
+          <option value="5">5 · (x + p) ÷ a + (x + q) ÷ b = c</option>
+          <option value="6">6 · Fractions and x on both sides</option>
+        </select>
+        <button class="btn pri" id="eqNew">New problem</button>
+        <button class="btn" id="eqReset">Restart</button>
+        <button class="btn" id="eqUndo">Undo</button>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <span class="lbl">Teacher: type an equation</span>
+        <input type="text" id="eqInput" placeholder="e.g. (x+1)/2 + x/3 = 5, or use y, a, b ..." aria-label="Type an equation with one letter for the unknown" autocomplete="off" spellcheck="false" style="flex:1;min-width:170px">
+        <button class="btn pri" id="eqShow">Show discs</button>
+      </div>
+      <div class="guide" id="eqGuide">Keep the <b>balance</b>: whatever you do to one side, do to the other. To clear fractions, <b>multiply both sides by a common multiple</b> of the denominators &mdash; each fraction collapses into whole discs.</div>
+      <div class="eqtxt" id="eqText" aria-live="polite"></div>
+      <div class="mat">
+        <div class="side" id="sideL" aria-label="Left side"></div>
+        <div class="eqsign">=</div>
+        <div class="side" id="sideR" aria-label="Right side"></div>
+      </div>
+      <div class="dlegend" id="eqLegend"></div>
+      <div class="movebox">
+        <div class="lbl" style="margin-bottom:6px">Do the same to both sides</div>
+      <div class="ctrl">
+        <select id="eqOp" aria-label="Operation">
+          <option value="add">Add</option><option value="sub">Subtract</option><option value="mul">Multiply by</option><option value="div">Divide by</option>
+        </select>
+        <input type="text" id="eqAmt" value="1" size="5" style="width:70px;text-align:center" aria-label="Amount (a number or fraction like 1/2)" autocomplete="off">
+        <select id="eqUnit" aria-label="Of what"><option value="1">1 (number)</option><option value="x">x</option></select>
+        <button class="btn pri" id="eqApply">Apply to both sides</button>
+        <button class="btn" id="eqZp">Remove zero pairs</button>
+        <button class="btn sm" id="eqHint" style="margin-left:auto">Hint</button>
+      </div>
+      </div>
+      <div class="msg" id="eqMsg" aria-live="polite"></div>
+      <div class="wk" id="eqWork" aria-label="Working so far"></div>
+    </div>
+    <p class="discnote">The balance works with <b>number</b> bottoms. For x on the bottom, such as 40/(x + 3) = 8, or an equation that becomes a quadratic, use the <b>Solve equations</b> tab.</p>
+  </section>
+
+  <!-- ============ simplify ============ -->
+  <section class="panel" data-panel="simp" hidden>
+    <div class="card pcard">
+      <div class="sech"><b>Simplify an algebraic fraction</b>
+        <span class="row"><select id="sp_sel" aria-label="Kind of problem"><option value="mix">Mixed</option>
+          <optgroup label="Factorise, then cancel"><option value="mono">Single terms (like 20a³b ÷ 35ab⁴)</option><option value="cf">Take out a common factor</option><option value="cf2">Common factor on top and bottom</option><option value="dos">Difference of two squares</option><option value="hcfdos">HCF, then difference of two squares</option><option value="quad">Quadratic over quadratic</option><option value="mixq">Common factor over a quadratic</option><option value="nonmonic">With 3x² + … on the bottom</option><option value="minus">With (a − x): take out −1</option></optgroup>
+          <optgroup label="More"><option value="undef">When has it no meaning?</option><option value="both">Simplify, and state the values of x</option><option value="finda">Find the missing number a</option><option value="myth">Spot the mistake</option></optgroup></select>
+        <button class="btn pri" id="sp_new">New question</button></span></div>
+      <div class="ownrow emb-hide"><span class="lbl">Teacher: type a fraction</span><input type="text" id="sp_own" placeholder="e.g. (x^2-9)/(x^2+x-6)" autocomplete="off" spellcheck="false" aria-label="Type a fraction to simplify"><button class="btn" id="sp_go">Set it up</button></div>
+      <div class="pstem" id="sp_stem"></div>
+      <div class="board" id="sp_board" aria-live="polite"></div>
+      <div class="mt-wk mt-rv pwk" id="sp_wk"></div>
+      <div id="sp_box" class="qe"></div>
+      <p class="fnote emb-hide">Type <code>x^2</code> for x², and use brackets: <code>(x+2)(x-3)</code>, <code>(x-3)/(x+2)</code>. <code>3/4x</code> means 3 over 4x.</p>
+      <details class="reasons emb-hide"><summary>The method</summary><ol><li><b>Factorise</b> the top and the bottom fully (common factor first, then a² − b² or a quadratic).</li><li>Find the <b>common factor</b> of the whole top and the whole bottom.</li><li><b>Divide</b> the top and the bottom by it. Only factors cancel, never terms: (x + 6)/(x + 3) does not simplify.</li><li>The fraction has no meaning where the <b>original</b> bottom is zero.</li></ol></details>
+    </div>
+  </section>
+
+  <!-- ============ multiply and divide ============ -->
+  <section class="panel" data-panel="md" hidden>
+    <div class="card pcard">
+      <div class="sech"><b>Multiply and divide algebraic fractions</b>
+        <span class="row"><select id="md_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="mmono">Multiply: single terms</option><option value="dmono">Divide: single terms</option><option value="mfac">Multiply: factorise first</option><option value="mquad">Multiply: quadratics</option><option value="dfac">Divide: factorise first</option><option value="dlin">Divide: turn over, factorise, cancel</option><option value="word">Word problems</option></select>
+        <button class="btn pri" id="md_new">New question</button></span></div>
+      <div class="ownrow emb-hide"><span class="lbl">Teacher: type a product or quotient</span><input type="text" id="md_own" placeholder="e.g. (x^2-16)/(3x) ÷ (x+4)/(6x^2)" autocomplete="off" spellcheck="false" aria-label="Type two fractions with × or ÷"><button class="btn" id="md_go">Set it up</button></div>
+      <div class="pstem" id="md_stem"></div>
+      <div class="board" id="md_board" aria-live="polite"></div>
+      <div class="mt-wk mt-rv pwk" id="md_wk"></div>
+      <div id="md_box" class="qe"></div>
+      <p class="fnote emb-hide">Use <code>*</code> or × to multiply and <code>÷</code> to divide between fractions. Type answers like <code>2x(x-4)</code> or <code>(x-2)/(x-1)</code>.</p>
+      <details class="reasons emb-hide"><summary>The method</summary><ol><li>÷ a fraction = × its <b>reciprocal</b> (turn the second fraction upside down).</li><li><b>Factorise</b> every top and bottom.</li><li><b>Cancel</b> a factor on any top with the same factor on any bottom.</li><li>Multiply what is left: tops together, bottoms together.</li></ol></details>
+    </div>
+  </section>
+
+  <!-- ============ add and subtract ============ -->
+  <section class="panel" data-panel="as" hidden>
+    <div class="card pcard">
+      <div class="sech"><b>Add and subtract algebraic fractions</b>
+        <span class="row"><select id="as_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="numd">Number denominators: (2x − 1)/3 − (x + 5)/4</option><option value="mono">Monomial denominators: 3/4x + 5/6x²</option><option value="lin">Linear denominators: 4/(x − 3) − 3/(x + 2)</option><option value="lin2">Linear denominators (harder)</option><option value="quad">A quadratic denominator</option><option value="quadc">A quadratic denominator, then cancel</option><option value="monoq">y² − 4y on the bottom</option><option value="myth">Spot the mistake: 1/a + 1/b</option></select>
+        <button class="btn pri" id="as_new">New question</button></span></div>
+      <div class="ownrow emb-hide"><span class="lbl">Teacher: type a sum or difference</span><input type="text" id="as_own" placeholder="e.g. 5/(x-4) + 2/(x^2-16)" autocomplete="off" spellcheck="false" aria-label="Type fractions with + or −"><button class="btn" id="as_go">Set it up</button></div>
+      <div class="pstem" id="as_stem"></div>
+      <div class="board" id="as_board" aria-live="polite"></div>
+      <div class="mt-wk mt-rv pwk" id="as_wk"></div>
+      <div id="as_box" class="qe"></div>
+      <p class="fnote emb-hide">Type the LCD as a product, like <code>(x-3)(x+2)</code> or <code>12x^2</code>. Answers: <code>(x+17)/((x-3)(x+2))</code>.</p>
+      <details class="reasons emb-hide"><summary>The method</summary><ol><li><b>Factorise</b> each bottom.</li><li>The <b>LCD</b> uses every different factor once, with its highest power: for x − 3 and x² − 9 it is (x − 3)(x + 3), not (x − 3)(x² − 9).</li><li>Multiply the top and bottom of each fraction by its <b>missing factor</b>.</li><li>Combine the tops. A minus sign multiplies <b>every</b> term of the next top.</li><li>Expand, collect, and check whether the top factorises and cancels.</li></ol></details>
+    </div>
+  </section>
+
+  <!-- ============ solve equations ============ -->
+  <section class="panel" data-panel="solve" hidden>
+    <div class="card pcard">
+      <div class="sech"><b>Solve equations with algebraic fractions</b>
+        <span class="row"><select id="so_sel" aria-label="Kind of equation"><option value="mix">Mixed</option>
+          <optgroup label="Numbers on the bottom"><option value="numd">(x + 1)/2 + (x − 2)/3 = 4</option><option value="numd2">(2x − 1)/3 − (x + 5)/4 = 1</option></optgroup>
+          <optgroup label="x on the bottom"><option value="unk1">40/(x + 3) = 8</option><option value="unk2">2/x + 1/3x = 7/6</option><option value="cross">A fraction on each side (cross-multiply)</option><option value="diff0">Two fractions = 0</option></optgroup>
+          <optgroup label="Leading to a quadratic"><option value="quadA">x + 6/x = 5</option><option value="quadB">3/(x + 1) + 2/(x − 2) = 1</option></optgroup>
+          <optgroup label="Rejecting answers"><option value="extr">No solution (the answer makes a bottom 0)</option><option value="extrq">One answer rejected</option><option value="word">Word problem: speed and time</option><option value="word2">Word problem: sharing money</option></optgroup></select>
+        <button class="btn pri" id="so_new">New question</button></span></div>
+      <div class="ownrow emb-hide"><span class="lbl">Teacher: type an equation</span><input type="text" id="so_own" placeholder="e.g. 3/(x-2) = 5/(x+1)" autocomplete="off" spellcheck="false" aria-label="Type an equation in x"><button class="btn" id="so_go">Set it up</button></div>
+      <div class="pstem" id="so_stem"></div>
+      <div class="gwrap">
+        <svg class="fig2" id="so_svg" viewBox="0 0 640 320" role="img" aria-label="Graphs of the left side and the right side of the equation; they meet at the solutions"></svg>
+        <div class="glegend"><span><i style="background:#1c6fb0"></i>y = left side</span><span><i style="background:#e8590c"></i>y = right side</span><span><i class="dash"></i>value x cannot take</span><span>The graphs meet at the solutions.</span></div>
+      </div>
+      <div class="board" id="so_board" aria-live="polite"></div>
+      <div class="mt-wk mt-rv pwk" id="so_wk"></div>
+      <div id="so_box" class="qe"></div>
+      <p class="fnote emb-hide">Type equations in the two boxes, e.g. <code>3(x+1)</code> = <code>5(x-2)</code>. For several answers type <code>2, -3</code>; for none type <code>none</code>.</p>
+      <details class="reasons emb-hide"><summary>The method</summary><ol><li>Write down the values of x that make a <b>denominator zero</b>: x cannot be these.</li><li>Find the <b>LCD</b> of all the fractions.</li><li>Multiply <b>every term on both sides</b> by the LCD, so no fractions are left.</li><li>Expand and solve the linear or quadratic equation.</li><li><b>Check</b> each answer: reject any that makes a denominator zero (or does not make sense in a word problem).</li></ol></details>
+    </div>
+  </section>
+
+  <!-- ============ change the subject ============ -->
+  <section class="panel" data-panel="subj" hidden>
+    <div class="card pcard">
+      <div class="sech"><b>Change the subject of a formula</b>
+        <span class="row"><select id="sj_sel" aria-label="Kind of formula"><option value="mix">Mixed</option><option value="once">The subject appears once</option><option value="twice">y = (ax + b)/(cx + d): make x the subject</option><option value="mono">p = 3q/(q + 4), k = (2m − 1)/m</option><option value="lett">a = (b + c)/(b − c)</option><option value="lens">1/f = 1/u + 1/v</option></select>
+        <button class="btn pri" id="sj_new">New question</button></span></div>
+      <div class="ownrow emb-hide"><span class="lbl">Teacher: type a formula</span><input type="text" id="sj_own" placeholder="e.g. y = (3x+1)/(x-2)" autocomplete="off" spellcheck="false" aria-label="Type a formula"><span class="lbl">new subject</span><input type="text" id="sj_subj" value="x" maxlength="1" style="width:46px;text-align:center" aria-label="New subject letter"><button class="btn" id="sj_go">Set it up</button></div>
+      <div class="pstem" id="sj_stem"></div>
+      <div class="board" id="sj_board" aria-live="polite"></div>
+      <div class="mt-wk mt-rv pwk" id="sj_wk"></div>
+      <div id="sj_box" class="qe"></div>
+      <p class="fnote emb-hide">Letters are case-sensitive in formulas (A and a are different). Type <code>x(y-3)</code> for x(y − 3).</p>
+      <details class="reasons emb-hide"><summary>The method</summary><ol><li><b>Clear the fraction</b>: multiply both sides by the denominator.</li><li><b>Expand</b>, then collect every term with the new subject on one side and everything else on the other.</li><li>If the subject appears in more than one term, <b>take it out as a common factor</b>.</li><li><b>Divide</b> by the bracket.</li></ol></details>
+    </div>
+  </section>
+
+  <!-- ============ practice by topic ============ -->
+  <section class="panel" data-panel="mix" hidden>
+    <div class="card pcard">
+      <div class="sech"><b>Practice by topic</b>
+        <span class="row"><select id="mx_sel" aria-label="Topic"><option value="mix">All topics mixed</option><option value="simp">Simplify</option><option value="md">Multiply &amp; divide</option><option value="as">Add &amp; subtract</option><option value="solve">Solve equations</option><option value="subj">Change the subject</option></select>
+        <button class="btn pri" id="mx_new">New question</button></span></div>
+      <div class="pstem" id="mx_stem"></div>
+      <div class="gwrap" hidden>
+        <svg class="fig2" id="mx_svg" viewBox="0 0 640 320" role="img" aria-label="Graphs of the two sides of the equation"></svg>
+        <div class="glegend"><span><i style="background:#1c6fb0"></i>y = left side</span><span><i style="background:#e8590c"></i>y = right side</span><span><i class="dash"></i>value x cannot take</span></div>
+      </div>
+      <div class="board" id="mx_board" aria-live="polite"></div>
+      <div class="mt-wk mt-rv pwk" id="mx_wk"></div>
+      <div id="mx_box" class="qe"></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+/* ================= Algebra core: polynomials in several letters, typed answers, factorising ================= */
+(function(){
+'use strict';
+var AL=window.AL={};
+function gcd(a,b){a=Math.abs(Math.round(a));b=Math.abs(Math.round(b));while(b){var t=a%b;a=b;b=t;}return a;}
+function isInt(c){return Math.abs(c-Math.round(c))<1e-9;}
+function cl(c){return isInt(c)?Math.round(c):c;}
+AL.gcd=function(a,b){return gcd(a,b)||1;};
+AL.lcm=function(a,b){return Math.abs(a*b)/AL.gcd(a,b);};
+AL.isInt=isInt;
+/* ---------- monomials: key "x2,y1" (letters sorted), '' is the constant ---------- */
+function mk(m){return Object.keys(m).filter(function(v){return m[v];}).sort().map(function(v){return v+m[v];}).join(',');}
+function mp(k){var m={};if(k)k.split(',').forEach(function(s){m[s.charAt(0)]=+s.slice(1);});return m;}
+AL.mk=mk;AL.mp=mp;
+var SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sup(n){return String(n).split('').map(function(c){return c==='-'?'⁻':SUP.charAt(+c);}).join('');}
+AL.sup=sup;
+function vrank(a){return a==='π'?0:(a>='A'&&a<='Z')?1:2;}
+function vsort(vs){return vs.slice().sort(function(a,b){var d=vrank(a)-vrank(b);if(d)return d;return a<b?-1:a>b?1:0;});}
+AL.vsort=vsort;
+/* ---------- polynomials: {key: coefficient} ---------- */
+var P=AL.P={};
+P.c=function(c){var o={};if(Math.abs(c)>1e-12)o['']=c;return o;};
+P.v=function(v,e){var o={},m={};m[v]=e||1;o[mk(m)]=1;return o;};
+P.norm=function(a){var o={};for(var k in a){var c=cl(a[k]);if(Math.abs(c)>1e-9)o[k]=c;}return o;};
+P.add=function(a,b,s){s=s==null?1:s;var o={},k;for(k in a)o[k]=a[k];for(k in b)o[k]=(o[k]||0)+s*b[k];return P.norm(o);};
+P.sub=function(a,b){return P.add(a,b,-1);};
+P.scale=function(a,c){var o={};for(var k in a)o[k]=a[k]*c;return P.norm(o);};
+P.mul=function(a,b){var o={};for(var i in a)for(var j in b){var m=mp(i),n=mp(j);for(var v in n)m[v]=(m[v]||0)+n[v];var k=mk(m);o[k]=(o[k]||0)+a[i]*b[j];}return P.norm(o);};
+P.pow=function(a,n){var r=P.c(1);for(var i=0;i<n;i++)r=P.mul(r,a);return r;};
+P.isZero=function(a){return Object.keys(a).length===0;};
+P.isConst=function(a){var ks=Object.keys(a);return ks.length===0||(ks.length===1&&ks[0]==='');};
+P.cv=function(a){return a['']||0;};
+P.nterms=function(a){return Object.keys(a).length;};
+function kdeg(k){var m=mp(k),s=0;for(var v in m)s+=m[v];return s;}
+P.deg=function(a){var d=-1;for(var k in a){var s=kdeg(k);if(s>d)d=s;}return d;};
+P.degIn=function(a,v){var d=0;for(var k in a){var e=mp(k)[v]||0;if(e>d)d=e;}return d;};
+P.vars=function(a){var s={};for(var k in a){var m=mp(k);for(var v in m)s[v]=1;}return vsort(Object.keys(s));};
+P.has=function(a,v){for(var k in a)if(mp(k)[v])return true;return false;};
+P.eq=function(a,b){return P.isZero(P.sub(a,b));};
+P.ev=function(a,env){var t=0;for(var k in a){var m=mp(k),p=a[k];for(var v in m)p*=Math.pow(env[v],m[v]);t+=p;}return t;};
+function cmpKey(k1,k2){var d1=kdeg(k1),d2=kdeg(k2);if(d1!==d2)return d2-d1;var m1=mp(k1),m2=mp(k2),vs=vsort(Object.keys(Object.assign({},m1,m2)));
+  for(var i=0;i<vs.length;i++){var e1=m1[vs[i]]||0,e2=m2[vs[i]]||0;if(e1!==e2)return e2-e1;}return 0;}
+P.terms=function(a){return Object.keys(a).sort(cmpKey);};
+P.lead=function(a){var t=P.terms(a);return t.length?a[t[0]]:0;};
+P.allInt=function(a){for(var k in a)if(!isInt(a[k]))return false;return true;};
+P.content=function(a){var g=0;for(var k in a){if(!isInt(a[k]))return 1;g=gcd(g,a[k]);}return g||1;};
+P.monoGcd=function(a){var ks=Object.keys(a);if(!ks.length)return {};var g=mp(ks[0]);ks.forEach(function(k){var m=mp(k);for(var v in g)g[v]=Math.min(g[v],m[v]||0);});for(var v in g)if(!g[v])delete g[v];return g;};
+P.divMono=function(a,m,c){c=c||1;var o={};for(var k in a){var n=mp(k);for(var v in m)n[v]-=m[v];o[mk(n)]=a[k]/c;}return P.norm(o);};
+P.coefs=function(a,v){var d=P.degIn(a,v),r=[],i;for(i=0;i<=d;i++)r.push(0);for(var k in a){var m=mp(k);for(var u in m)if(u!==v)return null;r[m[v]||0]=a[k];}return r;};
+P.fromCoefs=function(r,v){var o={};r.forEach(function(c,i){if(c){var m={};if(i)m[v]=i;o[mk(m)]=c;}});return P.norm(o);};
+/* split into the part with letter v and the part without */
+P.split=function(a,v){var w={},wo={};for(var k in a){if(mp(k)[v])w[k]=a[k];else wo[k]=a[k];}return [w,wo];};
+/* a fraction as text: 3/4 */
+function numStr(c,asc){
+  if(isInt(c))return String(Math.round(c));
+  for(var d=2;d<=720;d++){var n=c*d;if(isInt(n))return Math.round(n)+'/'+d;}
+  return String(Math.round(c*1e6)/1e6);
+}
+AL.numStr=numStr;
+function monoStr(m,asc){var vs=vsort(Object.keys(m).filter(function(v){return m[v];}));return vs.map(function(v){return v+(m[v]===1?'':(asc?'^'+m[v]:sup(m[v])));}).join('');}
+AL.monoStr=monoStr;
+/* asc: typed form 2x^2-5x+3; otherwise 2x² − 5x + 3 */
+P.str=function(a,asc){var ks=P.terms(a);if(!ks.length)return '0';var s='';
+  ks.forEach(function(k,i){var c=a[k],neg=c<0,ac=Math.abs(c),ms=monoStr(mp(k),asc),cs;
+    if(ms&&isInt(ac)&&Math.round(ac)===1)cs='';else if(ms&&!isInt(ac)){cs=numStr(ac,asc);cs=asc?'('+cs+')':cs;}else cs=numStr(ac,asc);
+    var t=cs+ms;
+    if(i===0)s+=(neg?(asc?'-':'−'):'')+t;else s+=asc?(neg?'-':'+')+t:(neg?' − ':' + ')+t;});
+  return s;};
+/* ---------- rational expressions {n, d} ---------- */
+var R=AL.R={};
+R.make=function(n,d){return {n:n,d:d||P.c(1)};};
+R.add=function(a,b,s){s=s==null?1:s;if(P.eq(a.d,b.d))return {n:P.add(a.n,b.n,s),d:a.d};return {n:P.add(P.mul(a.n,b.d),P.mul(b.n,a.d),s),d:P.mul(a.d,b.d)};};
+R.mul=function(a,b){return {n:P.mul(a.n,b.n),d:P.mul(a.d,b.d)};};
+R.div=function(a,b){if(P.isZero(b.n))throw 'You cannot divide by 0.';return {n:P.mul(a.n,b.d),d:P.mul(a.d,b.n)};};
+R.neg=function(a){return {n:P.scale(a.n,-1),d:a.d};};
+R.eq=function(a,b){return P.isZero(P.sub(P.mul(a.n,b.d),P.mul(b.n,a.d)));};
+R.isPoly=function(a){return P.isConst(a.d)&&!P.isZero(a.d);};
+R.poly=function(a){return P.scale(a.n,1/P.cv(a.d));};
+R.ev=function(a,env){return P.ev(a.n,env)/P.ev(a.d,env);};
+R.vars=function(a){return vsort(Object.keys(Object.assign({},toSet(P.vars(a.n)),toSet(P.vars(a.d)))));};
+function toSet(l){var o={};l.forEach(function(x){o[x]=1;});return o;}
+/* a is a non-zero constant multiple of b (both rational) */
+R.prop=function(a,b){var A=P.mul(a.n,b.d),B=P.mul(b.n,a.d);if(P.isZero(B))return P.isZero(A);var k0=Object.keys(B)[0];if(!(k0 in A))return false;var k=A[k0]/B[k0];return Math.abs(k)>1e-12&&P.isZero(P.sub(A,P.scale(B,k)));};
+/* ---------- parsing typed maths. Implicit multiplication (2x, 3(x+1), (x+1)(x-2)) binds tighter than * and /,
+   so 3/4x means 3/(4x); ÷ binds loosest of the three, so a/b ÷ c/d means (a/b) ÷ (c/d). ---------- */
+AL.clean=function(src){
+  return String(src).replace(/[−–—]/g,'-').replace(/[×·∙✕]/g,'*').replace(/½/g,'(1/2)').replace(/¼/g,'(1/4)').replace(/¾/g,'(3/4)')
+    .replace(/\bpi\b/g,'π').replace(/[²³⁴⁵⁶⁷⁸⁹]/g,function(c){return '^'+(SUP.indexOf(c));}).replace(/[\[{]/g,'(').replace(/[\]}]/g,')').replace(/ /g,' ');
+};
+function lex(s){
+  var t=[],i=0,m;
+  while(i<s.length){var ch=s.charAt(i);
+    if(/\s/.test(ch)){i++;continue;}
+    if((m=/^(\d+(?:\.\d+)?|\.\d+)/.exec(s.slice(i)))){
+      /* a digit straight after a letter is a power: x2 = x^2 */
+      if(t.length&&t[t.length-1].k==='v'&&!/\s/.test(s.charAt(i-1))&&/^\d$/.test(m[1])){t.push({k:'^'});t.push({k:'n',v:+m[1]});}
+      else t.push({k:'n',v:+m[1]});i+=m[1].length;continue;}
+    if(/[A-Za-zπθα-ω]/.test(ch)){t.push({k:'v',v:ch});i++;continue;}
+    if('+-*/÷^()'.indexOf(ch)>=0){t.push({k:ch});i++;continue;}
+    throw 'I could not read "'+ch+'".';
+  }
+  return t;
+}
+AL.parse=function(src){
+  var t=lex(AL.clean(src)),i=0;
+  if(!t.length)throw 'Type something first.';
+  function pk(){return t[i];}
+  function eat(k){if(t[i]&&t[i].k===k){i++;return true;}return false;}
+  function expr(){var a=term();while(pk()&&(pk().k==='+'||pk().k==='-')){var op=t[i++].k,b=term();a={t:op==='+'?'add':'sub',a:a,b:b};}return a;}
+  function term(){var a=q();while(pk()&&pk().k==='÷'){i++;var b=q();a={t:'dv',a:a,b:b};}return a;}
+  function q(){var a=imp();while(pk()&&(pk().k==='*'||pk().k==='/')){var op=t[i++].k,b=imp();a={t:op==='*'?'mul':'div',a:a,b:b};}return a;}
+  function starts(){var x=pk();return x&&(x.k==='n'||x.k==='v'||x.k==='(');}
+  function imp(){var a=unary();while(starts()){var b=pw();a={t:'mul',a:a,b:b,imp:true};}return a;}
+  function unary(){if(eat('-'))return {t:'neg',a:unary()};if(eat('+'))return unary();return pw();}
+  function pw(){var a=atom();if(eat('^')){var sg=1,par=eat('(');if(eat('-'))sg=-1;var x=t[i++];if(!x||x.k!=='n'||!isInt(x.v))throw 'Powers must be whole numbers, like x^2.';if(par&&!eat(')'))throw 'A bracket is not closed.';a={t:'pow',a:a,n:sg*x.v};}return a;}
+  function atom(){var x=t[i++];if(!x)throw 'Something is missing at the end.';
+    if(x.k==='n')return {t:'num',v:x.v};if(x.k==='v')return {t:'var',v:x.v};
+    if(x.k==='('){var e=expr();if(!eat(')'))throw 'A bracket is not closed.';return {t:'par',a:e};}
+    throw 'Something is missing before "'+(x.k)+'".';}
+  var e=expr();if(i<t.length)throw t[i].k===')'?'There is an extra ")".':'I could not read the end of that.';
+  return e;
+};
+/* AST -> rational expression */
+AL.rat=function(e){
+  switch(e.t){
+    case 'num':return R.make(P.c(e.v));
+    case 'var':return R.make(P.v(e.v));
+    case 'par':return AL.rat(e.a);
+    case 'neg':return R.neg(AL.rat(e.a));
+    case 'add':return R.add(AL.rat(e.a),AL.rat(e.b));
+    case 'sub':return R.add(AL.rat(e.a),AL.rat(e.b),-1);
+    case 'mul':return R.mul(AL.rat(e.a),AL.rat(e.b));
+    case 'div':case 'dv':return R.div(AL.rat(e.a),AL.rat(e.b));
+    case 'pow':var b=AL.rat(e.a),n=Math.abs(e.n);if(n>12)throw 'That power is too big.';var r={n:P.pow(b.n,n),d:P.pow(b.d,n)};return e.n<0?R.div(R.make(P.c(1)),r):r;
+  }
+  throw 'I could not read that.';
+};
+AL.ratOf=function(src){return AL.rat(AL.parse(src));};
+function strip(e){while(e&&e.t==='par')e=e.a;return e;}
+AL.strip=strip;
+/* is there a division by something with a letter in it? / any division at all? */
+AL.varDiv=function(e){if(!e||typeof e!=='object')return false;if((e.t==='div'||e.t==='dv')&&R.vars(AL.rat(e.b)).length)return true;if(e.t==='pow'&&e.n<0&&R.vars(AL.rat(e.a)).length)return true;return AL.varDiv(e.a)||AL.varDiv(e.b);};
+AL.anyDiv=function(e){if(!e||typeof e!=='object')return false;if(e.t==='div'||e.t==='dv')return true;if(e.t==='pow'&&e.n<0)return true;return AL.anyDiv(e.a)||AL.anyDiv(e.b);};
+/* the factors of a product: [{e, m}] (a minus sign gives the factor -1) */
+AL.flat=function(e){e=strip(e);
+  if(e.t==='neg')return [{e:{t:'num',v:-1},m:1}].concat(AL.flat(e.a));
+  if(e.t==='mul')return AL.flat(e.a).concat(AL.flat(e.b));
+  if(e.t==='pow'&&e.n>0)return AL.flat(e.a).map(function(f){return {e:f.e,m:f.m*e.n};});
+  return [{e:e,m:1}];
+};
+/* ---------- factorising ---------- */
+function divisors(n){n=Math.abs(Math.round(n));var r=[];for(var i=1;i<=n&&i<=400;i++)if(n%i===0)r.push(i);return r;}
+/* exact division of coefficient list (low..high) by (q v - p); null if not exact */
+function divLin(c,q,p){var n=c.length-1,out=[],r=c[n];for(var i=n-1;i>=0;i--){out[i]=r/q;r=c[i]+out[i]*p;}return Math.abs(r)<1e-9?out:null;}
+function uniFactor(q,v){
+  var c=P.coefs(q,v);if(!c)return null;var out=[],guard=0;
+  while(c.length>2&&guard++<8){
+    var a0=c[0],an=c[c.length-1],found=null;
+    if(!P.allInt(P.fromCoefs(c,v)))break;
+    if(Math.abs(a0)<1e-9){found=[1,0];}
+    else{var ps=divisors(a0),qs=divisors(an);
+      outer:for(var i=0;i<qs.length;i++)for(var j=0;j<ps.length;j++)for(var sg=1;sg>=-1;sg-=2){var pp=sg*ps[j],qq=qs[i];if(gcd(pp,qq)!==1)continue;var r=divLin(c,qq,pp);if(r){found=[qq,pp];c=r;break outer;}}}
+    if(!found)break;
+    if(Math.abs(a0)<1e-9){c=c.slice(1);}
+    out.push(P.fromCoefs([-found[1],found[0]],v));
+  }
+  var rest=P.fromCoefs(c,v);
+  if(!P.isConst(rest)){var cc=P.content(rest);if(P.lead(rest)<0)cc=-cc;out.push(P.scale(rest,1/cc));}
+  return out;
+}
+function splitPoly(q){
+  var vs=P.vars(q);
+  if(vs.length===1){var u=uniFactor(q,vs[0]);if(u)return u;}
+  if(vs.length===2&&P.deg(q)===2){var hom=Object.keys(q).every(function(k){return kdeg(k)===2;});
+    if(hom){var x=vs[0],y=vs[1],cc=[0,0,0];for(var k in q)cc[mp(k)[x]||0]+=q[k];
+      var u2=uniFactor(P.fromCoefs(cc,x),x);
+      if(u2&&u2.length===2){var back=u2.map(function(f){var fc=P.coefs(f,x),o={},m1={},m2={};m1[x]=1;m2[y]=1;if(fc[1])o[mk(m1)]=fc[1];if(fc[0])o[mk(m2)]=fc[0];return P.norm(o);});
+        if(P.eq(P.mul(back[0],back[1]),q))return back;}}}
+  return [q];
+}
+function sgnNorm(p){var c=P.content(p);if(P.lead(p)<0)c=-c;return [P.scale(p,1/c),c];}
+function fkey(p){return P.str(p,true);}
+function isMonoF(p){return P.nterms(p)===1&&!P.isConst(p);}
+function ffNorm(F){
+  var by={},list=[];
+  F.fs.forEach(function(f){var k=fkey(f.p);if(by[k])by[k].m+=f.m;else{by[k]={p:f.p,m:f.m,k:k};list.push(by[k]);}});
+  list=list.filter(function(f){return f.m>0;});
+  list.sort(function(a,b){var ma=isMonoF(a.p),mb=isMonoF(b.p);if(ma!==mb)return ma?-1:1;if(ma)return vsort([P.vars(a.p)[0],P.vars(b.p)[0]])[0]===P.vars(a.p)[0]?-1:1;return 0;});
+  return {c:F.c,fs:list};
+}
+AL.ffNorm=ffNorm;
+AL.factor=function(p){
+  p=P.norm(p);if(P.isZero(p))return {c:0,fs:[]};
+  var sn=sgnNorm(p),q=sn[0],c=sn[1];
+  var fs=[],mg=P.monoGcd(q);
+  vsort(Object.keys(mg)).forEach(function(v){fs.push({p:P.v(v),m:mg[v]});});
+  q=P.divMono(q,mg,1);
+  if(!P.isConst(q))splitPoly(q).forEach(function(f){var s2=sgnNorm(f);c*=s2[1];fs.push({p:s2[0],m:1});});
+  else c*=P.cv(q);
+  var F=ffNorm({c:c,fs:fs});
+  if(!P.eq(AL.ffExp(F),p))return ffNorm({c:sn[1],fs:[{p:sn[0],m:1}]});
+  return F;
+};
+AL.ffExp=function(F){var r=P.c(F.c);F.fs.forEach(function(f){r=P.mul(r,P.pow(f.p,f.m));});return r;};
+AL.ffMul=function(A,B){return ffNorm({c:A.c*B.c,fs:A.fs.concat(B.fs).map(function(f){return {p:f.p,m:f.m};})});};
+AL.ffPow=function(A,n){var r={c:1,fs:[]};for(var i=0;i<n;i++)r=AL.ffMul(r,A);return r;};
+function mult(F,k){for(var i=0;i<F.fs.length;i++)if(F.fs[i].k===k)return F.fs[i].m;return 0;}
+AL.mult=mult;
+AL.ffGcd=function(A,B){var fs=[];A.fs.forEach(function(f){var m=Math.min(f.m,mult(B,f.k));if(m)fs.push({p:f.p,m:m});});return ffNorm({c:AL.gcd(A.c,B.c),fs:fs});};
+AL.ffLcm=function(A,B){var fs=A.fs.map(function(f){return {p:f.p,m:Math.max(f.m,mult(B,f.k))};});B.fs.forEach(function(f){if(!mult(A,f.k))fs.push({p:f.p,m:f.m});});return ffNorm({c:AL.lcm(A.c,B.c),fs:fs});};
+/* A divided by B, where B divides A */
+AL.ffDiv=function(A,B){var fs=A.fs.map(function(f){return {p:f.p,m:f.m-mult(B,f.k)};});return ffNorm({c:A.c/B.c,fs:fs});};
+AL.ffIsOne=function(A){return A.fs.length===0&&Math.abs(A.c)===1;};
+AL.ffNeg=function(A){return {c:-A.c,fs:A.fs};};
+AL.ffDeg=function(A){var d=0;A.fs.forEach(function(f){d+=P.deg(f.p)*f.m;});return d;};
+/* how many factors with a letter in them (counting powers) */
+AL.ffCount=function(A){var n=0;A.fs.forEach(function(f){n+=f.m;});return n;};
+/* written out: 3x(2x + 5), (x − 2)(x + 3), −(x + 3), 4ab², x + 2 (no brackets when it is the only factor) */
+AL.ffStr=function(A,asc,o){o=o||{};
+  var c=A.c,mono={},br=[];
+  A.fs.forEach(function(f){if(isMonoF(f.p)){var v=P.vars(f.p)[0];mono[v]=(mono[v]||0)+f.m;}else br.push(f);});
+  var ms=monoStr(mono,asc),ac=Math.abs(c),neg=c<0?(asc?'-':'−'):'';
+  var cs=isInt(ac)&&Math.round(ac)===1?'':numStr(ac,asc);if(cs&&!isInt(ac))cs='('+cs+')';
+  if(!ms&&!br.length)return neg+numStr(ac,asc);
+  var lone=!ms&&!cs&&!neg&&br.length===1&&br[0].m===1&&!o.br;
+  var s=br.map(function(f){var t=P.str(f.p,asc);if(!lone)t='('+t+')';if(f.m>1)t+=asc?'^'+f.m:sup(f.m);return t;}).join('');
+  return neg+cs+ms+s;
+};
+/* typed form of a fraction N/D */
+AL.fracAsc=function(N,D){var n=AL.ffStr(N,true),d=D?AL.ffStr(D,true):'1';if(d==='1')return n;var nb=/[+\-]/.test(n.replace(/^-/,''))?'('+n+')':n;return nb+'/('+d+')';};
+/* reduce N/D: cancel common factors, keep the bottom's number positive */
+AL.reduce=function(N,D){var G=AL.ffGcd(N,D),n=AL.ffDiv(N,G),d=AL.ffDiv(D,G);if(d.c<0){n=AL.ffNeg(n);d=AL.ffNeg(d);}return {N:n,D:d,G:G};};
+/* rational roots of a factorised polynomial in v (repeats removed) */
+AL.roots=function(F,v){var out=[];F.fs.forEach(function(f){var c=P.coefs(f.p,v);if(!c)return;if(c.length===2){var r=-c[0]/c[1];if(out.every(function(x){return Math.abs(x-r)>1e-9;}))out.push(r);}
+  else if(c.length===3){var D=c[1]*c[1]-4*c[2]*c[0];if(D>=0){[1,-1].forEach(function(s){var r2=(-c[1]+s*Math.sqrt(D))/(2*c[2]);if(out.every(function(x){return Math.abs(x-r2)>1e-9;}))out.push(r2);});}}});
+  return out.sort(function(a,b){return a-b;});};
+/* a number as text: whole, a fraction, or 3 s.f. */
+AL.nt=function(x,asc){if(isInt(x))return (x<0?(asc?'-':'−'):'')+Math.abs(Math.round(x));for(var d=2;d<=60;d++){var n=x*d;if(isInt(n))return (x<0?(asc?'-':'−'):'')+Math.abs(Math.round(n))+'/'+d;}
+  return (x<0?(asc?'-':'−'):'')+(Math.round(Math.abs(x)*100)/100).toFixed(2);};
+/* the numbers in a typed list: "x = 2 or x = -3/2", "none" */
+AL.nums=function(s){s=String(s).replace(/[−–—]/g,'-');if(/^\s*(none|no\s*(solution|value)s?|nil|-)\s*\.?\s*$/i.test(s))return [];
+  var m=s.match(/-?\d*\.?\d+(?:\s*\/\s*\d*\.?\d+)?/g);if(!m)return null;
+  return m.map(function(x){var p=x.replace(/\s/g,'').split('/');return p.length>1?(+p[0])/(+p[1]):+p[0];});};
+/* ---------- pretty printing of a parsed expression (fractions stacked) ---------- */
+function prec(e){e=strip(e);return {add:1,sub:1,dv:2,mul:3,div:3,neg:4,pow:5,num:6,var:6}[e.t]||6;}
+AL.html=function(e,top){
+  var x=strip(e);
+  function wrap(s){return '('+s+')';}
+  switch(x.t){
+    case 'num':return numStr(x.v);
+    case 'var':return x.v;
+    case 'add':return AL.html(x.a)+' + '+AL.html(x.b);
+    case 'sub':var bs=AL.html(x.b);return AL.html(x.a)+' − '+(prec(x.b)<=1?wrap(bs):bs);
+    case 'neg':var as=AL.html(x.a);return '−'+(prec(x.a)<=1?wrap(as):as);
+    case 'div':return MT.fr(AL.html(x.a),AL.html(x.b));
+    case 'dv':return AL.html(x.a)+' ÷ '+AL.html(x.b);
+    case 'mul':
+      var l=AL.html(x.a),r=AL.html(x.b),pa=prec(x.a),pb=prec(x.b);
+      if(pa<=2)l=wrap(l);if(pb<=2)r=wrap(r);
+      if(!x.imp)return l+' × '+r;
+      if(strip(x.b).t==='num')return l+' × '+r;
+      return l+r;
+    case 'pow':var b=AL.html(x.a);if(prec(x.a)<5)b=wrap(b);return b+sup(x.n);
+  }
+  return '?';
+};
+AL.show=function(src){try{return AL.html(AL.parse(src));}catch(e){return src;}};
+})();
+</script>
+
+<script>
+/* ================= Step engine, working board and graph for the algebraic fraction tabs ================= */
+(function(){
+'use strict';
+var $=MT.$,P=AL.P,R=AL.R;
+var AF=window.AF={};
+AF.pick=function(a){return a[Math.floor(Math.random()*a.length)];};
+AF.ri=MT.ri;
+AF.nz=function(a,b){var v=0;while(!v)v=MT.ri(a,b);return v;};
+AF.shuffle=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;};
+AF.fr=function(a,b){return MT.fr(a,b);};
+/* a factorised top and bottom, stacked */
+AF.ff=function(F){return AL.ffStr(F);};
+/* terms with a positive number first: 13 − x rather than −x + 13 */
+AF.posFirst=function(p,asc){var ks=P.terms(p),o=ks.filter(function(k){return p[k]>0;}).concat(ks.filter(function(k){return p[k]<0;})),s='';
+  o.forEach(function(k,i){var t={};t[k]=Math.abs(p[k]);var u=P.str(t,asc);s+=i?(p[k]<0?(asc?'-':' − '):(asc?'+':' + '))+u:(p[k]<0?(asc?'-':'−'):'')+u;});return s;};
+function loneBr(F){return Math.abs(F.c)===1&&F.fs.length===1&&P.nterms(F.fs[0].p)>1&&F.fs[0].m===1;}
+/* a fraction from factorised top and bottom; a minus sign is tucked inside a bracket where that reads better: (13 − x), 4p/(3 − p) */
+AF.frac=function(N,D){
+  if(typeof N==='string'||typeof D==='string'){var n0=typeof N==='string'?N:AL.ffStr(N),d0=typeof D==='string'?D:AL.ffStr(D);return d0==='1'?n0:MT.fr(n0,d0);}
+  var n,d;
+  if(N.c<0&&loneBr(N)&&Object.keys(N.fs[0].p).some(function(k){return N.fs[0].p[k]<0;})){n=AF.posFirst(P.scale(N.fs[0].p,-1));d=AL.ffStr(D);}
+  else if(N.c<0&&loneBr(D)&&D.c>0){n=AL.ffStr(AL.ffNeg(N));d=AF.posFirst(P.scale(D.fs[0].p,-1));}
+  else{n=AL.ffStr(N);d=AL.ffStr(D);}
+  return d==='1'?n:MT.fr(n,d);};
+/* put brackets round a sum, unless it is already a product like 3(x + 1) or (x + 2)(x − 1) */
+AF.brk=function(t){return /^[^()+\-−\s]*\(.*\)(\^\d+|[²³])?$/.test(t)?t:'('+t+')';};
+AF.poly=function(p){return P.str(p);};
+/* chips: a factor in a coloured box; x = crossed out */
+AF.chip=function(t,c,x){return '<span class="ch'+(c?' c'+c:'')+(x?' x':'')+'">'+t+'</span>';};
+/* the factors of F as chips; col(k) gives a colour number for a factor key (0 = none); xk = keys to cross out */
+AF.chips=function(F,col,xs){col=col||function(){return 0;};xs=xs||{};var out=[],ac=Math.abs(F.c);
+  if(ac!==1||!F.fs.length)out.push(AF.chip((F.c<0?'−':'')+AL.numStr(ac),col('#'),xs['#']));else if(F.c<0)out.push('<span class="chs">−</span>');
+  F.fs.forEach(function(f){var mono=P.nterms(f.p)===1,t=P.str(f.p);if(!mono)t='('+t+')';for(var i=0;i<f.m;i++)out.push(AF.chip(t,col(f.k),xs[f.k]&&i<xs[f.k]));});
+  return out.join('');};
+
+/* ---------- checking typed answers ---------- */
+function remap(e,vars){if(!vars||!e||typeof e!=='object')return e;if(e.t==='var'&&vars.indexOf(e.v)<0){var o=e.v===e.v.toLowerCase()?e.v.toUpperCase():e.v.toLowerCase();if(vars.indexOf(o)>=0)e.v=o;}remap(e.a,vars);remap(e.b,vars);return e;}
+AF.MSG={
+  fac:'that is equal, but it is not fully factorised. Take out the highest common factor first, then factorise any bracket that still factorises.',
+  nested:'write it as one fraction, top over bottom, with no fraction inside the top or the bottom.',
+  cancel:'that is equal, but it is not in its simplest form: a factor still cancels. Factorise the top and the bottom, then cancel.',
+  numbers:'that is equal, but the numbers on the top and the bottom still have a common factor.',
+  whole:'clear the small fractions inside the top and the bottom.',
+  frac:'there should be no fractions left. Multiply every term by the LCD.'
+};
+/* simplest single fraction? target {N, D} (factorised, reduced) */
+AF.simpForm=function(ast,T){
+  var e=AL.strip(ast);while(e.t==='neg')e=AL.strip(e.a);
+  var nA=e,dA=null;if(e.t==='div'){nA=e.a;dA=e.b;}
+  var rn=AL.rat(nA),rd=dA?AL.rat(dA):R.make(P.c(1));
+  if(!R.isPoly(rn)||!R.isPoly(rd))return 'nested';
+  var np=R.poly(rn),dp=R.poly(rd);
+  if(!P.allInt(np)||!P.allInt(dp))return 'whole';
+  var td=AL.ffDeg(T.N)+AL.ffDeg(T.D);
+  if(P.deg(np)+Math.max(0,P.deg(dp))>td)return 'cancel';
+  var g=AL.gcd(P.content(np),P.content(dp));if(g>1)return 'numbers';
+  return true;
+};
+AF.facForm=function(ast){
+  var fl=AL.flat(ast);
+  for(var i=0;i<fl.length;i++){var r=AL.rat(fl[i].e);if(!R.isPoly(r))return false;var p=R.poly(r);if(P.isConst(p)||P.nterms(p)===1)continue;
+    var F=AL.factor(p);if(AL.ffCount(F)!==1||Math.abs(F.c)!==1)return false;}
+  return true;
+};
+/* test for an expression step. o: {T: rational target, pm: allow minus the target, form: 'fac'|'simp'|'poly', S: {N,D} for simp, near(ast, r)} */
+AF.exTest=function(o){
+  return function(ast,r){
+    var eq=R.eq(r,o.T)||(o.pm&&R.eq(R.neg(r),o.T));
+    if(!eq){var nm=o.near&&o.near(ast,r);return nm||null;}
+    if(o.form==='fac'&&!AF.facForm(ast))return AF.MSG.fac;
+    if(o.form==='simp'){var f=AF.simpForm(ast,o.S);if(f!==true)return AF.MSG[f];}
+    if(o.form==='poly'&&AL.anyDiv(ast))return AF.MSG.frac;
+    return true;
+  };
+};
+/* test for an equation step: equivalent to target T (L - R as one rational), with no letter in a denominator (nofrac), or with the
+   letter's terms on one side (sep = letter), or the letter taken out as a factor (fac = letter) */
+AF.eqTest=function(o){
+  return function(L,Rr,aL,aR){
+    var S=R.add(L,Rr,-1);
+    if(!R.prop(S,o.T)){var nm=o.near&&o.near(L,Rr,aL,aR);return nm||null;}
+    if(o.nofrac&&(AL.anyDiv(aL)||AL.anyDiv(aR)))return AF.MSG.frac;
+    if(o.novar&&(AL.varDiv(aL)||AL.varDiv(aR)))return 'there should be no letter left in a denominator. Multiply both sides by the denominator.';
+    if(o.sep){var v=o.sep,pl=R.isPoly(L)?R.poly(L):null,pr=R.isPoly(Rr)?R.poly(Rr):null;
+      if(!pl||!pr)return 'clear the fractions first.';
+      var lAll=Object.keys(pl).every(function(k){return AL.mp(k)[v];}),rNone=!P.has(pr,v),rAll=Object.keys(pr).every(function(k){return AL.mp(k)[v];}),lNone=!P.has(pl,v);
+      if(!((lAll&&rNone)||(rAll&&lNone)))return 'put every term with '+v+' on one side and every other term on the other side.';}
+    if(o.fac){var v2=o.fac;var side=[aL,aR].filter(function(a){return P.has(R.isPoly(AL.rat(a))?R.poly(AL.rat(a)):AL.rat(a).n,v2);})[0];
+      if(!side)return 'the side with '+v2+' is missing.';
+      var fl=AL.flat(side),hasV=fl.some(function(f){var s=AL.strip(f.e);return s.t==='var'&&s.v===v2&&f.m===1;}),rest=fl.filter(function(f){var s=AL.strip(f.e);return !(s.t==='var'&&s.v===v2);}).every(function(f){var rr=AL.rat(f.e);return !P.has(rr.n,v2)&&!P.has(rr.d,v2);});
+      if(!hasV||!rest)return 'take '+v2+' out as a common factor: '+v2+'(…) on one side.';}
+    return true;
+  };
+};
+
+/* ---------- the step engine (kinds: num | radio | ex = an expression | eq = an equation | set = a list of numbers) ---------- */
+AF.QE=function(host,spec){
+  host.classList.add('qe');
+  var steps=spec.steps,idx=0,doneHtml=[],hintN=0,showWork=false,inst={steps:steps};
+  if(!spec.work)spec.work=steps.filter(function(s){return s.w;}).map(function(s){return s.w;});
+  function btn(txt,cls,fn){var b=document.createElement('button');b.type='button';b.className='btn'+(cls?' '+cls:'');b.textContent=txt;b.onclick=fn;return b;}
+  function mkInput(w,label,ph){var i=document.createElement('input');i.type='text';i.autocomplete='off';i.setAttribute('autocapitalize','off');i.spellcheck=false;i.style.width=(w||110)+'px';i.setAttribute('aria-label',label||'answer');if(ph)i.placeholder=ph;return i;}
+  function render(){
+    if(spec.onStep){try{spec.onStep(idx);}catch(e){if(window.console)console.error(e);}}
+    host.innerHTML='';
+    var d=document.createElement('div');d.className='dots';
+    steps.forEach(function(s,i){var sp=document.createElement('span');sp.className='dot'+(i<idx?' done':i===idx?' now':'');sp.textContent=i<idx?'✓':(i+1);d.appendChild(sp);});
+    host.appendChild(d);
+    if(spec.stem){var st=document.createElement('div');st.className='stem';st.innerHTML=spec.stem;host.appendChild(st);}
+    doneHtml.forEach(function(h){var e=document.createElement('div');e.className='done-step';e.innerHTML='✔ '+h;host.appendChild(e);});
+    if(idx<steps.length)renderStep(steps[idx]);
+    else{var f=document.createElement('div');f.className='msg ok fin';f.innerHTML='✔ All done. '+(spec.fin||'');host.appendChild(f);
+      if(spec.onDone&&!inst.fired){inst.fired=true;try{spec.onDone();}catch(e){}}}
+    if(spec.work&&spec.work.length){
+      var row=document.createElement('div');row.className='row';row.style.marginTop='8px';
+      row.appendChild(btn(showWork?'Hide the working':'Show the working','',function(){showWork=!showWork;render();}));host.appendChild(row);
+      if(showWork){var w=document.createElement('div');w.className='msg hint work';w.innerHTML=spec.work.join('<br>');host.appendChild(w);}
+    }
+  }
+  function renderStep(s){
+    var c=document.createElement('div');c.className='cur';
+    var q=document.createElement('div');q.className='q';q.innerHTML=s.q;c.appendChild(q);
+    var get,msg=document.createElement('p');msg.className='msg';msg.style.marginTop='8px';
+    var prev=document.createElement('div');prev.className='prev';
+    if(s.kind==='radio'){
+      var box=document.createElement('div');box.className='mcq';var inputs=[],nm='qe'+Math.random();
+      s.opts.forEach(function(o,i){var l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name=nm;r.value=i;var sp=document.createElement('span');sp.innerHTML=o;l.appendChild(r);l.appendChild(sp);box.appendChild(l);inputs.push(r);});
+      c.appendChild(box);
+      get=function(){for(var i=0;i<inputs.length;i++)if(inputs[i].checked)return i;return -1;};
+      s._mark=function(ok){inputs.forEach(function(r){r.parentNode.className=r.checked?(ok?'ok':'bad'):'';});};
+      s._set=function(i){inputs[i].checked=true;};
+    }else if(s.kind==='eq'){
+      var er=document.createElement('div');er.className='row eqrow';
+      var li=mkInput(s.wl||210,'left side',s.phl),eqs=document.createElement('b');eqs.textContent='=';eqs.className='eqs';var ri2=mkInput(s.wr||150,'right side',s.phr);
+      er.appendChild(li);er.appendChild(eqs);er.appendChild(ri2);c.appendChild(er);
+      get=function(){return [li.value,ri2.value];};
+      s._set=function(v){li.value=v[0];ri2.value=v[1];};
+      [li,ri2].forEach(function(i){i.onkeydown=function(e){if(e.key==='Enter')check();};i.oninput=function(){pv([li.value,ri2.value]);};});
+    }else{
+      var rw2=document.createElement('div');rw2.className='row';
+      if(s.pre){var p=document.createElement('span');p.className='lbl';p.innerHTML=s.pre;rw2.appendChild(p);}
+      var inp=mkInput(s.kind==='ex'?(s.wd||240):(s.kind==='set'?170:110),'answer',s.ph);rw2.appendChild(inp);
+      if(s.unit){var u2=document.createElement('span');u2.className='lbl';u2.innerHTML=s.unit;rw2.appendChild(u2);}
+      c.appendChild(rw2);
+      get=function(){return inp.value;};s._set=function(v){inp.value=v;};
+      inp.onkeydown=function(e){if(e.key==='Enter')check();};
+      if(s.kind==='ex')inp.oninput=function(){pv(inp.value);};
+    }
+    /* live preview of typed algebra, so 3/4x shows as a fraction */
+    function pv(v){try{var h;if(Array.isArray(v)){if(!v[0].trim()&&!v[1].trim()){prev.innerHTML='';return;}h=(v[0].trim()?AL.html(AL.parse(v[0])):'…')+' = '+(v[1].trim()?AL.html(AL.parse(v[1])):'…');}
+      else{if(!v.trim()){prev.innerHTML='';return;}h=AL.html(AL.parse(String(v).replace(/^\s*[A-Za-z]\s*=\s*/,'')));}prev.innerHTML='<span class="lbl">You typed</span> '+h;}catch(e){prev.innerHTML='';}}
+    if(s.kind==='ex'||s.kind==='eq')c.appendChild(prev);
+    var row=document.createElement('div');row.className='row';row.style.marginTop='8px';
+    function advance(){var dh=typeof s.done==='function'?s.done():(s.done||s.w||'Step '+(idx+1)+' complete.');doneHtml.push(dh);idx++;hintN=0;render();}
+    function fail(t){show('Not yet: '+(t||'that is not right. Press Hint for a nudge.'),'warn');}
+    function check(){
+      var v=get(),res,ast,r;
+      if(s.kind==='radio'){if(v<0){show('Choose an answer first.','warn');return;}res=v===s.ci;if(s._mark)s._mark(res);if(res)advance();else fail(s.bad&&s.bad[v]||s.badAll);return;}
+      if(s.kind==='num'){var x=AS_num(v);if(String(v).trim()===''){show('Type your answer first.','warn');return;}if(x===null){show('Type a number (a fraction such as 5/2 is fine).','warn');return;}
+        res=Math.abs(x-s.ans)<=(s.tol||1e-6);if(res)advance();else{var nm=s.near&&s.near(x);fail(nm);}return;}
+      if(s.kind==='set'){if(String(v).trim()===''){show('Type your answer first (or "none").','warn');return;}var xs=AL.nums(v);if(xs===null){show('Type the numbers, for example: 2, −3 (or "none").','warn');return;}
+        var tol=s.tol||1e-6,want=s.ans.slice(),okAll=xs.length===want.length&&want.every(function(a){return xs.some(function(b){return Math.abs(a-b)<=tol;});});
+        if(okAll){advance();return;}
+        if(xs.length<want.length&&xs.every(function(b){return want.some(function(a){return Math.abs(a-b)<=tol;});})){fail(s.few||'right so far, but there '+(want.length-xs.length===1?'is one more value':'are more values')+'.');return;}
+        var nm2=s.near&&s.near(xs);fail(nm2);return;}
+      if(s.kind==='ex'){var raw=String(v).replace(/^\s*[A-Za-z]\s*=\s*/,'');if(!raw.trim()){show('Type your answer first.','warn');return;}
+        try{ast=remap(AL.parse(raw),s.vars);r=AL.rat(ast);}catch(e){show(typeof e==='string'?e:'I could not read that. Use brackets, e.g. (x+1)/(x-2).','warn');return;}
+        res=s.test(ast,r,raw);if(res===true){advance();return;}
+        if(!res&&raw.indexOf('/')>=0&&!/\(/.test(raw)&&/[+\-−]/.test(raw))res='that is not equal to the answer. Tip: put brackets round a top or bottom with more than one term, e.g. (x-3)/(x+3).';
+        fail(res);return;}
+      if(s.kind==='eq'){if(!v[0].trim()||!v[1].trim()){show('Fill in both sides of the equation.','warn');return;}
+        var aL,aR,L,Rr;try{aL=remap(AL.parse(v[0]),s.vars);aR=remap(AL.parse(v[1]),s.vars);L=AL.rat(aL);Rr=AL.rat(aR);}catch(e){show(typeof e==='string'?e:'I could not read that.','warn');return;}
+        res=s.test(L,Rr,aL,aR);if(res===true){advance();return;}fail(res);return;}
+    }
+    function show(t,cls){msg.className='msg'+(cls?' '+cls:'');msg.innerHTML=t;}
+    row.appendChild(btn('Check','pri',check));
+    var hints=s.hint==null?[]:[].concat(s.hint);
+    if(hints.length)row.appendChild(btn('Hint','',function(){msg.className='msg hint';msg.innerHTML=hints[Math.min(hintN,hints.length-1)];hintN++;}));
+    c.appendChild(row);c.appendChild(msg);host.appendChild(c);
+  }
+  inst.solve=function(){
+    if(idx>=steps.length)return false;var s=steps[idx];
+    if(s.kind==='radio')s._set(s.ci);else s._set(s.typ!=null?s.typ:String(s.ans));
+    host.querySelector('.cur .btn.pri').click();return true;
+  };
+  inst.type=function(v){var s=steps[idx];if(!s)return null;s._set(v);host.querySelector('.cur .btn.pri').click();var m=host.querySelector('.cur .msg');return m?m.textContent:'(advanced)';};
+  inst.done=function(){return idx>=steps.length;};
+  inst.index=function(){return idx;};
+  render();
+  return inst;
+};
+function AS_num(s){s=String(s).replace(/[−–]/g,'-').replace(/,/g,'').replace(/^\s*[a-zA-Z]\s*=\s*/,'').trim();if(s==='')return null;var t=s.replace(/\s+/g,''),m=t.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);if(m)return +m[2]===0?null:(+m[1])/(+m[2]);if(!/^-?(\d+\.?\d*|\.\d+)$/.test(t))return null;return parseFloat(t);}
+AF.num=AS_num;
+/* builders */
+AF.NUM=function(q,ans,w,hint,o){o=o||{};return {kind:'num',q:q,ans:ans,w:w,hint:hint,tol:o.tol,pre:o.pre,unit:o.unit,near:o.near,done:o.done,typ:o.typ!=null?o.typ:AL.nt(ans,true)};};
+AF.RAD=function(q,opts,w,hint,o){o=o||{};var idx=AF.shuffle(opts.map(function(x,i){return i;}));var bad={};if(o.bad)idx.forEach(function(j,i){if(o.bad[j])bad[i]=o.bad[j];});
+  return {kind:'radio',q:q,opts:idx.map(function(i){return opts[i];}),ci:idx.indexOf(0),w:w,hint:hint,bad:bad,badAll:o.badAll,done:o.done};};
+AF.EX=function(q,test,typ,w,hint,o){o=o||{};return {kind:'ex',q:q,test:test,typ:typ,w:w,hint:hint,pre:o.pre,ph:o.ph,vars:o.vars,done:o.done,wd:o.wd};};
+AF.EQ=function(q,test,typ,w,hint,o){o=o||{};return {kind:'eq',q:q,test:test,typ:typ,w:w,hint:hint,vars:o.vars,done:o.done,phl:o.phl,phr:o.phr};};
+AF.SET=function(q,ans,w,hint,o){o=o||{};return {kind:'set',q:q,ans:ans,w:w,hint:hint,tol:o.tol,pre:o.pre,ph:o.ph||'e.g. 2, −3',near:o.near,few:o.few,done:o.done,typ:o.typ!=null?o.typ:(ans.length?ans.map(function(a){return AL.nt(a,true);}).join(', '):'none')};};
+
+/* ---------- the working board: lines appear as their step is answered ----------
+   lines: [{st, h, n}]  st = -1 given (always shown); k = shown once step k is answered (a "?" placeholder while step k is the current one) */
+AF.board=function(host){
+  var B={host:host,L:null,idx:0};
+  B.set=function(lines,idx){B.L=lines;B.idx=idx==null?0:idx;B.draw();};
+  B.step=function(i){B.idx=i;B.draw();};
+  B.draw=function(){if(!B.L)return;var h='';
+    B.L.forEach(function(l,i){var st=l.st==null?-1:l.st;
+      if(st>B.idx||B.idx<0&&st>=0)return;
+      if(st===B.idx&&st>=0){if(!l.ph&&l.ph!=='')return;h+='<div class="bl now"><span class="be">'+(l.eq?'<span class="bq">=</span>':'')+'<span class="ph">?</span></span><span class="bn">'+(l.ph||'')+'</span></div>';return;}
+      h+='<div class="bl'+(l.fin&&B.idx>st?' fin':'')+(st>=0&&st===B.idx-1?' new':'')+'"><span class="be">'+(l.eq?'<span class="bq">=</span>':'')+l.h+'</span><span class="bn">'+(l.n||'')+'</span></div>';});
+    host.innerHTML=h;};
+  return B;
+};
+
+/* ---------- graph of y = left side and y = right side (solving equations) ---------- */
+var el=MT.el;
+AF.graph=function(svg){
+  var G={svg:svg,S:null,idx:0};
+  G.set=function(S,idx){G.S=S;G.idx=idx==null?0:idx;G.draw();};
+  G.step=function(i){G.idx=i;G.draw();};
+  G.draw=function(){if(G.S)drawG(G);};
+  AF.graphs.push(G);return G;
+};
+AF.graphs=[];
+AF.redrawAll=function(){AF.graphs.forEach(function(g){g.draw();});};
+var rzT=null;window.addEventListener('resize',function(){clearTimeout(rzT);rzT=setTimeout(AF.redrawAll,120);});
+document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('.tab[data-tab]'))setTimeout(AF.redrawAll,0);});
+function vis(st,idx){st=st==null?-1:st;return idx<0?st<0:idx>st;}
+function drawG(G){
+  var svg=G.svg,S=G.S,idx=G.idx;MT.clear(svg);
+  var cw=svg.clientWidth||(svg.getBoundingClientRect?svg.getBoundingClientRect().width:0)||640,narrow=cw>0&&cw<560;
+  var VW=narrow?440:640,VH=narrow?300:320;svg.setAttribute('viewBox','0 0 '+VW+' '+VH);
+  var v=S.v||'x',x0=S.xs[0],x1=S.xs[1];
+  function f(r,x){var e={};e[v]=x;var d=P.ev(r.d,e);if(Math.abs(d)<1e-9)return NaN;return P.ev(r.n,e)/d;}
+  /* y range from the points of interest and a sample of values */
+  var ys=[];(S.pts||[]).forEach(function(p){if(isFinite(p.y))ys.push(p.y);});
+  var samp=[];for(var i=0;i<=200;i++){var x=x0+(x1-x0)*i/200;[S.fL,S.fR].forEach(function(r){var y=f(r,x);if(isFinite(y))samp.push(y);});}
+  samp.sort(function(a,b){return a-b;});var lo=samp[Math.floor(samp.length*.12)],hi=samp[Math.floor(samp.length*.88)];
+  ys.push(lo,hi,0);var y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys),pad=Math.max((y1-y0)*.22,1);y0-=pad;y1+=pad;
+  if(S.ys){y0=S.ys[0];y1=S.ys[1];}
+  var m=34;function X(x){return m+(x-x0)/(x1-x0)*(VW-2*m);}function Y(y){return VH-m+ -(y-y0)/(y1-y0)*(VH-2*m);}
+  /* grid and axes */
+  var g=el('g',{});svg.appendChild(g);
+  function nice(span){var raw=span/8,p=Math.pow(10,Math.floor(Math.log10(raw))),c=[1,2,5,10].map(function(k){return k*p;});for(var i2=0;i2<c.length;i2++)if(c[i2]>=raw)return c[i2];return 10*p;}
+  var sx=nice(x1-x0),sy=nice(y1-y0);
+  for(var gx=Math.ceil(x0/sx)*sx;gx<=x1+1e-9;gx+=sx){g.appendChild(el('line',{x1:X(gx),y1:Y(y0),x2:X(gx),y2:Y(y1),stroke:'#eceee2','stroke-width':1}));if(Math.abs(gx)>1e-9)g.appendChild(el('text',{x:X(gx),y:Math.min(Math.max(Y(0)+15,m),VH-6),'text-anchor':'middle','font-size':11,fill:'#7b7f68','font-weight':700},AL.nt(Math.round(gx*1e6)/1e6)));}
+  for(var gy=Math.ceil(y0/sy)*sy;gy<=y1+1e-9;gy+=sy){g.appendChild(el('line',{x1:X(x0),y1:Y(gy),x2:X(x1),y2:Y(gy),stroke:'#eceee2','stroke-width':1}));if(Math.abs(gy)>1e-9)g.appendChild(el('text',{x:Math.min(Math.max(X(0)-5,m+14),VW-6),y:Y(gy)+4,'text-anchor':'end','font-size':11,fill:'#7b7f68','font-weight':700},AL.nt(Math.round(gy*1e6)/1e6)));}
+  if(y0<0&&y1>0)g.appendChild(el('line',{x1:X(x0),y1:Y(0),x2:X(x1),y2:Y(0),stroke:'#52563e','stroke-width':1.6}));
+  if(x0<0&&x1>0)g.appendChild(el('line',{x1:X(0),y1:Y(y0),x2:X(0),y2:Y(y1),stroke:'#52563e','stroke-width':1.6}));
+  svg.appendChild(el('text',{x:VW-m+4,y:(y0<0&&y1>0?Y(0):VH-m)-6,'font-size':13,'font-weight':800,fill:'#52563e','text-anchor':'end'},v));
+  /* asymptotes (excluded values) */
+  (S.asym||[]).forEach(function(a){if(!vis(a.st,idx))return;svg.appendChild(el('line',{x1:X(a.x),y1:Y(y0),x2:X(a.x),y2:Y(y1),stroke:'#c92a2a','stroke-width':1.6,'stroke-dasharray':'6 5'}));});
+  /* curves */
+  [[S.fL,'#1c6fb0'],[S.fR,'#e8590c']].forEach(function(c){var d='',pen=false,prev=null,N=600;
+    for(var i3=0;i3<=N;i3++){var x=x0+(x1-x0)*i3/N,y=f(c[0],x),ok=isFinite(y)&&y>y0-(y1-y0)*2&&y<y1+(y1-y0)*2;
+      if(ok&&prev!==null&&Math.abs(y-prev)>(y1-y0)*1.5)pen=false;
+      if(ok){var yy=Math.max(Math.min(y,y1+(y1-y0)),y0-(y1-y0));d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(yy).toFixed(1);pen=true;prev=y;}else{pen=false;prev=null;}}
+    svg.appendChild(el('path',{d:d,fill:'none',stroke:c[1],'stroke-width':2.6,'stroke-linejoin':'round'}));});
+  /* clip box */
+  svg.appendChild(el('rect',{x:0,y:0,width:VW,height:m-1,fill:'#fffdf8'}));svg.appendChild(el('rect',{x:0,y:VH-m+1,width:VW,height:m,fill:'#fffdf8'}));
+  svg.appendChild(el('rect',{x:0,y:0,width:m-1,height:VH,fill:'#fffdf8'}));svg.appendChild(el('rect',{x:VW-m+1,y:0,width:m,height:VH,fill:'#fffdf8'}));
+  svg.appendChild(el('rect',{x:m,y:m,width:VW-2*m,height:VH-2*m,fill:'none',stroke:'#d8dac5','stroke-width':1}));
+  /* re-draw labels over the clip: axis numbers are inside the box so they survive */
+  var av=(S.asym||[]).filter(function(a){return vis(a.st,idx);}).sort(function(a,b){return a.x-b.x;});
+  av.forEach(function(a,i){var nx=av[i+1],left=nx&&X(nx.x)-X(a.x)<90||X(a.x)>VW-80;
+    svg.appendChild(el('text',{x:X(a.x)+(left?-5:5),y:m-8,'text-anchor':left?'end':'start','font-size':12,'font-weight':800,fill:'#c92a2a'},v+' ≠ '+AL.nt(a.x)));});
+  /* solutions */
+  (S.pts||[]).forEach(function(p){if(!vis(p.st,idx))return;
+    if(p.rej&&!isFinite(p.y)){var xx=X(p.x),yy=Y(0<y0||0>y1?y0:0);svg.appendChild(el('path',{d:'M'+(xx-7)+' '+(yy-7)+'L'+(xx+7)+' '+(yy+7)+'M'+(xx+7)+' '+(yy-7)+'L'+(xx-7)+' '+(yy+7),stroke:'#c92a2a','stroke-width':3}));
+      svg.appendChild(el('text',{x:xx+9,y:yy-9,'font-size':13,'font-weight':800,fill:'#c92a2a','paint-order':'stroke',stroke:'#fffdf8','stroke-width':3.5},v+' = '+AL.nt(p.x)+' rejected'));return;}
+    var px=X(p.x),py=Y(p.y);if(py<m||py>VH-m)return;
+    svg.appendChild(el('circle',{cx:px,cy:py,r:6,fill:p.rej?'#fff':'#2b8a3e',stroke:p.rej?'#868e96':'#fff','stroke-width':2.4}));
+    svg.appendChild(el('text',{x:px+(px>VW-150?-10:10),y:py-10,'text-anchor':px>VW-150?'end':'start','font-size':13,'font-weight':800,fill:p.rej?'#868e96':'#2b8a3e','paint-order':'stroke',stroke:'#fffdf8','stroke-width':3.5},v+' = '+AL.nt(p.x)+(p.rej?' (rejected)':'')));});
+}
+
+/* ---------- a problem card: gen(kind, P) -> {text, steps, fin, lines, graph}. Embedded in a lesson, the stem, the board and
+   the working are shown, and the board fills in on "Show the working". ---------- */
+AF.card=function(pre,gen,kinds,o){
+  o=o||{};var Bd=$(pre+'_board')?AF.board($(pre+'_board')):null,Gr=$(pre+'_svg')?AF.graph($(pre+'_svg')):null,inst=null,G=null;
+  function emb(){return MT.inQ();}
+  function full(){return G?G.steps.length:0;}
+  function paint(i){if(Bd&&G.lines)Bd.step(i);if(Gr&&G.graph)Gr.step(i);tilesUpd(i);}
+  /* "Show it with algebra tiles": once the fractions are cleared (G.tiles = {after, kind eq|fac, q, disp}), offer the
+     equation with no fractions left in the algebra tiles tool (loaded only when opened) */
+  var Tb=null;
+  function tilesUpd(i){
+    var T=G&&G.tiles,b=Tb;
+    if(!b){var an=$(pre+'_box');if(!an||!T)return;b=Tb=document.createElement('div');b.className='af-tiles';b.hidden=true;an.parentNode.insertBefore(b,an);}   /* just above the step box, so it is seen without scrolling */
+    if(!T||!(i>T.after)||(emb()&&!MT.showAns())){b.hidden=true;b.innerHTML='';b.setAttribute('data-q','');return;}
+    var key=T.kind+'|'+T.q;b.hidden=false;if(b.getAttribute('data-q')===key)return;b.setAttribute('data-q',key);
+    var lab=T.kind==='fac'?'Factorise it with algebra tiles':'Solve it with algebra tiles';
+    b.innerHTML='<div class="aft-h"><span>'+(T.kind==='fac'?'The quadratic':'The equation with no fractions')+': <b>'+T.disp+'</b></span><button type="button" class="btn">🧩 '+lab+'</button></div><div class="aft-f" hidden></div>';
+    var bt=b.querySelector('button'),fb=b.querySelector('.aft-f');
+    bt.onclick=function(){if(fb.hidden){if(!fb.firstChild)fb.innerHTML='<iframe title="Algebra tiles" src="algebra-tiles.html?embed=1&tabs='+T.kind+'&q='+encodeURIComponent(T.q)+'"></iframe>';fb.hidden=false;bt.textContent='Hide the tiles';}else{fb.hidden=true;bt.textContent='🧩 '+lab;}};
+  }
+  function make(k,P0,G0){
+    var sel=$(pre+'_sel'),kk=k||(sel?sel.value:'mix');if(kk==='mix')kk=AF.pick(kinds);
+    try{G=G0||gen(kk,P0);}catch(e){if(window.console)console.error(e);G=null;}
+    if(!G){if($(pre+'_box'))$(pre+'_box').innerHTML='<p class="msg warn">Not yet: that one cannot be shown here. Try another.</p>';return null;}
+    G.kind=kk;var e=emb();
+    if(Bd){if(G.lines){Bd.set(G.lines,e&&!MT.showAns()?-1:0);Bd.host.hidden=false;}else{Bd.host.innerHTML='';Bd.host.hidden=true;}}
+    if(Gr){var gw=Gr.svg.closest('.gwrap')||Gr.svg;if(G.graph){gw.hidden=false;Gr.set(G.graph,e&&!MT.showAns()?-1:0);}else gw.hidden=true;}
+    inst=AF.QE($(pre+'_box'),{stem:G.text,steps:G.steps,fin:G.fin,onStep:function(i){if(!emb())paint(i);else tilesUpd(i);}});
+    if($(pre+'_stem'))$(pre+'_stem').innerHTML=G.text;
+    if($(pre+'_wk'))$(pre+'_wk').innerHTML=G.steps.filter(function(s){return s.w;}).map(function(s){return '<div>'+s.w+'</div>';}).join('')+(G.fin?'<div><b>'+G.fin+'</b></div>':'');
+    if(e)paint(MT.showAns()?full():-1);
+    inst.G=G;return inst;
+  }
+  if(MT.reveal)MT.reveal.push(function(){if(G&&emb())paint(MT.showAns()?full():-1);});
+  if($(pre+'_new'))$(pre+'_new').onclick=function(){make();};
+  if($(pre+'_sel'))$(pre+'_sel').onchange=function(){make();};
+  if($(pre+'_own')&&o.own){var go=function(){var s=$(pre+'_own').value.trim();if(!s)return;var G1=null,err='';try{G1=o.own(s);}catch(e){err=typeof e==='string'?e:'';}
+      if(!G1){$(pre+'_box').innerHTML='<p class="msg warn">Not yet: '+(err||o.ownMsg||'I could not set that one up. Check the brackets, e.g. (x^2-9)/(x^2+x-6).')+'</p>';return;}make('own',null,G1);};
+    $(pre+'_go').onclick=go;$(pre+'_own').onkeydown=function(e){if(e.key==='Enter')go();};}
+  return {make:make,get:function(){return inst;}};
+};
+})();
+</script>
+
+<script>
+/* ================= Building the steps from any expression: simplify, multiply/divide, add/subtract ================= */
+(function(){
+'use strict';
+var P=AL.P,R=AL.R,FR=MT.fr;
+/* split a typed expression at top-level operators (ops: '+-' or '*÷') */
+AF.splitTop=function(src,ops){
+  var s=AL.clean(src),out=[],sg=[],cur='',d=0,prev='';
+  for(var i=0;i<s.length;i++){var ch=s.charAt(i);
+    if(ch==='(')d++;else if(ch===')')d--;
+    if(d===0&&ops.indexOf(ch)>=0&&cur.trim()!==''&&'+-*/÷^('.indexOf(prev)<0){out.push(cur);sg.push(ch);cur='';prev=ch;continue;}
+    cur+=ch;if(!/\s/.test(ch))prev=ch;}
+  out.push(cur);
+  var lead='+';if(ops==='+-'){var f=out[0].trim();if(f.charAt(0)==='-'&&out.length>0){/* a leading minus belongs to the first term */}}
+  return {parts:out.map(function(x){return x.trim();}),ops:[lead].concat(sg)};
+};
+/* one fraction (or a polynomial): {N, D (polys), nA, dA (parsed), h (html)} */
+AF.piece=function(src){
+  var ast=AL.parse(src),e=AL.strip(ast),neg=1;
+  while(e.t==='neg'){neg=-neg;e=AL.strip(e.a);}
+  var nA=e,dA=null;if(e.t==='div'){nA=e.a;dA=e.b;}
+  var rn=AL.rat(nA),rd=dA?AL.rat(dA):R.make(P.c(1));
+  if(!R.isPoly(rn)||!R.isPoly(rd))throw 'Type each fraction as (top)/(bottom).';
+  var N=P.scale(R.poly(rn),neg),D=R.poly(rd);if(P.isZero(D))throw 'A bottom cannot be 0.';if(P.isZero(N))throw 'A top is 0.';
+  return {N:N,D:D,nA:nA,dA:dA,neg:neg,h:(neg<0?'−':'')+(dA?FR(AL.html(nA),AL.html(dA)):AL.html(nA))};
+};
+/* does p still need factorising? (already-factorised input is left alone) */
+AF.needsFac=function(p,ast){var F=AL.factor(p);if(P.nterms(p)<2)return false;if(AL.ffCount(F)===1&&Math.abs(F.c)===1&&P.lead(p)>0)return false;if(ast&&AF.facForm(ast)&&AL.strip(ast).t==='mul')return false;return true;};
+/* hints for factorising p */
+AF.facHints=function(p,F){
+  var hs=[],cnt=P.content(p),mg=P.monoGcd(p),hasMono=Object.keys(mg).length>0;
+  var common=(cnt>1||hasMono)?(cnt>1?cnt:'')+AL.monoStr(mg):'';
+  var rest=common?P.divMono(p,mg,cnt):p;
+  if(P.lead(p)<0&&P.nterms(p)===2&&!common)return ['The letter term is negative. Take out −1 so it is positive: for example 3 − x = −(x − 3).','Write it as −( … ) with the letter term first and positive.'];
+  if(common)hs.push('Look for the highest common factor of every term (numbers and letters).','The HCF of the terms is '+common+'. Take it out: '+common+'( … ).');
+  var vs=P.vars(rest),c=vs.length===1?P.coefs(rest,vs[0]):null;
+  if(c&&c.length===3){var x=vs[0];
+    if(c[1]===0&&c[0]<0)hs.push('What is left is a difference of two squares: a² − b² = (a − b)(a + b).');
+    else if(Math.abs(c[2])===1)hs.push('Find two numbers that multiply to '+AL.nt(c[0]*c[2])+' and add to '+AL.nt(c[1]*c[2])+'.');
+    else hs.push('Find two numbers that multiply to '+AL.nt(c[2])+' × '+AL.nt(c[0])+' = '+AL.nt(c[2]*c[0])+' and add to '+AL.nt(c[1])+'. Split the middle term with them, then factorise in pairs.');}
+  else if(vs.length===2&&P.deg(rest)===2&&P.nterms(rest)===2)hs.push('What is left is a difference of two squares: a² − b² = (a − b)(a + b).');
+  if(!hs.length)hs.push('Take out the highest common factor of the terms.');
+  return hs;
+};
+function colMap(G){var m={},n=1;if(G.c>1)m['#']=n++;G.fs.forEach(function(f){m[f.k]=n++;});return m;}
+/* chips for F, with the factors of G coloured (and crossed out once cancelled) */
+AF.hl=function(F,G,cross){var cm=G?colMap(G):{},used={},out=[],ac=Math.abs(F.c);
+  if(F.c<0)out.push('<span class="chs">−</span>');
+  if(G&&G.c>1&&ac%G.c===0){out.push(AF.chip(AL.numStr(G.c),cm['#'],cross));if(ac/G.c!==1)out.push(AF.chip(AL.numStr(ac/G.c)));}
+  else if(ac!==1||!F.fs.length)out.push(AF.chip(AL.numStr(ac)));
+  F.fs.forEach(function(f){var mono=P.nterms(f.p)===1,t=P.str(f.p);if(!mono)t='('+t+')';var hm=Math.min(G?AL.mult(G,f.k):0,f.m);function pw(k){return k===1?t:t+AL.sup(k);}if(hm>0)out.push(AF.chip(pw(hm),cm[f.k],cross));if(f.m-hm>0)out.push(AF.chip(pw(f.m-hm)));});
+  return '<span class="chips">'+out.join('')+'</span>';};
+AF.chFrac=function(N,D,G,cross){var n=AF.hl(N,G,cross);if(!D||(AL.ffIsOne(D)&&D.c===1))return n;return FR(n,AF.hl(D,G,cross));};
+function fracT(N,D){return AF.frac(N,D);}
+AF.hfr=function(r){return AF.frac(r.N,r.D);};
+/* the final simplest-form step, with a common slip caught */
+function finalStep(Nraw,Draw,red,q,w,hints,o){
+  o=o||{};
+  var T=R.make(AL.ffExp(Nraw),AL.ffExp(Draw));
+  return AF.EX(q,AF.exTest({T:T,form:'simp',S:{N:red.N,D:red.D},near:o.near}),AL.fracAsc(red.N,red.D),w,hints,{vars:o.vars});
+}
+AF.finalStep=finalStep;
+
+/* ========== SIMPLIFY one fraction. o: {ask:'simp'|'undef'|'both', v} ========== */
+AF.simp=function(src,o){
+  o=o||{};var ask=o.ask||'simp';
+  var pc=AF.piece(src),N=pc.N,D=pc.D,FN=AL.factor(N),FD=AL.factor(D),red=AL.reduce(FN,FD),G=red.G;
+  var vars=AL.vsort(Object.keys(Object.assign({},toSet(P.vars(N)),toSet(P.vars(D))))),v=o.v||vars[0]||'x',uni=vars.length===1;
+  if(!vars.length)throw 'There is no letter in that fraction.';
+  if(vars.some(function(x){return P.degIn(N,x)>6||P.degIn(D,x)>6;})||P.deg(N)>10||P.deg(D)>10)throw 'Keep the powers small (up to 6).';
+  var steps=(o.pre||[]).slice(),lines=[],h=pc.h;
+  lines.push({st:-1,h:h,n:'the fraction'});
+  var fN=AF.needsFac(N,pc.nA),fD=AF.needsFac(D,pc.dA),sharp=ask!=='undef';
+  if(fN&&sharp){steps.push(AF.EX('Factorise the top: '+AL.html(pc.nA),AF.exTest({T:R.make(N),form:'fac'}),AL.ffStr(FN,true),'Top: '+AL.html(pc.nA)+' = '+AL.ffStr(FN),AF.facHints(N,FN),{vars:vars}));}
+  if(fD){steps.push(AF.EX('Factorise the bottom: '+AL.html(pc.dA),AF.exTest({T:R.make(D),form:'fac'}),AL.ffStr(FD,true),'Bottom: '+AL.html(pc.dA)+' = '+AL.ffStr(FD),AF.facHints(D,FD),{vars:vars}));}
+  if(fN&&sharp||fD){var kf=steps.length-1;lines.push({st:kf,eq:true,h:AF.chFrac(sharp?FN:AL.factor(N),FD),n:'factorise',ph:'factorise'});}
+  var undefStep=function(){var rts=AL.roots(FD,v);if(!uni||!rts.length)return null;
+    return AF.SET('Which value'+(rts.length>1?'s':'')+' of '+v+' make the bottom of the original fraction zero? (There the fraction has no meaning.)',rts,
+      'The fraction has no meaning when '+AL.ffStr(FD)+' = 0, so '+v+' ≠ '+rts.map(function(r){return AL.nt(r);}).join(' and '+v+' ≠ ')+'.',
+      ['The fraction has no meaning when its bottom is zero. Put each factor of the bottom equal to zero.','Solve '+FD.fs.map(function(f){return P.str(f.p)+' = 0';}).join(' and ')+'.'],{pre:v+' ='});};
+  if(ask==='undef'){var us=undefStep();if(!us)return null;steps.push(us);
+    return {text:'State the value'+(AL.roots(FD,v).length>1?'s':'')+' of '+v+' for which '+h+' has no meaning.',steps:steps,lines:lines,fin:v+' ≠ '+AL.roots(FD,v).map(function(r){return AL.nt(r);}).join(', ')};}
+  if(AL.ffIsOne(G)){
+    steps.push(AF.RAD('Is there a factor common to the whole top and the whole bottom?',['No: the top and the bottom have no common factor, so it is already in its simplest form.','Yes: cancel the letters that appear on the top and the bottom.','Yes: cancel the numbers that appear on the top and the bottom.'],
+      'No common factor, so '+h+' is already in its simplest form.',['Only a factor of the WHOLE top and the WHOLE bottom can cancel, never a single term.'],{bad:{1:'a letter inside a sum is a term, not a factor: it cannot cancel on its own.',2:'a number inside a sum is a term, not a factor: it cannot cancel on its own.'}}));
+    return {text:'Simplify '+h+'.',steps:steps,lines:lines,fin:'It is already in its simplest form.'};
+  }
+  var GS=AL.ffStr(G);
+  steps.push(AF.EX('Which factor is common to the top and the bottom? Type the highest common factor (HCF) you divide both by.',AF.exTest({T:R.make(AL.ffExp(G)),pm:true,
+      near:function(a,r){var g=AL.factor(r.n);if(!R.isPoly(r))return 'type one factor, not a fraction.';var pr=R.poly(r);var N2=AL.ffExp(FN),okN=divides(pr,N2),okD=divides(pr,AL.ffExp(FD));if(okN&&okD)return 'that is a common factor, but not the highest one. Look for more that cancels.';return 'that does not divide both the whole top and the whole bottom.';}}),
+    AL.ffStr(G,true),'Common factor: '+GS+'. Divide the top and the bottom by '+GS+'.',
+    ['Write the top and the bottom as products of factors. A factor that appears in both cancels.',(G.c>1?'Include the HCF of the numbers ('+G.c+'). ':'')+'Look for the same bracket or letter on the top and the bottom.'],{vars:vars}));
+  var kG=steps.length-1;
+  lines.push({st:kG,eq:true,h:AF.chFrac(FN,FD,G,true),n:'cancel '+GS,ph:'cancel the common factor'});
+  steps.push(finalStep(FN,FD,red,'Write '+h+' in its simplest form.','= '+fracT(red.N,red.D),
+    ['Cross out '+GS+' from the top and the bottom. What is left?','What is left on the top goes over what is left on the bottom (write 1 if nothing is left on the top).'],{vars:vars}));
+  lines.push({st:steps.length-1,eq:true,h:fracT(red.N,red.D),n:'simplest form',fin:true,ph:'simplest form'});
+  if(ask==='both'){var us2=undefStep();if(us2)steps.push(us2);}
+  return {text:'Simplify '+h+'.',steps:steps,lines:lines,fin:h+' = '+fracT(red.N,red.D)+(ask==='both'&&AL.roots(FD,v).length?', where '+v+' ≠ '+AL.roots(FD,v).map(function(r){return AL.nt(r);}).join(', '):'')};
+};
+function toSet(l){var o={};l.forEach(function(x){o[x]=1;});return o;}
+function divides(a,b){try{var Fa=AL.factor(a),Fb=AL.factor(b);if(Fb.c%Fa.c!==0&&Fa.c!==1&&Fa.c!==-1)return false;return Fa.fs.every(function(f){return AL.mult(Fb,f.k)>=f.m;});}catch(e){return false;}}
+AF.divides=divides;
+
+/* ========== MULTIPLY / DIVIDE ========== */
+AF.md=function(src,o){
+  o=o||{};
+  var sp=AF.splitTop(src,'*÷');if(sp.parts.length<2)throw 'Type two fractions with × or ÷ between them.';
+  var pcs=sp.parts.map(AF.piece),ops=sp.ops;
+  var vars=[];pcs.forEach(function(p){vars=vars.concat(P.vars(p.N),P.vars(p.D));});vars=AL.vsort(Object.keys(toSet(vars)));
+  var steps=(o.pre||[]).slice(),lines=[];
+  var stem=pcs.map(function(p,i){return (i?' '+(ops[i]==='÷'?'÷':'×')+' ':'')+p.h;}).join('');
+  lines.push({st:-1,h:stem,n:'the question'});
+  /* divide: multiply by the reciprocal */
+  var tops=[],bots=[],tA=[],bA=[];
+  pcs.forEach(function(p,i){if(ops[i]==='÷'){tops.push(p.D);bots.push(p.N);tA.push(p.dA);bA.push(p.nA);}else{tops.push(p.N);bots.push(p.D);tA.push(p.nA);bA.push(p.dA);}});
+  var anyDiv=ops.some(function(x){return x==='÷';});
+  if(anyDiv){pcs.forEach(function(p,i){if(ops[i]!=='÷')return;
+      steps.push(AF.EX('Dividing by '+p.h+' is the same as multiplying by its reciprocal. Type the reciprocal of '+p.h+'.',AF.exTest({T:R.make(p.D,p.N),near:function(a,r){if(R.eq(r,R.make(p.N,p.D)))return 'turn it upside down: the top goes to the bottom.';return null;}}),
+        '('+P.str(p.D,true)+')/('+P.str(p.N,true)+')','÷ '+p.h+' becomes × '+FR(AL.html(p.dA||{t:'num',v:1}),AL.html(p.nA)),['The reciprocal turns a fraction upside down: the top becomes the bottom.','Swap the top and the bottom of '+p.h+'.'],{vars:vars}));});
+    lines.push({st:steps.length-1,eq:true,h:tops.map(function(t,i){return (i?' × ':'')+FR(P.str(t),P.str(bots[i]));}).join(''),n:'multiply by the reciprocal',ph:'multiply by the reciprocal'});}
+  var Ft=tops.map(AL.factor),Fb=bots.map(AL.factor);
+  var facIdx=[];
+  tops.forEach(function(t,i){if(AF.needsFac(t,tA[i]))facIdx.push(['top',t,Ft[i],tA[i]]);if(AF.needsFac(bots[i],bA[i]))facIdx.push(['bot',bots[i],Fb[i],bA[i]]);});
+  facIdx.forEach(function(f){steps.push(AF.EX('Factorise '+(f[3]?AL.html(f[3]):P.str(f[1]))+'.',AF.exTest({T:R.make(f[1]),form:'fac'}),AL.ffStr(f[2],true),(f[3]?AL.html(f[3]):P.str(f[1]))+' = '+AL.ffStr(f[2]),AF.facHints(f[1],f[2]),{vars:vars}));});
+  var TN={c:1,fs:[]},TD={c:1,fs:[]};Ft.forEach(function(F){TN=AL.ffMul(TN,F);});Fb.forEach(function(F){TD=AL.ffMul(TD,F);});
+  var red=AL.reduce(TN,TD),G=red.G;
+  if(facIdx.length)lines.push({st:steps.length-1,eq:true,h:Ft.map(function(F,i){return (i?' × ':'')+AF.chFrac(F,Fb[i]);}).join(''),n:'factorise',ph:'factorise'});
+  var allMono=tops.concat(bots).every(function(p){return P.nterms(p)===1;});
+  if(allMono){
+    steps.push(AF.EX('Multiply: write it as one fraction (tops multiplied together over bottoms multiplied together).',AF.exTest({T:R.make(AL.ffExp(TN),AL.ffExp(TD)),near:function(a,r){return null;}}),
+      AL.fracAsc(TN,TD),'= '+FR(AL.ffStr(TN),AL.ffStr(TD)),['Multiply the numbers and add the powers of the same letter: a² × a³ = a⁵.','Top: '+tops.map(function(t){return P.str(t);}).join(' × ')+'. Bottom: '+bots.map(function(t){return P.str(t);}).join(' × ')+'.'],{vars:vars}));
+    lines.push({st:steps.length-1,eq:true,h:FR(AL.ffStr(TN),AL.ffStr(TD)),n:'one fraction',ph:'multiply'});
+  }else if(!AL.ffIsOne(G)){
+    steps.push(AF.EX('What cancels? Type the highest common factor of all the tops and all the bottoms.',AF.exTest({T:R.make(AL.ffExp(G)),pm:true,near:function(a,r){if(!R.isPoly(r))return 'type one factor, not a fraction.';var pr=R.poly(r);if(divides(pr,AL.ffExp(TN))&&divides(pr,AL.ffExp(TD)))return 'that cancels, but more cancels too. Look at every factor.';return 'that is not a factor of both the tops and the bottoms.';}}),
+      AL.ffStr(G,true),'Cancel '+AL.ffStr(G)+' (it is on the top and the bottom).',['A factor on any top cancels with the same factor on any bottom.','Match each bracket and letter on the top with the same one on the bottom; include the numbers.'],{vars:vars}));
+    lines.push({st:steps.length-1,eq:true,h:Ft.map(function(F,i){return (i?' × ':'')+AF.chFrac(F,Fb[i],G,true);}).join(''),n:'cancel',ph:'cancel'});
+  }
+  steps.push(finalStep(TN,TD,red,'Write the answer as a single fraction in its simplest form.','= '+fracT(red.N,red.D),
+    ['Cancel common factors first, then multiply what is left: tops together, bottoms together.','Leave the answer factorised or expanded; both are fine.'],{vars:vars}));
+  lines.push({st:steps.length-1,eq:true,h:fracT(red.N,red.D),n:'simplest form',fin:true,ph:'answer'});
+  return {text:(o.ctx||'Simplify '+stem+'.'),steps:steps,lines:lines,fin:(o.ctxFin||stem+' = '+fracT(red.N,red.D))};
+};
+
+/* ========== ADD / SUBTRACT ========== */
+AF.as=function(src,o){
+  o=o||{};
+  var sp=AF.splitTop(src,'+-');if(sp.parts.length<2)throw 'Type two fractions with + or − between them.';
+  var pcs=sp.parts.map(AF.piece),sg=sp.ops.map(function(x){return x==='-'?-1:1;});
+  var vars=[];pcs.forEach(function(p){vars=vars.concat(P.vars(p.N),P.vars(p.D));});vars=AL.vsort(Object.keys(toSet(vars)));
+  if(!pcs.some(function(p){return !(P.isConst(p.D)&&P.cv(p.D)===1);}))throw 'At least one fraction needs a bottom.';
+  var steps=(o.pre||[]).slice(),lines=[];
+  var stem=pcs.map(function(p,i){return (i?(sg[i]<0?' − ':' + '):'')+p.h;}).join('');
+  lines.push({st:-1,h:stem,n:'the question'});
+  var FD=pcs.map(function(p){return AL.factor(p.D);});
+  var fi=0;pcs.forEach(function(p,i){if(AF.needsFac(p.D,p.dA)){fi++;steps.push(AF.EX('Factorise the bottom '+AL.html(p.dA)+'.',AF.exTest({T:R.make(p.D),form:'fac'}),AL.ffStr(FD[i],true),AL.html(p.dA)+' = '+AL.ffStr(FD[i]),AF.facHints(p.D,FD[i]),{vars:vars}));}});
+  if(fi)lines.push({st:steps.length-1,eq:true,h:pcs.map(function(p,i){return (i?(sg[i]<0?' − ':' + '):'')+FR(AL.html(p.nA),AF.hl(FD[i]));}).join(''),n:'factorise the bottoms',ph:'factorise the bottoms'});
+  var L={c:1,fs:[]};FD.forEach(function(F){L=AL.ffLcm(L,F);});
+  var prodD={c:1,fs:[]};FD.forEach(function(F){prodD=AL.ffMul(prodD,F);});
+  var LS=AL.ffStr(L);
+  steps.push(AF.EX('What is the lowest common denominator (LCD) of '+FD.map(function(F){return AL.ffStr(F);}).join(' and ')+'?',AF.exTest({T:R.make(AL.ffExp(L)),pm:true,
+      near:function(a,r){if(!R.isPoly(r))return 'type the denominator only.';var pr=R.poly(r);if(FD.every(function(F){return divides(AL.ffExp(F),pr);}))return 'that is a common denominator, but not the lowest. Use each different factor once, with its highest power.';return 'every bottom must divide into it. Use each different factor of the bottoms.';}}),
+    AL.ffStr(L,true),'LCD = '+LS,['The LCD is made of every different factor of the bottoms, each with its highest power (and the LCM of the numbers).','Bottoms: '+FD.map(function(F){return AL.ffStr(F);}).join(', ')+'. Do not repeat a factor they share.'],{vars:vars}));
+  lines.push({st:steps.length-1,h:'<span class="bnote">LCD = '+LS+'</span>',n:'',ph:'the LCD'});
+  var mul=FD.map(function(F){return AL.ffDiv(L,F);});
+  function one(m){return AL.ffIsOne(m)&&m.c===1;}
+  function mulDisp(m,N){if(one(m))return P.str(N);if(P.nterms(N)>1)return AL.ffStr(m,false,{br:true})+'('+P.str(N)+')';return AL.ffStr(AL.ffMul(m,AL.factor(N)));}
+  pcs.forEach(function(p,i){var m=mul[i];if(one(m))return;
+    steps.push(AF.EX('To make the bottom of '+p.h+' into '+LS+', multiply its top and bottom by what?',AF.exTest({T:R.make(AL.ffExp(m)),near:function(a,r){return 'what times '+AL.ffStr(FD[i])+' makes '+LS+'?';}}),
+      AL.ffStr(m,true),p.h+' = '+FR(mulDisp(m,p.N),LS)+'  (× '+AL.ffStr(m,false,{br:true})+' on the top and the bottom)',
+      ['LCD ÷ this bottom = the missing factor.',AL.ffStr(L,false,{br:true})+' ÷ '+AL.ffStr(FD[i],false,{br:true})+' = ?'],{vars:vars}));});
+  /* the combined top */
+  var parts=pcs.map(function(p,i){var m=mul[i];return {s:sg[i],t:mulDisp(m,p.N),poly:P.mul(AL.ffExp(m),p.N)};});
+  var topH=parts.map(function(q,i){var t=q.t;if(q.s<0&&P.nterms(q.poly)>1)t=AF.brk(t);return (i?(q.s<0?' − ':' + '):(q.s<0?'−':''))+t;}).join('');
+  var Ns={};parts.forEach(function(q){Ns=P.add(Ns,q.poly,q.s);});
+  if(P.isZero(Ns))throw 'That adds up to 0.';
+  var wrongNs={};parts.forEach(function(q){if(q.s>0){wrongNs=P.add(wrongNs,q.poly);return;}var ks=P.terms(q.poly);ks.forEach(function(k,j){var o2={};o2[k]=q.poly[k];wrongNs=P.add(wrongNs,o2,j===0?-1:1);});});
+  lines.push({st:steps.length-1,eq:true,h:FR(topH,LS),n:'one fraction',ph:'rewrite over the LCD'});
+  var expandH=parts.map(function(q,i){var t=P.str(P.scale(q.poly,q.s));if(i&&t.charAt(0)!=='−')t='+ '+t;else if(i)t='− '+t.slice(1);return t;}).join(' ');
+  steps.push(AF.EX('Now it is one fraction over '+LS+'. Expand and simplify the top: '+topH+' = ?',AF.exTest({T:R.make(Ns),near:function(a,r){if(R.isPoly(r)&&P.eq(R.poly(r),wrongNs)&&!P.eq(wrongNs,Ns))return 'careful with the minus sign: it multiplies EVERY term of the top after it, e.g. −3(x − 3) = −3x + 9.';return null;}}),
+    P.str(Ns,true),'Top: '+[topH,expandH,P.str(Ns)].filter(function(x,i,a){return a.indexOf(x)===i;}).join(' = '),['Expand each bracket, then collect like terms.','A minus in front of a bracket changes the sign of every term inside it.'],{vars:vars}));
+  lines.push({st:steps.length-1,eq:true,h:FR(P.str(Ns),LS),n:'expand the top',ph:'expand the top'});
+  var FNs=AL.factor(Ns),red=AL.reduce(FNs,L);
+  var cancels=!AL.ffIsOne(red.G);
+  steps.push(finalStep(FNs,L,red,'Write the answer as a single fraction in its simplest form.'+(cancels?' (Check: does the top factorise?)':''),
+    (cancels?'= '+AF.chFrac(FNs,L,red.G,true)+' = ':'= ')+fracT(red.N,red.D),
+    cancels?['Factorise the top: '+P.str(Ns)+' = '+AL.ffStr(FNs)+'. Does a factor cancel with the bottom?','Cancel '+AL.ffStr(red.G)+'.']:['Put the top over the LCD. Leave the bottom factorised.','Check whether the top factorises and anything cancels; here nothing does.'],{vars:vars}));
+  lines.push({st:steps.length-1,eq:true,h:fracT(red.N,red.D),n:'simplest form',fin:true,ph:'answer'});
+  return {text:o.ctx||('Express '+stem+' as a single fraction in its simplest form.'),steps:steps,lines:lines,fin:stem+' = '+fracT(red.N,red.D)};
+};
+})();
+</script>
+
+<script>
+/* ================= Building the steps: fractional equations, and changing the subject ================= */
+(function(){
+'use strict';
+var P=AL.P,R=AL.R,FR=MT.fr;
+function toSet(l){var o={};l.forEach(function(x){o[x]=1;});return o;}
+function one(m){return AL.ffIsOne(m)&&m.c===1;}
+function uniq(a){return a.filter(function(x,i){return a.indexOf(x)===i;});}
+/* m × N written the textbook way: 3(x + 1), (x + 2)(x − 1), 4(x + 2), 9x */
+function mulDisp(m,N,asc){if(one(m))return P.str(N,asc);if(P.nterms(N)>1)return AL.ffStr(m,asc,{br:true})+'('+P.str(N,asc)+')';return AL.ffStr(AL.ffMul(m,AL.factor(N)),asc);}
+AF.mulDisp=mulDisp;
+function sideTerms(src){var s=src.trim();if(s===''||s==='0')return [];var sp=AF.splitTop(s,'+-');return sp.parts.map(function(p,i){var pc=AF.piece(p);pc.s=sp.ops[i]==='-'?-1:1;return pc;});}
+function sideH(ts){if(!ts.length)return '0';return ts.map(function(t,i){return (i?(t.s<0?' − ':' + '):(t.s<0?'−':''))+t.h;}).join('');}
+function sideRat(ts){var r=R.make(P.c(0));ts.forEach(function(t){r=R.add(r,R.make(P.scale(t.N,t.s),t.D));});return r;}
+/* every term × the LCD, written out */
+function clearedH(ts,L,asc){if(!ts.length)return '0';return ts.map(function(t,i){var m=AL.ffDiv(L,AL.factor(t.D)),d=mulDisp(m,t.N,asc),neg=t.s<0;
+    if(neg&&P.nterms(P.mul(AL.ffExp(m),t.N))>1)d=AF.brk(d);return (i?(neg?(asc?'-':' − '):(asc?'+':' + ')):(neg?(asc?'-':'−'):''))+d;}).join('');}
+function clearedP(ts,L){var p={};ts.forEach(function(t){p=P.add(p,P.mul(AL.ffExp(AL.ffDiv(L,AL.factor(t.D))),t.N),t.s);});return p;}
+function ans(list,v){return list.length?list.map(function(r){return v+' = '+AL.nt(r);}).join(' or '):'no solution';}
+
+/* ========== SOLVE an equation with fractions. o: {v, ctx (word problem text), pos (only positive answers make sense), why, pre (steps first)} ========== */
+AF.solve=function(src,o){
+  o=o||{};
+  var eqs=AL.clean(src).split('=');if(eqs.length!==2)throw 'Type one equation with one = sign.';
+  var Lt=sideTerms(eqs[0]),Rt=sideTerms(eqs[1]),all=Lt.concat(Rt);
+  if(!all.length)throw 'Both sides are empty.';
+  var vs={};all.forEach(function(t){P.vars(t.N).concat(P.vars(t.D)).forEach(function(x){vs[x]=1;});});vs=Object.keys(vs);
+  if(vs.length!==1)throw 'Use one letter (the unknown) in the equation.';
+  var v=vs[0],FD=all.map(function(t){return AL.factor(t.D);});
+  var L={c:1,fs:[]};FD.forEach(function(F){L=AL.ffLcm(L,F);});
+  var restr=[];FD.forEach(function(F){AL.roots(F,v).forEach(function(r){if(restr.every(function(x){return Math.abs(x-r)>1e-9;}))restr.push(r);});});restr.sort(function(a,b){return a-b;});
+  var E=P.sub(clearedP(Lt,L),clearedP(Rt,L)),deg=P.degIn(E,v);
+  if(deg<1)throw 'The unknown cancels out, so try another equation.';
+  if(deg>2)throw 'That gives an equation with '+v+'³: keep it to linear or quadratic.';
+  var c=P.coefs(E,v),roots;
+  if(deg===1)roots=[-c[0]/c[1]];
+  else{var Dd=c[1]*c[1]-4*c[2]*c[0];if(Dd<-1e-9)throw 'That quadratic has no real solutions.';var sq=Math.sqrt(Math.max(Dd,0));roots=[(-c[1]-sq)/(2*c[2]),(-c[1]+sq)/(2*c[2])].sort(function(a,b){return a-b;});if(Math.abs(roots[0]-roots[1])<1e-9)roots=[roots[0]];}
+  var exact=roots.every(function(r){return AL.isInt(r*60);});
+  function isRej(r){return restr.some(function(x){return Math.abs(x-r)<1e-9;})||(o.pos&&r<=0);}
+  var good=roots.filter(function(r){return !isRej(r);}),bad=roots.filter(isRej);
+  var steps=(o.pre||[]).slice(),lines=[],gpts=[],asym=[];
+  var eqH=sideH(Lt)+' = '+sideH(Rt);
+  lines.push({st:-1,h:eqH,n:o.ctx?'the equation':'the question'});
+  var hasVarDen=restr.length>0;
+  if(hasVarDen){
+    steps.push(AF.SET('Before you start: which value'+(restr.length>1?'s':'')+' can '+v+' NOT take? (A denominator cannot be zero.)',restr,
+      v+' ≠ '+restr.map(function(r){return AL.nt(r);}).join(', '+v+' ≠ ')+' (a denominator cannot be 0)',
+      ['Set each bottom with '+v+' in it equal to zero and solve.','Bottoms: '+uniq(FD.filter(function(F){return F.fs.length;}).map(function(F){return AL.ffStr(F)+' = 0';})).join(', ')+'.'],{pre:v+' ≠',few:'right so far, but another bottom can also be zero.'}));
+    lines.push({st:steps.length-1,h:'<span class="bnote">'+v+' ≠ '+restr.map(function(r){return AL.nt(r);}).join(', ')+'</span>',n:'a denominator cannot be 0',ph:'excluded values'});
+    restr.forEach(function(r){asym.push({x:r,st:steps.length-1});});
+  }
+  var LS=AL.ffStr(L),LB=AL.ffStr(L,false,{br:true}),numOnly=!L.fs.length,kT=-1,clTiles=null;
+  if(!one(L)){
+    steps.push(AF.EX('What is the lowest common denominator (LCD) of all the fractions?',AF.exTest({T:R.make(AL.ffExp(L)),pm:true,near:function(a,r){if(!R.isPoly(r))return 'type the denominator only.';var pr=R.poly(r);if(FD.every(function(F){return AF.divides(AL.ffExp(F),pr);}))return 'that works, but it is not the lowest. Use each different factor once.';return 'every denominator must divide into it.';}}),
+      AL.ffStr(L,true),'LCD = '+LS,['The LCD is made of every different factor of the bottoms (and the LCM of the numbers).','Denominators: '+uniq(FD.filter(function(F){return !one(F);}).map(function(F){return AL.ffStr(F);})).join(', ')+'.'],{vars:[v],pre:'LCD ='}));
+    var cl=clearedH(Lt,L)+' = '+clearedH(Rt,L),clA=[clearedH(Lt,L,true),clearedH(Rt,L,true)];
+    var alts=all.map(function(t,i){var p=P.sub(clearedP(Lt,L),clearedP(Rt,L)),m=AL.ffExp(AL.ffDiv(L,FD[i])),full=P.mul(m,t.N),inL=i<Lt.length;return P.add(p,P.sub(t.N,full),inL?t.s:-t.s);});
+    steps.push(AF.EQ('Multiply EVERY term on both sides by '+LB+'. Type the equation you get (no fractions left).',AF.eqTest({T:R.make(E),nofrac:true,near:function(Lr,Rr){var S=R.add(Lr,Rr,-1);if(alts.some(function(a){return R.prop(S,R.make(a));}))return 'one term was not multiplied by '+LB+'. Every term on BOTH sides must be multiplied, including the whole numbers.';return null;}}),
+      clA,cl,['Each denominator cancels with part of '+LS+'. A term with no fraction is multiplied by all of '+LS+'.','For example '+(function(){var t=all.filter(function(q){return !P.isConst(q.D)||P.cv(q.D)!==1;})[0]||all[0];return t.h+' × '+LB+' = '+mulDisp(AL.ffDiv(L,AL.factor(t.D)),t.N);})()+'.'],{vars:[v],phl:'left side',phr:'right side'}));
+    lines.push({st:steps.length-1,h:cl,n:'× '+LB,ph:'clear the fractions'});
+    kT=steps.length-1;clTiles=clA;
+  }
+  var r0=roots[0];
+  if(deg===1){
+    steps.push(AF.NUM('Expand, collect like terms and solve: '+v+' = ?',r0,v+' = '+AL.nt(r0)+' (from '+P.str(E)+' = 0)',['Expand the brackets, collect the '+v+' terms on one side and the numbers on the other.','You should reach '+P.str(P.split(E,v)[0])+' = '+P.str(P.scale(P.split(E,v)[1],-1))+'.'],{pre:v+' =',tol:1e-6}));
+    lines.push({st:steps.length-1,h:v+' = '+AL.nt(r0),n:'solve',ph:'solve'});
+  }else{
+    var sgn=c[2]<0?-1:1,Es=P.scale(E,sgn);
+    steps.push(AF.EQ('Expand and bring every term to one side, to get a quadratic equation … = 0.',function(Lr,Rr,aL,aR){var S=R.add(Lr,Rr,-1);if(!R.prop(S,R.make(E)))return null;if(AL.anyDiv(aL)||AL.anyDiv(aR))return AF.MSG.frac;if(!(P.isZero(Lr.n)||P.isZero(Rr.n)))return 'get 0 on one side: bring every term across.';return true;},
+      [P.str(Es,true),'0'],P.str(Es)+' = 0',['Expand both sides, then subtract the right side from both sides.','You should get '+(function(){var a=Math.abs(Es[AL.mk({[v]:2})]||1);return a===1?'':AL.nt(a);})()+v+'² … = 0.'],{vars:[v],phl:'quadratic',phr:'0'}));
+    lines.push({st:steps.length-1,h:P.str(Es)+' = 0',n:'quadratic',ph:'make a quadratic'});
+    kT=steps.length-1;
+    var FE=AL.factor(Es),fac=exact&&AL.ffCount(FE)>=2;
+    steps.push(AF.SET('Solve '+P.str(Es)+' = 0. '+v+' = ? (Give both answers'+(exact?'':', correct to 2 decimal places')+'.)',roots,
+      (fac?AL.ffStr(FE)+' = 0, so ':'By the formula, ')+ans(roots,v),fac?['Factorise the quadratic.',(function(){var a=Es[AL.mk({[v]:2})]||1,cc=Es['']||0,bb=Es[AL.mk({[v]:1})]||0;return 'Find two numbers that multiply to '+(a===1?AL.nt(cc):AL.nt(a)+' × '+AL.nt(cc)+' = '+AL.nt(a*cc))+' and add to '+AL.nt(bb)+'.';})()]:['Use the formula '+v+' = (−b ± √(b² − 4ac)) ÷ 2a.','a = '+AL.nt(c[2]*sgn)+', b = '+AL.nt(c[1]*sgn)+', c = '+AL.nt(c[0]*sgn)+'.'],
+      {pre:v+' =',tol:exact?1e-6:0.006,typ:roots.map(function(r){return exact?AL.nt(r,true):(Math.round(r*100)/100).toFixed(2);}).join(', ')}));
+    lines.push({st:steps.length-1,h:ans(roots.map(function(r){return exact?r:Math.round(r*100)/100;}),v),n:'solve',ph:'solve'});
+  }
+  var kSolve=steps.length-1,fL=sideRat(Lt),fR=sideRat(Rt);
+  function yAt(r){var e={};e[v]=r;var d=P.ev(fL.d,e);return Math.abs(d)<1e-9?NaN:P.ev(fL.n,e)/d;}
+  roots.forEach(function(r){if(!isRej(r))gpts.push({x:r,y:yAt(r),st:kSolve});});
+  if(bad.length){
+    var why=function(r){return restr.some(function(x){return Math.abs(x-r)<1e-9;})?v+' = '+AL.nt(r)+' makes a denominator zero':(o.why?o.why(r):v+' = '+AL.nt(r)+' does not make sense here');};
+    var opts=[good.length?ans(good,v)+' only, because '+bad.map(why).join(' and '):'There is no solution, because '+bad.map(why).join(' and ')+'.'];
+    if(roots.length>1||good.length)opts.push(ans(roots,v)+' (both are fine)');
+    if(good.length)opts.push('There is no solution.');
+    if(bad.length&&good.length)opts.push(ans(bad,v)+' only');
+    if(!good.length&&roots.length===1)opts.push(ans(roots,v));
+    /* a story problem also rejects a root that is no forbidden value (a negative number of people, a negative speed): say that, not only "values x cannot take" */
+    var ctxBad=bad.filter(function(r){return !restr.some(function(x){return Math.abs(x-r)<1e-9;});});
+    steps.push(AF.RAD('Check your answer'+(roots.length>1?'s':'')+(ctxBad.length?' against the question'+(hasVarDen?' and the values '+v+' cannot take':''):hasVarDen?' against the values '+v+' cannot take':'')+'. What is the solution of the original equation?',opts,
+      good.length?'Reject '+bad.map(function(r){return v+' = '+AL.nt(r);}).join(', ')+'. '+(ctxBad.length?ctxBad.map(why).join('. ')+'. ':'')+'So '+ans(good,v)+'.':'Reject '+v+' = '+AL.nt(bad[0])+'. There is no solution.',
+      [hasVarDen?'Is any answer one of the values '+v+' cannot take ('+restr.map(function(r){return AL.nt(r);}).join(', ')+')?'+(ctxBad.length?' Does every answer make sense in the question?':''):'Does every answer make sense in the question?','Put each answer back into the ORIGINAL equation. A zero denominator means the answer is rejected'+(ctxBad.length?', and so is an answer that makes no sense in the story':'')+'.'],{badAll:'check each answer in the original equation, not the one without fractions.'}));
+    bad.forEach(function(r){gpts.push({x:r,y:yAt(r),st:steps.length-1,rej:true});});
+    lines.push({st:steps.length-1,h:good.length?ans(good,v):'no solution',n:'reject '+bad.map(function(r){return v+' = '+AL.nt(r);}).join(', '),fin:true,ph:'check'});
+  }else if(deg===1&&!o.nocheck){
+    var lv=yAt(r0),rv=(function(){var e={};e[v]=r0;return R.ev(fR,e);})();
+    if(isFinite(lv)&&AL.isInt(lv*12)){
+      steps.push(AF.NUM('Check: put '+v+' = '+AL.nt(r0)+' into the LEFT side of the original equation. What do you get?',lv,'Check: left side = '+AL.nt(lv)+' and right side = '+AL.nt(rv)+' ✓',['Substitute '+v+' = '+AL.nt(r0)+' into '+sideH(Lt)+'.','Work out each fraction, then add or subtract.'],{pre:'left side ='}));
+      lines.push({st:steps.length-1,h:'left = '+AL.nt(lv)+', right = '+AL.nt(rv)+' ✓',n:'check',fin:true,ph:'check'});
+    }else lines[lines.length-1].fin=true;
+  }else lines[lines.length-1].fin=true;
+  /* graph: both sides as curves; they meet at the solutions */
+  var xsAll=roots.concat(restr,[0]);var xmin=Math.min.apply(null,xsAll),xmax=Math.max.apply(null,xsAll),span=Math.max(xmax-xmin,6);
+  var graph={fL:fL,fR:fR,v:v,xs:[xmin-span*.35,xmax+span*.35],asym:asym,pts:gpts};
+  /* the equation with no fractions left, for the algebra tiles tool: a linear equation (Solve equations tab) or a
+     factorable quadratic = 0 (Factorise tab). Only offered when the tiles tool can read it. */
+  var tiles=null;
+  (function(){
+    var TC=/^[+-]?(\d*x|\d+|\d*\([+-]?(\d*x|\d+)([+-](\d*x|\d+))*\))([+-](\d*x|\d+|\d*\([+-]?(\d*x|\d+)([+-](\d*x|\d+))*\)))*$/;
+    function norm(s){return String(s).replace(/[−–]/g,'-').replace(/[\s*]/g,'').replace(new RegExp(v,'g'),'x');}
+    function small(s){return (s.match(/\d+/g)||[]).every(function(n){return +n<=30;});}
+    /* the tiles tool allows at most 30 tiles of one kind on a side (counting the terms outside brackets) */
+    function sizeOK(s){var r=s.replace(/\d*\([^()]*\)/g,'').replace(/^[+-]/,'').replace(/[+-]/g,' $&').trim(),cnt={x:0,u:0};
+      if(r)r.split(/\s+/).forEach(function(t){var m=t.match(/(\d*)(x?)$/),n=m[1]===''?1:+m[1];cnt[m[2]?'x':'u']+=n;});return cnt.x<=30&&cnt.u<=30;}
+    function show(q){return q.replace(/=/g,' = ').replace(/([\dx)])([+-])/g,'$1 $2 ').replace(/-/g,'−').replace(/\^2/g,'²');}
+    if(deg===1){
+      var cands=[];if(clTiles)cands.push(clTiles);cands.push([P.str(clearedP(Lt,L),true),P.str(clearedP(Rt,L),true)]);
+      for(var i=0;i<cands.length;i++){var a=norm(cands[i][0]),b=norm(cands[i][1]);
+        if(TC.test(a)&&TC.test(b)&&small(a)&&small(b)&&sizeOK(a)&&sizeOK(b)){var q=a+'='+b;tiles={after:kT,kind:'eq',q:q,disp:show(q)};break;}}
+    }else if(deg===2&&exact&&kT>=0){
+      var FE2=AL.factor(P.scale(E,c[2]<0?-1:1));
+      var qa=Math.abs(c[2]),qb=Math.abs(c[1]),qc=Math.abs(c[0]);   /* the Factorise tab: x² coefficient up to 4, |x| up to 20, |number| up to 40 */
+      if(AL.ffCount(FE2)>=2&&qa<=4&&qb<=20&&qc<=40){var q2=norm(P.str(P.scale(E,c[2]<0?-1:1),true));
+        if(/^[+-]?(\d*x\^2|\d*x|\d+)([+-](\d*x\^2|\d*x|\d+))*$/.test(q2)){q2+='=0';tiles={after:kT,kind:'fac',q:q2,disp:show(q2)};}}
+    }
+  })();
+  return {text:(o.ctx?o.ctx+' ':'')+(o.ctx?'':'Solve ')+(o.ctx?'':eqH+'.'),steps:steps,lines:lines,graph:graph,tiles:tiles,fin:ans(good,v)+(bad.length?' ('+bad.map(function(r){return v+' = '+AL.nt(r);}).join(', ')+' rejected)':''),roots:roots,good:good,v:v};
+};
+
+/* ========== CHANGE THE SUBJECT of a formula. o: {s: the new subject} ========== */
+function hlPoly(p,s){var ks=P.terms(p);if(!ks.length)return '0';return ks.map(function(k,i){var one={};one[k]=p[k];var t=P.str(one);if(i){t=t.charAt(0)==='−'?' − '+t.slice(1):' + '+t;}return AL.mp(k)[s]?'<span class="sv">'+t+'</span>':t;}).join('');}
+AF.subj=function(src,o){
+  o=o||{};var s=o.s;
+  var eqs=AL.clean(src).split('=');if(eqs.length!==2)throw 'Type a formula with one = sign.';
+  var aL=AL.parse(eqs[0]),aR=AL.parse(eqs[1]),Lr=AL.rat(aL),Rr=AL.rat(aR);
+  var all=R.vars(Lr).concat(R.vars(Rr));if(!s)throw 'Choose the new subject.';
+  if(all.indexOf(s)<0)throw s+' is not in the formula.';
+  var FDL=AL.factor(Lr.d),FDR=AL.factor(Rr.d),L=AL.ffLcm(FDL,FDR);
+  if(Math.abs(FDL.c)!==1||Math.abs(FDR.c)!==1){/* keep numbers simple */}
+  var mL=AL.ffDiv(L,FDL),mR=AL.ffDiv(L,FDR);
+  var left=P.mul(Lr.n,AL.ffExp(mL)),right=P.mul(Rr.n,AL.ffExp(mR));
+  var E=P.sub(left,right);
+  if(P.degIn(E,s)!==1)throw 'Here '+s+' is not to the power 1 after clearing fractions, so this tool cannot rearrange it.';
+  var sp=P.split(E,s),Es=sp[0],rest=P.scale(sp[1],-1);
+  if(P.lead(Es)<0){Es=P.scale(Es,-1);rest=P.scale(rest,-1);}
+  var A=P.divMono(Es,(function(){var m={};m[s]=1;return m;})(),1);
+  var FA=AL.factor(A),FRest=AL.factor(rest),red=AL.reduce(FRest,FA);
+  var T=R.make(rest,A);
+  var vars=AL.vsort(Object.keys(toSet(all)));
+  var steps=(o.pre||[]).slice(),lines=[];
+  var eqH=AL.html(aL)+' = '+AL.html(aR);
+  lines.push({st:-1,h:eqH,n:'make '+s+' the subject'});
+  function dispSide(n,m){return mulDisp(m,n);}
+  if(!one(L)){
+    var LS=AL.ffStr(L);
+    var clH=dispSide(Lr.n,mL)+' = '+dispSide(Rr.n,mR),clA=[mulDisp(mL,Lr.n,true),mulDisp(mR,Rr.n,true)];
+    steps.push(AF.EQ('Multiply both sides by '+AL.ffStr(L,false,{br:true})+' to clear the fraction'+(L.fs.length+(Math.abs(L.c)>1?1:0)>1?'s':'')+'. Type the new formula.',AF.eqTest({T:R.make(E),nofrac:true}),clA,clH,
+      ['Multiply both sides by the denominator: the fraction cancels.','Write '+AL.ffStr(L,false,{br:true})+' × (each side).'],{vars:vars}));
+    lines.push({st:steps.length-1,h:clH,n:'× '+AL.ffStr(L,false,{br:true}),ph:'clear the fraction'});
+  }
+  var nS=Object.keys(Es).length;
+  steps.push(AF.EQ(nS>1?'Expand, then collect every term with '+s+' on one side and every other term on the other side.':'Get the term with '+s+' on its own on one side.',AF.eqTest({T:R.make(E),nofrac:true,sep:s}),[P.str(Es,true),P.str(rest,true)],hlPoly(Es,s)+' = '+P.str(rest),
+    nS>1?['Expand any brackets first.','Move a term across the = by doing the opposite: add or subtract it on both sides.']:['Undo the + or − first: move the other terms across the = sign.','Do the opposite operation to both sides.'],{vars:vars,phl:'terms with '+s,phr:'the rest'}));
+  lines.push({st:steps.length-1,h:hlPoly(Es,s)+' = '+P.str(rest),n:'collect the '+s+' terms',ph:'collect the '+s+' terms'});
+  if(nS>1){
+    var facH='<span class="sv">'+s+'</span>('+P.str(A)+') = '+P.str(rest);
+    steps.push(AF.EQ('Take '+s+' out as a common factor.',AF.eqTest({T:R.make(E),fac:s}),[s+'('+P.str(A,true)+')',P.str(rest,true)],facH,['Every term on that side has '+s+' in it. Write '+s+'( … ).','What is left inside the bracket when you take '+s+' out of '+P.str(Es)+'?'],{vars:vars,phl:s+'( … )',phr:'the rest'}));
+    lines.push({st:steps.length-1,h:facH,n:'factorise',ph:'take '+s+' out'});
+  }
+  var ansH=AF.frac(red.N,red.D);
+  steps.push(AF.EX('Divide to finish: '+s+' = ?',AF.exTest({T:T,near:function(a,r){if(R.eq(R.neg(r),T))return 'check the signs: a term changes sign when it moves across the = sign.';if(R.eq(r,R.make(A,rest)))return 'it is upside down: divide by the bracket, so the bracket goes on the bottom.';return null;}}),
+    AL.fracAsc(red.N,red.D),s+' = '+ansH,['Divide both sides by what is multiplying '+s+'.','Divide both sides by '+(nS>1?'('+P.str(A)+')':P.str(A))+'.'],{vars:vars,pre:s+' ='}));
+  lines.push({st:steps.length-1,h:'<span class="sv">'+s+'</span> = '+ansH,n:'subject',fin:true,ph:s+' = ?'});
+  return {text:o.ctx||('Make '+s+' the subject of '+eqH+'.'),steps:steps,lines:lines,fin:s+' = '+ansH,T:T};
+};
+})();
+</script>
+
+<script>
+/* ================= Problem generators for each tab, practice by topic, lesson questions (qp) ================= */
+(function(){
+'use strict';
+var P=AL.P,R=AL.R,FR=MT.fr,ri=MT.ri,pick=AF.pick,nz=AF.nz;
+function g(a,b){return AL.gcd(a,b);}
+function t1(c,v,lead){/* a term like 3x, -x, 5 as typed text */if(c===0)return '';var s=c<0?'-':(lead?'':'+'),a=Math.abs(c);return s+(v&&a===1?'':a)+(v||'');}
+function lin(a,b,v){v=v||'x';return (t1(a,v,true)+t1(b,'',false))||'0';}
+function quad(a,b,c,v){v=v||'x';return (t1(a,v+'^2',true)+t1(b,v,false)+t1(c,'',false));}
+function mono(c,vs){/* c, [[v,e],...] */var s=(c===1&&vs.length?'':String(c));vs.forEach(function(p){if(p[1])s+=p[0]+(p[1]>1?'^'+p[1]:'');});return s;}
+AF.gen={};
+var LET=['x','x','x','y','p','t','k'];
+
+/* ---------------- SIMPLIFY ---------------- */
+AF.gen.simp=function(k){
+  var v=pick(LET),a,b,c,p,q,r,s,h;
+  if(k==='mono'){var L=pick([['a','b'],['c','d'],['p','q'],['m','n'],['u','v'],['x','y']]),G0=pick([2,3,4,5,6,7]),k1,k2;do{k1=ri(1,9);k2=ri(2,9);}while(g(k1,k2)!==1||k1===k2);
+    var e=[ri(1,4),ri(1,4),ri(1,4),ri(1,4)];if(e[0]===e[1])e[1]++;if(e[2]===e[3])e[3]++;
+    return AF.simp('('+mono(G0*k1,[[L[0],e[0]],[L[1],e[2]]])+')/('+mono(G0*k2,[[L[0],e[1]],[L[1],e[3]]])+')');}
+  if(k==='cf'){h=pick([2,3,4,5]);do{a=ri(1,5);b=nz(-7,7);}while(g(a,b)!==1);c=pick([2,3,4]);
+    return AF.simp('('+quad(h*a,h*b,0,v)+')/('+(h*c)+v+')');}
+  if(k==='cf2'){c=pick([2,3,4,5,6]);a=nz(-6,6);return AF.simp('('+lin(c,c*a,v)+')/('+quad(1,a,0,v)+')');}
+  if(k==='dos'){a=ri(2,9);b=ri(2,5);s=pick([1,-1]);return AF.simp('('+quad(1,0,-a*a,v)+')/('+lin(b,s*b*a,v)+')');}
+  if(k==='quad'){do{p=nz(-6,6);q=nz(-6,6);r=nz(-6,6);}while(p===q||p===r||q===r||q===-r&&false);
+    return AF.simp('('+quad(1,p+q,p*q,v)+')/('+quad(1,p+r,p*r,v)+')');}
+  if(k==='mixq'){c=pick([2,3,4]);do{p=nz(-5,5);q=nz(-5,5);}while(p===q);return AF.simp('('+quad(c,c*p,0,v)+')/('+quad(1,p+q,p*q,v)+')');}
+  if(k==='hcfdos'){c=pick([2,3,5]);a=ri(2,6);return AF.simp('('+quad(c,0,-c*a*a,v)+')/('+quad(1,a*pick([1,-1]),0,v)+')');}
+  if(k==='nonmonic'){a=ri(1,6);c=pick([2,3]);do{b=nz(-7,7);}while(g(c,b)!==1||b===c*a||b===-c*a);s=pick([1,-1]);
+    return AF.simp('('+quad(1,0,-a*a,v)+')/('+quad(c,b+c*s*a,b*s*a,v)+')');}
+  if(k==='minus'){a=ri(2,8);if(Math.random()<.5)return AF.simp('('+quad(1,0,-a*a,v)+')/('+a+'-'+v+')');c=ri(2,6);return AF.simp('('+lin(c,-c*a,v)+')/('+a+'-'+v+')');}
+  if(k==='undef'){a=ri(2,7);do{p=nz(-6,6);q=nz(-6,6);}while(p===q||Math.abs(p)===a&&Math.abs(q)===a);return AF.simp('('+quad(1,p+q,p*q,v)+')/('+quad(1,0,-a*a,v)+')',{ask:'undef',v:v});}
+  if(k==='both'){a=ri(2,6);c=pick([2,3,4]);return AF.simp('('+quad(c,-c*a,0,v)+')/('+quad(1,0,-a*a,v)+')',{ask:'both',v:v});}
+  if(k==='finda')return findA();
+  if(k==='myth')return myth();
+  return null;
+};
+/* the fraction (3x² + ax − 10)/(x² − 4) simplifies to (3x + 5)/(x + 2): find a */
+function findA(){
+  var p=ri(1,6),c=pick([2,3,4,5]),d,sg=pick([1,-1]);do{d=nz(-9,9);}while(d===c*p*sg||d===-c*p*sg||g(c,d)!==1);
+  /* bottom (x - sp)(x + sp) ; answer (cx + d)/(x + sp) ; top = (cx + d)(x - sp) */
+  var sp=sg*p,A=d-c*sp,C=-d*sp,top=c+'x^2+ax'+t1(C,'',false),bot=quad(1,0,-p*p),ansT=lin(c,d),ansB=lin(1,sp);
+  var h=FR(AL.show(c+'x^2')+' + ax '+(C<0?'− ':'+ ')+Math.abs(C),AL.show(bot)),ans=FR(AL.show(ansT),AL.show(ansB));
+  var keep=P.fromCoefs([-sp,1],'x'),Fb=AL.factor(AL.ratOf(bot).n),topP=AL.ratOf('('+ansT+')(x'+t1(-sp,'',false)+')').n;
+  var steps=[
+    AF.EX('Factorise the bottom: '+AL.show(bot)+'.',AF.exTest({T:AL.ratOf(bot),form:'fac'}),AL.ffStr(Fb,true),AL.show(bot)+' = '+AL.ffStr(Fb),AF.facHints(AL.ratOf(bot).n,Fb),{vars:['x']}),
+    AF.EX('The answer '+ans+' kept '+AL.show(ansB)+' on the bottom, so the factor that cancelled was the other one. Which factor cancelled?',AF.exTest({T:R.make(keep)}),P.str(keep,true),'The factor '+P.str(keep)+' cancelled.',['The bottom was '+AL.ffStr(Fb)+'. Which factor is not in the answer?'],{vars:['x']}),
+    AF.EX('So the top must be ('+AL.show(ansT)+')('+P.str(keep)+'). Expand it.',AF.exTest({T:R.make(topP)}),P.str(topP,true),'Top = ('+AL.show(ansT)+')('+P.str(keep)+') = '+P.str(topP),['Multiply every term in the first bracket by every term in the second.'],{vars:['x']}),
+    AF.NUM('Compare with '+AL.show(c+'x^2')+' + ax '+(C<0?'− ':'+ ')+Math.abs(C)+'. What is a?',A,'a = '+AL.nt(A),['a is the number in front of x in your expansion.'],{pre:'a ='})];
+  return {text:'The fraction '+h+' simplifies to '+ans+'. Find the value of a.',steps:steps,
+    lines:[{st:-1,h:h+' = '+ans,n:'given'},{st:0,eq:false,h:FR(AL.show(c+'x^2')+' + ax '+(C<0?'− ':'+ ')+Math.abs(C),AL.ffStr(Fb)),n:'factorise the bottom',ph:'factorise'},{st:2,h:'top = ('+AL.show(ansT)+')('+P.str(keep)+') = '+P.str(topP),n:'expand',ph:'the top'},{st:3,h:'a = '+AL.nt(A),n:'compare',fin:true,ph:'a'}],fin:'a = '+AL.nt(A)};
+}
+/* "(x + 8)/(x + 2) simplifies to 4" */
+function myth(){
+  var b=ri(1,4),kk=ri(2,5),a=b*kk,x0=pick([1,2,3,5].filter(function(z){return z!==b;}));var nm=pick(['Ben','Wei Ling','Zara','Arif']);
+  var h=FR('x + '+a,'x + '+b),val=(x0+a)/(x0+b);
+  var steps=[
+    AF.NUM('Test it: put x = '+x0+' into '+h+'. What is its value?',val,'At x = '+x0+': '+FR(x0+a,x0+b)+' = '+AL.nt(val)+', not '+kk+'.',['Work out the top and the bottom separately, then divide.','Top = '+x0+' + '+a+'.'],{pre:'value ='}),
+    AF.RAD('So what went wrong?',['x is a term in the sum x + '+a+', not a factor of the whole top, so it cannot be cancelled.','Nothing: the fraction does simplify to '+kk+'.','You may cancel x, but '+a+' ÷ '+b+' is not '+kk+'.'],
+      'Only factors of the WHOLE top and the WHOLE bottom cancel. '+h+' is already in its simplest form.',['Cancelling divides the WHOLE top and the WHOLE bottom by the same thing.'])];
+  return {text:nm+' says that '+h+' simplifies to '+kk+', "because x cancels with x and '+a+' ÷ '+b+' = '+kk+'". Is that right?',steps:steps,lines:[{st:-1,h:h+' ≟ '+kk,n:'the claim'},{st:0,h:'x = '+x0+': '+FR(x0+a,x0+b)+' = '+AL.nt(val)+' ≠ '+kk,n:'test a value',ph:'test'},{st:1,h:h+' is already simplest',n:'only factors cancel',fin:true,ph:'why'}],fin:'No: only factors cancel.'};
+}
+
+/* ---------------- MULTIPLY AND DIVIDE ---------------- */
+AF.gen.md=function(k){
+  var v=pick(['x','x','y']),a,b,c,m,n,p,q,r;
+  function mpair(){var L=pick([['a','b'],['m','n'],['p','q'],['u','v'],['c','d']]),cs;do{cs=[ri(2,9),ri(2,15),ri(2,15),ri(2,12)];}while(g(cs[0]*cs[2],cs[1]*cs[3])<2);
+    var e=[ri(1,4),ri(1,3),ri(1,4),ri(1,5)];return [L,cs,e];}
+  if(k==='mmono'||k==='dmono'){var M=mpair(),L=M[0],cs=M[1],e=M[2];
+    var f1='('+mono(cs[0],[[L[0],e[0]]])+')/('+mono(cs[1],[[L[1],e[1]]])+')',f2='('+mono(cs[2],[[L[1],e[2]]])+')/('+mono(cs[3],[[L[0],e[3]]])+')';
+    if(k==='dmono')f2='('+mono(cs[3],[[L[0],e[3]]])+')/('+mono(cs[2],[[L[1],e[2]]])+')';
+    return AF.md(f1+(k==='dmono'?' ÷ ':' × ')+f2);}
+  if(k==='mfac'){a=ri(2,7);c=pick([2,3,4,5]);m=c*pick([2,3]);return AF.md('('+lin(1,a,v)+')/('+c+v+') × ('+m+v+'^2)/('+quad(1,0,-a*a,v)+')');}
+  if(k==='dfac'){a=ri(2,7);c=pick([2,3,4,5]);m=c*pick([2,3]);s=pick([1,-1]);return AF.md('('+quad(1,0,-a*a,v)+')/('+c+v+') ÷ ('+lin(1,s*a,v)+')/('+m+v+'^2)');}
+  if(k==='mquad'){do{p=nz(-5,5);q=nz(-5,5);r=ri(1,5);}while(p===q||Math.abs(p)===r||Math.abs(q)===r);return AF.md('('+quad(1,p+q,p*q,v)+')/('+quad(1,0,-r*r,v)+') × ('+lin(1,r,v)+')/('+lin(1,q,v)+')');}
+  if(k==='dlin'){a=ri(1,5);c=pick([2,3,4]);m=pick([2,3,5]);return AF.md('('+lin(c,c*a,v)+')/('+v+'^2) ÷ ('+quad(1,0,-a*a,v)+')/('+m+v+')');}
+  if(k==='word'){var w=pick(['rect','speed','ribbon']);
+    if(w==='rect'){do{p=nz(-5,-1);q=nz(-6,6);}while(p===q);a=pick([2,4]);b=pick([3,5]);
+      var area='('+quad(1,p+q,p*q)+')/('+(a)+'x)',wid='('+lin(1,p)+')/('+(a*b)+'x^3)';
+      var pre=[AF.RAD('Which calculation gives the length?',['length = area ÷ width','length = area × width','length = width ÷ area'],'Length = area ÷ width.',['Area = length × width.'])];
+      return AF.md(area+' ÷ '+wid,{pre:pre,ctx:'A rectangle has area '+AL.show(area)+' cm² and width '+AL.show(wid)+' cm. Find an expression, in its simplest form, for its length.'});}
+    if(w==='speed'){a=ri(2,6);c=pick([2,3,4]);var dist='('+quad(1,0,-a*a)+')',tm='('+lin(1,a)+')/'+c;
+      var pre2=[AF.RAD('Which calculation gives the average speed?',['speed = distance ÷ time','speed = distance × time','speed = time ÷ distance'],'Speed = distance ÷ time.',['Speed is distance per unit of time.'])];
+      return AF.md(dist+'/1 ÷ '+tm,{pre:pre2,ctx:'A car travels '+AL.show(quad(1,0,-a*a))+' km in '+AL.show(tm)+' hours, where x > '+a+'. Find its average speed, in km/h, in terms of x.'});}
+    m=pick([2,3,4]);n=pick([2,3]);c=pick([3,5,7]);var whole='('+(c*n*m)+'x)/'+c,piece='('+m+'x)/'+(c*n);
+    var pre3=[AF.RAD('Which calculation gives the number of pieces?',['whole length ÷ length of one piece','whole length × length of one piece','length of one piece ÷ whole length'],'Number of pieces = whole length ÷ length of one piece.',['How many pieces fit into the whole length?'])];
+    return AF.md(whole+' ÷ '+piece,{pre:pre3,ctx:'A ribbon '+AL.show(whole)+' m long is cut into pieces, each '+AL.show(piece)+' m long. How many pieces are there?'});}
+  return null;
+};
+var s;
+
+/* ---------------- ADD AND SUBTRACT ---------------- */
+AF.gen.as=function(k){
+  var v=pick(['x','x','y','a']),a,b,c,d,m,n,p,q,sg=pick(['+','-']);
+  if(k==='numd'){var pr=pick([[2,3],[3,4],[2,5],[3,5],[4,6],[4,5],[6,4]]);return AF.as('('+lin(ri(1,4),nz(-6,6),v)+')/'+pr[0]+' '+sg+' ('+lin(ri(1,4),nz(-6,6),v)+')/'+pr[1]);}
+  if(k==='mono'){var dd=pick([[4,6],[3,6],[2,5],[6,9],[3,4],[2,3]]);a=ri(1,7);b=ri(1,7);var sw=Math.random()<.5;
+    return AF.as(a+'/('+dd[0]+v+(sw?'^2':'')+') '+sg+' '+b+'/('+dd[1]+v+(sw?'':'^2')+')');}
+  if(k==='lin'){do{p=nz(-6,6);q=nz(-6,6);}while(p===q);a=ri(1,7);b=ri(1,7);return AF.as(a+'/('+lin(1,p,v)+') '+sg+' '+b+'/('+lin(1,q,v)+')');}
+  if(k==='lin2'){if(Math.random()<.5){do{p=nz(-5,5);q=nz(-5,5);}while(p===q);return AF.as(v+'/('+lin(1,p,v)+') '+sg+' '+ri(1,6)+'/('+lin(1,q,v)+')');}
+    c=pick([2,3]);do{p=nz(-5,5);q=nz(-5,5);}while(g(c,p)!==1);return AF.as(ri(1,7)+'/('+lin(c,p,v)+') '+sg+' '+ri(1,6)+'/('+lin(1,q,v)+')');}
+  if(k==='quad'){p=ri(1,7);s=pick([1,-1]);a=ri(1,6);b=nz(-9,9);if(a*2*p*s===b)b++;return AF.as(a+'/('+lin(1,-s*p,v)+') + '+b+'/('+quad(1,0,-p*p,v)+')');}
+  if(k==='quadc'){p=ri(1,6);a=ri(2,6);s=pick([1,-1]);return AF.as(a+'/('+lin(1,-s*p,v)+') - '+(2*a*p*s<0?'('+(2*a*p*s)+')':(2*a*p))+'/('+quad(1,0,-p*p,v)+')'.replace('- (','+ ('));}
+  if(k==='monoq'){p=ri(1,6);a=ri(1,9);b=ri(1,5);return AF.as(a+'/('+quad(1,-p,0,v)+') '+sg+' '+b+'/('+lin(1,-p,v)+')');}
+  if(k==='myth')return mythAB();
+  return null;
+};
+function mythAB(){
+  var a=ri(2,6),b=ri(1,5);if(a===b)a++;var nm=pick(['Zara','Ravi','Mei','Hui Min']);
+  var lv=1/a+1/b,rv=1/(a+b);
+  var steps=[AF.NUM('Test it with a = '+a+' and b = '+b+'. Work out '+FR(1,'a')+' + '+FR(1,'b')+'.',lv,FR(1,a)+' + '+FR(1,b)+' = '+AL.nt(lv),['Add the two fractions with a common denominator.'],{pre:'left ='}),
+    AF.NUM('Now work out '+FR(1,'a + b')+' with the same numbers.',rv,FR(1,a+'+'+b)+' = '+AL.nt(rv)+', which is different, so the statement is wrong.',['a + b = '+(a+b)+'.'],{pre:'right ='}),
+    AF.EX('Write '+FR(1,'a')+' + '+FR(1,'b')+' correctly as a single fraction.',AF.exTest({T:AL.ratOf('1/a+1/b'),form:'simp',S:{N:AL.factor(AL.ratOf('a+b').n),D:AL.factor(AL.ratOf('ab').n)}}),'(a+b)/(ab)',FR(1,'a')+' + '+FR(1,'b')+' = '+FR('b + a','ab'),['The LCD of a and b is ab. Multiply the top and bottom of each fraction to get ab on the bottom.'],{vars:['a','b']})];
+  return {text:nm+' says that '+FR(1,'a')+' + '+FR(1,'b')+' = '+FR(1,'a + b')+'. Test the statement, then write the correct single fraction.',steps:steps,
+    lines:[{st:-1,h:FR(1,'a')+' + '+FR(1,'b')+' ≟ '+FR(1,'a + b'),n:'the claim'},{st:1,h:AL.nt(lv)+' ≠ '+AL.nt(rv),n:'a = '+a+', b = '+b,ph:'test'},{st:2,h:FR(1,'a')+' + '+FR(1,'b')+' = '+FR('a + b','ab'),n:'LCD ab',fin:true,ph:'correct'}],fin:FR(1,'a')+' + '+FR(1,'b')+' = '+FR('a + b','ab')};
+}
+
+/* ---------------- SOLVE EQUATIONS ---------------- */
+AF.gen.solve=function(k){
+  var a,b,c,d,p,q,x0,n,r,i;
+  if(k==='numd'){for(i=0;i<300;i++){a=pick([2,3,4,5]);b=pick([2,3,4,6]);if(a===b)continue;p=nz(-6,6);q=nz(-6,6);x0=ri(-6,12);c=(x0+p)/a+(x0+q)/b;if(AL.isInt(c))return AF.solve('('+lin(1,p)+')/'+a+' + ('+lin(1,q)+')/'+b+' = '+c);}return AF.solve('(x+1)/2 + (x-2)/3 = 4');}
+  if(k==='numd2'){for(i=0;i<300;i++){a=pick([3,4,5,6]);b=pick([2,3,4]);if(a===b)continue;var c1=ri(1,3),c2=ri(1,3);p=nz(-6,6);q=nz(-6,6);x0=ri(-5,12);c=(c1*x0+p)/a-(c2*x0+q)/b;if(AL.isInt(c)&&c1*b!==c2*a)return AF.solve('('+lin(c1,p)+')/'+a+' - ('+lin(c2,q)+')/'+b+' = '+c);}return AF.solve('(2x-1)/3 - (x+5)/4 = 1');}
+  if(k==='unk1'){c=pick([2,3,4,5,6,8]);x0=ri(-4,9);p=nz(-5,5);if(x0+p===0)p++;d=c*(x0+p);if(d===0)d=c;return AF.solve(d+'/('+lin(1,p)+') = '+c);}
+  if(k==='unk2'){for(i=0;i<300;i++){a=ri(1,6);m=pick([2,3,4,5]);b=ri(1,5);x0=pick([1,2,3,4,5,6]);var num=a*m+b,den=m*x0,gg=g(num,den);if(den/gg<=12&&den/gg>1)return AF.solve(a+'/x + '+b+'/('+m+'x) = '+(num/gg)+'/'+(den/gg));}return AF.solve('2/x + 1/(3x) = 7/6');}
+  if(k==='cross'||k==='diff0'){for(i=0;i<500;i++){a=ri(2,9);b=ri(2,9);if(a===b)continue;p=nz(-6,6);q=nz(-6,6);if(p===q)continue;x0=(b*p-a*q)/(a-b);if(!AL.isInt(x0)||x0===-p||x0===-q||Math.abs(x0)>30)continue;
+      return AF.solve(k==='cross'?a+'/('+lin(1,p)+') = '+b+'/('+lin(1,q)+')':a+'/('+lin(1,p)+') - '+b+'/('+lin(1,q)+') = 0');}return AF.solve('3/(x-2) = 5/(x+1)');}
+  if(k==='quadA'){do{p=nz(-6,7);q=nz(-6,7);}while(p===q||p*q===0);return AF.solve('x + '+(p*q<0?'('+p*q+')':p*q)+'/x = '+(p+q)).constructor&&AF.solve('x '+(p*q<0?'- '+(-p*q):'+ '+p*q)+'/x = '+(p+q));}
+  if(k==='quadB'){for(i=0;i<2000;i++){a=ri(1,6);b=ri(1,6);p=nz(-5,5);q=nz(-5,5);if(p===q)continue;var B=p+q-a-b,C=p*q-a*q-b*p,D=B*B-4*C;if(D<=0)continue;var sq=Math.sqrt(D);if(!AL.isInt(sq))continue;var r1=(-B+sq)/2,r2=(-B-sq)/2;if(!AL.isInt(r1)||[r1,r2].some(function(r){return r===-p||r===-q;}))continue;
+      return AF.solve(a+'/('+lin(1,p)+') + '+b+'/('+lin(1,q)+') = 1');}return AF.solve('3/(x+1) + 2/(x-2) = 1');}
+  if(k==='extr'){p=nz(-5,6);c=pick([2,3,4,-2]);return AF.solve('x/('+lin(1,-p)+') = '+(p<0?'('+p+')':p)+'/('+lin(1,-p)+') + '+(c<0?'('+c+')':c));}
+  if(k==='extrq'){do{p=nz(-5,6);r=nz(-6,6);}while(r===p||r===-p);var kq=p+r;return AF.solve('x^2/('+lin(1,-p)+') = '+(p*p)+'/('+lin(1,-p)+') '+(kq<0?'- '+(-kq):'+ '+kq));}
+  if(k==='word'){d=pick([10,20,30]);x0=d*ri(2,6);var Dd=x0*(x0+d)/d,t=1;
+    var pre=[AF.RAD('Time = distance ÷ speed. Which equation fits the story?',[FR(Dd,'x')+' − '+FR(Dd,'x + '+d)+' = 1',FR(Dd,'x + '+d)+' − '+FR(Dd,'x')+' = 1',FR(Dd,'x')+' + '+FR(Dd,'x + '+d)+' = 1',Dd+'x − '+Dd+'(x + '+d+') = 1'],
+      'Time at x km/h minus time at (x + '+d+') km/h = 1 hour: '+FR(Dd,'x')+' − '+FR(Dd,'x + '+d)+' = 1.',['The slower trip takes longer, so its time comes first in the subtraction.'])];
+    return AF.solve(Dd+'/x - '+Dd+'/(x+'+d+') = 1',{pre:pre,pos:true,why:function(r){return 'x = '+AL.nt(r)+' is negative, and a speed cannot be negative';},ctx:'A car travels '+Dd+' km at x km/h. If its speed were '+d+' km/h faster, the journey would take 1 hour less. Form an equation in x and solve it to find the speed.'});}
+  if(k==='word2'){n=pick([2,3,4,5]);x0=n*ri(2,5);var e=pick([5,10,20,25]);var M=e*x0*(x0+n)/n;
+    var pre2=[AF.RAD('Each share = total ÷ number of people. Which equation fits the story?',[FR(M,'x')+' − '+FR(M,'x + '+n)+' = '+e,FR(M,'x + '+n)+' − '+FR(M,'x')+' = '+e,FR(M,'x')+' + '+FR(M,'x + '+n)+' = '+e],
+      'Share with x people − share with (x + '+n+') people = $'+e+'.',['With more people, each share is smaller.'])];
+    return AF.solve(M+'/x - '+M+'/(x+'+n+') = '+e,{pre:pre2,pos:true,why:function(r){return 'x = '+AL.nt(r)+' is negative, and the number of people cannot be negative';},ctx:'$'+M+' is shared equally among x people. If there were '+n+' more people, each would get $'+e+' less. Form an equation and solve it to find x.'});}
+  return null;
+};
+var m;
+
+/* ---------------- CHANGE THE SUBJECT ---------------- */
+var ONCE=[['A = ½bh','h'],['A = ½bh','b'],['v = u + at','a'],['v = u + at','t'],['P = Fd/t','t'],['P = Fd/t','d'],['A = ½(a + b)h','h'],['A = ½(a + b)h','b'],['V = πr²h','h'],
+  ['s = ½(u + v)t','t'],['s = ½(u + v)t','u'],['F = 9C/5 + 32','C'],['I = PRT/100','R'],['E = mgh','h'],['y = mx + c','m'],['T = 2a/(b + c)','b']];
+AF.gen.subj=function(k){
+  var a,b,c,d,L,i;
+  if(k==='once'){var o=pick(ONCE);return AF.subj(o[0],{s:o[1]});}
+  if(k==='twice'){L=pick([['y','x'],['s','t'],['p','q'],['w','u'],['y','x']]);
+    for(i=0;i<100;i++){a=ri(1,5);b=nz(-6,6);c=ri(1,3);d=nz(-6,6);if(a*d-b*c!==0&&g(g(a,b),g(c,d))===1)break;}
+    return AF.subj(L[0]+' = ('+lin(a,b,L[1])+')/('+lin(c,d,L[1])+')',{s:L[1]});}
+  if(k==='mono'){var tw=pick([['p','q'],['k','m'],['y','x']]);a=ri(2,6);b=ri(1,6);
+    if(Math.random()<.5)return AF.subj(tw[0]+' = '+a+tw[1]+'/('+tw[1]+' + '+b+')',{s:tw[1]});
+    return AF.subj(tw[0]+' = ('+lin(a,-b,tw[1])+')/'+tw[1],{s:tw[1]});}
+  if(k==='lett'){var f=pick([['a = (b + c)/(b - c)','b'],['a = (b + c)/(b - c)','c'],['x = (y - z)/(y + z)','y'],['m = (n + 2p)/(n - p)','n']]);return AF.subj(f[0],{s:f[1]});}
+  if(k==='lens'){var l=pick([['1/f = 1/u + 1/v','v'],['1/f = 1/u + 1/v','u'],['1/R = 1/a + 1/b','a']]);return AF.subj(l[0],{s:l[1]});}
+  return null;
+};
+
+/* ---------------- practice by topic ---------------- */
+AF.KINDS={
+  simp:['mono','cf','cf2','dos','quad','mixq','hcfdos','nonmonic','minus','undef','both','finda','myth'],
+  md:['mmono','dmono','mfac','dfac','mquad','dlin','word'],
+  as:['numd','mono','lin','lin2','quad','quadc','monoq','myth'],
+  solve:['numd','numd2','unk1','unk2','cross','diff0','quadA','quadB','extr','extrq','word','word2'],
+  subj:['once','twice','mono','lett','lens']
+};
+AF.cards={};
+function mk(tab,pre){AF.cards[tab]=AF.card(pre,function(k){return AF.gen[tab](k);},AF.KINDS[tab],{own:function(s){return AF.own(tab,s);}});}
+/* a teacher types their own question */
+AF.own=function(tab,s){
+  if(tab==='simp')return AF.simp(s,{ask:/\?\s*$/.test(s)?'both':'simp'});
+  if(tab==='md')return AF.md(s);
+  if(tab==='as')return AF.as(s);
+  if(tab==='solve')return AF.solve(s);
+  if(tab==='subj'){var m2=s.match(/^(.*?)(?:[,;]|\bfor\b)\s*([A-Za-zπ])\s*$/);var sub=m2?m2[2]:(AF.$v('sj_subj')||'x');return AF.subj(m2?m2[1]:s,{s:sub});}
+  return null;
+};
+AF.$v=function(id){var e=MT.$(id);return e?e.value.trim():'';};
+AF.initCards=function(){
+  mk('simp','sp');mk('md','md');mk('as','as');mk('solve','so');mk('subj','sj');
+  var GROUPS=['simp','md','as','solve','subj'];
+  AF.cards.mix=AF.card('mx',function(k){var grp=k==='mix'||!k?pick(GROUPS):k;return AF.gen[grp](pick(AF.KINDS[grp]));},GROUPS);
+  ['simp','md','as','solve','subj'].forEach(function(t){var c=AF.cards[t];if(c)c.make();});
+  AF.cards.mix.make();
+};
+/* test hooks */
+window.__AF=function(tab,k){var c=AF.cards[tab];if(!c)return null;return c.make(k);};
+window.__AFown=function(tab,src){var c=AF.cards[tab];return c?c.make('own',null,AF.own(tab,src)):null;};
+/* opened from a lesson: qp {tab, e (the question's own expression), ask, s} or {tab, k} */
+AF.onQ=function(){
+  var q=MT.qp();if(!q)return;
+  var tabs={simp:'sp',md:'md',as:'as',solve:'so',subj:'sj'};
+  if(!tabs[q.tab])return;
+  var c=AF.cards[q.tab],G=null;
+  try{if(q.e){if(q.tab==='simp')G=AF.simp(q.e,{ask:q.ask||'simp',v:q.v});else if(q.tab==='subj')G=AF.subj(q.e,{s:q.s});else if(q.tab==='solve')G=AF.solve(q.e,{pos:!!q.pos});else G=AF[q.tab](q.e);}
+    else if(q.k)G=AF.gen[q.tab](q.k);}catch(e){G=null;}
+  if(G){c.make('own',null,G);document.body.classList.add('mt-prob');}
+};
+})();
+</script>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a;}
+function lcm(a,b){return a/gcd(a,b)*b;}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pick(arr){return arr[ri(0,arr.length-1)];}
+function setMsg(el,t,c){el.className='msg'+(c?' '+c:'');el.innerHTML=t;}
+function sg(n){return n<0?'−'+Math.abs(n):''+n;}
+function fr(n,d){return MT.fr(sg(n),d);}
+/* the letter for the unknown in the disc tabs (any one letter: x, y, a, b ...). The engine works in x inside;
+   V is what the student sees. Each tab keeps its own letter (af.v, eq.v) and V is switched when a tab is used. */
+var V='x';
+function letterOf(src){
+  var ls=String(src).toLowerCase().match(/[a-z]/g)||[],u=[];ls.forEach(function(c){if(u.indexOf(c)<0)u.push(c);});
+  if(u.length>1)throw 'Use one letter for the unknown (for example '+u[0]+'). You typed '+u.join(' and ')+'.';
+  return u[0]||'x';
+}
+function toX(src,v){return v==='x'?String(src):String(src).toLowerCase().replace(new RegExp(v,'g'),'x');}
+function showV(t){return String(t).replace(/x/g,V);}
+
+/* ---------- tabs ---------- */
+/* tabs: MT.tabs() */
+
+/* =====================================================
+   1. FRACTIONS  (pies / bars)
+   ===================================================== */
+var COL={b:'#4c9aff',g:'#3ec28f',r:'#ff8787',k:'#d5d8c6','':'#ffffff'};
+function barSvg(den,cs){
+  var W=200,H=34,w=W/den,h='<svg width="'+(W+2)+'" height="'+(H+2)+'" viewBox="-1 -1 '+(W+2)+' '+(H+2)+'" aria-hidden="true">';
+  for(var i=0;i<den;i++)h+='<rect x="'+(i*w)+'" y="0" width="'+w+'" height="'+H+'" fill="'+COL[cs[i]||'']+'" stroke="#555" stroke-width="1.5"/>';
+  return h+'</svg>';
+}
+function pieSvg(den,cs){
+  var R=34,C=38,h='<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">';
+  if(den===1)h+='<circle cx="'+C+'" cy="'+C+'" r="'+R+'" fill="'+COL[cs[0]||'']+'" stroke="#555" stroke-width="1.5"/>';
+  else for(var i=0;i<den;i++){
+    var a0=-Math.PI/2+i*2*Math.PI/den,a1=-Math.PI/2+(i+1)*2*Math.PI/den;
+    h+='<path d="M'+C+' '+C+' L'+(C+R*Math.cos(a0)).toFixed(2)+' '+(C+R*Math.sin(a0)).toFixed(2)+' A'+R+' '+R+' 0 0 1 '+(C+R*Math.cos(a1)).toFixed(2)+' '+(C+R*Math.sin(a1)).toFixed(2)+' Z" fill="'+COL[cs[i]||'']+'" stroke="#555" stroke-width="1.5" stroke-linejoin="round"/>';
+  }
+  return h+'</svg>';
+}
+function fig(den,segs,cap){
+  var cells=[];
+  segs.forEach(function(s){for(var i=0;i<s.n;i++)cells.push(s.c);});
+  var units=Math.max(1,Math.ceil(cells.length/den)),h='<div class="fig"><div class="figrow">',pie=$('frView').value==='pie';
+  for(var u=0;u<units;u++){var cs=cells.slice(u*den,u*den+den);h+=pie?pieSvg(den,cs):barSvg(den,cs);}
+  return h+'</div><div class="cap">'+cap+'</div></div>';
+}
+function areaFig(a,b,c,d){
+  var W=150,cw=W/b,ch=W/d,h='<div class="fig"><svg width="156" height="156" viewBox="-3 -3 156 156" aria-hidden="true">',i,j;
+  for(i=0;i<b;i++)for(j=0;j<d;j++)h+='<rect x="'+i*cw+'" y="'+j*ch+'" width="'+cw+'" height="'+ch+'" fill="#fff" stroke="#555" stroke-width="1"/>';
+  for(i=0;i<a;i++)h+='<rect x="'+i*cw+'" y="0" width="'+cw+'" height="'+W+'" fill="#4c9aff" fill-opacity=".5"/>';
+  for(j=0;j<c;j++)h+='<rect x="0" y="'+j*ch+'" width="'+W+'" height="'+ch+'" fill="#3ec28f" fill-opacity=".5"/>';
+  for(i=0;i<a;i++)for(j=0;j<c;j++)h+='<rect x="'+i*cw+'" y="'+j*ch+'" width="'+cw+'" height="'+ch+'" fill="none" stroke="#1d3f8a" stroke-width="2"/>';
+  return h+'</svg><div class="cap">blue: '+a+' of '+b+' columns &middot; green: '+c+' of '+d+' rows &middot; overlap = '+a*c+' of '+b*d+' boxes</div></div>';
+}
+function result(n,d){
+  var g=gcd(n,d)||1,rn=n/g,rd=d/g,h=fr(rn,rd);
+  if(Math.abs(rn)>rd&&rd>1){var q=Math.floor(Math.abs(rn)/rd),r=Math.abs(rn)%rd;h+=' = '+(rn<0?'−':'')+q+' '+fr(r,rd);}
+  return {n:rn,d:rd,html:h,g:g};
+}
+function simpStep(n,d,pre){
+  var r=result(n,d),S=[];
+  if(r.g>1){
+    S.push({t:pre+'Both <b>'+Math.abs(n)+'</b> and <b>'+d+'</b> divide by <b>'+r.g+'</b>, so join every '+r.g+' small pieces into 1 bigger piece: '+fr(n,d)+' = '+fr(r.n,r.d)+'.',f:[fig(r.d,[{n:Math.abs(r.n),c:'g'}],'simplest form')]});
+  }else S.push({t:pre+'No whole number divides both '+Math.abs(n)+' and '+d+', so it is already in simplest form.',f:[fig(r.d,[{n:Math.abs(r.n),c:'g'}],'simplest form')]});
+  return {S:S,r:r};
+}
+function fracSteps(a,b,c,d,op){
+  var S=[],r;
+  if(op==='s'){
+    S.push({t:'Start with '+fr(a,b)+': a disc cut into <b>'+b+'</b> equal parts with <b>'+a+'</b> shaded.',f:[fig(b,[{n:a,c:'b'}],a+'/'+b)]});
+    var sp=simpStep(a,b,'');S=S.concat(sp.S);return {S:S,ans:sp.r};
+  }
+  if(op==='+'||op==='-'){
+    var sub=op==='-',L=lcm(b,d),A=a*L/b,C=c*L/d,c2=sub?'r':'g';
+    S.push({t:'Start with '+fr(a,b)+(sub?' and take away ':' and add ')+fr(c,d)+'.',f:[fig(b,[{n:a,c:'b'}],a+'/'+b),fig(d,[{n:c,c:c2}],c+'/'+d)]});
+    if(b===d)S.push({t:'The pieces are already the <b>same size</b> (both are '+b+'ths), so we can count them straight away.',f:[]});
+    else S.push({t:'The pieces are different sizes, so we cannot count them together. The <b>lowest common denominator</b> is '+L+'. Cut both discs into '+L+'ths: '+fr(a,b)+' = '+fr(A,L)+' and '+fr(c,d)+' = '+fr(C,L)+'.',f:[fig(L,[{n:A,c:'b'}],A+'/'+L),fig(L,[{n:C,c:c2}],C+'/'+L)]});
+    if(!sub)S.push({t:'Same size pieces: <b>add the numerators</b>. '+A+' + '+C+' = '+(A+C)+' pieces of size 1/'+L+'.',f:[fig(L,[{n:A,c:'b'},{n:C,c:'g'}],(A+C)+'/'+L)]});
+    else if(A>=C)S.push({t:'Same size pieces: <b>take away</b> '+C+' from '+A+'. '+A+' &minus; '+C+' = '+(A-C)+' pieces of size 1/'+L+' remain.',f:[fig(L,[{n:A-C,c:'b'},{n:C,c:'r'}],(A-C)+'/'+L+' left (red = taken away)')]});
+    else S.push({t:'We take away more ('+C+') than we have ('+A+'), so we end up <b>below zero</b>: '+A+' &minus; '+C+' = '+(A-C)+' pieces of size 1/'+L+'.',f:[fig(L,[{n:C-A,c:'r'}],(C-A)+'/'+L+' below zero')]});
+    var tot=sub?A-C:A+C;r=simpStep(tot,L,'');
+    S.push({t:'So the answer is '+fr(tot,L)+'. '+r.S[0].t,f:r.S[0].f});
+    return {S:S,ans:r.r};
+  }
+  if(op==='*'){
+    S.push({t:'Start with '+fr(a,b)+' and '+fr(c,d)+'.  '+fr(a,b)+' &times; '+fr(c,d)+' means <b>'+fr(c,d)+' of '+fr(a,b)+'</b>.',f:[fig(b,[{n:a,c:'b'}],a+'/'+b),fig(d,[{n:c,c:'g'}],c+'/'+d)]});
+    if(a<=b&&c<=d)S.push({t:'Use an <b>area model</b>: cut a square into '+b+' columns and '+d+' rows. Shade '+a+' columns and '+c+' rows. The overlap is the answer: <b>'+a+' &times; '+c+' = '+a*c+'</b> boxes out of <b>'+b+' &times; '+d+' = '+b*d+'</b>.',f:[areaFig(a,b,c,d)]});
+    else S.push({t:'Multiply the numerators and multiply the denominators: '+a+' &times; '+c+' = '+a*c+' and '+b+' &times; '+d+' = '+b*d+'.',f:[]});
+    r=simpStep(a*c,b*d,fr(a*c,b*d)+'. ');
+    S.push({t:r.S[0].t,f:r.S[0].f});return {S:S,ans:r.r};
+  }
+  /* divide */
+  if(c===0)return {err:'You cannot divide by zero.'};
+  var L2=lcm(b,d),A2=a*L2/b,C2=c*L2/d;
+  S.push({t:'Start with '+fr(a,b)+' &divide; '+fr(c,d)+'. This asks: <b>how many '+fr(c,d)+' fit into '+fr(a,b)+'?</b>',f:[fig(b,[{n:a,c:'b'}],a+'/'+b),fig(d,[{n:c,c:'g'}],c+'/'+d)]});
+  S.push({t:'Cut both into the same size pieces ('+L2+'ths): '+fr(a,b)+' = '+fr(A2,L2)+' and '+fr(c,d)+' = '+fr(C2,L2)+'.',f:[fig(L2,[{n:A2,c:'b'}],A2+'/'+L2),fig(L2,[{n:C2,c:'g'}],C2+'/'+L2)]});
+  var q=Math.floor(A2/C2),rem=A2%C2,segs=[],i;
+  for(i=0;i<q;i++)segs.push({n:C2,c:i%2?'b':'g'});
+  if(rem)segs.push({n:rem,c:'k'});
+  S.push({t:'Group the '+A2+' pieces into groups of '+C2+': there are <b>'+q+'</b> full group'+(q===1?'':'s')+(rem?' and '+rem+' piece'+(rem===1?'':'s')+' left over (grey), which is '+fr(rem,C2)+' of a group':'')+'. So '+A2+' &divide; '+C2+' = '+fr(A2,C2)+'.  <i>(Same as '+fr(a,b)+' &times; '+fr(d,c)+': flip the second fraction and multiply.)</i>',f:[fig(L2,segs,'groups of '+C2)]});
+  r=simpStep(A2,C2,'');
+  S.push({t:'Simplify: '+r.S[0].t,f:r.S[0].f});return {S:S,ans:r.r};
+}
+var fs={steps:[],idx:0,ans:null};
+function frRender(){
+  var h='',n=Math.min(fs.idx,fs.steps.length);
+  for(var i=0;i<n;i++){var s=fs.steps[i];h+='<div class="step'+(i===fs.steps.length-1?' final':'')+'"><div class="stxt"><span class="sn">'+(i+1)+'</span>'+s.t+'</div>'+(s.f.length?'<div class="figs">'+s.f.join('')+'</div>':'')+'</div>';}
+  $('frSteps').innerHTML=h;
+  var more=fs.idx<fs.steps.length;
+  $('frNext').disabled=!more;$('frAll').disabled=!more;$('frRestart').disabled=!fs.steps.length;
+}
+function frSyncOp(){
+  var op=$('frOp').value,sym={'+':'+','-':'−','*':'×','/':'÷',s:''}[op];
+  $('frSym').textContent=sym;$('frSecond').style.display=op==='s'?'none':'';
+}
+function frGo(){
+  var a=+$('fa').value,b=+$('fb').value,c=+$('fc').value,d=+$('fd').value,op=$('frOp').value;
+  if(!(b>=1&&b<=12)||(op!=='s'&&!(d>=1&&d<=12))||a<0||c<0||a>40||c>40||a%1||b%1||c%1||d%1){setMsg($('frMsg'),'Use whole numbers: tops from 0 to 40 and bottoms from 1 to 12.','warn');return;}
+  if(op!=='s'&&op!=='*'&&lcm(b,d)*Math.max(a,c)>400){setMsg($('frMsg'),'Those denominators make the pieces too small to draw. Try smaller ones.','warn');return;}
+  var r=fracSteps(a,b,c,d,op);
+  if(r.err){setMsg($('frMsg'),r.err,'warn');return;}
+  fs.steps=r.S;fs.ans=r.ans;fs.idx=1;frRender();setMsg($('frMsg'),'');$('frAn').value='';$('frAd').value='';
+}
+$('frGo').onclick=frGo;
+$('frNext').onclick=function(){if(fs.idx<fs.steps.length){fs.idx++;frRender();}};
+$('frAll').onclick=function(){fs.idx=fs.steps.length;frRender();};
+$('frRestart').onclick=function(){fs.idx=1;frRender();};
+$('frOp').onchange=function(){frSyncOp();frNew();};
+$('frView').onchange=frRender;
+function frNew(){
+  var op=$('frOp').value,a,b,c,d,g;
+  b=ri(2,8);d=ri(2,8);a=ri(1,b-1);c=ri(1,d-1);
+  if(op==='-'&&a*d<c*b){var t=a;a=c;c=t;t=b;b=d;d=t;}
+  if(op==='s'){g=ri(2,3);b=ri(2,4)*g;a=ri(1,b/g-1)*g;}
+  if(op==='+'&&b===d)d=b===2?3:b-1||2;
+  $('fa').value=a;$('fb').value=b;$('fc').value=c;$('fd').value=d;frGo();
+}
+$('frNew').onclick=frNew;
+$('frCheck').onclick=function(){
+  if(!fs.ans){setMsg($('frMsg'),'Press <b>Show me</b> first.','warn');return;}
+  var n=$('frAn').value,d=$('frAd').value;
+  if(n===''||d===''||+d===0){setMsg($('frMsg'),'Fill in both boxes (the bottom cannot be 0).','warn');return;}
+  n=+n;d=+d;
+  if(n*fs.ans.d!==fs.ans.n*d)setMsg($('frMsg'),'Not quite. Follow the steps above and count the pieces carefully.','warn');
+  else if(gcd(n,d)!==1)setMsg($('frMsg'),'Right value &mdash; now <b>simplify</b> it as far as you can.','hint');
+  else setMsg($('frMsg'),'Correct! '+fs.ans.html,'ok');
+};
+['fa','fb','fc','fd'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter')frGo();});});
+
+/* =====================================================
+   2. ALGEBRA DISC ENGINE  (terms = (a x + b) / d)
+   ===================================================== */
+function mk(a,b,d,neg){return {a:a,b:b,d:d||1,neg:!!neg};}
+function cp(ts){return ts.map(function(t){return mk(t.a,t.b,t.d,t.neg);});}
+function norm(t){
+  if(t.d<0){t.a=-t.a;t.b=-t.b;t.d=-t.d;}
+  var g=gcd(gcd(t.a,t.b),t.d);if(g>1){t.a/=g;t.b/=g;t.d/=g;}
+  return t;
+}
+function mulT(t,p,q){return norm(mk(t.a*p,t.b*p,t.d*q,t.neg));}
+function merge(ts){
+  var out=[],by={};
+  ts.forEach(function(t){
+    if(t.neg){out.push(t);return;}
+    var k=by[t.d];
+    if(k){k.a+=t.a;k.b+=t.b;}else{k=mk(t.a,t.b,t.d);by[t.d]=k;out.push(k);}
+  });
+  return out.map(function(t){return t.neg?t:norm(t);}).filter(function(t){return t.a!==0||t.b!==0;});
+}
+function xs(a){return a===1?V:a===-1?'−'+V:a+V;}
+function numText(a,b){
+  var s='';if(a)s=xs(a);
+  if(b){if(s)s+=(b<0?' − ':' + ')+Math.abs(b);else s=sg(b);}
+  return s||'0';
+}
+function termHTML(t){var n=numText(t.a,t.b);if(t.d===1)return (t.neg&&t.a&&t.b)?'('+n+')':n;return '<span class="fr"><span class="n">'+n+'</span><span class="dn">'+t.d+'</span></span>';}
+function exprHTML(ts){
+  if(!ts.length)return '0';
+  return ts.map(function(t,i){return (i?' '+(t.neg?'−':'+')+' ':(t.neg?'−':''))+termHTML(t);}).join('');
+}
+function discHTML(kind,val,n,zp,ti){
+  var h='',i,cls=val<0?'neg':'pos',lab=kind==='x'?V:'1',max=Math.min(n,30);
+  for(i=0;i<max;i++)h+='<span class="dc '+kind+' '+cls+(zp&&i<zp?' zp" data-ti="'+ti+'" data-k="'+kind+'" title="Click to remove a zero pair':'')+'">'+(val<0?'−':'')+lab+'</span>';
+  if(n>max)h+='<span class="more">+'+(n-max)+' more</span>';
+  return h;
+}
+function discsFor(a,b,zp,ti){return discHTML('x',a,Math.abs(a),zp&&zp.x,ti)+discHTML('u',b,Math.abs(b),zp&&zp.u,ti);}
+function termDiscs(t,zp,g,ti){
+  var num,den=''+t.d;
+  if(g>1){
+    var one='<span class="gbox">'+discsFor(t.a/g,t.b/g)+'</span>',i;num='';
+    for(i=0;i<g;i++)num+=one;
+    den='<span class="tdg">';for(i=0;i<g;i++)den+='<span class="gbox">'+(t.d/g)+'</span>';den+='</span>';
+  }else num=discsFor(t.a,t.b,zp,ti);
+  if(t.d===1)return '<span class="tn">'+num+'</span>';
+  return '<span class="tf"><span class="tn">'+num+'</span><span class="bar"></span><span class="td">'+den+'</span></span>';
+}
+function sideHTML(ts,opt){
+  if(!ts.length)return '<span class="zero">0</span>';
+  return ts.map(function(t,i){
+    var sep=i===0?(t.neg?'<span class="opsym">−</span>':''):'<span class="opsym">'+(t.neg?'−':'+')+'</span>';
+    return sep+termDiscs(t,opt&&opt.zp&&opt.zp[i],opt&&opt.grp&&opt.grp.i===i?opt.grp.g:0,i);
+  }).join('');
+}
+function zpFor(ts){
+  var res=ts.map(function(){return {x:0,u:0};}),by={};
+  ts.forEach(function(t,i){if(!t.neg)(by[t.d]=by[t.d]||[]).push(i);});
+  Object.keys(by).forEach(function(k){
+    var idx=by[k];if(idx.length<2)return;
+    [['a','x'],['b','u']].forEach(function(f){
+      var pos=0,neg=0;idx.forEach(function(i){var v=ts[i][f[0]];if(v>0)pos+=v;else neg-=v;});
+      var z=Math.min(pos,neg),pr=z,nr=z;
+      idx.forEach(function(i){var v=ts[i][f[0]],t;if(v>0){t=Math.min(v,pr);pr-=t;res[i][f[1]]=t;}else if(v<0){t=Math.min(-v,nr);nr-=t;res[i][f[1]]=t;}});
+    });
+  });
+  return res;
+}
+function zpMsg(zs){
+  var x=0,u=0;zs.forEach(function(z){x+=z.x;u+=z.u;});
+  if(!x&&!u)return '';
+  var p=[];if(x)p.push('<b>'+V+'</b> and <b>−'+V+'</b> discs');if(u)p.push('<b>1</b> and <b>−1</b> discs');
+  return ' '+p.join(' and ')+' make <b>zero pairs</b> (outlined) and vanish.';
+}
+function nz(t){return t.a!==0||t.b!==0;}
+function hasZp(zs){return zs.some(function(z){return z.x||z.u;});}
+function rmPair(ts,k,D){
+  var f=k==='x'?'a':'b',i=-1,j=-1;
+  ts.forEach(function(t,n){if(t.neg||t.d!==D)return;if(t[f]>0&&i<0)i=n;if(t[f]<0&&j<0)j=n;});
+  if(i<0||j<0)return false;ts[i][f]--;ts[j][f]++;return true;
+}
+function rmAll(ts){
+  for(var g=0;g<500;g++){
+    var zs=zpFor(ts),ix=zs.findIndex(function(z){return z.x;});
+    if(ix>=0){rmPair(ts,'x',ts[ix].d);continue;}
+    ix=zs.findIndex(function(z){return z.u;});
+    if(ix>=0){rmPair(ts,'u',ts[ix].d);continue;}
+    break;
+  }
+}
+function legendHTML(){return '<span><span class="dc x pos">'+V+'</span>+'+V+'</span><span><span class="dc x neg">−'+V+'</span>−'+V+'</span><span><span class="dc u pos">1</span>+1</span><span><span class="dc u neg">−1</span>−1</span><span>A <b>+</b> disc and a <b>−</b> disc of the same kind make a <i>zero pair</i> (outlined purple).</span>';}
+$('afLegend').innerHTML=legendHTML();$('eqLegend').innerHTML=legendHTML();
+
+/* ---------- parser ---------- */
+function parsePoly(s){
+  var toks=s.match(/[+-]?\d*x|[+-]?\d+/g)||[];
+  if(toks.join('')!==s||!toks.length)throw 'I could not read "'+showV(s)+'". Use things like 2'+V+'+3.';
+  var a=0,b=0;
+  toks.forEach(function(k){
+    if(k.slice(-1)==='x'){var c=k.slice(0,-1);a+=(c===''||c==='+')?1:c==='-'?-1:+c;}else b+=+k;
+  });
+  return {a:a,b:b};
+}
+function parseSide(s,allowNeg){
+  s=s.toLowerCase().replace(/−/g,'-').replace(/\s+/g,'');
+  if(!s)throw 'One side is empty.';
+  var pcs=[],depth=0,cur='',i,ch;
+  for(i=0;i<s.length;i++){
+    ch=s[i];if(ch==='(')depth++;if(ch===')')depth--;
+    if((ch==='+'||ch==='-')&&depth===0&&cur!==''){pcs.push(cur);cur='';}
+    cur+=ch;
+  }
+  pcs.push(cur);
+  var out=pcs.map(function(pc,idx){
+    var sign=pc[0]==='-'?-1:1,body=pc.replace(/^[+-]/,''),m,a,b,d,paren=false,k;
+    if((m=body.match(/^(\d*)\((.+)\)(?:\/(\d+))?$/))){
+      k=m[1]?+m[1]:1;var p=parsePoly(m[2]);a=k*p.a;b=k*p.b;d=m[3]?+m[3]:1;paren=true;
+    }else if((m=body.match(/^(\d*)x(?:\/(\d+))?$/))){a=m[1]?+m[1]:1;b=0;d=m[2]?+m[2]:1;}
+    else if((m=body.match(/^(\d+)(?:\/(\d+))?$/))){a=0;b=+m[1];d=m[2]?+m[2]:1;}
+    else throw 'I could not read "'+showV(pc)+'". Try things like ('+V+'+1)/3, 2'+V+'/5 or 4.';
+    if(d<1||d>20)throw 'Denominators must be between 1 and 20.';
+    if(Math.abs(a)>60||Math.abs(b)>60)throw 'Keep the numbers small (up to 60) so the discs fit.';
+    var neg=false;
+    if(sign<0){if(allowNeg&&idx>0&&(paren||d>1)){neg=true;}else{a=-a;b=-b;}}
+    return mk(a,b,d,neg);
+  });
+  return out.filter(function(t){return t.a!==0||t.b!==0;});
+}
+function polyStr(a,b){return numText(a,b);}
+
+/* =====================================================
+   3. ALGEBRAIC FRACTIONS TAB
+   ===================================================== */
+var af={terms:[],orig:[],hist:[],grp:null,pend:false,done:false,v:'x'};
+/* ---- Working: one line per manipulation ---- */
+function cpw(w){return w.map(function(x){return {l:x.l,r:x.r,n:x.n};});}
+function wkTxt(h){return h.replace(/ \+ −(?=[0-9x])/g,' − ');}   /* write 3 + −3 as 3 − 3 */
+var afWk=[],afWkHist=[];
+function afWkStart(){afWk=[{l:wkTxt(exprHTML(af.terms)),n:'Start'}];afWkRender();}
+function afWkAdd(note){afWk.push({l:wkTxt(exprHTML(af.terms)),n:note});afWkRender();}
+function afWkRender(){
+  var el=$('afWork');if(!el)return;
+  var h='<div class="wkh">Working</div>';
+  afWk.forEach(function(w,i){
+    var last=i===afWk.length-1&&i>0&&af.done;
+    h+='<div class="wkr one'+(last?' last':'')+'"><span class="wl">'+(i?'= ':'')+w.l+'</span><span class="wkn">'+w.n+(last?'  ✔ simplest form':'')+'</span></div>';
+  });
+  el.innerHTML=h;
+}
+var AF_GUIDE=[
+ '', 'Add the numerators when the denominators match &mdash; <b>combine tops</b>. Opposite discs cancel as zero pairs.',
+ 'A minus sign hits <b>every</b> disc in the next top: use <b>Flip signs</b>, then combine. ',
+ 'Make the denominators equal: type a common multiple, then <b>Rewrite fractions</b> (top and bottom are multiplied by the same number).',
+ 'The denominators are different. Type the <b>lowest common multiple</b>, rewrite, then combine.',
+ 'Look for groups: if the top discs and the bottom can be split into the <b>same number of equal groups</b>, cancel the groups.',
+ 'Combine first, then simplify the answer as far as possible.'
+];
+function afNumStr(a,b){return numText(a,b);}
+function afGen(level){
+  function nu(){var a=ri(1,4),b=ri(-5,5);return afNumStr(a,b);}
+  function nu2(){var a=ri(1,3),b=ri(-5,5);if(b===0)b=2;return afNumStr(a,b);}
+  var d,e,s;
+  if(level===1){d=pick([3,4,5,6]);return '('+nu()+')/'+d+' + ('+nu()+')/'+d;}
+  if(level===2){d=pick([3,4,5,6]);return '('+nu2()+')/'+d+' - ('+nu2()+')/'+d;}
+  if(level===3){d=pick([2,3]);e=d*pick([2,3]);s=pick(['+','-']);return '('+nu2()+')/'+d+' '+s+' ('+nu2()+')/'+e;}
+  if(level===4){var pr=pick([[2,3],[3,4],[2,5],[3,5],[4,5]]);s=pick(['+','-']);return '('+nu2()+')/'+pr[0]+' '+s+' ('+nu2()+')/'+pr[1];}
+  if(level===5){var g=pick([2,3,4,5]),k=pick([1,2,3]),a=ri(1,4),b=ri(-4,4);return '('+afNumStr(g*a,g*b)+')/'+g*k;}
+  d=pick([4,6,8,10]);
+  for(var n=0;n<200;n++){
+    var a1=ri(1,4),a2=ri(1,4),b1=ri(-5,5),b2=ri(-5,5);
+    if((a1+a2)%2===0&&(b1+b2)%2===0&&(a1+a2+b1+b2)!==0&&b1+b2!==0)return '('+afNumStr(a1,b1)+')/'+d+' + ('+afNumStr(a2,b2)+')/'+d;
+  }
+  return '(x+3)/6 + (x+1)/6';
+}
+function afSet(str){
+  var v=letterOf(str);V=v;
+  var ts=parseSide(toX(str,v),true);
+  if(!ts.length)throw 'That expression is zero. Try another.';
+  if(ts[0].neg)ts[0].neg=false;
+  af.v=v;$('afLegend').innerHTML=legendHTML();af.terms=ts;af.orig=cp(ts);af.pend=false;af.hist=[];afWkHist=[];af.grp=null;af.done=false;afWkStart();afRender('Your move: choose a step below.');
+}
+function afCheckDone(){
+  if(af.terms.length===1&&!af.terms[0].neg){
+    var t=af.terms[0],g=gcd(gcd(t.a,t.b),t.d);
+    if(g===1){af.done=true;return true;}
+  }
+  return false;
+}
+function afRender(msg,cls,opt){
+  opt=opt||{};
+  var level=+$('afLevel').value;
+  $('afGuide').innerHTML=AF_GUIDE[level]||'';
+  $('afText').innerHTML=wkTxt(exprHTML(af.terms));
+  $('afSide').innerHTML=sideHTML(af.terms,{zp:opt.zp,grp:af.grp?{i:0,g:af.grp}:null});
+  if(!opt.pre&&afCheckDone())setMsg($('afMsg'),'✅ One single fraction in simplest form: <b>'+exprHTML(af.terms)+'</b>'+(af.terms[0].d===1?' &mdash; no fraction left!':'')+(msg?'<br>'+msg:''),'ok');
+  else setMsg($('afMsg'),msg||'',cls);
+}
+function afPush(){af.hist.push(cp(af.terms));afWkHist.push(cpw(afWk));}
+function afGuard(){if(af.pend){setMsg($('afMsg'),'Remove the zero pairs first: click an outlined disc, or press <b>Remove zero pairs</b>.','warn');return true;}if(!af.terms.length){setMsg($('afMsg'),'Press <b>New problem</b> first.','warn');return true;}return false;}
+$('afFlip').onclick=function(){
+  if(afGuard())return;
+  if(!af.terms.some(function(t){return t.neg;})){afRender('There is no subtraction to flip.','warn');return;}
+  afPush();af.grp=null;
+  af.terms=af.terms.map(function(t){return t.neg?mk(-t.a,-t.b,t.d,false):t;});
+  afRender('Subtracting a fraction flips <b>every</b> disc in its top ('+V+' ↔ −'+V+', 1 ↔ −1). Now it is an addition.');afWkAdd('Flip the signs after the minus (subtract becomes add a negative)');
+};
+$('afLcd').onclick=function(){
+  if(afGuard())return;
+  var L=+$('afL').value;
+  if(!L||L<1||L%1){afRender('Type the new common denominator in the box first.','warn');return;}
+  var bad=af.terms.filter(function(t){return L%t.d;});
+  if(bad.length){afRender(L+' is not a multiple of every denominator ('+af.terms.map(function(t){return t.d;}).join(', ')+'). Pick a common multiple.','warn');return;}
+  if(af.terms.every(function(t){return t.d===L;})){afRender('The denominators are already '+L+'.','warn');return;}
+  if(L>60){afRender('Pick something not bigger than 60.','warn');return;}
+  afPush();af.grp=null;
+  var notes=[];
+  af.terms=af.terms.map(function(t){var m=L/t.d;if(m>1)notes.push('×'+m);return mk(t.a*m,t.b*m,L,t.neg);});
+  afRender('Multiply the top <b>and</b> the bottom by the same number ('+notes.join(' and ')+'): the discs are copied, the fraction keeps its value.');afWkAdd('Rewrite over a common denominator of '+L+' (multiply top and bottom by '+notes.map(function(n){return n.slice(1);}).join(' and ')+')');
+};
+$('afComb').onclick=function(){
+  if(afGuard())return;
+  if(af.terms.length<2){afRender('There is only one fraction. Try <b>Simplify</b>.','warn');return;}
+  if(af.terms.some(function(t){return t.neg;})){afRender('First use <b>Flip signs after a minus</b> so the subtraction becomes adding negative discs.','warn');return;}
+  if(af.terms.some(function(t){return t.d!==af.terms[0].d;})){afRender('The denominators must match before the tops can be combined. Rewrite the fractions first.','warn');return;}
+  afPush();af.grp=null;
+  var zs=zpFor(af.terms);
+  if(!hasZp(zs)){af.terms=merge(af.terms);afRender('All the top discs are in one group over the same denominator.');afWkAdd('Combine the tops');return;}
+  af.pend=true;
+  afRender('The top discs are together.'+zpMsg(zs)+' <b>Click an outlined disc</b> to cancel a pair, or press <b>Remove zero pairs</b>.','hint',{zp:zs,pre:true});
+};
+function afAfterRemove(){
+  af.terms=af.terms.filter(nz);
+  var zs=zpFor(af.terms);
+  if(hasZp(zs))afRender('Good! More zero pairs left &mdash; keep cancelling.','hint',{zp:zs,pre:true});
+  else{af.pend=false;af.terms=merge(af.terms);afRender('All zero pairs cancelled. What is left is in one group over the same denominator.');afWkAdd('Combine the tops and cancel the zero pairs');}
+}
+$('afSide').addEventListener('click',function(e){
+  var d=e.target.closest&&e.target.closest('.dc.zp');if(!d||!af.pend)return;
+  rmPair(af.terms,d.getAttribute('data-k'),af.terms[+d.getAttribute('data-ti')].d);afAfterRemove();
+});
+$('afZp').onclick=function(){if(!af.pend){setMsg($('afMsg'),'There are no zero pairs to remove right now.','warn');return;}rmAll(af.terms);afAfterRemove();};
+$('afSimp').onclick=function(){
+  if(afGuard())return;
+  if(af.terms.length!==1||af.terms[0].neg){afRender('Combine everything into one fraction first.','warn');return;}
+  var t=af.terms[0],g=gcd(gcd(t.a,t.b),t.d);
+  if(g===1){afRender('Nothing common to cancel &mdash; it is already as simple as it gets.','warn');return;}
+  if(af.grp){
+    afPush();var gg=af.grp;af.grp=null;af.terms=[norm(mk(t.a,t.b,t.d))];
+    afRender('Cancelled: keep one group on top and one on the bottom. The top and bottom were both divided by '+gg+'.');afWkAdd('Simplify: divide the top and bottom by '+gg);
+  }else{
+    af.grp=g;afRender('The top and the bottom each split into <b>'+g+' equal groups</b> (dashed). Each group on top matches one on the bottom, so cancel them &mdash; press <b>Simplify</b> again.','hint');
+  }
+};
+$('afHint').onclick=function(){
+  if(afGuard())return;
+  var ts=af.terms;
+  if(ts.some(function(t){return t.neg;}))return afRender('Hint: use <b>Flip signs after a minus</b> to turn the subtraction into adding negative discs.','hint');
+  if(ts.length>1&&ts.some(function(t){return t.d!==ts[0].d;})){
+    var L=ts.reduce(function(m,t){return lcm(m,t.d);},1);$('afL').value=L;
+    return afRender('Hint: the lowest common multiple of '+ts.map(function(t){return t.d;}).join(' and ')+' is <b>'+L+'</b>. It is typed in the box &mdash; press <b>Rewrite fractions</b>.','hint');
+  }
+  if(ts.length>1)return afRender('Hint: the denominators match &mdash; press <b>Combine tops</b>.','hint');
+  if(af.done)return afRender('You are finished!','ok');
+  afRender('Hint: look for a number that divides every disc count on top and the bottom, then press <b>Simplify</b>.','hint');
+};
+$('afUndo').onclick=function(){if(af.hist.length){af.pend=false;af.terms=af.hist.pop();afWk=afWkHist.pop()||afWk;af.grp=null;afRender('Undone.');afWkRender();}};
+$('afReset').onclick=function(){if(!af.orig.length)return;af.pend=false;af.terms=cp(af.orig);af.hist=[];afWkHist=[];af.grp=null;af.done=false;afWkStart();afRender('Back to the start.');afWkRender();};
+function afNew(){af.pend=false;try{afSet(afGen(+$('afLevel').value));}catch(e){setMsg($('afMsg'),String(e),'warn');}$('afInput').value='';}
+$('afNew').onclick=afNew;$('afLevel').onchange=afNew;
+$('afShow').onclick=function(){try{afSet($('afInput').value);}catch(e){setMsg($('afMsg'),String(e),'warn');}};
+$('afInput').addEventListener('keydown',function(e){if(e.key==='Enter')$('afShow').click();});
+
+/* =====================================================
+   4. EQUATIONS TAB
+   ===================================================== */
+var eq={L:[],R:[],orig:null,hist:[],pend:false,done:false,v:'x'};
+var eqWk=[];
+function eqWkLine(note){return {l:wkTxt(exprHTML(eq.L)),r:wkTxt(exprHTML(eq.R)),n:note};}
+function eqWkStart(){eqWk=[eqWkLine('Start')];eqWkRender();}
+function eqWkAdd(note){eqWk.push(eqWkLine(note));eqWkRender();}
+function eqWkRender(){
+  var el=$('eqWork');if(!el)return;
+  var solved=null;try{solved=eqSolved();}catch(e){}
+  var h='<div class="wkh">Working</div>';
+  eqWk.forEach(function(w,i){
+    var last=i===eqWk.length-1&&i>0&&solved;
+    h+='<div class="wkr'+(last?' last':'')+'"><span class="wl">'+w.l+'</span><span class="wsg">=</span><span class="wr">'+w.r+'</span><span class="wkn">'+w.n+(last?'  ✔ solved':'')+'</span></div>';
+  });
+  el.innerHTML=h;
+}
+function eqGen(level){
+  var a,b,c,s,p,q,x,n;
+  if(level===1){a=ri(2,6);b=ri(2,9);return 'x/'+a+' = '+b;}
+  if(level===2){a=ri(2,6);b=ri(1,9);c=ri(1,9);return pick([true,false])?'x/'+a+' + '+b+' = '+(b+c):'x/'+a+' - '+b+' = '+c;}
+  if(level===3){a=ri(2,5);c=ri(2,6);b=ri(1,8);return pick([true,false])?'(x + '+b+')/'+a+' = '+c:'(x - '+b+')/'+a+' = '+c;}
+  if(level===4){var pr=pick([[2,3],[2,4],[3,6],[3,4],[2,6],[4,6]]);var m=ri(1,4),L=lcm(pr[0],pr[1]);x=L*m;return 'x/'+pr[0]+' + x/'+pr[1]+' = '+(x/pr[0]+x/pr[1]);}
+  if(level===5){
+    for(n=0;n<400;n++){
+      a=pick([2,3,4]);b=pick([2,3,4,5]);p=ri(-4,5);q=ri(-4,5);x=ri(1,15);
+      if((x+p)%a===0&&(x+q)%b===0&&a!==b&&(p||q))return '('+polyStr(1,p)+')/'+a+' + ('+polyStr(1,q)+')/'+b+' = '+((x+p)/a+(x+q)/b);
+    }
+    return '(x + 1)/2 + (x + 2)/3 = 7';
+  }
+  a=pick([2,3,4]);var m2=ri(1,4);x=a*m2;p=ri(-6,6);q=p+x/a-x;
+  if(q>12||q<-12)q=-5;
+  return 'x/'+a+' + '+polyStr(0,p)+' = x + '+polyStr(0,q);
+}
+function eqSet(str,sideLR){
+  var v=letterOf(str);V=v;
+  var parts=toX(str,v).split('=');
+  if(parts.length!==2)throw 'Type exactly one = sign, e.g. '+v+'/2 + 3 = 5.';
+  eq.L=merge(parseSide(parts[0],false));eq.R=merge(parseSide(parts[1],false));
+  if(!eq.L.length&&!eq.R.length)throw 'Both sides are zero. Try another equation.';
+  eq.v=v;$('eqLegend').innerHTML=legendHTML();$('eqUnit').options[1].textContent=v;
+  eq.orig={L:cp(eq.L),R:cp(eq.R)};eq.hist=[];eq.done=false;eq.pend=false;
+  eqWkStart();
+  eqRender('Your move: choose what to do to both sides.');
+}
+function frVal(ts,xn,xd){ /* sum of terms at x = xn/xd -> {n,d} */
+  var n=0,d=1;
+  ts.forEach(function(t){var tn=t.a*xn+t.b*xd,td=t.d*xd,nn=n*td+tn*d,dd=d*td,g=gcd(nn,dd)||1;n=nn/g;d=dd/g;});
+  return {n:n,d:d};
+}
+function eqSolved(){
+  function isX(ts){return ts.length===1&&ts[0].a===1&&ts[0].b===0&&ts[0].d===1;}
+  function isNum(ts){return ts.every(function(t){return t.a===0;});}
+  var side=null,other=null;
+  if(isX(eq.L)&&isNum(eq.R)){side=eq.L;other=eq.R;}else if(isX(eq.R)&&isNum(eq.L)){other=eq.L;}
+  if(other===null)return null;
+  return frVal(other,0,1);
+}
+function eqRender(msg,cls,opt){
+  opt=opt||{};
+  $('eqText').innerHTML=wkTxt(exprHTML(eq.L))+' &nbsp;=&nbsp; '+wkTxt(exprHTML(eq.R));
+  $('sideL').innerHTML=sideHTML(eq.L,{zp:opt.zpL});
+  $('sideR').innerHTML=sideHTML(eq.R,{zp:opt.zpR});
+  if(opt.pre){setMsg($('eqMsg'),msg||'',cls);return;}
+  var v=eqSolved(),noX=!eq.L.concat(eq.R).some(function(t){return t.a!==0;});
+  if(v){
+    eq.done=true;
+    var o=eq.orig,l=frVal(o.L,v.n,v.d),r=frVal(o.R,v.n,v.d),vs=v.d===1?sg(v.n):fr(v.n,v.d);
+    setMsg($('eqMsg'),'✅ <b>'+V+' = '+vs+'</b>.<br>Check: put '+V+' = '+vs+' into the original equation &rarr; left = '+(l.d===1?sg(l.n):fr(l.n,l.d))+', right = '+(r.d===1?sg(r.n):fr(r.n,r.d))+(l.n===r.n&&l.d===r.d?' &mdash; they match!':' &mdash; they do not match, check your steps.')+(msg?'<br>'+msg:''),'ok');
+  }else if(noX){
+    var lv=frVal(eq.L,0,1),rv=frVal(eq.R,0,1),same=lv.n*rv.d===rv.n*lv.d;
+    setMsg($('eqMsg'),same?'The '+V+' discs cancelled and both sides are equal: it is true for <b>every</b> '+V+'.':'The '+V+' discs cancelled and the sides are different: there is <b>no solution</b>.','hint');
+  }else setMsg($('eqMsg'),msg||'',cls);
+}
+function eqPush(){eq.hist.push({L:cp(eq.L),R:cp(eq.R),w:cpw(eqWk)});}
+function parseAmt(s){
+  var m=String(s).replace(/\s+/g,'').replace(/−/g,'-').match(/^(-?)(\d+)(?:\/(\d+))?$/);
+  if(!m)throw 'Type a number like 3 or a fraction like 1/2 in the amount box.';
+  var p=+m[2]*(m[1]?-1:1),q=m[3]?+m[3]:1;
+  if(q===0)throw 'The bottom of a fraction cannot be 0.';
+  if(Math.abs(p)>60||q>20)throw 'Keep the amount small (up to 60).';
+  return {p:p,q:q};
+}
+function eqApply(op,amt,unit){
+  if(eq.pend)return setMsg($('eqMsg'),'Remove the zero pairs first: click an outlined disc, or press <b>Remove zero pairs</b>.','warn');
+  var p;
+  try{p=parseAmt(amt);}catch(e){return setMsg($('eqMsg'),String(e),'warn');}
+  var hadFr=eq.L.concat(eq.R).some(function(t){return t.d>1;});
+  if(op==='add'||op==='sub'){
+    var s=op==='sub'?-1:1,t=norm(mk(unit==='x'?s*p.p:0,unit==='x'?0:s*p.p,p.q));
+    eqPush();
+    var preL=eq.L.concat([cp([t])[0]]),preR=eq.R.concat([cp([t])[0]]),zl=zpFor(preL),zr=zpFor(preR);
+    var finL=merge(preL),finR=merge(preR),note=zpMsg(zl.concat(zr));
+    var what=(op==='sub'?'Subtracted ':'Added ')+(p.q===1?Math.abs(p.p):'')+(p.q===1?'':fr(Math.abs(p.p),p.q))+(unit==='x'?V:'')+' on both sides.';
+    eq.L=preL;eq.R=preR;
+    var amtTxt=p.q===1?Math.abs(p.p):Math.abs(p.p)+'/'+p.q;if(unit==='x'&&amtTxt===1)amtTxt='';
+    eqWkAdd((op==='sub'?'Subtract ':'Add ')+amtTxt+(unit==='x'?V:'')+(op==='sub'?' from':' to')+' both sides');
+    if(!hasZp(zl.concat(zr))){eq.L=finL;eq.R=finR;eqWkAdd('Simplify');eqRender(what);return;}
+    eq.pend=true;
+    eqRender(what+note+' <b>Click an outlined disc</b> to cancel a pair, or press <b>Remove zero pairs</b>.','hint',{pre:true,zpL:zl,zpR:zr});
+    return;
+  }
+  if(unit==='x')return setMsg($('eqMsg'),'Multiply or divide by a plain number, not by '+V+'.','warn');
+  var mp=op==='mul'?p.p:p.q,mq=op==='mul'?p.q:p.p;
+  if(mp===0)return setMsg($('eqMsg'),'You cannot '+(op==='mul'?'multiply by 0 (it wipes out the equation)':'divide by 0')+'.','warn');
+  eqPush();
+  eq.L=merge(eq.L.map(function(t){return mulT(t,mp,mq);}));eq.R=merge(eq.R.map(function(t){return mulT(t,mp,mq);}));
+  var stillFr=eq.L.concat(eq.R).some(function(t){return t.d>1;});
+  var m=(op==='mul'?'Multiplied':'Divided')+' every term on both sides by '+(p.q===1?sg(p.p):fr(p.p,p.q))+'.';
+  if(op==='mul'&&hadFr&&!stillFr)m+=' Each fraction collapsed into whole discs &mdash; <b>no fractions left</b>!';
+  else if(op==='mul'&&hadFr)m+=' Some fractions remain: the number you multiplied by was not a multiple of every denominator.';
+  else if(mp<0||mq<0)m+=' Multiplying by a negative flips every disc ('+V+' &harr; −'+V+', 1 &harr; −1).';
+  eqWkAdd((op==='mul'?'Multiply':'Divide')+' both sides by '+(p.q===1?sg(p.p):p.p+'/'+p.q));
+  eqRender(m);
+}
+function eqAfterRemove(){
+  eq.L=eq.L.filter(nz);eq.R=eq.R.filter(nz);
+  var zl=zpFor(eq.L),zr=zpFor(eq.R);
+  if(hasZp(zl.concat(zr)))eqRender('Good! More zero pairs left &mdash; keep cancelling.','hint',{pre:true,zpL:zl,zpR:zr});
+  else{eq.pend=false;eq.L=merge(eq.L);eq.R=merge(eq.R);eqRender('All zero pairs cancelled.');eqWkAdd('Remove the zero pairs');}
+}
+['sideL','sideR'].forEach(function(id){$(id).addEventListener('click',function(e){
+  var d=e.target.closest&&e.target.closest('.dc.zp');if(!d||!eq.pend)return;
+  var ts=id==='sideL'?eq.L:eq.R;rmPair(ts,d.getAttribute('data-k'),ts[+d.getAttribute('data-ti')].d);eqAfterRemove();
+});});
+$('eqZp').onclick=function(){if(!eq.pend){setMsg($('eqMsg'),'There are no zero pairs to remove right now.','warn');return;}rmAll(eq.L);rmAll(eq.R);eqAfterRemove();};
+function eqNextMove(){
+  var all=eq.L.concat(eq.R),den=all.reduce(function(m,t){return lcm(m,t.d);},1);
+  if(den>1)return {op:'mul',amt:''+den,unit:'1',txt:'There are fractions. Multiply both sides by <b>'+den+'</b>, a common multiple of the denominators &mdash; they all cancel.'};
+  var L=eq.L[0]||mk(0,0,1),R=eq.R[0]||mk(0,0,1);
+  if(L.a!==0&&R.a!==0){
+    var k=L.a>R.a?R.a:L.a;
+    return {op:'sub',amt:''+k,unit:'x',txt:V+' is on both sides. Subtract <b>'+(k===1?'':k)+V+'</b> from both sides to gather the '+V+' discs on one side.'};
+  }
+  if(L.a!==0||R.a!==0){
+    var xs_=L.a!==0?L:R,ot=L.a!==0?R:L;
+    if(xs_.b!==0)return {op:xs_.b>0?'sub':'add',amt:''+Math.abs(xs_.b),unit:'1',txt:'Get the '+V+' discs alone: '+(xs_.b>0?'subtract ':'add ')+'<b>'+Math.abs(xs_.b)+'</b> from both sides to cancel the '+sg(xs_.b)+' discs.'};
+    if(xs_.a!==1)return xs_.a<0?{op:'mul',amt:'-1',unit:'1',txt:'The '+V+' is negative. Multiply both sides by <b>−1</b> to flip every disc.'}:{op:'div',amt:''+xs_.a,unit:'1',txt:'Share into '+xs_.a+' equal groups: divide both sides by <b>'+xs_.a+'</b>.'};
+    void ot;
+  }
+  return null;
+}
+$('eqHint').onclick=function(){
+  if(eq.pend)return setMsg($('eqMsg'),'Hint: cancel the outlined zero pairs first &mdash; click them or press <b>Remove zero pairs</b>.','hint');
+  if(eq.done)return setMsg($('eqMsg'),'Already solved! Try a new problem.','ok');
+  var mv=eqNextMove();
+  if(!mv)return setMsg($('eqMsg'),'Nothing more to do here.','hint');
+  $('eqOp').value=mv.op;$('eqAmt').value=mv.amt;$('eqUnit').value=mv.unit;
+  setMsg($('eqMsg'),'Hint: '+mv.txt+' The box is filled in &mdash; press <b>Apply</b>.','hint');
+};
+$('eqApply').onclick=function(){eqApply($('eqOp').value,$('eqAmt').value,$('eqUnit').value);};
+$('eqOp').onchange=function(){if(this.value==='mul'||this.value==='div')$('eqUnit').value='1';};
+$('eqUndo').onclick=function(){if(eq.hist.length){eq.pend=false;var h=eq.hist.pop();eq.L=h.L;eq.R=h.R;eqWk=h.w||eqWk;eq.done=false;eqRender('Undone.');eqWkRender();}};
+$('eqReset').onclick=function(){if(!eq.orig)return;eq.pend=false;eq.L=cp(eq.orig.L);eq.R=cp(eq.orig.R);eq.hist=[];eq.done=false;eqWkStart();eqRender('Back to the start.');};
+function eqNew(){try{eqSet(eqGen(+$('eqLevel').value));}catch(e){setMsg($('eqMsg'),String(e),'warn');}$('eqInput').value='';}
+$('eqNew').onclick=eqNew;$('eqLevel').onchange=eqNew;
+$('eqShow').onclick=function(){try{eqSet($('eqInput').value);}catch(e){setMsg($('eqMsg'),String(e),'warn');}};
+$('eqInput').addEventListener('keydown',function(e){if(e.key==='Enter')$('eqShow').click();});
+$('eqAmt').addEventListener('keydown',function(e){if(e.key==='Enter')$('eqApply').click();});
+
+/* each disc tab keeps its own letter: switch V before that tab's handlers run */
+[['pAf',af],['pEq',eq]].forEach(function(p){var el=$(p[0]);['click','change','keydown','input'].forEach(function(ev){el.addEventListener(ev,function(){V=p[1].v;},true);});});
+
+/* ---------- init ---------- */
+frSyncOp();frGo();
+afNew();
+eqNew();
+})();
+</script>
+
+<script>
+(function(){
+try{AF.initCards();}catch(e){if(window.console)console.error(e);}
+MT.tabs();
+setTimeout(AF.redrawAll,0);
+try{AF.onQ();}catch(e){if(window.console)console.error(e);}
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

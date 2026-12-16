@@ -1,0 +1,540 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Constructing Triangles — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Constructing Triangles</h1>
+  </header>
+  <p class="lead">Build triangles step by step with ruler, compasses and protractor, and find out when three lengths make a triangle; then construct a triangle from two angles and a side, construct parallelograms, rhombuses, squares and trapeziums, test and classify triangles, choose the right method (SSS, SAS, ASA or RHS), count the measurements a construction needs, name angles as acute, right, obtuse or reflex, and check a construction by calculation.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="sss" aria-selected="false">Three sides (SSS)</button>
+    <button class="tab" role="tab" data-tab="sas" aria-selected="false">Two sides and an angle (SAS)</button>
+    <button class="tab" role="tab" data-tab="can" aria-selected="false">Can it be made?</button>
+    <button class="tab" role="tab" data-tab="asa" aria-selected="false">Two angles and a side (ASA)</button>
+    <button class="tab" role="tab" data-tab="cq" aria-selected="false">Quadrilaterals</button>
+    <button class="tab" role="tab" data-tab="tr" aria-selected="false">Test &amp; classify (steps)</button>
+    <button class="tab" role="tab" data-tab="ck" aria-selected="false">Check by calculating</button>
+    <button class="tab" role="tab" data-tab="cm" aria-selected="false">Which method? &amp; counting</button>
+    <button class="tab" role="tab" data-tab="at" aria-selected="false">Types of angles</button>
+    <button class="tab" role="tab" data-tab="rprac" aria-selected="false">Practice</button>
+  </div>
+  <section class="panel" data-panel="sss" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Sides (cm)</span><input type="number" id="sA" min="1" max="12" value="5" step="0.5" aria-label="Side a"><input type="number" id="sB" min="1" max="12" value="6" step="0.5" aria-label="Side b"><input type="number" id="sC" min="1" max="12" value="7" step="0.5" aria-label="Side c">
+        <button class="btn" id="sBack">Back</button><button class="btn pri" id="sStep">Next step</button><button class="btn" id="sAll">Show all</button><button class="btn" id="sRst">Restart</button></div>
+      <svg class="fig" id="sSvg" viewBox="0 0 900 360" role="img" aria-label="Constructing a triangle from three sides"></svg>
+      <p class="msg hint" id="sMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="sas" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Side AB (cm)</span><input type="number" id="kC" min="2" max="12" value="7" step="0.5"><span class="lbl">Angle A</span><input type="number" id="kA" min="20" max="160" value="50"><b>°</b>
+        <span class="lbl">Side AC (cm)</span><input type="number" id="kB" min="2" max="12" value="5" step="0.5">
+        <button class="btn" id="kBack">Back</button><button class="btn pri" id="kStep">Next step</button><button class="btn" id="kAll">Show all</button><button class="btn" id="kRst">Restart</button></div>
+      <svg class="fig" id="kSvg" viewBox="0 0 900 360" role="img" aria-label="Constructing a triangle from two sides and an angle"></svg>
+      <p class="msg hint" id="kMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="can" hidden>
+
+    <div class="card">
+      <div class="row"><button class="btn pri" id="cNew">New question</button></div>
+      <div class="big" id="cQ"></div>
+      <svg class="fig" id="cSvg" viewBox="0 0 900 200" role="img" aria-label="Three sticks"></svg>
+      <div class="opts"><button class="btn" id="cY">Yes, a triangle can be made</button><button class="btn" id="cN">No, it cannot</button></div>
+      <p class="msg" id="cMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="asa" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Side AB (cm)</span><input type="number" id="aC" min="2" max="12" value="6.5" step="0.5"><span class="lbl">Angle A</span><input type="number" id="aA" min="20" max="120" value="45"><b>°</b><span class="lbl">Angle B</span><input type="number" id="aB" min="20" max="120" value="70"><b>°</b>
+        <button class="btn" id="aBack">Back</button><button class="btn pri" id="aStep">Next step</button><button class="btn" id="aAll">Show all</button><button class="btn" id="aRst">Restart</button></div>
+      <svg class="fig" id="aSvg" viewBox="0 0 900 360" role="img" aria-label="Constructing a triangle from two angles and a side"></svg>
+      <p class="msg hint" id="aMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="cq" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Shape</span><select id="qK" aria-label="Quadrilateral"><option value="para">Parallelogram</option><option value="rhomb">Rhombus</option><option value="sq">Square</option><option value="trap">Trapezium</option></select>
+        <span class="lbl">AB (cm)</span><input type="number" id="qS" min="3" max="10" value="7" step="0.5"><span class="lbl">AD (cm)</span><input type="number" id="qT" min="2" max="9" value="4.5" step="0.5"><span class="lbl">Angle A</span><input type="number" id="qA" min="30" max="120" value="60"><b>°</b>
+        <button class="btn" id="qBack">Back</button><button class="btn pri" id="qStep">Next step</button><button class="btn" id="qAll">Show all</button><button class="btn" id="qRst">Restart</button></div>
+      <svg class="fig" id="qSvg" viewBox="0 0 900 360" role="img" aria-label="Constructing a quadrilateral"></svg>
+      <p class="msg hint" id="qMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="tr" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="trNew">New sticks</button></div>
+      <div class="mt-qtext mt-hide" id="trQ"></div>
+      <svg class="fig" id="trSvg" viewBox="0 0 900 200" role="img" aria-label="Three sticks"></svg>
+      <div class="msg hint mt-facts" id="trMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="trCoach"></div>
+      <div class="mt-steps" id="trSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="trChk">Check</button><button class="btn" id="trHint">Hint</button><button class="btn" id="trShow">Show the working</button></div>
+      <p class="msg" id="trRes"></p><div class="mt-wk" id="trWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="ck" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="ckT" aria-label="Problem"><option value="mix">Mixed</option><option value="asa">Third angle of a triangle</option><option value="iso">Type of triangle and perimeter</option><option value="par">Parallelogram angles</option><option value="sq">Square: diagonal</option><option value="rh">Rhombus angles</option></select><button class="btn pri" id="ckNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="ckQ"></div>
+      <svg class="fig" id="ckSvg" viewBox="0 0 900 200" role="img" aria-label="Problem"></svg>
+      <div class="msg hint mt-facts" id="ckMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="ckCoach"></div>
+      <div class="mt-steps" id="ckSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="ckChk">Check</button><button class="btn" id="ckHint">Hint</button><button class="btn" id="ckShow">Show the working</button></div>
+      <p class="msg" id="ckRes"></p><div class="mt-wk" id="ckWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="cm" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="cmT" aria-label="Construction problem"><option value="mix">Mixed</option><option value="method">Which method? (SSS, SAS, ASA, RHS)</option><option value="sss3">Counting in an SSS construction</option><option value="quad">Quadrilateral: measurements needed</option><option value="pbis">Perpendicular bisector: equal distances</option></select><button class="btn pri" id="cmNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="cmQ"></div>
+      <svg class="fig" id="cmSvg" viewBox="0 0 900 300" role="img" aria-label="Construction figure"></svg>
+      <div class="msg hint mt-facts" id="cmMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="cmCoach"></div>
+      <div class="mt-steps" id="cmSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="cmChk">Check</button><button class="btn" id="cmHint">Hint</button><button class="btn" id="cmShow">Show the working</button></div>
+      <p class="msg" id="cmRes"></p><div class="mt-wk" id="cmWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="at" hidden>
+    <div class="card mt-hide">
+      <div class="row"><span class="lbl">Angle</span><input type="number" id="aeV" min="0" max="360" step="1" value="130" style="width:90px" aria-label="Size of the angle in degrees"><b>°</b><input type="range" id="aeR" min="0" max="360" step="1" value="130" style="flex:1;min-width:160px" aria-label="Angle slider"><button class="btn" id="aeNew">Random angle</button></div>
+      <svg class="fig" id="aeSvg" viewBox="0 0 900 300" role="img" aria-label="An angle"></svg>
+      <table class="cmp" id="aeTab" style="margin-top:10px"></table>
+    </div>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="agT" aria-label="Angle problem"><option value="mix">Mixed</option><option value="cls">Name the angle: acute, right, obtuse or reflex</option><option value="refl">The reflex angle on the other side</option></select><button class="btn pri" id="agNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="agQ"></div>
+      <svg class="fig" id="agSvg" viewBox="0 0 900 300" role="img" aria-label="An angle"></svg>
+      <div class="msg hint mt-facts" id="agMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="agCoach"></div>
+      <div class="mt-steps" id="agSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="agChk">Check</button><button class="btn" id="agHint">Hint</button><button class="btn" id="agShow">Show the working</button></div>
+      <p class="msg" id="agRes"></p><div class="mt-wk" id="agWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="rprac" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Topic</span><select id="rT" aria-label="Topic"><option value="mix">Mixed</option><option value="tr">Can it be a triangle?</option><option value="ck">Check by calculating</option><option value="cm">Which method? &amp; counting</option><option value="ag">Types of angles</option></select><button class="btn pri" id="rNew">New question</button></div>
+      <div class="mt-qtext" id="rQ"></div>
+      <svg class="fig" id="rSvg" viewBox="0 0 900 200" role="img" aria-label="Figure"></svg>
+      <p class="mt-ask" id="rAsk"></p>
+      <div class="row" style="justify-content:center"><input type="number" id="rAns" step="any" style="width:150px" aria-label="Your answer"><button class="btn pri" id="rChk">Check</button><button class="btn" id="rHint">Hint</button><button class="btn" id="rShow">Show working</button></div>
+      <p class="msg" id="rRes"></p><div class="mt-wk" id="rWork" hidden></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS;
+
+var SC=45; /* px per cm */
+function drawSSS(){
+  var a=MT.num('sA',1,12,5),b=MT.num('sB',1,12,6),c=MT.num('sC',1,12,7),st=sStep,svg=$('sSvg');MT.clear(svg);
+  var ok=a+b>c&&a+c>b&&b+c>a,x0=60,y0=300;
+  var steps=['Draw the base AB = '+c+' cm with a ruler.','Set the compasses to '+b+' cm. Put the point on A and draw an arc.','Set the compasses to '+a+' cm. Put the point on B and draw an arc across the first one.','Mark C where the arcs cross. Join AC and BC.'];
+  if(!ok){$('sMsg').textContent='These lengths cannot make a triangle: the two shorter sides must add up to MORE than the longest side ('+a+', '+b+', '+c+').';svg.appendChild(el('text',{x:450,y:180,'text-anchor':'middle','font-size':22,'font-weight':900,fill:'#9b2c2c'},'No triangle possible'));return;}
+  /* C coordinates: A at origin, B at (c,0) */
+  var cx=(b*b+c*c-a*a)/(2*c),cy=Math.sqrt(Math.max(0,b*b-cx*cx));
+  var A=[x0,y0],B=[x0+c*SC,y0],C=[x0+cx*SC,y0-cy*SC];
+  svg.appendChild(el('text',{x:A[0]-14,y:A[1]+22,'font-size':18,'font-weight':900},'A'));svg.appendChild(el('text',{x:B[0]+6,y:B[1]+22,'font-size':18,'font-weight':900},'B'));
+  if(st>=1){svg.appendChild(el('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:'#302e20','stroke-width':3}));svg.appendChild(el('text',{x:(A[0]+B[0])/2,y:A[1]+28,'text-anchor':'middle','font-size':15,'font-weight':800},c+' cm'));}
+  function arc(P,r,a0,a1){var s=[P[0]+r*Math.cos(a0),P[1]-r*Math.sin(a0)],e=[P[0]+r*Math.cos(a1),P[1]-r*Math.sin(a1)];svg.appendChild(el('path',{d:'M'+s[0]+' '+s[1]+' A'+r+' '+r+' 0 0 0 '+e[0]+' '+e[1],fill:'none',stroke:'#d6336c','stroke-width':2.5}));}
+  var angA=Math.atan2(cy,cx),angB=Math.atan2(cy,cx-c);
+  if(st>=2){arc(A,b*SC,angA-0.35,angA+0.35);}
+  if(st>=3){arc(B,a*SC,angB-0.35,angB+0.35);}
+  if(st>=4){svg.appendChild(el('polygon',{points:A+' '+B+' '+C,fill:'#cfe8ff','fill-opacity':.5,stroke:'#1c6fb8','stroke-width':3}));svg.appendChild(el('text',{x:C[0],y:C[1]-10,'text-anchor':'middle','font-size':18,'font-weight':900},'C'));
+    svg.appendChild(el('text',{x:(A[0]+C[0])/2-18,y:(A[1]+C[1])/2,'text-anchor':'end','font-size':15,'font-weight':800},b+' cm'));svg.appendChild(el('text',{x:(B[0]+C[0])/2+14,y:(B[1]+C[1])/2,'font-size':15,'font-weight':800},a+' cm'));}
+  $('sMsg').textContent=st===0?'Press "Next step" to build the triangle with ruler and compasses.':'Step '+Math.min(st,4)+' of 4: '+steps[Math.min(st,4)-1];
+}
+var sStep=0;
+$('sStep').onclick=function(){sStep=Math.min(4,sStep+1);drawSSS();};$('sBack').onclick=function(){sStep=Math.max(0,sStep-1);drawSSS();};
+$('sAll').onclick=function(){sStep=4;drawSSS();};$('sRst').onclick=function(){sStep=0;drawSSS();};
+['sA','sB','sC'].forEach(function(i){$(i).oninput=function(){sStep=0;drawSSS();};});
+/* ---------- SAS ---------- */
+var kStep=0;
+function drawSAS(){
+  var c=MT.num('kC',2,12,7),A=MT.num('kA',20,160,50),b=MT.num('kB',2,12,5),svg=$('kSvg');MT.clear(svg);
+  var x0=60,y0=300,r=A*Math.PI/180,P=[x0,y0],Q=[x0+c*SC,y0],R=[x0+b*SC*Math.cos(r),y0-b*SC*Math.sin(r)];
+  var steps=['Draw AB = '+c+' cm.','Place the protractor centre on A, baseline along AB, and mark '+A+'°.','Draw a line from A through the mark, and measure AC = '+b+' cm along it.','Mark C. Join B to C.'];
+  svg.appendChild(el('text',{x:P[0]-14,y:P[1]+22,'font-size':18,'font-weight':900},'A'));svg.appendChild(el('text',{x:Q[0]+6,y:Q[1]+22,'font-size':18,'font-weight':900},'B'));
+  if(kStep>=1){svg.appendChild(el('line',{x1:P[0],y1:P[1],x2:Q[0],y2:Q[1],stroke:'#302e20','stroke-width':3}));svg.appendChild(el('text',{x:(P[0]+Q[0])/2,y:P[1]+28,'text-anchor':'middle','font-size':15,'font-weight':800},c+' cm'));}
+  if(kStep>=2){var pr=70;svg.appendChild(el('path',{d:'M'+(P[0]+pr)+' '+P[1]+' A'+pr+' '+pr+' 0 0 0 '+(P[0]+pr*Math.cos(r))+' '+(P[1]-pr*Math.sin(r)),fill:'none',stroke:'#d6336c','stroke-width':2.5}));svg.appendChild(el('text',{x:P[0]+pr+10,y:P[1]-18,'font-size':15,'font-weight':900,fill:'#d6336c'},A+'°'));
+    svg.appendChild(el('circle',{cx:P[0]+pr*Math.cos(r),cy:P[1]-pr*Math.sin(r),r:4,fill:'#d6336c'}));}
+  if(kStep>=3){svg.appendChild(el('line',{x1:P[0],y1:P[1],x2:R[0],y2:R[1],stroke:'#302e20','stroke-width':3}));svg.appendChild(el('text',{x:(P[0]+R[0])/2-16,y:(P[1]+R[1])/2,'text-anchor':'end','font-size':15,'font-weight':800},b+' cm'));}
+  if(kStep>=4){svg.appendChild(el('polygon',{points:P+' '+Q+' '+R,fill:'#cfe8ff','fill-opacity':.5,stroke:'#1c6fb8','stroke-width':3}));svg.appendChild(el('text',{x:R[0],y:R[1]-10,'text-anchor':'middle','font-size':18,'font-weight':900},'C'));
+    var bc=Math.sqrt(b*b+c*c-2*b*c*Math.cos(r));svg.appendChild(el('text',{x:(Q[0]+R[0])/2+14,y:(Q[1]+R[1])/2,'font-size':15,'font-weight':800,fill:'#2f9e55'},'BC ≈ '+MT.round(bc,1)+' cm'));}
+  $('kMsg').textContent=kStep===0?'Press "Next step". You are given two sides and the angle between them.':'Step '+Math.min(kStep,4)+' of 4: '+steps[Math.min(kStep,4)-1];
+}
+$('kStep').onclick=function(){kStep=Math.min(4,kStep+1);drawSAS();};$('kBack').onclick=function(){kStep=Math.max(0,kStep-1);drawSAS();};
+$('kAll').onclick=function(){kStep=4;drawSAS();};$('kRst').onclick=function(){kStep=0;drawSAS();};
+['kC','kA','kB'].forEach(function(i){$(i).oninput=function(){kStep=0;drawSAS();};});
+/* ---------- can it be made? ---------- */
+var cq=null;
+function cNew(){
+  var s;do{s=[ri(2,12),ri(2,12),ri(2,12)];}while(Math.random()<.5&&0);
+  var ok=s[0]+s[1]>s[2]&&s[0]+s[2]>s[1]&&s[1]+s[2]>s[0];
+  if(Math.random()<.5&&ok){/* make some impossible */var m=Math.max.apply(null,s),i=s.indexOf(m);s[i]=s[(i+1)%3]+s[(i+2)%3]+ri(0,3);ok=false;}
+  cq={s:s,ok:ok};MT.clear($('cSvg'));
+  s.forEach(function(v,i){$('cSvg').appendChild(el('rect',{x:40,y:25+i*55,width:v*30,height:22,rx:6,fill:['#4c9aff','#ff922b','#3ec28f'][i],stroke:'#302e20','stroke-width':2}));$('cSvg').appendChild(el('text',{x:40+v*30+10,y:42+i*55,'font-size':16,'font-weight':900},v+' cm'));});
+  $('cQ').textContent='Can a triangle have sides '+s[0]+' cm, '+s[1]+' cm and '+s[2]+' cm?';$('cMsg').textContent='';$('cMsg').className='msg';
+}
+function cAns(y){var m=$('cMsg'),s=cq.s,two=s.slice().sort(function(a,b){return a-b;});
+  var why='The two shorter sides add up to '+two[0]+' + '+two[1]+' = '+(two[0]+two[1])+' cm, which is '+(cq.ok?'MORE than':'NOT more than')+' the longest side ('+two[2]+' cm).';
+  if(y===cq.ok){m.textContent='Correct! '+why;m.className='msg ok';}else{m.textContent='Not quite. '+why;m.className='msg warn';}}
+$('cNew').onclick=cNew;$('cY').onclick=function(){cAns(true);};$('cN').onclick=function(){cAns(false);};
+MT.onQ=function(q){
+  document.body.classList.add('mt-keep');
+  if(q.tab==='sss'){$('sA').value=q.a;$('sB').value=q.b;$('sC').value=q.c;sStep=0;drawSSS();}
+  else if(q.tab==='sas'){$('kC').value=q.c;$('kA').value=q.A;$('kB').value=q.b;kStep=0;drawSAS();}
+};
+
+/* ================= new tabs ================= */
+var pickR=MT.pick;
+function nn(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):String(MT.round(x,4));}
+function ptx(svg,x,y,s,o){o=o||{};svg.appendChild(el('text',{x:x,y:y,'text-anchor':o.a||'middle','font-size':o.s||16,'font-weight':900,fill:o.f||'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3},s));}
+var TGT=null;function tg(id){return TGT||$(id);}
+function seg(svg,a,b,col,w,dash){svg.appendChild(el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:col||'#302e20','stroke-width':w||3,'stroke-dasharray':dash||''}));}
+function arcPath(svg,c,r,a0,a1,col){var s=[c[0]+r*Math.cos(a0),c[1]-r*Math.sin(a0)],e=[c[0]+r*Math.cos(a1),c[1]-r*Math.sin(a1)];svg.appendChild(el('path',{d:'M'+s[0]+' '+s[1]+' A'+r+' '+r+' 0 0 '+(a1>a0?0:1)+' '+e[0]+' '+e[1],fill:'none',stroke:col||'#d6336c','stroke-width':2.5}));}
+var STEP={asa:0,cq:0};
+
+/* ----- ASA: two angles and the side between them ----- */
+function drawASA(){
+  var c=MT.num('aC',2,12,6.5),A=MT.num('aA',20,120,45),B=MT.num('aB',20,120,70),svg=$('aSvg'),st=STEP.asa;MT.clear(svg);
+  if(A+B>=170){ptx(svg,450,180,'The two angles add up to 170° or more: no triangle is possible.',{s:20,f:'#9b2c2c'});$('aMsg').textContent='The angles of a triangle add up to 180°, so A + B must be less than 180°.';return;}
+  var ra=A*Math.PI/180,rb=B*Math.PI/180,C=180-A-B,ac=c*Math.sin(rb)/Math.sin(ra+rb),bc=c*Math.sin(ra)/Math.sin(ra+rb),x0=60,y0=300,P=[x0,y0],Q=[x0+c*SC,y0],R=[x0+ac*SC*Math.cos(ra),y0-ac*SC*Math.sin(ra)];
+  var steps=['Draw AB = '+c+' cm.','Put the protractor centre on A, baseline along AB, and mark '+A+'°. Draw a line from A through the mark.','Put the protractor centre on B, baseline along BA, and mark '+B+'° on the SAME side. Draw a line from B through the mark.','The two lines cross at C. The triangle is complete.'];
+  ptx(svg,P[0]-14,P[1]+22,'A',{s:18});ptx(svg,Q[0]+10,Q[1]+22,'B',{s:18});
+  if(st>=1){seg(svg,P,Q);ptx(svg,(P[0]+Q[0])/2,P[1]+28,c+' cm',{s:15});}
+  var ext=Math.min(520,ac*SC*1.15);
+  if(st>=2){seg(svg,P,[P[0]+ext*Math.cos(ra),P[1]-ext*Math.sin(ra)],'#1c6fb8',2.5,'8 4');arcPath(svg,P,60,0,ra);ptx(svg,P[0]+72,P[1]-14,A+'°',{a:'start',s:15,f:'#d6336c'});}
+  if(st>=3){var eb=Math.min(520,bc*SC*1.15);seg(svg,Q,[Q[0]-eb*Math.cos(rb),Q[1]-eb*Math.sin(rb)],'#c2570a',2.5,'8 4');arcPath(svg,Q,60,Math.PI,Math.PI-rb,'#c2570a');ptx(svg,Q[0]-72,Q[1]-14,B+'°',{a:'end',s:15,f:'#c2570a'});}
+  if(st>=4){svg.appendChild(el('polygon',{points:P+' '+Q+' '+R,fill:'#cfe8ff','fill-opacity':.5,stroke:'#1c6fb8','stroke-width':3}));ptx(svg,R[0],R[1]-12,'C',{s:18});ptx(svg,640,80,'∠C = 180° − '+A+'° − '+B+'° = '+nn(C)+'°',{a:'start',f:'#2f9e55'});ptx(svg,640,110,'AC ≈ '+MT.round(ac,1)+' cm,  BC ≈ '+MT.round(bc,1)+' cm',{a:'start',f:'#2f9e55',s:15});}
+  $('aMsg').textContent=st===0?'Press "Next step". You are given two angles and the side between them.':'Step '+Math.min(st,4)+' of 4: '+steps[Math.min(st,4)-1];
+}
+$('aStep').onclick=function(){STEP.asa=Math.min(4,STEP.asa+1);drawASA();};$('aBack').onclick=function(){STEP.asa=Math.max(0,STEP.asa-1);drawASA();};
+$('aAll').onclick=function(){STEP.asa=4;drawASA();};$('aRst').onclick=function(){STEP.asa=0;drawASA();};
+['aC','aA','aB'].forEach(function(i){$(i).oninput=function(){STEP.asa=0;drawASA();};});
+
+/* ----- quadrilateral constructions ----- */
+function cqGeom(k,s,t,ang){ /* returns {pts, labels, steps, final} in cm with A at origin, AB along the x axis */
+  var r=ang*Math.PI/180,ab=s,ad=t,A=[0,0],B=[ab,0],D=[ad*Math.cos(r),ad*Math.sin(r)],C,steps,msg;
+  if(k==='para'){C=[B[0]+D[0],D[1]];steps=['Draw AB = '+ab+' cm.','At A, measure ∠DAB = '+ang+'° and draw a line. Measure AD = '+ad+' cm along it and mark D.','From D, set the compasses to '+ab+' cm (the length of AB) and draw an arc.','From B, set the compasses to '+ad+' cm (the length of AD) and draw an arc crossing the first. Mark C where they cross.','Join DC and BC. Opposite sides are equal and parallel.'];msg='diagonal BD ≈ '+MT.round(Math.sqrt(Math.pow(B[0]-D[0],2)+Math.pow(B[1]-D[1],2)),1)+' cm';}
+  else if(k==='rhomb'){ad=ab;D=[ab*Math.cos(r),ab*Math.sin(r)];C=[B[0]+D[0],D[1]];steps=['Draw AB = '+ab+' cm.','At A, measure ∠DAB = '+ang+'° and draw a line. Measure AD = '+ab+' cm (the same length) along it and mark D.','From D, set the compasses to '+ab+' cm and draw an arc.','From B, keep the compasses at '+ab+' cm and draw an arc crossing the first. Mark C.','Join DC and BC. All four sides are equal.'];msg='longer diagonal ≈ '+MT.round(Math.sqrt(Math.pow(C[0],2)+Math.pow(C[1],2)),1)+' cm';}
+  else if(k==='sq'){ad=ab;D=[0,ab];C=[ab,ab];steps=['Draw AB = '+ab+' cm.','At A, use a set square to draw a line at 90° to AB. Measure AD = '+ab+' cm and mark D.','At B, draw a line at 90° to AB. Measure BC = '+ab+' cm and mark C.','Join DC.','Check: all sides are '+ab+' cm and all angles are 90°.'];msg='diagonal AC ≈ '+MT.round(ab*Math.SQRT2,1)+' cm';}
+  else{var dc=Math.max(2,ad-0.5);C=[D[0]+dc,D[1]];steps=['Draw AB = '+ab+' cm (this is PQ).','At A, measure ∠DAB = '+ang+'° and draw a line. Measure AD = '+ad+' cm and mark D (this is S).','Slide a set square along a ruler to draw a line through D parallel to AB.','Measure DC = '+nn(dc)+' cm along the parallel line and mark C (this is R).','Join BC. Only one pair of opposite sides is parallel.'];msg='BC ≈ '+MT.round(Math.sqrt(Math.pow(C[0]-B[0],2)+Math.pow(C[1]-B[1],2)),1)+' cm';}
+  return {pts:[A,B,C,D],steps:steps,msg:msg,ad:ad};}
+function drawCQ(){
+  var k=$('qK').value,s=MT.num('qS',3,10,7),t=MT.num('qT',2,9,4.5),ang=MT.num('qA',30,120,60),svg=$('qSvg'),st=STEP.cq;MT.clear(svg);
+  $('qT').disabled=(k==='rhomb'||k==='sq');$('qA').disabled=(k==='sq');
+  var g=cqGeom(k,s,t,k==='sq'?90:ang),u=Math.min(42,520/Math.max(s,g.pts[2][0],1),230/Math.max(g.pts[3][1],g.pts[2][1],1)),x0=100,y0=300;
+  function P(p){return [x0+p[0]*u,y0-p[1]*u];}
+  var A=P(g.pts[0]),B=P(g.pts[1]),C=P(g.pts[2]),D=P(g.pts[3]),n=g.steps.length;
+  ptx(svg,A[0]-14,A[1]+22,'A',{s:18});ptx(svg,B[0]+10,B[1]+22,'B',{s:18});
+  if(st>=1)seg(svg,A,B);
+  if(st>=2){seg(svg,A,D);ptx(svg,D[0],D[1]-12,'D',{s:18});}
+  if(st>=3&&(k==='para'||k==='rhomb')){arcPath(svg,D,Math.hypot(B[0]-A[0],B[1]-A[1]),0.2,-0.2,'#d6336c');}
+  if(st>=3&&k==='sq')seg(svg,B,C);
+  if(st>=3&&k==='trap')seg(svg,D,[D[0]+Math.max(0,C[0]-D[0])*1.3,D[1]],'#1c6fb8',2.5,'8 4');
+  if(st>=4&&(k==='para'||k==='rhomb')){arcPath(svg,B,Math.hypot(D[0]-A[0],D[1]-A[1]),Math.PI/2+0.3,Math.PI/2-0.3,'#c2570a');}
+  if(st>=4&&k==='trap')ptx(svg,C[0],C[1]-12,'C',{s:18});
+  if(st>=5||(st>=4&&k==='sq')){svg.appendChild(el('polygon',{points:[A,B,C,D].join(' '),fill:'#cfe8ff','fill-opacity':.5,stroke:'#1c6fb8','stroke-width':3}));ptx(svg,C[0]+10,C[1]-8,'C',{s:18});ptx(svg,640,70,g.msg,{a:'start',f:'#2f9e55',s:15});}
+  $('qMsg').textContent=st===0?'Press "Next step" to construct the quadrilateral.':'Step '+Math.min(st,n)+' of '+n+': '+g.steps[Math.min(st,n)-1];
+}
+$('qStep').onclick=function(){var k=$('qK').value;STEP.cq=Math.min(5,STEP.cq+1);drawCQ();};$('qBack').onclick=function(){STEP.cq=Math.max(0,STEP.cq-1);drawCQ();};
+$('qAll').onclick=function(){STEP.cq=5;drawCQ();};$('qRst').onclick=function(){STEP.cq=0;drawCQ();};
+['qK','qS','qT','qA'].forEach(function(i){$(i).oninput=function(){STEP.cq=0;drawCQ();};});
+
+/* ----- triangle test and type (guided) ----- */
+var TRQ=null;
+function trGen(){var t=pickR(['ok','ok','no','iso','eq','no2']),a,b,c;
+  if(t==='ok'){do{a=ri(3,12);b=ri(3,12);c=ri(3,12);}while(a+b<=c||a+c<=b||b+c<=a||a===b||b===c||a===c);}
+  else if(t==='iso'){a=ri(4,10);b=a;c=ri(2,a*2-1);while(c===a)c=ri(2,a*2-1);}
+  else if(t==='eq'){a=ri(3,10);b=a;c=a;}
+  else if(t==='no'){a=ri(2,6);b=ri(2,6);c=a+b+ri(0,3);}
+  else{a=ri(2,6);b=ri(7,12);c=ri(a+b+1,a+b+4);}
+  var s=[a,b,c].sort(function(){return Math.random()-0.5;});return {s:s};}
+function trMake(Q){var s=Q.s,srt=s.slice().sort(function(x,y){return x-y;}),sum=srt[0]+srt[1],ok=sum>srt[2],G={},ty=srt[0]===srt[1]&&srt[1]===srt[2]?'equilateral':(srt[0]===srt[1]||srt[1]===srt[2])?'isosceles':'scalene';
+  G.text='Three sticks have lengths '+s.join(' cm, ')+' cm. Can they be made into a triangle? If so, what type of triangle is it?';
+  var steps=[{label:'Longest side (cm)',sub:'',ans:srt[2],tol:1e-9,hint:'Pick the biggest of '+s.join(', ')+'.'},{label:'Sum of the two shorter sides (cm)',sub:'add them',ans:sum,tol:1e-9,hint:srt[0]+' + '+srt[1]+'.'},{label:'Can a triangle be made?',sub:'the two shorter sides must add up to MORE than the longest side',choice:['yes','no'],ans:ok?'yes':'no',hint:'Compare '+sum+' with '+srt[2]+': a triangle needs '+sum+' > '+srt[2]+'.'}];
+  if(ok)steps.push({label:'Type of triangle',sub:'by its sides',choice:['equilateral','isosceles','scalene'],ans:ty,hint:'Equilateral: all 3 sides equal. Isosceles: exactly 2 equal. Scalene: all different.'});
+  G.steps=steps;G.final=ok?'Yes: it is '+(ty==='isosceles'?'an ':'a ')+ty+' triangle.':'No: '+sum+' is not more than '+srt[2]+'.';
+  G.work='<div>Longest = '+srt[2]+'. Two shorter sides: '+srt[0]+' + '+srt[1]+' = '+sum+'.</div><div>'+sum+(ok?' > ':' ≤ ')+srt[2]+', so a triangle <b>'+(ok?'can':'cannot')+'</b> be made.'+(ok?' It is <b>'+ty+'</b>.':'')+'</div>';G.pr={ask:'What is the sum of the two shorter sides (cm)?',idx:1};
+  G.facts='<b>Triangle inequality:</b> the two shorter sides must add up to MORE than the longest side. Equilateral: 3 equal sides; isosceles: 2 equal sides; scalene: no equal sides.';
+  G.draw=function(sa){var svg=tg('trSvg');MT.clear(svg);s.forEach(function(v,i){svg.appendChild(el('rect',{x:40,y:25+i*55,width:v*30,height:22,rx:6,fill:['#4c9aff','#ff922b','#3ec28f'][i],stroke:'#302e20','stroke-width':2}));ptx(svg,40+v*30+10,42+i*55,v+' cm',{a:'start'});});if(sa)ptx(svg,640,100,ok?'a '+ty+' triangle':'no triangle',{a:'start',f:'#2f9e55',s:20});};
+  return G;}
+function trBuild(){var G=trMake(TRQ);$('trQ').textContent=G.text;return G;}
+var TRS=MT.Stepper('tr',trBuild);$('trNew').onclick=function(){TRQ=trGen();TRS.go(false);};
+
+/* ----- calculate instead of measure ----- */
+var CKQ=null;
+function ckGen(sel){sel=sel||$('ckT').value;var k=sel==='mix'?pickR(['asa','iso','par','sq','rh']):sel,q={k:k};
+  if(k==='asa'){q.a=ri(30,70);q.b=ri(40,80);}
+  else if(k==='iso'){q.s=ri(4,9);q.t=ri(4,9);}
+  else if(k==='par'){q.a=ri(5,16)*5;if(q.a===90)q.a=65;}
+  else if(k==='sq'){q.s=ri(4,9);}
+  else{q.s=ri(4,8);q.a=ri(5,14)*5;if(q.a===90)q.a=70;}
+  return q;}
+function ckMake(Q){var k=Q.k,G={},steps=[],wk;
+  if(k==='asa'){var c=180-Q.a-Q.b;G.text='In triangle GHK, GH = 6.5 cm, ∠HGK = '+Q.a+'° and ∠GHK = '+Q.b+'°. Without measuring, work out ∠GKH.';
+    steps=[{label:'Sum of the two known angles (°)',sub:Q.a+' + '+Q.b,ans:Q.a+Q.b,tol:1e-9,hint:'Add the two angles.'},{label:'∠GKH (°)',sub:'180° − that sum',ans:c,tol:1e-9,hint:'The angles of a triangle add up to 180°.'}];
+    G.final='∠GKH = '+c+'°.';wk='<div>'+Q.a+' + '+Q.b+' = '+(Q.a+Q.b)+'; ∠GKH = 180° − '+(Q.a+Q.b)+'° = <b>'+c+'°</b>.</div>';G.pr={ask:'Find ∠GKH (°).',idx:1};}
+  else if(k==='iso'){G.text='A triangle has sides of '+Q.s+' cm, '+Q.t+' cm and '+Q.t+' cm. What type of triangle is it, and what is its perimeter?';
+    steps=[{label:'Type of triangle',sub:'by its sides',choice:['equilateral','isosceles','scalene'],ans:Q.s===Q.t?'equilateral':'isosceles',hint:'Two (or three) equal sides: isosceles (or equilateral).'},{label:'Perimeter (cm)',sub:'add the three sides',ans:Q.s+2*Q.t,tol:1e-9,hint:Q.s+' + '+Q.t+' + '+Q.t+'.'}];
+    G.final=(Q.s===Q.t?'equilateral':'isosceles')+'; perimeter '+(Q.s+2*Q.t)+' cm.';wk='<div>Two sides are equal ('+Q.t+' cm): '+(Q.s===Q.t?'all three, so equilateral':'isosceles')+'. Perimeter = '+Q.s+' + '+Q.t+' + '+Q.t+' = <b>'+(Q.s+2*Q.t)+' cm</b>.</div>';G.pr={ask:'Find the perimeter (cm).',idx:1};}
+  else if(k==='par'){var o=180-Q.a;G.text='A parallelogram ABCD is constructed with ∠DAB = '+Q.a+'°. Without measuring, find ∠ABC, ∠BCD and ∠ADC.';
+    steps=[{label:'∠ABC (°)',sub:'co-interior with ∠DAB: 180° − '+Q.a+'°',ans:o,tol:1e-9,hint:'AD ∥ BC, so ∠DAB + ∠ABC = 180°.'},{label:'∠BCD (°)',sub:'opposite angle to ∠DAB',ans:Q.a,tol:1e-9,hint:'Opposite angles of a parallelogram are equal: ∠BCD = ∠DAB.'},{label:'∠ADC (°)',sub:'opposite angle to ∠ABC',ans:o,tol:1e-9,hint:'∠ADC = ∠ABC.'}];
+    G.final='∠ABC = '+o+'°, ∠BCD = '+Q.a+'°, ∠ADC = '+o+'°.';wk='<div>∠ABC = 180° − '+Q.a+'° = '+o+'°. ∠BCD = ∠DAB = '+Q.a+'°. ∠ADC = ∠ABC = '+o+'°.</div>';G.pr={ask:'Find ∠ABC (°).',idx:0};}
+  else if(k==='sq'){var dg=Q.s*Math.SQRT2;G.text='A square STUV has sides of '+Q.s+' cm. Work out the angle between a side and a diagonal, and the length of the diagonal SU (1 d.p.).';
+    steps=[{label:'∠TSU (°)',sub:'the diagonal bisects the 90° corner',ans:45,tol:1e-9,hint:'A diagonal of a square bisects the right angle: '+FR('90°',2)+'.'},{label:'SU² (cm²)',sub:'Pythagoras: '+Q.s+'² + '+Q.s+'²',ans:2*Q.s*Q.s,tol:1e-9,hint:'SU is the hypotenuse of right-angled triangle STU.'},{label:'SU (cm, 1 d.p.)',sub:'square root',ans:dg,tol:0.0501,hint:'SU = √'+(2*Q.s*Q.s)+'.'}];
+    G.final='∠TSU = 45°, SU ≈ '+nn(MT.round(dg,1))+' cm.';wk='<div>The diagonal bisects the right angle: ∠TSU = 45°.</div><div>SU² = '+Q.s+'² + '+Q.s+'² = '+(2*Q.s*Q.s)+'; SU = <b>'+nn(MT.round(dg,1))+' cm</b>.</div>';G.pr={ask:'Find SU (cm, 1 d.p.).',idx:2};}
+  else{var ang=Q.a,e=180-ang,h=ang/2;G.text='A rhombus DEFG has sides of '+Q.s+' cm and ∠GDE = '+ang+'°. Work out ∠DEF, and the angle ∠EDF between the side DE and the diagonal DF.';
+    steps=[{label:'∠DEF (°)',sub:'co-interior angles: 180° − '+ang+'°',ans:e,tol:1e-9,hint:'DG ∥ EF, so ∠GDE + ∠DEF = 180°.'},{label:'∠EDF (°)',sub:'the diagonal DF bisects ∠GDE',ans:h,tol:1e-9,hint:'A diagonal of a rhombus bisects the angle at the corner it joins: '+FR(ang,2)+'.'}];
+    G.final='∠DEF = '+e+'°, ∠EDF = '+nn(h)+'°.';wk='<div>∠DEF = 180° − '+ang+'° = <b>'+e+'°</b>. ∠EDF = '+FR(ang,2)+' = <b>'+nn(h)+'°</b>.</div>';G.pr={ask:'Find ∠DEF (°).',idx:0};}
+  G.steps=steps;G.work=wk||G.work;
+  G.facts='<b>Check by calculation:</b> use angle facts (triangle 180°, parallelogram opposite angles equal and co-interior angles add to 180°, diagonals of a square or rhombus bisect the angles) and Pythagoras.';
+  G.draw=function(sa){var svg=tg('ckSvg');MT.clear(svg);ptx(svg,450,100,G.text.length>90?G.text.slice(0,G.text.indexOf('.')+1):G.text,{s:17});ptx(svg,450,150,sa?G.final:'?',{s:20,f:'#2f9e55'});};
+  return G;}
+function ckBuild(){var G=ckMake(CKQ);$('ckQ').textContent=G.text;return G;}
+var CKS=MT.Stepper('ck',ckBuild);$('ckNew').onclick=function(){CKQ=ckGen();CKS.go(false);};$('ckT').onchange=function(){CKQ=ckGen();CKS.go(false);};
+
+/* ----- which method? counting in a construction, quadrilateral measurements, perpendicular bisectors ----- */
+function cmGcd(a,b){return b?cmGcd(b,a%b):a;}
+/* the vertices (cm) of the sketch for a method: A at the origin, y up */
+function cmTri(Q){
+  var A=[0,0],B,C,m=Q.m;
+  if(m==='SSS'){var a=Q.a,b=Q.b,c=Q.c;B=[c,0];var cx=(b*b+c*c-a*a)/(2*c),cy=b*b-cx*cx;C=[cx,Math.sqrt(Math.max(cy,0.25))];}
+  else if(m==='SAS'){var r=Q.ang*Math.PI/180;B=[Q.a,0];C=[Q.b*Math.cos(r),Q.b*Math.sin(r)];}
+  else if(m==='ASA'){var ra=Q.ang*Math.PI/180,rb=Q.ang2*Math.PI/180,ac=Q.c*Math.sin(rb)/Math.sin(ra+rb);B=[Q.c,0];C=[ac*Math.cos(ra),ac*Math.sin(ra)];}
+  else{B=[Q.s,0];C=[Q.s,Math.sqrt(Math.max(Q.h*Q.h-Q.s*Q.s,0.25))];}
+  return [A,B,C];
+}
+function cmAng(svg,V,P1,P2,r,col){   /* arc at V between the directions to P1 and P2 (screen coordinates) */
+  var a1=Math.atan2(P1[1]-V[1],P1[0]-V[0]),a2=Math.atan2(P2[1]-V[1],P2[0]-V[0]),d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  var s=[V[0]+r*Math.cos(a1),V[1]+r*Math.sin(a1)],e=[V[0]+r*Math.cos(a1+d),V[1]+r*Math.sin(a1+d)];
+  svg.appendChild(el('path',{d:'M'+s[0]+' '+s[1]+' A'+r+' '+r+' 0 0 '+(d>0?1:0)+' '+e[0]+' '+e[1],fill:'none',stroke:col||'#d6336c','stroke-width':3}));
+  var m=a1+d/2;return [V[0]+(r+16)*Math.cos(m),V[1]+(r+16)*Math.sin(m)];
+}
+function cmOK(Q){return Q.a+Q.b>Q.c&&Q.a+Q.c>Q.b&&Q.b+Q.c>Q.a;}
+function cmSketch(svg,Q,sa){
+  MT.clear(svg);svg.setAttribute('viewBox','0 0 900 300');
+  if(Q.m==='SSS'&&!cmOK(Q)){cmSSS(svg,Q,false);ptx(svg,640,210,sa?'Method: SSS':'Which method?',{a:'start',s:sa?24:18,f:sa?'#2f9e55':'#868e96'});if(sa)ptx(svg,640,238,'(these lengths cannot close a triangle)',{a:'start',s:13,f:'#d6336c'});return;}
+  var T=cmTri(Q),xs=T.map(function(p){return p[0];}),ys=T.map(function(p){return p[1];}),w=Math.max.apply(null,xs)-Math.min.apply(null,xs),h=Math.max.apply(null,ys),u=Math.min(430/w,190/h);
+  var ox=60-Math.min.apply(null,xs)*u,oy=262;
+  var P=T.map(function(p){return [ox+p[0]*u,oy-p[1]*u];}),A=P[0],B=P[1],C=P[2],m=Q.m,cen=[(A[0]+B[0]+C[0])/3,(A[1]+B[1]+C[1])/3];
+  svg.appendChild(el('polygon',{points:P.join(' '),fill:'#cfe8ff','fill-opacity':0.3,stroke:'none'}));
+  var given={AB:true,BC:m==='SSS',CA:m!=='ASA'};
+  var lens={AB:m==='SSS'?Q.c:m==='SAS'?Q.a:m==='ASA'?Q.c:Q.s,CA:m==='SSS'?Q.b:m==='SAS'?Q.b:Q.h,BC:m==='SSS'?Q.a:null};
+  function side(p,q,key,lab){var g=given[key];seg(svg,p,q,g?'#1c6fb8':'#adb5bd',g?5:2.5,g?'':'7 5');
+    var mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,dx=mx-cen[0],dy=my-cen[1],d=Math.hypot(dx,dy)||1;ptx(svg,mx+dx/d*24,my+dy/d*24+5,g?lab:'?',{s:g?16:15,f:g?'#1c6fb8':'#adb5bd'});}
+  side(A,B,'AB',nn(lens.AB)+' cm');side(B,C,'BC',lens.BC!=null?nn(lens.BC)+' cm':'');side(C,A,'CA',(m==='RHS'?'hypotenuse ':'')+nn(lens.CA||0)+' cm');
+  var angs=[];if(m==='SAS')angs.push([A,B,C,Q.ang+'°']);if(m==='ASA'){angs.push([A,B,C,Q.ang+'°']);angs.push([B,A,C,Q.ang2+'°']);}
+  angs.forEach(function(g){var lp=cmAng(svg,g[0],g[1],g[2],34,'#d6336c');ptx(svg,lp[0],lp[1]+5,g[3],{s:15,f:'#d6336c'});});
+  if(m==='RHS'){var d1=[(A[0]-B[0])/Math.hypot(A[0]-B[0],A[1]-B[1])*18,(A[1]-B[1])/Math.hypot(A[0]-B[0],A[1]-B[1])*18],d2=[(C[0]-B[0])/Math.hypot(C[0]-B[0],C[1]-B[1])*18,(C[1]-B[1])/Math.hypot(C[0]-B[0],C[1]-B[1])*18];
+    svg.appendChild(el('path',{d:'M'+(B[0]+d1[0])+' '+(B[1]+d1[1])+' L'+(B[0]+d1[0]+d2[0])+' '+(B[1]+d1[1]+d2[1])+' L'+(B[0]+d2[0])+' '+(B[1]+d2[1]),fill:'none',stroke:'#d6336c','stroke-width':3}));ptx(svg,B[0]+22,B[1]-26,'right angle',{a:'start',s:14,f:'#d6336c'});}
+  ptx(svg,A[0]-14,A[1]+22,'A',{s:18});ptx(svg,B[0]+12,B[1]+22,'B',{s:18});ptx(svg,C[0],C[1]-12,'C',{s:18});
+  var x0=640;ptx(svg,x0,70,'Given',{a:'start',s:15,f:'#52563e'});
+  var gl=m==='SSS'?['three sides']:m==='SAS'?['two sides','the angle between them']:m==='ASA'?['two angles','the side between them']:['a right angle','the hypotenuse','one other side'];
+  gl.forEach(function(s,i){ptx(svg,x0,98+i*26,'• '+s,{a:'start',s:16,f:'#1c6fb8'});});
+  if(sa)ptx(svg,x0,210,'Method: '+m,{a:'start',s:24,f:'#2f9e55'});else ptx(svg,x0,210,'Which method?',{a:'start',s:18,f:'#868e96'});
+}
+function cmSSS(svg,Q,sa){
+  MT.clear(svg);svg.setAttribute('viewBox','0 0 900 300');
+  if(!sa){[Q.a,Q.b,Q.c].forEach(function(v,i){var u=Math.min(40,520/Math.max(Q.a,Q.b,Q.c));svg.appendChild(el('rect',{x:60,y:40+i*70,width:v*u,height:24,rx:7,fill:['#4c9aff','#ff922b','#3ec28f'][i],stroke:'#302e20','stroke-width':2}));ptx(svg,60+v*u+12,58+i*70,v+' cm',{a:'start',s:16});});
+    ptx(svg,640,150,'a triangle with these three sides',{a:'start',s:15,f:'#52563e'});return;}
+  if(!cmOK(Q)){cmSSS(svg,Q,false);ptx(svg,640,200,'The arcs would not cross: these lengths cannot make a triangle,',{a:'start',s:13,f:'#d6336c'});ptx(svg,640,220,'but the steps are counted in the same way.',{a:'start',s:13,f:'#d6336c'});return;}
+  var a=Q.a,b=Q.b,c=Q.c,cx=(b*b+c*c-a*a)/(2*c),cy=Math.sqrt(Math.max(b*b-cx*cx,0.25)),u=Math.min(430/Math.max(c,cx,1),190/cy),x0=70,y0=262,A=[x0,y0],B=[x0+c*u,y0],C=[x0+cx*u,y0-cy*u];
+  svg.appendChild(el('polygon',{points:[A,B,C].join(' '),fill:'#cfe8ff','fill-opacity':0.35,stroke:'#1c6fb8','stroke-width':3}));
+  function arc(P,r,toward){var an=Math.atan2(P[1]-toward[1],toward[0]-P[0]);svg.appendChild(el('path',{d:'M'+(P[0]+r*Math.cos(an-0.3))+' '+(P[1]-r*Math.sin(an-0.3))+' A'+r+' '+r+' 0 0 0 '+(P[0]+r*Math.cos(an+0.3))+' '+(P[1]-r*Math.sin(an+0.3)),fill:'none',stroke:'#d6336c','stroke-width':3}));}
+  arc(A,b*u,C);arc(B,a*u,C);
+  ptx(svg,A[0]-14,A[1]+22,'A',{s:18});ptx(svg,B[0]+12,B[1]+22,'B',{s:18});ptx(svg,C[0],C[1]-12,'C',{s:18});ptx(svg,(A[0]+B[0])/2,A[1]+26,'base AB = '+c+' cm',{s:15});
+  ptx(svg,640,80,'1. draw the base AB',{a:'start',s:16});ptx(svg,640,108,'2. arc 1: centre A, radius '+b+' cm',{a:'start',s:16,f:'#d6336c'});ptx(svg,640,136,'3. arc 2: centre B, radius '+a+' cm',{a:'start',s:16,f:'#d6336c'});ptx(svg,640,164,'4. C is where the arcs cross',{a:'start',s:16});
+}
+function cmQuad(svg,Q,sa){
+  MT.clear(svg);svg.setAttribute('viewBox','0 0 900 300');
+  var n=Q.name.split(''),A=[120,250],B=[420,250],C=[520,80],D=[170,60];
+  if(sa){svg.appendChild(el('polygon',{points:[B,C,D].join(' '),fill:'#ffe3c2','fill-opacity':0.7,stroke:'none'}));svg.appendChild(el('polygon',{points:[A,B,D].join(' '),fill:'#cfe8ff','fill-opacity':0.7,stroke:'none'}));}
+  svg.appendChild(el('polygon',{points:[A,B,C,D].join(' '),fill:'none',stroke:'#1c6fb8','stroke-width':3.5}));
+  if(sa){seg(svg,B,D,'#d6336c',3,'8 5');ptx(svg,200,170,'triangle '+n[0]+n[1]+n[3],{s:15,f:'#1c6fb8'});ptx(svg,200,190,'3 measurements',{s:14,f:'#1c6fb8'});ptx(svg,400,130,'triangle '+n[1]+n[2]+n[3],{s:15,f:'#c2570a'});ptx(svg,400,150,'+ 2 more',{s:14,f:'#c2570a'});ptx(svg,300,40,'diagonal '+n[1]+n[3]+' is shared',{s:13,f:'#d6336c'});}
+  ptx(svg,A[0]-16,A[1]+22,n[0],{s:18});ptx(svg,B[0]+14,B[1]+22,n[1],{s:18});ptx(svg,C[0]+16,C[1]-6,n[2],{s:18});ptx(svg,D[0]-16,D[1]-8,n[3],{s:18});
+  ptx(svg,(A[0]+B[0])/2,A[1]+28,Q.side+' cm',{s:15});
+  ptx(svg,610,120,sa?'5 independent measurements':'How many measurements?',{a:'start',s:sa?18:17,f:sa?'#2f9e55':'#868e96'});
+}
+function cmPbis(svg,Q,sa){
+  MT.clear(svg);svg.setAttribute('viewBox','0 0 900 300');
+  var A=[160,230],B=[560,230],M=[360,230],Pp=[360,60],ng=Q.g,nh=Q.h,left=(Q.na===ng),pg=left?A:B,ph=left?B:A;
+  seg(svg,A,B,'#302e20',3.5);seg(svg,[360,250],[360,30],'#868e96',2.5,'8 5');ptx(svg,372,36,'perpendicular bisector',{a:'start',s:13,f:'#868e96'});
+  seg(svg,Pp,pg,'#1c6fb8',4);seg(svg,Pp,ph,sa?'#1c6fb8':'#adb5bd',sa?4:2.5,sa?'':'7 5');
+  svg.appendChild(el('path',{d:'M'+(M[0]-16)+' '+M[1]+' L'+(M[0]-16)+' '+(M[1]-16)+' L'+M[0]+' '+(M[1]-16),fill:'none',stroke:'#d6336c','stroke-width':2.5}));
+  [[A,M],[M,B]].forEach(function(s){var mx=(s[0][0]+s[1][0])/2,my=s[0][1];seg(svg,[mx,my-8],[mx,my+8],'#d6336c',3);});
+  svg.appendChild(el('circle',{cx:Pp[0],cy:Pp[1],r:6,fill:'#d6336c',stroke:'#fff','stroke-width':2}));
+  ptx(svg,A[0]-14,A[1]+22,Q.na,{s:18});ptx(svg,B[0]+14,B[1]+22,Q.nb,{s:18});ptx(svg,M[0],M[1]+22,'M',{s:15,f:'#52563e'});ptx(svg,Pp[0]-16,Pp[1]-6,Q.pt,{a:'end',s:18});
+  ptx(svg,(Pp[0]+pg[0])/2+(left?-12:12),(Pp[1]+pg[1])/2,Q.pt+ng+' = '+Q.d+' cm',{a:left?'end':'start',s:16,f:'#1c6fb8'});
+  ptx(svg,(Pp[0]+ph[0])/2+(left?12:-12),(Pp[1]+ph[1])/2,Q.pt+nh+' = '+(sa?Q.d+' cm':'?'),{a:left?'start':'end',s:16,f:sa?'#1c6fb8':'#d6336c'});
+}
+var CMQ=null,CMN={SSS:{ns:3,na:0,code:1},SAS:{ns:2,na:1,code:2},ASA:{ns:1,na:2,code:3},RHS:{ns:2,na:1,code:4}};
+function cmGen(sel){
+  sel=sel||$('cmT').value;var k=sel==='mix'?pickR(['method','method','sss3','quad','pbis']):sel,q={k:k},a,b,c;
+  if(k==='method'){q.m=pickR(['SSS','SAS','ASA','RHS']);
+    if(q.m==='SSS'){do{a=ri(4,12);b=ri(4,12);c=ri(4,12);}while(a+b<=c||a+c<=b||b+c<=a);q.a=a;q.b=b;q.c=c;}
+    else if(q.m==='SAS'){q.a=ri(4,12);q.b=ri(4,12);q.ang=ri(30,120);}
+    else if(q.m==='ASA'){q.ang=ri(30,80);q.ang2=ri(30,70);q.c=ri(4,12);}
+    else{q.h=ri(10,16);q.s=ri(3,q.h-4);}}
+  else if(k==='sss3'){do{a=ri(5,12);b=ri(5,12);c=ri(5,12);}while(a+b<=c||a+c<=b||b+c<=a);q.a=a;q.b=b;q.c=c;q.ask=pickR(['meas','arcs','verts']);}
+  else if(k==='quad'){q.name=pickR(['ABCD','PQRS','WXYZ','KLMN','EFGH']);q.side=ri(4,10);}
+  else{q.na=pickR(['A','P','M']);q.nb=pickR(['B','Q','N']);q.d=ri(5,40);q.pt=(q.na==='P'||q.nb==='P')?'X':'P';q.g=Math.random()<0.8?q.na:q.nb;q.h=q.g===q.na?q.nb:q.na;}
+  return q;
+}
+function cmMake(Q){
+  var k=Q.k,G={},steps=[],wk;
+  if(k==='method'){var m=Q.m,I=CMN[m],txt;
+    txt=m==='SSS'?'three sides '+[Q.a,Q.b,Q.c].join(', ')+' cm':m==='SAS'?'two sides '+Q.a+' cm and '+Q.b+' cm with the '+Q.ang+'° angle between them':m==='ASA'?'two angles '+Q.ang+'° and '+Q.ang2+'° and the side '+Q.c+' cm between them':'the right angle, the hypotenuse '+Q.h+' cm and one side '+Q.s+' cm';
+    G.text=(m==='RHS'?'A right-angled triangle':'A triangle')+' is to be constructed given '+txt+'. Which method? Enter 1 for SSS, 2 for SAS, 3 for ASA, 4 for RHS.';
+    steps.push({label:'How many sides are given?',sub:'count the lengths',ans:I.ns,tol:1e-9,hint:m==='SSS'?'Three lengths are given.':m==='SAS'?'Two lengths ('+Q.a+' cm and '+Q.b+' cm) are given.':m==='ASA'?'Only one length ('+Q.c+' cm) is given.':'The hypotenuse and one other side: two lengths.'});
+    steps.push({label:'How many angles are given?',sub:'a right angle counts',ans:I.na,tol:1e-9,hint:m==='SSS'?'No angles are given.':m==='SAS'?'One angle ('+Q.ang+'°) is given.':m==='ASA'?'Two angles are given.':'The right angle is the one angle given.'});
+    if(m==='SAS'||m==='RHS')steps.push({label:'Is the given angle between the two given sides?',sub:'look at where the angle sits',choice:['yes','no'],ans:m==='SAS'?'yes':'no',hint:m==='SAS'?'The angle is enclosed by the two sides, so it is the included angle.':'The right angle is opposite the hypotenuse, so it is NOT between the two given sides.'});
+    steps.push({label:'Which method?',sub:'1 SSS, 2 SAS, 3 ASA, 4 RHS',ans:I.code,tol:1e-9,hint:m==='SSS'?'Three sides: SSS = 1.':m==='SAS'?'Two sides and the angle between them: SAS = 2.':m==='ASA'?'Two angles and a side: ASA = 3.':'Right angle, hypotenuse and one side: RHS = 4.'});
+    G.final='Use '+m+': enter '+I.code+'.';wk='<div>Given: '+I.ns+' side'+(I.ns===1?'':'s')+' and '+I.na+' angle'+(I.na===1?'':'s')+'.</div><div>That is <b>'+m+'</b>'+(m==='SAS'?' (the angle is between the sides)':m==='RHS'?' (the right angle is not between the sides)':'')+', so the answer is <b>'+I.code+'</b>.</div>';G.pr={ask:'Enter 1 for SSS, 2 for SAS, 3 for ASA, 4 for RHS.',idx:steps.length-1};
+    G.draw=function(sa){cmSketch(tg('cmSvg'),Q,sa);};
+    G.facts='<b>Methods:</b> <b>SSS</b> three sides (arcs from both ends of the base). <b>SAS</b> two sides and the angle <i>between</i> them (protractor). <b>ASA</b> two angles and a side (protractor at both ends). <b>RHS</b> a right angle, the hypotenuse and one other side.';}
+  else if(k==='sss3'){var ask=Q.ask;
+    G.text='A triangle with sides '+[Q.a,Q.b,Q.c].join(', ')+' cm is constructed by SSS. '+(ask==='verts'?'How many vertices does it have?':ask==='arcs'?'After drawing the base, how many arcs locate the third vertex?':'How many side lengths must be measured?');
+    steps.push({label:'How many side lengths must be measured?',sub:'SSS uses all three sides',ans:3,tol:1e-9,hint:'SSS means side, side, side: three lengths.'});
+    steps.push({label:'After drawing the base, how many arcs locate the third vertex?',sub:'one from each end of the base',ans:2,tol:1e-9,hint:'Draw one arc from each end of the base; the third vertex is where the two arcs cross.'});
+    steps.push({label:'How many vertices does the triangle have?',sub:'the corners',ans:3,tol:1e-9,hint:'A triangle has 3 vertices (corners).'});
+    var ix=ask==='meas'?0:ask==='arcs'?1:2;G.final=(ask==='verts'?'3 vertices.':ask==='arcs'?'2 arcs.':'3 side lengths.');
+    wk='<div>SSS: measure all <b>3</b> sides ('+[Q.a,Q.b,Q.c].join(', ')+' cm).</div><div>Draw the base, then <b>2</b> arcs (one from each end) cross at the third vertex. The triangle has <b>3</b> vertices.</div>';G.pr={ask:ask==='verts'?'How many vertices?':ask==='arcs'?'How many arcs?':'How many side lengths?',idx:ix};
+    G.draw=function(sa){cmSSS(tg('cmSvg'),Q,sa);};
+    G.facts='<b>SSS construction:</b> draw the base, set the compasses to one side and draw an arc from one end, set them to the other side and draw an arc from the other end. The third vertex is where the arcs cross.';}
+  else if(k==='quad'){var nm=Q.name;
+    G.text='To construct a unique quadrilateral '+nm+' (with a side of '+Q.side+' cm), how many independent measurements are usually needed?';
+    steps.push({label:'Measurements to fix the first triangle '+nm[0]+nm[1]+nm[3],sub:'a triangle needs 3 (for example SSS)',ans:3,tol:1e-9,hint:'Split the quadrilateral by the diagonal '+nm[1]+nm[3]+'. The first triangle needs 3 measurements.'});
+    steps.push({label:'Extra measurements to fix the fourth vertex '+nm[2],sub:'the diagonal '+nm[1]+nm[3]+' is already shared',ans:2,tol:1e-9,hint:'Triangle '+nm[1]+nm[2]+nm[3]+' already has the side '+nm[1]+nm[3]+', so it needs only 2 more (for example '+nm[1]+nm[2]+' and '+nm[2]+nm[3]+').'});
+    steps.push({label:'Total independent measurements',sub:'add them',ans:5,tol:1e-9,hint:'3 + 2 = 5.'});
+    G.final='5 independent measurements.';wk='<div>Triangle '+nm[0]+nm[1]+nm[3]+': 3. Then triangle '+nm[1]+nm[2]+nm[3]+' shares '+nm[1]+nm[3]+', so 2 more.</div><div>3 + 2 = <b>5</b>.</div>';G.pr={ask:'How many independent measurements?',idx:2};
+    G.draw=function(sa){cmQuad(tg('cmSvg'),Q,sa);};
+    G.facts='<b>Quadrilaterals:</b> a triangle is fixed by 3 measurements; a quadrilateral is two triangles that share a diagonal, so it needs 3 + 2 = 5 independent measurements.';}
+  else{
+    G.text='A point '+Q.pt+' lies on the perpendicular bisector of '+Q.na+Q.nb+' and is '+Q.d+' cm from '+Q.g+'. How far is it from '+Q.h+'?';
+    steps.push({label:'Distance from '+Q.pt+' to '+Q.h+' (cm)',sub:'every point on the perpendicular bisector is equally far from '+Q.na+' and '+Q.nb,ans:Q.d,tol:1e-9,hint:'A point on the perpendicular bisector of '+Q.na+Q.nb+' is the same distance from '+Q.na+' and from '+Q.nb+': '+Q.pt+Q.na+' = '+Q.pt+Q.nb+' = '+Q.d+' cm.'});
+    steps.push({label:'Type of triangle '+Q.pt+Q.na+Q.nb,sub:'by its sides',choice:['equilateral','isosceles','scalene'],ans:'isosceles',hint:Q.pt+Q.na+' = '+Q.pt+Q.nb+', so two sides are equal: isosceles.'});
+    G.final=Q.pt+Q.h+' = '+Q.d+' cm.';wk='<div>'+Q.pt+' is on the perpendicular bisector, so '+Q.pt+Q.na+' = '+Q.pt+Q.nb+'.</div><div>'+Q.pt+Q.h+' = <b>'+Q.d+' cm</b> (triangle '+Q.pt+Q.na+Q.nb+' is isosceles).</div>';G.pr={ask:'How far is '+Q.pt+' from '+Q.h+' (cm)?',idx:0};
+    G.draw=function(sa){cmPbis(tg('cmSvg'),Q,sa);};
+    G.facts='<b>Perpendicular bisector:</b> it cuts a segment in half at 90°. Every point on it is the same distance from both ends of the segment.';}
+  G.steps=steps;G.work=wk;
+  return G;
+}
+function cmBuild(){var G=cmMake(CMQ);$('cmQ').textContent=G.text;return G;}
+var CMS=MT.Stepper('cm',cmBuild);$('cmNew').onclick=function(){CMQ=cmGen();CMS.go(false);};$('cmT').onchange=function(){CMQ=cmGen();CMS.go(false);};
+
+/* ----- types of angles ----- */
+function agName(d){return d<90?'acute':d===90?'right':d<180?'obtuse':d===180?'straight':d<360?'reflex':'full turn';}
+var AGRANGE={acute:'less than 90°',right:'exactly 90°',obtuse:'between 90° and 180°',straight:'exactly 180°',reflex:'between 180° and 360°','full turn':'exactly 360°'};
+function atDraw(svg,deg,sa,o){
+  o=o||{};MT.clear(svg);svg.setAttribute('viewBox','0 0 900 300');
+  var cx=450,cy=170,R=118;function pt(a,r){return [cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)];}
+  [90,180].forEach(function(a){var p=pt(a,R+6);seg(svg,[cx,cy],p,'#ced4da',2,'6 5');ptx(svg,p[0]+(a===90?0:-16),p[1]+(a===90?-8:5),a+'°',{s:13,f:'#868e96'});});
+  if(deg>0&&deg<360){var e=pt(deg,56);svg.appendChild(el('path',{d:'M'+pt(0,56)[0]+' '+pt(0,56)[1]+' A56 56 0 '+(deg>180?1:0)+' 0 '+e[0]+' '+e[1],fill:'none',stroke:'#d6336c','stroke-width':4}));}
+  else if(deg===360)svg.appendChild(el('circle',{cx:cx,cy:cy,r:56,fill:'none',stroke:'#d6336c','stroke-width':4}));
+  seg(svg,[cx,cy],pt(0,R),'#302e20',4);seg(svg,[cx,cy],pt(deg,R),'#302e20',4);
+  if(deg===90)svg.appendChild(el('path',{d:'M'+(cx+22)+' '+cy+' L'+(cx+22)+' '+(cy-22)+' L'+cx+' '+(cy-22),fill:'none',stroke:'#d6336c','stroke-width':3}));
+  var lp=pt(deg>0&&deg<360?deg/2:200,86);if(deg===90)lp=pt(45,68);ptx(svg,lp[0],lp[1]+6,(o.hideVal&&!sa?'?':nn(deg))+'°',{s:18,f:'#d6336c'});
+  var nmx=agName(deg);ptx(svg,cx,288,sa||o.always?nmx+' angle ('+AGRANGE[nmx]+')':'acute < 90° < obtuse < 180° < reflex < 360°',{s:sa||o.always?18:13,f:sa||o.always?'#2f9e55':'#868e96'});
+}
+function aeDraw(){var v=Math.max(0,Math.min(360,Math.round(+$('aeV').value||0)));$('aeR').value=v;atDraw($('aeSvg'),v,true,{});
+  var n=agName(v),rows='<tr><th>Name</th><th>Size</th></tr>';['acute','right','obtuse','straight','reflex','full turn'].forEach(function(s){rows+='<tr'+(s===n?' style="background:#e6f6e1;font-weight:900"':'')+'><td>'+s+'</td><td>'+AGRANGE[s]+'</td></tr>';});$('aeTab').innerHTML=rows;}
+$('aeV').oninput=function(){aeDraw();};$('aeR').oninput=function(){$('aeV').value=$('aeR').value;aeDraw();};$('aeNew').onclick=function(){$('aeV').value=ri(5,355);aeDraw();};
+var AGQ=null,AGCODES=[{acute:1,obtuse:2,reflex:3},{acute:1,right:2,obtuse:3,reflex:4}];
+function agGen(sel){
+  sel=sel||$('agT').value;var k=sel==='mix'?pickR(['cls','cls','refl']):sel,q={k:k};
+  if(k==='cls'){q.codes=pickR(AGCODES);var d;do{d=ri(5,355);}while(d===90||d===180);if(q.codes.right&&Math.random()<0.12)d=90;q.deg=d;}
+  else q.deg=ri(30,170);
+  return q;
+}
+function agMake(Q){
+  var k=Q.k,G={},steps=[],wk,d=Q.deg;
+  if(k==='cls'){var nm=agName(d),cd=Q.codes,hasR=!!cd.right,code=cd[nm],lst=hasR?'1 for acute, 2 for right, 3 for obtuse, 4 for reflex':'1 if acute, 2 if obtuse, 3 if reflex';
+    G.text='An angle measures '+d+'°. Classify it: enter '+lst+'.';
+    steps.push({label:'Compare the angle with 90° and 180°',sub:d+'° is...',choice:['less than 90°','exactly 90°','between 90° and 180°','exactly 180°','between 180° and 360°'],ans:AGRANGE[nm],hint:d+'° compared with 90° and 180°.'});
+    steps.push({label:'Name of the angle',sub:'acute, right, obtuse, straight or reflex',choice:['acute','right','obtuse','straight','reflex'],ans:nm,hint:'Acute: less than 90°. Right: exactly 90°. Obtuse: between 90° and 180°. Straight: 180°. Reflex: between 180° and 360°.'});
+    steps.push({label:'The code to enter',sub:lst,ans:code,tol:1e-9,hint:'The angle is '+nm+', so enter '+code+'.'});
+    G.final='A '+nm+' angle: enter '+code+'.';wk='<div>'+d+'° is '+AGRANGE[nm]+', so it is <b>'+nm+'</b>.</div><div>Enter <b>'+code+'</b>.</div>';G.pr={ask:'Enter the code for the angle type.',idx:2};
+    G.draw=function(sa){atDraw(tg('agSvg'),d,sa,{});};}
+  else{var rf=360-d;
+    G.text='Two angles make a full turn. One of them measures '+d+'°. Find the reflex angle.';
+    steps.push({label:'Angles in a full turn (°)',sub:'around a point',ans:360,tol:1e-9,hint:'Angles around a point add up to 360°.'});
+    steps.push({label:'The reflex angle (°)',sub:'360° − '+d+'°',ans:rf,tol:1e-9,hint:'360 − '+d+'.'});
+    steps.push({label:'Is it more than 180°?',sub:'a reflex angle is between 180° and 360°',choice:['yes','no'],ans:rf>180?'yes':'no',hint:rf+'° compared with 180°.'});
+    G.final='The reflex angle is '+rf+'°.';wk='<div>360° − '+d+'° = <b>'+rf+'°</b> ('+(rf>180?'reflex':'not reflex')+').</div>';G.pr={ask:'Find the reflex angle (°).',idx:1};
+    G.draw=function(sa){atDraw(tg('agSvg'),sa?rf:d,sa,{always:false});};}
+  G.steps=steps;G.work=wk;
+  G.facts='<b>Types of angle:</b> acute &lt; 90°, right = 90°, obtuse between 90° and 180°, straight = 180°, reflex between 180° and 360°. Angles around a point add up to 360°.';
+  return G;
+}
+function agBuild(){var G=agMake(AGQ);$('agQ').textContent=G.text;return G;}
+var AGS=MT.Stepper('ag',agBuild);$('agNew').onclick=function(){AGQ=agGen();AGS.go(false);};$('agT').onchange=function(){AGQ=agGen();AGS.go(false);};
+
+/* ----- practice ----- */
+var PQ2=null,hn=0;
+function pNew2(){var sel=$('rT').value,g=sel==='mix'?pickR(['tr','ck','cm','ag']):sel,G;
+  if(g==='tr')G=trMake(trGen());else if(g==='cm')G=cmMake(cmGen('mix'));else if(g==='ag')G=agMake(agGen('mix'));else G=ckMake(ckGen('mix'));
+  TGT=$('rSvg');MT.clear(TGT);if(G.draw)G.draw(false);TGT=null;
+  PQ2={G:G,st:G.steps[G.pr.idx]};hn=0;$('rQ').textContent=G.text;$('rAsk').textContent=G.pr.ask;$('rAns').value='';MT.msg('rRes','');$('rWork').hidden=true;}
+$('rNew').onclick=pNew2;$('rT').onchange=pNew2;
+$('rChk').onclick=function(){var x=MT.parse($('rAns').value);if($('rAns').value.trim()===''){MT.msg('rRes','Type your answer first.','warn');return;}if(x===null){MT.msg('rRes','Type a number.','warn');return;}
+  if(Math.abs(x-PQ2.st.ans)<=PQ2.st.tol+1e-9){MT.msg('rRes','','ok');$('rRes').className='msg ok';$('rRes').textContent='Correct! '+PQ2.G.final;}else MT.msg('rRes','Not yet. '+PQ2.st.hint,'warn');};
+$('rHint').onclick=function(){var s=PQ2.G.steps,i=Math.min(hn,s.length-1);hn++;MT.msg('rRes','Hint '+hn+': '+s[i].hint,'warn');};
+$('rShow').onclick=function(){$('rWork').innerHTML=PQ2.G.work;$('rWork').hidden=false;};
+var _oldOnQ=MT.onQ;
+MT.onQ=function(q){
+  [].forEach.call(document.querySelectorAll('[data-panel="'+q.tab+'"] .row'),function(r){if(r.querySelector('select')&&r.querySelector('.btn.pri'))r.style.display='none';});   /* the problem picker would swap the question for a random one */
+  if(q.tab==='asa'){$('aC').value=q.c;$('aA').value=q.A;$('aB').value=q.B;STEP.asa=0;drawASA();}
+  else if(q.tab==='cq'){$('qK').value=q.k;$('qS').value=q.s;if(q.t)$('qT').value=q.t;if(q.A)$('qA').value=q.A;STEP.cq=0;drawCQ();}
+  else if(q.tab==='tr'){TRQ=q.q;TRS.go(false);}
+  else if(q.tab==='ck'){CKQ=q.q;CKS.go(false);}
+  else if(q.tab==='cm'){CMQ=q.q;CMS.go(false);}
+  else if(q.tab==='at'){AGQ=q.q;AGS.go(false);}
+  else if(_oldOnQ)_oldOnQ(q);
+};
+
+drawSSS();drawSAS();cNew();drawASA();drawCQ();TRQ=trGen();TRS.go(false);CKQ=ckGen();CKS.go(false);CMQ=cmGen();CMS.go(false);AGQ=agGen();AGS.go(false);aeDraw();pNew2();window.__CONS={cmGen:cmGen,cmMake:cmMake,agGen:agGen,agMake:agMake,CMS:CMS,AGS:AGS};
+
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

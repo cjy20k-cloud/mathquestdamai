@@ -1,0 +1,957 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Triangles, Quadrilaterals &amp; Polygons — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<style>
+.sech{font-weight:800;margin-bottom:6px}
+select{max-width:100%}.row{min-width:0}.row>select{flex:0 1 auto;min-width:0}
+.mt-steps select{width:100%;max-width:340px}
+.mt-steps{grid-template-columns:minmax(0,1fr) minmax(150px,340px) 1.4em}
+@media(max-width:560px){.mt-steps{grid-template-columns:minmax(0,1fr) 1.4em}.mt-steps .nm{grid-column:1/-1}.mt-steps select,.mt-steps input{width:100%;max-width:none}}
+.tabs .tab{padding:8px 13px;font-size:.92rem}
+svg.fig{touch-action:none}
+svg.fig .hdl{cursor:grab}
+.rd{font-weight:800;margin-top:8px;line-height:1.7}
+.rd small{font-weight:700;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .btn{padding:4px 10px;font-size:.82rem}
+.pgsmall{font-size:1rem;font-weight:800;text-align:center;margin:6px 0;line-height:1.7}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:3px}
+.aw{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+</style>
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Triangles, Quadrilaterals &amp; Polygons</h1>
+  </header>
+  <p class="lead">Explore the angle sum of a triangle, the exterior angle of a triangle, quadrilaterals, and the interior and exterior angles of polygons (drag the corners, extend the sides, walk round the shape). Then work step by step, giving the value <i>and</i> the reason for every angle.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="tri" aria-selected="false">Triangle angle sum</button>
+    <button class="tab" role="tab" data-tab="ext3" aria-selected="false">Exterior angle of a triangle</button>
+    <button class="tab" role="tab" data-tab="quad" aria-selected="false">Quadrilaterals</button>
+    <button class="tab" role="tab" data-tab="poly" aria-selected="false">Polygons</button>
+    <button class="tab" role="tab" data-tab="int" aria-selected="false">Interior angles</button>
+    <button class="tab" role="tab" data-tab="ext" aria-selected="false">Exterior angles</button>
+    <button class="tab" role="tab" data-tab="tq" aria-selected="false">Triangles &amp; quadrilaterals (steps)</button>
+    <button class="tab" role="tab" data-tab="pg" aria-selected="false">Polygon angles (steps)</button>
+    <button class="tab" role="tab" data-tab="rprac" aria-selected="false">Practice</button>
+  </div>
+
+  <!-- 1. triangle angle sum -->
+  <section class="panel" data-panel="tri" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Angle A</span><input type="range" id="tA" min="10" max="150" value="50" aria-label="Angle A"><b id="tAt"></b>
+        <span class="lbl">Angle B</span><input type="range" id="tB" min="10" max="150" value="65" aria-label="Angle B"><b id="tBt"></b></div>
+      <div class="row" style="margin-top:8px"><label class="mt-tog"><input type="checkbox" id="tTear"> line up the corners</label>
+        <label class="mt-tog"><input type="checkbox" id="tPar"> show why (parallel line)</label>
+        <span class="chips"><button class="btn" id="tEqu">Equilateral</button><button class="btn" id="tIso">Isosceles</button><button class="btn" id="tRt">Right-angled</button><button class="btn" id="tObt">Obtuse</button></span></div>
+      <svg class="fig" id="tSvg" viewBox="0 0 900 330" role="img" aria-label="Triangle and its angles" style="margin-top:8px"></svg>
+      <div class="big" id="tEq"></div>
+      <p class="msg hint" id="tMsg"></p>
+      <div class="row"><span class="lbl">Find angle C</span><input type="number" id="tAns"><b>°</b><button class="btn pri" id="tChk">Check</button><button class="btn" id="tNew">New question</button><span class="msg" id="tRes" style="margin:0"></span></div>
+    </div>
+    <div id="triMount"></div>
+  </section>
+
+  <!-- 2. exterior angle of a triangle -->
+  <section class="panel" data-panel="ext3" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Produce the side</span><select id="eSide" aria-label="Which side is produced"><option value="2">BC produced at C</option><option value="0">CA produced at A</option><option value="1">AB produced at B</option></select>
+        <label class="mt-tog"><input type="checkbox" id="eCmp" checked> compare the angles</label>
+        <button class="btn" id="eRnd">New triangle</button></div>
+      <p class="msg" style="margin:6px 0 0;font-weight:700;color:var(--muted)">Drag the corners A, B and C.</p>
+      <svg class="fig" id="eSvg" viewBox="0 0 900 340" role="img" aria-label="Triangle with one side produced"></svg>
+      <div class="big" id="eEq"></div>
+      <p class="msg hint" id="eMsg"></p>
+    </div>
+    <div id="ext3Mount"></div>
+  </section>
+
+  <!-- 3. quadrilaterals -->
+  <section class="panel" data-panel="quad" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Shape</span><select id="qS" aria-label="Shape"><option value="square">Square</option><option value="rect">Rectangle</option><option value="para" selected>Parallelogram</option><option value="rhombus">Rhombus</option><option value="trap">Trapezium</option><option value="kite">Kite</option></select>
+        <span class="lbl" id="qPl">Angle D</span><input type="range" id="qP" min="40" max="140" value="70" aria-label="First angle"><b id="qPt"></b>
+        <span class="lbl" id="qRl">Angle C</span><input type="range" id="qR" min="40" max="140" value="70" aria-label="Second angle"><b id="qRt"></b></div>
+      <div class="row" style="margin-top:8px"><label class="mt-tog"><input type="checkbox" id="qAng" checked> angles</label><label class="mt-tog"><input type="checkbox" id="qMk" checked> side marks</label><label class="mt-tog"><input type="checkbox" id="qDg"> diagonals</label></div>
+      <svg class="fig" id="qSvg" viewBox="0 0 900 320" role="img" aria-label="A quadrilateral" style="margin-top:8px"></svg>
+      <div class="rd" id="qLive"></div>
+      <table class="cmp" id="qTab" style="margin-top:10px"></table>
+      <p class="msg hint" id="qMsg"></p>
+    </div>
+    <div id="quadMount"></div>
+  </section>
+
+  <!-- 4. polygons -->
+  <section class="panel" data-panel="poly" hidden>
+    <div class="card" id="polyBox"></div>
+    <div id="polyMount"></div>
+  </section>
+
+  <!-- 5. interior angles -->
+  <section class="panel" data-panel="int" hidden>
+    <div class="card" id="intBox"></div>
+    <div id="intMount"></div>
+  </section>
+
+  <!-- 6. exterior angles -->
+  <section class="panel" data-panel="ext" hidden>
+    <div class="card" id="extBox"></div>
+    <div id="extMount"></div>
+  </section>
+
+  <!-- 7. triangles and quadrilaterals (steps) -->
+  <section class="panel" data-panel="tq" hidden><div id="tqMount"></div></section>
+  <!-- 8. polygon angles (steps) -->
+  <section class="panel" data-panel="pg" hidden><div id="pgMount"></div></section>
+
+  <!-- 9. practice -->
+  <section class="panel" data-panel="rprac" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Topic</span><select id="rT" aria-label="Topic"><option value="mix">Mixed</option><option value="tri">Triangles</option><option value="ext3">Exterior angle of a triangle</option><option value="quad">Quadrilaterals</option><option value="int">Interior angles of polygons</option><option value="ext">Exterior angles of polygons</option><option value="reg">Regular polygons</option></select><button class="btn pri" id="rNew">New question</button></div>
+      <div class="mt-qtext" id="rQ"></div>
+      <svg class="fig" id="rSvg" viewBox="0 0 900 340" role="img" aria-label="Figure"></svg>
+      <p class="mt-ask" id="rAsk"></p>
+      <div class="aw"><span id="rAnsBox"></span><span id="rReasonBox"></span><button class="btn pri" id="rChk">Check</button><button class="btn" id="rHint">Hint</button><button class="btn" id="rShow">Show working</button></div>
+      <p class="msg" id="rRes"></p><div class="mt-wk" id="rWork" hidden></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+/* ================= PG engine: figures, reasons, step builder, mounting ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,pick=MT.pick;
+var PG=window.PG={};
+var TAU=2*Math.PI,RAD=Math.PI/180;
+function nn(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):String(MT.round(x,2));}
+function norm(a){while(a>Math.PI)a-=TAU;while(a<=-Math.PI)a+=TAU;return a;}
+function rng(seed){var s=(seed||1)>>>0;return function(){s=(s+0x6D2B79F5)>>>0;var t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function shuf(a,r){for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+PG.nn=nn;PG.rng=rng;PG.shuf=shuf;PG.norm=norm;PG.RAD=RAD;
+PG.deg=function(x){return nn(x)+'°';};
+PG.pal=['#4c9aff','#ff922b','#3ec28f','#e64980','#9775fa','#fab005','#15aabf','#fa5252','#82c91e','#be4bdb','#868e96','#20c997'];
+var COL={int:'#2f6fd0',ext:'#d9480f'};
+PG.COL=COL;
+
+/* ---------- reasons (value + reason steps) ---------- */
+PG.R={tri:'angle sum of a triangle',line:'adjacent angles on a straight line',quad:'angle sum of a quadrilateral',
+ ext:'exterior angle of a triangle = sum of the two interior opposite angles',
+ iso:'base angles of an isosceles triangle are equal',equi:'all angles of an equilateral triangle are 60°',
+ par:'opposite angles of a parallelogram are equal',co:'co-interior angles between parallel lines add up to 180°',
+ rperp:'diagonals of a rhombus meet at right angles',rbis:'diagonals of a rhombus bisect the angles',
+ kite:'a kite has one pair of equal opposite angles',rect:'each angle of a rectangle is 90°',
+ rdisos:'OA = OB (diagonals of a rectangle are equal and bisect each other), so the base angles are equal',
+ psum:'angle sum of a polygon = (n − 2) × 180°',pext:'exterior angles of a polygon add up to 360°',
+ adj:'interior angle + exterior angle = 180°',regint:'all interior angles of a regular polygon are equal',
+ regext:'all exterior angles of a regular polygon are equal',ntri:'an n-sided polygon splits into (n − 2) triangles',
+ pt:'angles at a point add up to 360°',vert:'vertically opposite angles are equal'};
+PG.RH={tri:'Three angles inside a triangle have a fixed total.',line:'The two angles sit side by side on a straight line.',quad:'The four angles inside a quadrilateral have a fixed total.',
+ ext:'The angle outside the triangle is linked to the two interior angles that are NOT next to it.',iso:'Two sides are equal, so two angles are equal.',equi:'All three sides are equal.',
+ par:'Look at angles facing each other across the parallelogram.',co:'The two angles are between the same pair of parallel sides.',rperp:'Think about how the two diagonals cross.',rbis:'A diagonal cuts the angle at the corner into two halves.',
+ kite:'Think about which angles of a kite are equal.',rect:'It is a rectangle: what is every corner?',rdisos:'The diagonals cut each other into equal halves.',
+ psum:'Use the formula for the sum of the interior angles of an n-sided polygon.',pext:'Walk once round any polygon: how much do you turn altogether?',adj:'The interior and exterior angles at one corner sit on a straight line.',
+ regint:'"Regular" means every side and every angle is the same.',regext:'"Regular" means every side and every angle is the same.',ntri:'Draw diagonals from one corner.',pt:'The angles fill the whole turn round a point.',vert:'Two straight lines cross.'};
+PG.pools={tri:['tri','line','quad','ext','iso','pt'],quad:['quad','co','par','line','tri','rect'],poly:['psum','pext','adj','tri','ntri','regint'],ex:['pext','adj','psum','tri','line','pt']};
+
+/* ---------- geometry ---------- */
+PG.fit=function(P,bx){var i,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(i=0;i<P.length;i++){x0=Math.min(x0,P[i][0]);x1=Math.max(x1,P[i][0]);y0=Math.min(y0,P[i][1]);y1=Math.max(y1,P[i][1]);}
+  var sc=Math.min(bx.w/Math.max(1e-9,x1-x0),bx.h/Math.max(1e-9,y1-y0)),ox=bx.x+(bx.w-(x1-x0)*sc)/2,oy=bx.y+(bx.h-(y1-y0)*sc)/2;
+  return P.map(function(p){return [ox+(p[0]-x0)*sc,oy+(y1-p[1])*sc];});};
+PG.BOX={x:150,y:36,w:600,h:250};
+PG.regpts=function(n,cx,cy,r,rot){var a=[],k;rot=rot==null?Math.PI/2:rot;for(k=0;k<n;k++)a.push([cx+r*Math.cos(rot+k*TAU/n),cy-r*Math.sin(rot+k*TAU/n)]);return a;};
+function inside(p,poly){var c=false,j=poly.length-1,i;for(i=0;i<poly.length;i++){var a=poly[i],b=poly[j];if(((a[1]>p[1])!==(b[1]>p[1]))&&(p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0]))c=!c;j=i;}return c;}
+PG.inside=inside;
+function intW(P,n,i){var v=P[i],pr=P[(i+n-1)%n],nx=P[(i+1)%n],aN=Math.atan2(nx[1]-v[1],nx[0]-v[0]),aP=Math.atan2(pr[1]-v[1],pr[0]-v[0]),d1=aP-aN;while(d1<0)d1+=TAU;
+  var m=aN+d1/2,tp=[v[0]+5*Math.cos(m),v[1]+5*Math.sin(m)];return inside(tp,P.slice(0,n))?{a1:aN,sw:d1}:{a1:aN,sw:d1-TAU};}
+PG.intW=intW;
+PG.intAngle=function(P,i){return Math.abs(intW(P,P.length,i).sw)/RAD;};
+/* a polygon (math coordinates, y up) from its exterior (turning) angles in degrees; returns null if it cannot close */
+PG.fromTurns=function(t){var n=t.length,i,th=[0],tries,l,sx,sy,det,a,b,L,P,x,y;
+  for(i=1;i<n;i++)th.push(th[i-1]+t[i]*RAD);
+  for(tries=0;tries<3000;tries++){
+    l=[];sx=0;sy=0;for(i=0;i<n-2;i++){l.push(0.35+1.5*Math.random());sx+=l[i]*Math.cos(th[i]);sy+=l[i]*Math.sin(th[i]);}
+    var c1=Math.cos(th[n-2]),s1=Math.sin(th[n-2]),c2=Math.cos(th[n-1]),s2=Math.sin(th[n-1]);det=c1*s2-c2*s1;if(Math.abs(det)<1e-6)continue;
+    a=(-sx*s2+sy*c2)/det;b=(-c1*sy+s1*sx)/det;
+    if(a>0.2&&b>0.2&&a<3.5&&b<3.5){l.push(a);l.push(b);P=[];x=0;y=0;for(i=0;i<n;i++){P.push([x,y]);x+=l[i]*Math.cos(th[i]);y+=l[i]*Math.sin(th[i]);}return P;}
+  }
+  return null;};
+PG.irr=function(turns,box){var P=PG.fromTurns(turns);if(!P){var n=turns.length;P=[];for(var k=0;k<n;k++)P.push([Math.cos(k*TAU/n),Math.sin(k*TAU/n)]);}return PG.fit(P,box||PG.BOX);};
+
+/* ---------- drawing ---------- */
+function FS(){return window.innerWidth<600?1.6:1;}
+PG.FS=FS;
+function ptx(svg,x,y,s,o){o=o||{};svg.appendChild(el('text',{x:x,y:y,'text-anchor':o.a||'middle','font-size':(o.s||16)*FS(),'font-weight':900,fill:o.f||'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3.5,'stroke-linejoin':'round'},s));}
+PG.ptx=ptx;
+PG.legend=function(svg,both){var f=13*(window.innerWidth<600?1.6:1),y=12,x=12,w=f*0.9;
+  if(both){svg.appendChild(el('rect',{x:x,y:y,width:w,height:w,fill:COL.int,'fill-opacity':.4,stroke:COL.int,'stroke-width':1.6}));ptx(svg,x+w+6,y+w-1,'interior angle',{a:'start',s:13,f:COL.int});y+=w+8;}
+  svg.appendChild(el('rect',{x:x,y:y,width:w,height:w,fill:COL.ext,'fill-opacity':.4,stroke:COL.ext,'stroke-width':1.8,'stroke-dasharray':'3 2'}));ptx(svg,x+w+6,y+w-1,'exterior angle',{a:'start',s:13,f:COL.ext});};
+PG.wedge=function(svg,v,a1,sw,r,col,txt,o){o=o||{};
+  var e=a1+sw,m=a1+sw/2;
+  if(o.sq){var s=r*0.62,u1=[Math.cos(a1),Math.sin(a1)],u2=[Math.cos(e),Math.sin(e)],p1=[v[0]+s*u1[0],v[1]+s*u1[1]],p2=[v[0]+s*(u1[0]+u2[0]),v[1]+s*(u1[1]+u2[1])],p3=[v[0]+s*u2[0],v[1]+s*u2[1]];
+    svg.appendChild(el('path',{d:'M'+v[0]+' '+v[1]+' L'+p1+' L'+p2+' L'+p3+' Z',fill:col,'fill-opacity':.3,stroke:col,'stroke-width':1.6}));}
+  else svg.appendChild(el('path',{d:'M'+v[0]+' '+v[1]+' L'+(v[0]+r*Math.cos(a1))+' '+(v[1]+r*Math.sin(a1))+' A'+r+' '+r+' 0 '+(Math.abs(sw)>Math.PI?1:0)+' '+(sw>0?1:0)+' '+(v[0]+r*Math.cos(e))+' '+(v[1]+r*Math.sin(e))+' Z',fill:col,'fill-opacity':o.fo||.32,stroke:col,'stroke-width':o.dash?2.2:1.7,'stroke-dasharray':o.dash?'5 3':''}));
+  if(txt!=null&&txt!==''){var s2=o.s||15,lr=(o.lr||(r+9+3.4*String(txt).length+(Math.abs(sw)<0.6?10:0)))*(1+(FS()-1)*0.45);ptx(svg,v[0]+lr*Math.cos(m),v[1]+lr*Math.sin(m)+5,txt,{s:s2,f:o.tc||col});}};
+function dirTo(v,p){return Math.atan2(p[1]-v[1],p[0]-v[0]);}
+/* F: {pts,n,open,nopoly,fill,names:[..],angs:[..],ext:[..],lines:[..],eq:[..],par:[..],texts:[..],fan,gate}
+   ang: {v,kind:'int'|'ext'|'ext2'|'between',between:[i,j],g:'65°',val:65,u:'?',add:' = 30°',st:k,r,sq,col}
+   st: index of the step that finds the value (-1 or undefined = given). d: done flags, or null to show everything. */
+PG.fig=function(svg,F,d){
+  if(!F.keep)MT.clear(svg);
+  var P=F.pts||[],n=F.n==null?P.length:F.n,i;
+  function rev(st){return d===null||st==null||st<0||d[st]===true;}
+  function pt(x){return typeof x==='number'?P[x]:x;}
+  function drawTexts(){(F.texts||[]).forEach(function(t){if(t.always||rev(t.st))ptx(svg,t.x,t.y,t.t,{s:t.s||16,f:t.f});});}
+  if(F.gate!=null&&!rev(F.gate)){if(F.pre){var pf={};for(var kk in F.pre)pf[kk]=F.pre[kk];pf.keep=true;PG.fig(svg,pf,d);}drawTexts();if(F.gateText)ptx(svg,F.pre?450:450,F.pre?40:170,F.gateText,{s:20,f:'#a76b00'});return;}
+  var cx=0,cy=0;for(i=0;i<n;i++){cx+=P[i][0];cy+=P[i][1];}cx/=Math.max(1,n);cy/=Math.max(1,n);
+  if(!F.nopoly&&n>=3){
+    if(F.fan&&rev(F.fan.st)){for(i=1;i<n-1;i++)svg.appendChild(el('polygon',{points:[P[0],P[i],P[i+1]].join(' '),fill:PG.pal[(i-1)%PG.pal.length],'fill-opacity':.45,stroke:'#385943','stroke-width':1.4}));}
+    svg.appendChild(el(F.open?'polyline':'polygon',{points:P.slice(0,n).map(function(p){return p.join(',');}).join(' '),fill:F.open?'none':(F.fill||'#eef2de'),stroke:'#385943','stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'}));
+  }
+  (F.lines||[]).forEach(function(l){if(!rev(l.st))return;var a=pt(l.a),b=pt(l.b);svg.appendChild(el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:l.col||(l.dash===false?'#385943':'#d6336c'),'stroke-width':l.dash===false?3:2,'stroke-dasharray':l.dash===false?'':'6 4','stroke-linecap':'round'}));});
+  (F.ext||[]).forEach(function(e){var v=P[e.v],f=P[e.from],a=dirTo(f,v),len=e.len||80,ex=v[0]+len*Math.cos(a),ey=v[1]+len*Math.sin(a);
+    svg.appendChild(el('line',{x1:v[0],y1:v[1],x2:ex,y2:ey,stroke:'#385943','stroke-width':3,'stroke-linecap':'round'}));
+    if(e.name)ptx(svg,ex+14*Math.cos(a),ey+14*Math.sin(a)+5,e.name,{s:16});});
+  var hasExt=false,hasInt=false;
+  (F.angs||[]).forEach(function(a){
+    var v=P[a.v],A1,sw,r=a.r||((a.kind==='ext'||a.kind==='ext2')?32:30),show=a.g!=null||rev(a.st),isExt=(a.kind==='ext'||a.kind==='ext2'||a.type==='ext'),col=a.col||(isExt?COL.ext:COL.int),txt;
+    if(a.kind==='ext'||a.kind==='ext2'){var pr=P[(a.v+n-1)%n],nx=P[(a.v+1)%n];
+      if(a.kind==='ext'){A1=Math.atan2(v[1]-pr[1],v[0]-pr[0]);sw=norm(Math.atan2(nx[1]-v[1],nx[0]-v[0])-A1);}
+      else{A1=Math.atan2(v[1]-nx[1],v[0]-nx[0]);sw=norm(Math.atan2(pr[1]-v[1],pr[0]-v[0])-A1);}
+      if(!a.noline&&!F.noextline){var a0=A1,ln=a.len||Math.max(66,r+38);svg.appendChild(el('line',{x1:v[0],y1:v[1],x2:v[0]+ln*Math.cos(a0),y2:v[1]+ln*Math.sin(a0),stroke:'#385943','stroke-width':2.4,'stroke-dasharray':a.solid?'':'3 3'}));}
+    }else if(a.kind==='between'){var q1=pt(a.between[0]),q2=pt(a.between[1]);A1=dirTo(v,q1);sw=norm(dirTo(v,q2)-A1);}
+    else{var w=intW(P,n,a.v);A1=w.a1;sw=w.sw;}
+    txt=a.g!=null?a.g:(show?nn(a.val)+'°':(a.u||'?'));
+    if(a.g!=null&&a.add&&rev(a.st))txt+=a.add;
+    if(isExt)hasExt=true;else hasInt=true;
+    PG.wedge(svg,v,A1,sw,r,col,txt,{sq:a.sq,lr:a.lr,s:a.s,dash:isExt,fo:(a.g!=null||show)?0.4:0.16});
+  });
+  function mid(a,b){var p=pt(a),q=pt(b);return [(p[0]+q[0])/2,(p[1]+q[1])/2,Math.atan2(q[1]-p[1],q[0]-p[0])];}
+  (F.eq||[]).forEach(function(m){var c=mid(m.a,m.b),k,nn2=m.n||1;for(k=0;k<nn2;k++){var o=(k-(nn2-1)/2)*6,px=c[0]+o*Math.cos(c[2]),py=c[1]+o*Math.sin(c[2]),nx=-Math.sin(c[2])*7,ny=Math.cos(c[2])*7;
+    svg.appendChild(el('line',{x1:px-nx,y1:py-ny,x2:px+nx,y2:py+ny,stroke:'#302e20','stroke-width':2.4}));}});
+  (F.par||[]).forEach(function(m){var c=mid(m.a,m.b),k,nn2=m.n||1;for(k=0;k<nn2;k++){var o=(k-(nn2-1)/2)*8,px=c[0]+o*Math.cos(c[2]),py=c[1]+o*Math.sin(c[2]),ca=Math.cos(c[2]),sa=Math.sin(c[2]);
+    svg.appendChild(el('path',{d:'M'+(px-6*ca-6*sa)+' '+(py-6*sa+6*ca)+' L'+(px+4*ca)+' '+(py+4*sa)+' L'+(px-6*ca+6*sa)+' '+(py-6*sa-6*ca),fill:'none',stroke:'#302e20','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round'}));}});
+  if(hasExt&&F.legend!==false)PG.legend(svg,hasInt);
+  if(F.names)F.names.forEach(function(nm,k){if(nm==null||!P[k])return;var p=P[k],t=typeof nm==='string'?nm:nm.t,dx,dy;
+    if(typeof nm==='object'&&nm.dx!=null){dx=nm.dx;dy=nm.dy;}else if(k<n){var ex=p[0]-cx,ey=p[1]-cy,L=Math.sqrt(ex*ex+ey*ey)||1;dx=ex/L*16;dy=ey/L*16+5;}else{dx=0;dy=-11;}
+    ptx(svg,p[0]+dx,p[1]+dy,t,{s:17});});
+  drawTexts();
+};
+
+/* ---------- step builder ---------- */
+PG.newQ=function(reg,k){var q=reg[k].gen();q.k=k;q.seed=ri(1,999999);return q;};
+PG.build=function(q){var B={steps:[]},seed=q.seed||13;
+  B.v=function(label,sub,ans,hint,tol){B.steps.push({label:label,sub:sub,ans:ans,tol:tol||1e-9,hint:hint});return B.steps.length-1;};
+  B.c=function(label,sub,opts,ans,hint){var r=rng(seed+B.steps.length*31),o=shuf(opts.slice(),r);B.steps.push({label:label,sub:sub,choice:o,ans:ans,hint:hint});return B.steps.length-1;};
+  B.r=function(key,pool,about){var R=PG.R,r=rng(seed+B.steps.length*17+key.length),others=shuf((pool||PG.pools.tri).filter(function(k){return k!==key;}),r).slice(0,3),opts=shuf([R[key]].concat(others.map(function(k){return R[k];})),r);
+    B.steps.push({label:'Reason'+(about?' for '+about:''),sub:'which angle fact did you use?',choice:opts,ans:R[key],hint:PG.RH[key]||'Think about which angle fact you used.'});return B.steps.length-1;};
+  return B;};
+/* one worked-solution line, with an optional reason */
+PG.W=function(line,key){return '<div>'+line+(key?' <i>('+PG.R[key]+')</i>':'')+'</div>';};
+/* a term p x + c as text */
+PG.tx=function(p,c){if(p===0)return c+'°';var s=(p===1?'':p)+'x';if(c>0)s+=' + '+c;else if(c<0)s+=' − '+(-c);return c===0?s+'°':'('+s+')°';};
+PG.sgn=function(c){return c<0?'− '+(-c):'+ '+c;};
+
+/* ---------- the step engine around MT.Stepper ---------- */
+PG.QE=function(pre,build){var S;
+  function bld(){var G=build();G.draw=function(sa){PG.fig($(pre+'Svg'),G.F,sa?null:S.done());};return G;}
+  S=MT.Stepper(pre,bld);
+  $(pre+'Chk').addEventListener('click',function(){if(S.G&&!S.rv&&!(MT.inQ()&&MT.showAns()))S.G.draw(false);});
+  S.solve=function(){S.go(false);var G=S.G,i;for(i=0;i<G.steps.length;i++){var s=G.steps[i],e=$(pre+'s'+i);e.value=s.choice?s.ans:String(s.ans);}$(pre+'Chk').click();return S;};
+  return S;};
+/* inject a problem card: kinds=[[value,label,group?]], o={fig:true (figure card stays in lesson embeds), whole:true (hide all in embeds), tall}
+   Elements (prefix pre): T New Q Svg Msg Coach Steps Chk Hint Show Res Work */
+PG.mount=function(host,pre,kinds,o){o=o||{};
+  var opts='',grp=null;kinds.forEach(function(k){if(k[2]&&k[2]!==grp){if(grp)opts+='</optgroup>';opts+='<optgroup label="'+k[2]+'">';grp=k[2];}opts+='<option value="'+k[0]+'">'+k[1]+'</option>';});if(grp)opts+='</optgroup>';
+  var h=(o.whole?'<div class="mt-hide">':'<div>')+
+  '<div class="card">'+(o.title?'<div class="sech"><b>'+o.title+'</b></div>':'')+
+  '<div class="row mt-hide"><span class="lbl">Problem</span><select id="'+pre+'T" aria-label="Problem">'+opts+'</select><button class="btn pri" id="'+pre+'New">New problem</button></div>'+
+  '<div class="mt-qtext mt-hide" id="'+pre+'Q"></div>'+
+  '<svg class="fig" id="'+pre+'Svg" viewBox="0 0 900 '+(o.h||340)+'" role="img" aria-label="Diagram"></svg>'+
+  '<div class="msg hint mt-facts" id="'+pre+'Msg"></div></div>'+
+  '<div class="card mt-hide"><div class="sech"><b>Your working</b>: give each angle and the reason for it</div>'+
+  '<div class="msg hint mt-coach" id="'+pre+'Coach"></div><div class="mt-steps" id="'+pre+'Steps"></div>'+
+  '<div class="row" style="margin-top:10px"><button class="btn pri" id="'+pre+'Chk">Check</button><button class="btn" id="'+pre+'Hint">Hint</button><button class="btn" id="'+pre+'Show">Show the working</button></div>'+
+  '<p class="msg" id="'+pre+'Res"></p><div class="mt-wk" id="'+pre+'Work" hidden></div></div></div>';
+  $(host).innerHTML=h;};
+/* a tab's guided card: reg = registry of kinds {gen,make}; list = kinds for "Mixed" */
+PG.card=function(host,pre,reg,kinds,o){o=o||{};
+  var list=kinds.map(function(k){return k[0];}),menu=[['mix',o.mix||'Mixed']].concat(kinds);
+  PG.mount(host,pre,menu,o);
+  var Q=null;
+  function gen(){var s=$(pre+'T').value,k=s==='mix'?pick(list):s;Q=PG.newQ(reg,k);}
+  var S=PG.QE(pre,function(){var G=reg[Q.k].make(Q);$(pre+'Q').textContent=G.text;return G;});
+  $(pre+'New').onclick=function(){gen();S.go(false);};$(pre+'T').onchange=function(){gen();S.go(false);};
+  S.set=function(q){q.seed=q.seed||7;Q=q;S.go(false);};S.q=function(){return Q;};S.reg=reg;S.list=list;
+  gen();S.go(false);
+  return S;};
+})();
+</script>
+<script>
+/* ================= generators: triangles and quadrilaterals (registry PG.TQ) ================= */
+(function(){
+'use strict';
+var PG=window.PG,ri=MT.ri,pick=MT.pick,nn=PG.nn,W=PG.W,RAD=PG.RAD,TQ=PG.TQ={};
+var TP=PG.pools.tri,QP=PG.pools.quad;
+var BE={x:70,y:44,w:560,h:236};
+var FT='<b>Angle facts:</b> the angles of a triangle add up to 180°; angles on a straight line add up to 180°; an exterior angle of a triangle equals the sum of the two interior opposite angles; isosceles: equal sides, equal base angles.';
+var FQ='<b>Angle facts:</b> the angles of a quadrilateral add up to 360°; parallelogram: opposite angles equal, co-interior angles add up to 180°; rhombus: diagonals perpendicular and bisect the angles; kite: one pair of equal angles; trapezium: co-interior angles between the parallel sides add up to 180°.';
+function triPts(Bd,Cd,box){var L=100,Ad=180-Bd-Cd,AB=L*Math.sin(Cd*RAD)/Math.sin(Ad*RAD);return PG.fit([[AB*Math.cos(Bd*RAD),AB*Math.sin(Bd*RAD)],[0,0],[L,0]],box||PG.BOX);}
+PG.triPts=triPts;
+function turnsOf(angs){return angs.map(function(a){return 180-a;});}
+/* x and terms for "angles with x" questions */
+function algGen(count,T,lo,hi){for(var t=0;t<6000;t++){var x=ri(10,40),terms=[],sp=0,sc=0,i;
+  for(i=0;i<count-1;i++){var p=ri(1,4),c=pick([-20,-10,0,10,10,20,30]);terms.push({p:p,c:c});sp+=p;sc+=c;}
+  var p2=ri(1,4),c2=T-x*(sp+p2)-sc;if(Math.abs(c2)>40||c2%5)continue;terms.push({p:p2,c:c2});
+  var ok=true;terms.forEach(function(tm){var v=tm.p*x+tm.c;if(v<lo||v>hi)ok=false;});if(ok)return {terms:terms,x:x};}
+  return null;}
+PG.algGen=algGen;
+function algSteps(B,terms,x,T,key,pool,note){var P=0,C=0;terms.forEach(function(t){P+=t.p;C+=t.c;});
+  var s1=B.v('Total number of x','add the x-terms: '+terms.filter(function(t){return t.p;}).map(function(t){return (t.p===1?'':t.p)+'x';}).join(' + '),P,'Add the numbers in front of x: '+terms.filter(function(t){return t.p;}).map(function(t){return t.p;}).join(' + ')+'.');
+  var s2=B.v('Total of the plain numbers (keep + or −)','add the numbers that are not with x: '+terms.filter(function(t){return t.c;}).map(function(t){return t.c;}).join(', '),C,'Add the plain numbers, keeping their signs.');
+  var r=B.r(key,pool,'the equation');
+  var s3=B.v('x','solve '+P+'x '+PG.sgn(C)+' = '+T,x,P+'x '+PG.sgn(C)+' = '+T+', so '+P+'x = '+(T-C)+'.');
+  return {P:P,C:C,s1:s1,s2:s2,r:r,s3:s3,work:W('Add the angles: '+P+'x '+PG.sgn(C)+' = '+T+' ('+note+')')+W(P+'x = '+T+' − ('+C+') = '+(T-C)+', so x = '+FR(T-C,P)+' = <b>'+x+'</b>.')};}
+PG.algSteps=algSteps;
+function done(G,B,q,txt,final,work,ask,idx,facts){G.text=txt;G.steps=B.steps;G.final=final;G.work=work;G.pr={ask:ask,idx:idx};G.facts=facts;return G;}
+
+/* ---- the shapes of the quadrilateral explorer and the "which shape" question (math coordinates, y up; A top-left, clockwise) ---- */
+PG.shape=function(key,p,r){var P,eq=[],par=[],sq=[],c,k=Math.PI/180;
+  if(key==='square'){P=[[-1,1],[1,1],[1,-1],[-1,-1]];eq=[[0,1,1],[1,2,1],[2,3,1],[3,0,1]];sq=[0,1,2,3];}
+  else if(key==='rect'){P=[[-1.6,1],[1.6,1],[1.6,-1],[-1.6,-1]];eq=[[0,1,1],[3,2,1],[1,2,2],[0,3,2]];sq=[0,1,2,3];}
+  else if(key==='para'||key==='rhombus'){var w=key==='para'?2.2:1.7,s=key==='para'?1.3:1.7,A=[s*Math.cos(p*k),s*Math.sin(p*k)];P=[A,[A[0]+w,A[1]],[w,0],[0,0]];
+    if(key==='rhombus'){eq=[[0,1,1],[1,2,1],[2,3,1],[3,0,1]];par=[[0,1,1],[3,2,1],[1,2,2],[0,3,2]];}else par=[[0,1,1],[3,2,1],[0,3,2],[1,2,2]];}
+  else if(key==='trap'){var W3=3.2,cs=1/Math.tan(p*k)+1/Math.tan(r*k),h=cs>0.01?Math.min(1.3,0.62*W3/cs):1.3;P=[[h/Math.tan(p*k),h],[W3-h/Math.tan(r*k),h],[W3,0],[0,0]];par=[[0,1,1],[3,2,1]];}
+  else{var L=3.2,tA=Math.tan(p/2*k),tG=Math.tan(r/2*k),yB=-L*tG/(tA+tG),xB=-yB*tA;P=[[0,0],[xB,yB],[0,-L],[-xB,yB]];eq=[[0,1,1],[0,3,1],[2,1,2],[2,3,2]];}
+  return {P:P,eq:eq,par:par,sq:sq};};
+function shapeF(key,p,r,box,withO){var S=PG.shape(key,p,r),P=S.P.slice();if(withO)P.push([(S.P[0][0]+S.P[2][0])/2,(S.P[0][1]+S.P[2][1])/2]);
+  var F={pts:PG.fit(P,box||PG.BOX),n:4,eq:S.eq.map(function(m){return {a:m[0],b:m[1],n:m[2]};}),par:S.par.map(function(m){return {a:m[0],b:m[1],n:m[2]};})};return F;}
+PG.shapeF=shapeF;
+
+/* ===================== triangles ===================== */
+TQ.tri3={gen:function(){var a,b;do{a=ri(30,90);b=ri(30,80);}while(a+b>150);return {a:a,b:b};},make:function(q){
+  var c=180-q.a-q.b,B=PG.build(q),G={};
+  B.v('Sum of the two known angles (°)',q.a+' + '+q.b,q.a+q.b,'Add the two angles you are given.');
+  var s=B.v('The third angle (°)','180° − that sum',c,'The three angles of a triangle add up to 180°: 180 − '+(q.a+q.b)+'.');B.r('tri',TP,'the third angle');
+  G.F={pts:triPts(q.a,q.b),angs:[{v:1,g:q.a+'°'},{v:2,g:q.b+'°'},{v:0,val:c,st:s}]};
+  return done(G,B,q,'Two angles of a triangle are '+q.a+'° and '+q.b+'°. Find the third angle.','The third angle is '+c+'°.',W(q.a+' + '+q.b+' = '+(q.a+q.b)+'.')+W('Third angle = 180° − '+(q.a+q.b)+'° = <b>'+c+'°</b>','tri'),'Find the third angle (°).',s,FT);}};
+TQ.rtri={gen:function(){return {a:ri(20,70)};},make:function(q){
+  var c=90-q.a,B=PG.build(q),G={};
+  B.v('Sum of the two known angles (°)','90 + '+q.a,90+q.a,'Add 90 and '+q.a+'.');
+  var s=B.v('∠PRQ (°)','180° − that sum',c,'The angles of a triangle add up to 180°: 180 − '+(90+q.a)+'.');B.r('tri',TP,'∠PRQ');
+  G.F={pts:triPts(90,c),names:['P','Q','R'],angs:[{v:1,g:'90°',sq:true},{v:0,g:q.a+'°'},{v:2,val:c,st:s}]};
+  return done(G,B,q,'In triangle PQR, ∠PQR = 90° and ∠QPR = '+q.a+'°. Find ∠PRQ.','∠PRQ = '+c+'°.',W('90° + '+q.a+'° = '+(90+q.a)+'°.')+W('∠PRQ = 180° − '+(90+q.a)+'° = <b>'+c+'°</b>','tri')+'<div>(The two acute angles of a right-angled triangle add up to 90°.)</div>','Find ∠PRQ (°).',s,FT);}};
+TQ.isoa={gen:function(){return {a:ri(10,38)*2};},make:function(q){
+  var b=(180-q.a)/2,B=PG.build(q),G={};
+  B.v('Angles left for the two base angles (°)','180° − the top angle',180-q.a,'The three angles add up to 180°: 180 − '+q.a+'.');B.r('tri',TP,'this total');
+  var s=B.v('Each base angle (°)','share equally: divide by 2',b,'The two base angles are equal (isosceles triangle): '+FR(180-q.a,2)+'.');B.r('iso',TP,'each base angle');
+  G.F={pts:triPts(b,b),eq:[{a:0,b:1,n:1},{a:0,b:2,n:1}],angs:[{v:0,g:q.a+'°'},{v:1,val:b,st:s},{v:2,val:b,st:s}]};
+  return done(G,B,q,'A roof truss is an isosceles triangle with two equal sloping sides. The angle at the top is '+q.a+'°. Find the angle at each end.','Each base angle is '+b+'°.',W('180° − '+q.a+'° = '+(180-q.a)+'°','tri')+W('Each base angle = '+FR(180-q.a,2)+' = <b>'+b+'°</b>','iso'),'Find each base angle (°).',s,FT);}};
+TQ.isob={gen:function(){return {b:ri(25,80)};},make:function(q){
+  var ap=180-2*q.b,B=PG.build(q),G={};
+  var s1=B.v('∠ACB (°)','AB = AC, so the base angles are equal',q.b,'In an isosceles triangle the angles opposite the equal sides are equal, so ∠ACB = ∠ABC.');B.r('iso',TP,'∠ACB');
+  var s2=B.v('∠BAC (°)','180° − ∠ABC − ∠ACB',ap,'180 − '+q.b+' − '+q.b+'.');B.r('tri',TP,'∠BAC');
+  G.F={pts:triPts(q.b,q.b),names:['A','B','C'],eq:[{a:0,b:1,n:1},{a:0,b:2,n:1}],angs:[{v:1,g:q.b+'°'},{v:2,val:q.b,st:s1},{v:0,val:ap,st:s2}]};
+  return done(G,B,q,'In triangle ABC, AB = AC and ∠ABC = '+q.b+'°. Find ∠BAC.','∠BAC = '+ap+'°.',W('∠ACB = ∠ABC = '+q.b+'°','iso')+W('∠BAC = 180° − '+q.b+'° − '+q.b+'° = <b>'+ap+'°</b>','tri'),'Find ∠BAC (°).',s2,FT);}};
+TQ.equi={gen:function(){return {};},make:function(q){
+  var B=PG.build(q),G={};
+  var s1=B.v('∠PRQ (°)','PQR is equilateral',60,'All three angles of an equilateral triangle are equal: '+FR(180,3)+'.');B.r('equi',TP,'∠PRQ');
+  var s2=B.v('∠PRS (°)','180° − ∠PRQ',120,'QRS is a straight line: ∠PRQ + ∠PRS = 180°.');B.r('line',TP,'∠PRS');
+  G.F={pts:triPts(60,60,BE),names:['P','Q','R'],ext:[{v:2,from:1,len:96,name:'S'}],eq:[{a:0,b:1,n:1},{a:1,b:2,n:1},{a:2,b:0,n:1}],angs:[{v:2,val:60,st:s1},{v:2,kind:'ext',noline:true,val:120,st:s2}]};
+  return done(G,B,q,'PQR is an equilateral triangle. The side QR is produced to S. Find ∠PRQ and the exterior angle ∠PRS.','∠PRQ = 60° and ∠PRS = 120°.',W('∠PRQ = '+FR(180,3)+' = <b>60°</b>','equi')+W('∠PRS = 180° − 60° = <b>120°</b>','line'),'Find ∠PRS (°).',s2,FT);}};
+TQ.trat={gen:function(){return {r:pick([[1,2,6],[1,2,3],[2,3,4],[1,3,5],[1,1,2],[3,4,5]])};},make:function(q){
+  var r=q.r,s=r[0]+r[1]+r[2],one=180/s,mx=Math.max.apply(null,r),B=PG.build(q),G={};
+  B.v('Total number of parts',r.join(' + '),s,'Add the terms of the ratio.');
+  var s2=B.v('Size of one part (°)',FR('180°',s),one,'The angles add up to 180°, shared in '+s+' equal parts.');B.r('tri',TP,'sharing 180°');
+  var s3=B.v('Largest angle (°)',mx+' × one part',mx*one,'The largest term of the ratio is '+mx+'.');
+  G.F={pts:triPts(r[1]*one,r[2]*one),angs:[0,1,2].map(function(i){return {v:i,g:r[i]+' parts',add:' = '+nn(r[i]*one)+'°',st:s2};})};
+  return done(G,B,q,'The angles of a triangle are in the ratio '+r.join(' : ')+'. Find the size of the largest angle.','The largest angle is '+nn(mx*one)+'°.',W('Parts = '+s+'; 1 part = '+FR('180°',s)+' = '+nn(one)+'°','tri')+W('Largest = '+mx+' × '+nn(one)+'° = <b>'+nn(mx*one)+'°</b>'),'Find the largest angle (°).',s3,FT);}};
+TQ.trialg={gen:function(){var g=algGen(3,180,20,120);return {terms:g.terms,x:g.x};},make:function(q){
+  var t=q.terms,B=PG.build(q),G={},A=algSteps(B,t,q.x,180,'tri',TP,'angle sum of a triangle'),vals=t.map(function(m){return m.p*q.x+m.c;}),mx=Math.max.apply(null,vals);
+  var s4=B.v('The largest angle (°)','put x = '+q.x+' into each angle',mx,'Work out each angle with x = '+q.x+', then pick the biggest.');
+  G.F={pts:triPts(vals[1],vals[2]),angs:t.map(function(m,i){return {v:i,g:PG.tx(m.p,m.c),add:m.p?' = '+vals[i]+'°':'',st:A.s3,s:13};})};
+  return done(G,B,q,'The angles of a triangle are '+t.map(function(m){return PG.tx(m.p,m.c);}).join(', ')+'. Find x and the size of the largest angle.','x = '+q.x+' and the largest angle is '+mx+'°.',A.work+W('Largest angle = <b>'+mx+'°</b>'),'Find x.',A.s3,FT);}};
+TQ.ext={gen:function(){return {a:ri(30,80),b:ri(30,80)};},make:function(q){
+  var cc=180-q.a-q.b,ex=180-cc,B=PG.build(q),G={};
+  var s1=B.v('∠ACB (°)','180° − '+q.a+'° − '+q.b+'°',cc,'The interior angles add up to 180°.');B.r('tri',TP,'∠ACB');
+  var s2=B.v('Exterior angle ∠ACD (°)','angles on a straight line: 180° − ∠ACB',ex,'BCD is a straight line, so ∠ACB + ∠ACD = 180°.');B.r('line',TP,'∠ACD');
+  G.F={pts:triPts(q.b,cc,BE),names:['A','B','C'],ext:[{v:2,from:1,len:96,name:'D'}],angs:[{v:0,g:q.a+'°'},{v:1,g:q.b+'°'},{v:2,val:cc,st:s1},{v:2,kind:'ext',noline:true,val:ex,st:s2}]};
+  return done(G,B,q,'In triangle ABC, side BC is produced to D. ∠BAC = '+q.a+'° and ∠ABC = '+q.b+'°. Find the exterior angle ∠ACD.','∠ACD = '+ex+'°.',W('∠ACB = 180° − '+q.a+'° − '+q.b+'° = '+cc+'°','tri')+W('∠ACD = 180° − '+cc+'° = <b>'+ex+'°</b>','line')+'<div>Check: '+q.a+'° + '+q.b+'° = '+ex+'° (the exterior angle equals the sum of the interior opposite angles).</div>','Find ∠ACD (°).',s2,FT);}};
+TQ.extthm={gen:function(){return {a:ri(30,80),b:ri(30,80)};},make:function(q){
+  var ex=q.a+q.b,cc=180-ex,B=PG.build(q),G={};
+  var s1=B.v('Exterior angle ∠PRS (°)','∠QPR + ∠PQR',ex,'The exterior angle equals the sum of the two interior opposite angles: '+q.a+' + '+q.b+'.');B.r('ext',TP,'∠PRS');
+  var s2=B.v('Interior angle ∠PRQ (°)','180° − ∠PRS',cc,'PRS is on the straight line QRS.');B.r('line',TP,'∠PRQ');
+  G.F={pts:triPts(q.b,cc,BE),names:['P','Q','R'],ext:[{v:2,from:1,len:96,name:'S'}],angs:[{v:0,g:q.a+'°'},{v:1,g:q.b+'°'},{v:2,kind:'ext',noline:true,val:ex,st:s1},{v:2,val:cc,st:s2}]};
+  return done(G,B,q,'In triangle PQR, the side QR is produced to S. ∠QPR = '+q.a+'° and ∠PQR = '+q.b+'°. Use the exterior angle theorem to find ∠PRS, and then find ∠PRQ.','∠PRS = '+ex+'° and ∠PRQ = '+cc+'°.',W('∠PRS = '+q.a+'° + '+q.b+'° = <b>'+ex+'°</b>','ext')+W('∠PRQ = 180° − '+ex+'° = <b>'+cc+'°</b>','line'),'Find ∠PRS (°).',s1,FT);}};
+TQ.ext2={gen:function(){return {a:ri(30,80),b:ri(30,80)};},make:function(q){
+  var e=q.a+q.b,cc=180-e,B=PG.build(q),G={};
+  var s1=B.v('∠BAC (°)','exterior angle − the other interior opposite angle',q.a,'∠ACD = ∠BAC + ∠ABC, so ∠BAC = '+e+' − '+q.b+'.');B.r('ext',TP,'∠BAC');
+  var s2=B.v('∠ACB (°)','180° − ∠ACD',cc,'BCD is a straight line.');B.r('line',TP,'∠ACB');
+  G.F={pts:triPts(q.b,cc,BE),names:['A','B','C'],ext:[{v:2,from:1,len:96,name:'D'}],angs:[{v:1,g:q.b+'°'},{v:2,kind:'ext',noline:true,g:e+'°'},{v:0,val:q.a,st:s1},{v:2,val:cc,st:s2}]};
+  return done(G,B,q,'In triangle ABC, the side BC is produced to D. ∠ACD = '+e+'° and ∠ABC = '+q.b+'°. Find ∠BAC and ∠ACB.','∠BAC = '+q.a+'° and ∠ACB = '+cc+'°.',W('∠BAC = '+e+'° − '+q.b+'° = <b>'+q.a+'°</b>','ext')+W('∠ACB = 180° − '+e+'° = <b>'+cc+'°</b>','line'),'Find ∠BAC (°).',s1,FT);}};
+TQ.extalg={gen:function(){for(var t=0;t<4000;t++){var x=ri(8,30),p1=ri(1,3),p2=ri(1,3),p3=ri(1,p1+p2-1),c1=pick([0,10,20]),c2=pick([0,10,20]),c3=(p1+p2-p3)*x+c1+c2,a=p1*x+c1,b=p2*x+c2;
+  if(a>=20&&b>=20&&a+b<=160&&c3<=70)return {x:x,p1:p1,p2:p2,p3:p3,c1:c1,c2:c2,c3:c3};}return {x:20,p1:2,p2:1,p3:1,c1:10,c2:0,c3:50};},make:function(q){
+  var a=q.p1*q.x+q.c1,b=q.p2*q.x+q.c2,ex=a+b,cc=180-ex,P=q.p1+q.p2,C=q.c1+q.c2,B=PG.build(q),G={};
+  B.v('Number of x in ∠BAC + ∠ABC','add the x-terms',P,'Add '+q.p1+' and '+q.p2+'.');
+  B.v('Plain numbers in ∠BAC + ∠ABC','add the numbers',C,'Add '+q.c1+' and '+q.c2+'.');B.r('ext',TP,'the equation');
+  var s3=B.v('x','solve '+P+'x + '+C+' = '+PG.tx(q.p3,q.c3).replace('°','').replace(/[()]/g,''),q.x,P+'x + '+C+' = '+q.p3+'x + '+q.c3+', so '+(P-q.p3)+'x = '+(q.c3-C)+'.');
+  var s4=B.v('∠ACB (°)','180° − ∠ACD',cc,'∠ACD = '+ex+'°. Use the straight line BCD.');B.r('line',TP,'∠ACB');
+  G.F={pts:triPts(b,cc,BE),names:['A','B','C'],ext:[{v:2,from:1,len:96,name:'D'}],angs:[{v:0,g:PG.tx(q.p1,q.c1),s:13},{v:1,g:PG.tx(q.p2,q.c2),s:13},{v:2,kind:'ext',noline:true,g:PG.tx(q.p3,q.c3),s:13,add:' = '+ex+'°',st:s3},{v:2,val:cc,st:s4}]};
+  return done(G,B,q,'In triangle ABC, the side BC is produced to D. ∠BAC = '+PG.tx(q.p1,q.c1)+', ∠ABC = '+PG.tx(q.p2,q.c2)+' and ∠ACD = '+PG.tx(q.p3,q.c3)+'. Find x and ∠ACB.','x = '+q.x+' and ∠ACB = '+cc+'°.',W(PG.tx(q.p1,q.c1).replace('°','')+' + '+PG.tx(q.p2,q.c2).replace('°','')+' = '+PG.tx(q.p3,q.c3).replace('°',''),'ext')+W(P+'x + '+C+' = '+q.p3+'x + '+q.c3+', so '+(P-q.p3)+'x = '+(q.c3-C)+' and x = '+FR(q.c3-C,P-q.p3)+' = <b>'+q.x+'</b>.')+W('∠ACD = '+ex+'°, so ∠ACB = 180° − '+ex+'° = <b>'+cc+'°</b>','line'),'Find x.',s3,FT);}};
+TQ.isoext={gen:function(){return {e:ri(10,15)*10};},make:function(q){
+  var cc=180-q.e,ap=180-2*cc,B=PG.build(q),G={};
+  var s1=B.v('∠ACB (°)','180° − ∠ACD',cc,'BCD is a straight line.');B.r('line',TP,'∠ACB');
+  var s2=B.v('∠ABC (°)','AB = AC, so ∠ABC = ∠ACB',cc,'The base angles of an isosceles triangle are equal.');B.r('iso',TP,'∠ABC');
+  var s3=B.v('∠BAC (°)','180° − ∠ABC − ∠ACB',ap,'180 − '+cc+' − '+cc+'.');B.r('tri',TP,'∠BAC');
+  G.F={pts:triPts(cc,cc,BE),names:['A','B','C'],ext:[{v:2,from:1,len:96,name:'D'}],eq:[{a:0,b:1,n:1},{a:0,b:2,n:1}],angs:[{v:2,kind:'ext',noline:true,g:q.e+'°'},{v:2,val:cc,st:s1},{v:1,val:cc,st:s2},{v:0,val:ap,st:s3}]};
+  return done(G,B,q,'In triangle ABC, AB = AC and the side BC is produced to D. ∠ACD = '+q.e+'°. Find ∠BAC.','∠BAC = '+ap+'°.',W('∠ACB = 180° − '+q.e+'° = '+cc+'°','line')+W('∠ABC = ∠ACB = '+cc+'°','iso')+W('∠BAC = 180° − '+cc+'° − '+cc+'° = <b>'+ap+'°</b>','tri'),'Find ∠BAC (°).',s3,FT);}};
+TQ.chase1={gen:function(){var a,b,e;do{a=ri(20,50);b=ri(30,70);e=ri(20,50);}while(a+b+e>160);return {a:a,b:b,e:e};},make:function(q){
+  var adb=180-q.a-q.b,adc=180-adb,acb=180-q.e-adc,B=PG.build(q),G={};
+  var s1=B.v('∠ADB (°)','in triangle ABD: 180° − '+q.a+'° − '+q.b+'°',adb,'The angles of triangle ABD add up to 180°.');B.r('tri',TP,'∠ADB');
+  var s2=B.v('∠ADC (°)','180° − ∠ADB',adc,'BDC is a straight line.');B.r('line',TP,'∠ADC');
+  var s3=B.v('∠ACB (°)','in triangle ADC: 180° − '+q.e+'° − ∠ADC',acb,'The angles of triangle ADC add up to 180°.');B.r('tri',TP,'∠ACB');
+  var r=Math.PI/180,Ad=q.a+q.e,BD=Math.sin(q.a*r)/Math.sin(adb*r),AB=Math.sin(acb*r)*100/Math.sin(Ad*r)/1;
+  var Bp=[0,0],Cp=[100,0],Ap=[AB*Math.cos(q.b*r),AB*Math.sin(q.b*r)],ABd=Math.sin(adc*r)/Math.sin((180-q.a-q.b)*r);
+  var bd=AB*Math.sin(q.a*r)/Math.sin(adb*r),Dp=[bd,0],P=PG.fit([Ap,Bp,Cp,Dp],BE);
+  G.F={pts:P,n:3,names:['A','B','C',{t:'D',dx:0,dy:24}],lines:[{a:0,b:3,dash:false}],angs:[{v:1,g:q.b+'°',r:30},{v:0,kind:'between',between:[1,3],g:q.a+'°',r:42},{v:0,kind:'between',between:[3,2],g:q.e+'°',r:42},{v:3,kind:'between',between:[0,1],val:adb,st:s1,r:26},{v:3,kind:'between',between:[2,0],val:adc,st:s2,r:26},{v:2,val:acb,st:s3,r:30}]};
+  return done(G,B,q,'In triangle ABC, D is a point on BC. ∠ABC = '+q.b+'°, ∠BAD = '+q.a+'° and ∠DAC = '+q.e+'°. Find ∠ADB, ∠ADC and ∠ACB.','∠ADB = '+adb+'°, ∠ADC = '+adc+'°, ∠ACB = '+acb+'°.',W('∠ADB = 180° − '+q.a+'° − '+q.b+'° = '+adb+'°','tri')+W('∠ADC = 180° − '+adb+'° = '+adc+'°','line')+W('∠ACB = 180° − '+q.e+'° − '+adc+'° = <b>'+acb+'°</b>','tri'),'Find ∠ACB (°).',s3,FT);}};
+TQ.line3={gen:function(){return {a:ri(30,70),b:ri(30,70)};},make:function(q){
+  var x=180-q.a-q.b,B=PG.build(q),G={},O=[450,270],L=[110,270],Rr=[790,270],len=230,t1=(180-q.a)*RAD,t2=t1-q.b*RAD;
+  B.v('Sum of the two known angles (°)',q.a+' + '+q.b,q.a+q.b,'Add the two angles.');
+  var s=B.v('x (°)','180° − that sum',x,'Angles on a straight line add up to 180°.');B.r('line',TP,'x');
+  G.F={pts:[O,L,Rr,[O[0]+len*Math.cos(t1),O[1]-len*Math.sin(t1)],[O[0]+len*Math.cos(t2),O[1]-len*Math.sin(t2)]],nopoly:true,
+    lines:[{a:1,b:2,dash:false},{a:0,b:3,dash:false},{a:0,b:4,dash:false}],angs:[{v:0,kind:'between',between:[1,3],g:q.a+'°',r:60},{v:0,kind:'between',between:[3,4],g:q.b+'°',r:78},{v:0,kind:'between',between:[4,2],val:x,st:s,r:60}]};
+  return done(G,B,q,'The diagram shows three angles on a straight line: '+q.a+'°, '+q.b+'° and x°. Find x.','x = '+x+'.',W(q.a+'° + '+q.b+'° = '+(q.a+q.b)+'°')+W('x = 180° − '+(q.a+q.b)+'° = <b>'+x+'°</b>','line'),'Find x (°).',s,FT);}};
+TQ.pt4={gen:function(){var a,b,c,x;do{a=ri(50,110);b=ri(50,110);c=ri(50,110);x=360-a-b-c;}while(x<40||x>170);return {a:a,b:b,c:c};},make:function(q){
+  var x=360-q.a-q.b-q.c,B=PG.build(q),G={},O=[450,170],len=140,th=[25],ang=[q.a,q.b,q.c,x],i;
+  for(i=0;i<4;i++)th.push(th[i]+ang[i]);
+  var P=[O],rays=th.slice(0,4).map(function(t){return [O[0]+len*Math.cos(t*RAD),O[1]-len*Math.sin(t*RAD)];});
+  rays.forEach(function(p){P.push(p);});
+  B.v('Sum of the three known angles (°)',q.a+' + '+q.b+' + '+q.c,q.a+q.b+q.c,'Add the three angles.');
+  var s=B.v('x (°)','360° − that sum',x,'The angles round a point add up to 360°.');B.r('pt',TP,'x');
+  G.F={pts:P,nopoly:true,lines:[{a:0,b:1,dash:false},{a:0,b:2,dash:false},{a:0,b:3,dash:false},{a:0,b:4,dash:false}],
+    angs:[{v:0,kind:'between',between:[1,2],g:q.a+'°',r:36},{v:0,kind:'between',between:[2,3],g:q.b+'°',r:36},{v:0,kind:'between',between:[3,4],g:q.c+'°',r:36},{v:0,kind:'between',between:[4,1],val:x,st:s,r:36}]};
+  return done(G,B,q,'Four angles meet at a point: '+q.a+'°, '+q.b+'°, '+q.c+'° and x°. Find x.','x = '+x+'.',W(q.a+'° + '+q.b+'° + '+q.c+'° = '+(q.a+q.b+q.c)+'°')+W('x = 360° − '+(q.a+q.b+q.c)+'° = <b>'+x+'°</b>','pt'),'Find x (°).',s,FT);}};
+
+/* ===================== quadrilaterals ===================== */
+TQ.quad4={gen:function(){var a,b,c;do{a=ri(70,120);b=ri(70,130);c=ri(70,130);}while(360-a-b-c<50||360-a-b-c>170);return {a:a,b:b,c:c};},make:function(q){
+  var d=360-q.a-q.b-q.c,B=PG.build(q),G={};
+  B.v('Sum of the three known angles (°)',q.a+' + '+q.b+' + '+q.c,q.a+q.b+q.c,'Add the three angles.');
+  var s=B.v('The fourth angle (°)','360° − that sum',d,'The angles of a quadrilateral add up to 360°.');B.r('quad',QP,'the fourth angle');
+  G.F={pts:PG.irr(turnsOf([q.a,q.b,q.c,d])),angs:[{v:0,g:q.a+'°'},{v:1,g:q.b+'°'},{v:2,g:q.c+'°'},{v:3,val:d,st:s}]};
+  return done(G,B,q,'Three angles of a quadrilateral are '+q.a+'°, '+q.b+'° and '+q.c+'°. Find the fourth angle.','The fourth angle is '+d+'°.',W(q.a+' + '+q.b+' + '+q.c+' = '+(q.a+q.b+q.c)+'.')+W('Fourth = 360° − '+(q.a+q.b+q.c)+'° = <b>'+d+'°</b>','quad'),'Find the fourth angle (°).',s,FQ);}};
+TQ.quadalg={gen:function(){var g=algGen(4,360,50,150);return {terms:g.terms,x:g.x};},make:function(q){
+  var t=q.terms,B=PG.build(q),G={},A=algSteps(B,t,q.x,360,'quad',QP,'angle sum of a quadrilateral'),vals=t.map(function(m){return m.p*q.x+m.c;}),mx=Math.max.apply(null,vals);
+  var s4=B.v('The largest angle (°)','put x = '+q.x+' into each angle',mx,'Work out each of the four angles and pick the biggest.');
+  G.F={pts:PG.irr(turnsOf(vals)),angs:t.map(function(m,i){return {v:i,g:PG.tx(m.p,m.c),add:m.p?' = '+vals[i]+'°':'',st:A.s3,s:13};})};
+  return done(G,B,q,'The angles of a quadrilateral are '+t.map(function(m){return PG.tx(m.p,m.c);}).join(', ')+'. Find x and the size of the largest angle.','x = '+q.x+' and the largest angle is '+mx+'°.',A.work+W('Largest angle = <b>'+mx+'°</b>'),'Find x.',A.s3,FQ);}};
+TQ.para={gen:function(){var a;do{a=ri(7,29)*5;}while(a===90);return {a:a};},make:function(q){
+  var o=180-q.a,B=PG.build(q),G={};
+  var s1=B.v('∠BAD (°)','180° − ∠ABC',o,'AD is parallel to BC, so ∠BAD + ∠ABC = 180°: 180 − '+q.a+'.');B.r('co',QP,'∠BAD');
+  var s2=B.v('∠BCD (°)','opposite angle to ∠BAD',o,'Opposite angles of a parallelogram are equal: ∠BCD = ∠BAD.');
+  var s3=B.v('∠ADC (°)','opposite angle to ∠ABC',q.a,'Opposite angles are equal: ∠ADC = ∠ABC.');B.r('par',QP,'∠BCD and ∠ADC');
+  var F=shapeF('para',q.a,0);F.names=['A','B','C','D'];
+  F.angs=[{v:1,g:q.a+'°'},{v:0,val:o,st:s1},{v:2,val:o,st:s2},{v:3,val:q.a,st:s3}];G.F=F;
+  return done(G,B,q,'ABCD is a parallelogram with ∠ABC = '+q.a+'°. Find ∠BAD, ∠BCD and ∠ADC, in that order.','∠BAD = '+o+'°, ∠BCD = '+o+'°, ∠ADC = '+q.a+'°.',W('∠BAD = 180° − '+q.a+'° = <b>'+o+'°</b>','co')+W('∠BCD = ∠BAD = <b>'+o+'°</b>; ∠ADC = ∠ABC = <b>'+q.a+'°</b>','par'),'Find ∠BAD (°).',s1,FQ);}};
+TQ.paraopp={gen:function(){for(var t=0;t<4000;t++){var p=ri(1,4),qq=ri(1,4),x=ri(10,40),c1=pick([-20,-10,0,10,20,30]),c2=c1+(p-qq)*x,v=p*x+c1;if(p!==qq&&Math.abs(c2)<=50&&v>=40&&v<=140)return {p:p,q:qq,x:x,c1:c1,c2:c2};}return {p:3,q:1,x:20,c1:-10,c2:30};},make:function(q){
+  var v=q.p*q.x+q.c1,o=180-v,B=PG.build(q),G={},num=q.c2-q.c1,den=q.p-q.q;if(den<0){num=-num;den=-den;}
+  B.r('par',QP,'the equation');
+  var s1=B.v('x','solve '+PG.tx(q.p,q.c1).replace(/[()°]/g,'')+' = '+PG.tx(q.q,q.c2).replace(/[()°]/g,''),q.x,'Collect the x-terms on one side: '+den+'x = '+num+'.');
+  var s2=B.v('∠ABC (°)','put x = '+q.x+' into the expression',v,'Work out '+PG.tx(q.p,q.c1).replace('°','')+' with x = '+q.x+'.');
+  var s3=B.v('∠BAD (°)','180° − ∠ABC',o,'AD ∥ BC, so ∠BAD + ∠ABC = 180°.');B.r('co',QP,'∠BAD');
+  var F=shapeF('para',v,0);F.names=['A','B','C','D'];F.angs=[{v:1,g:PG.tx(q.p,q.c1),s:13,add:' = '+v+'°',st:s1},{v:3,g:PG.tx(q.q,q.c2),s:13,add:' = '+v+'°',st:s1},{v:0,val:o,st:s3}];G.F=F;
+  return done(G,B,q,'ABCD is a parallelogram. ∠ABC = '+PG.tx(q.p,q.c1)+' and ∠ADC = '+PG.tx(q.q,q.c2)+'. Find x, ∠ABC and ∠BAD.','x = '+q.x+', ∠ABC = '+v+'°, ∠BAD = '+o+'°.',W(PG.tx(q.p,q.c1).replace('°','')+' = '+PG.tx(q.q,q.c2).replace('°',''),'par')+W(den+'x = '+num+', so x = '+FR(num,den)+' = <b>'+q.x+'</b>.')+W('∠ABC = '+v+'°; ∠BAD = 180° − '+v+'° = <b>'+o+'°</b>','co'),'Find x.',s1,FQ);}};
+TQ.paralg={gen:function(){var g=algGen(2,180,40,140);return {terms:g.terms,x:g.x};},make:function(q){
+  var t=q.terms,B=PG.build(q),G={},A=algSteps(B,t,q.x,180,'co',QP,'co-interior angles'),v1=t[0].p*q.x+t[0].c,v2=t[1].p*q.x+t[1].c;
+  var s4=B.v('∠ABC (°)','put x = '+q.x+' into ∠ABC',v2,'Work out '+PG.tx(t[1].p,t[1].c).replace('°','')+' with x = '+q.x+'.');
+  var F=shapeF('para',v2,0);F.names=['A','B','C','D'];F.angs=[{v:0,g:PG.tx(t[0].p,t[0].c),s:13,add:' = '+v1+'°',st:A.s3},{v:1,g:PG.tx(t[1].p,t[1].c),s:13,add:' = '+v2+'°',st:A.s3}];G.F=F;
+  return done(G,B,q,'ABCD is a parallelogram. ∠BAD = '+PG.tx(t[0].p,t[0].c)+' and ∠ABC = '+PG.tx(t[1].p,t[1].c)+'. Find x and ∠ABC.','x = '+q.x+' and ∠ABC = '+v2+'°.',A.work+W('∠ABC = <b>'+v2+'°</b>'),'Find x.',A.s3,FQ);}};
+TQ.kite={gen:function(){return {a:ri(5,12)*10,c:ri(4,9)*10};},make:function(q){
+  var s=(360-q.a-q.c)/2,B=PG.build(q),G={};
+  B.v('Sum of the two given angles (°)',q.a+' + '+q.c,q.a+q.c,q.a+' + '+q.c+'.');
+  B.v('Angles left for ∠ABC and ∠ADC (°)','360° − that sum',360-q.a-q.c,'The angles of a quadrilateral add up to 360°.');B.r('quad',QP,'the two remaining angles');
+  var s3=B.v('∠ABC (°)','the angles at B and D are equal: divide by 2',s,'The two angles between the unequal sides (at B and D) are equal, so halve the remainder.');B.r('kite',QP,'∠ABC');
+  var F=shapeF('kite',q.a,q.c);F.names=['A','B','C','D'];F.angs=[{v:0,g:q.a+'°'},{v:2,g:q.c+'°'},{v:1,val:s,st:s3},{v:3,val:s,st:s3}];G.F=F;
+  return done(G,B,q,'ABCD is a kite with AB = AD and CB = CD. ∠BAD = '+q.a+'° and ∠BCD = '+q.c+'°. Find ∠ABC.','∠ABC = '+nn(s)+'°.',W(q.a+' + '+q.c+' = '+(q.a+q.c)+'; remaining = 360° − '+(q.a+q.c)+'° = '+(360-q.a-q.c)+'°','quad')+W('∠ABC = ∠ADC, so ∠ABC = '+FR(360-q.a-q.c,2)+' = <b>'+nn(s)+'°</b>','kite'),'Find ∠ABC (°).',s3,FQ);}};
+TQ.trap={gen:function(){return {d:ri(6,12)*10,c:ri(6,12)*10};},make:function(q){
+  var a2=180-q.d,b2=180-q.c,B=PG.build(q),G={};
+  var s1=B.v('∠DAB (°)','AB ∥ DC: co-interior angles add up to 180°',a2,'∠DAB + ∠ADC = 180° (co-interior angles between the parallel lines AB and DC).');B.r('co',QP,'∠DAB');
+  var s2=B.v('∠ABC (°)','co-interior with ∠BCD',b2,'∠ABC + ∠BCD = 180°.');B.r('co',QP,'∠ABC');
+  var F=shapeF('trap',q.d,q.c);F.names=['A','B','C','D'];F.angs=[{v:3,g:q.d+'°'},{v:2,g:q.c+'°'},{v:0,val:a2,st:s1},{v:1,val:b2,st:s2}];G.F=F;
+  return done(G,B,q,'ABCD is a trapezium with AB parallel to DC. ∠ADC = '+q.d+'° and ∠BCD = '+q.c+'°. Find ∠DAB and ∠ABC.','∠DAB = '+a2+'°, ∠ABC = '+b2+'°.',W('∠DAB = 180° − '+q.d+'° = <b>'+a2+'°</b>','co')+W('∠ABC = 180° − '+q.c+'° = <b>'+b2+'°</b>','co'),'Find ∠DAB (°).',s1,FQ);}};
+TQ.rhomb={gen:function(){var a;do{a=ri(4,14)*10;}while(a===90);return {a:a};},make:function(q){
+  var h=q.a/2,t2=90-h,B=PG.build(q),G={};
+  var s1=B.v('∠AOB (°)','the diagonals of a rhombus are perpendicular',90,'The diagonals of a rhombus cross at right angles.');B.r('rperp',QP,'∠AOB');
+  var s2=B.v('∠BAO (°)','AC bisects ∠BAD',h,'The diagonal AC bisects the angle at A: '+FR(q.a,2)+'.');B.r('rbis',QP,'∠BAO');
+  var s3=B.v('∠ABO (°)','angle sum of triangle ABO: 180° − 90° − ∠BAO',t2,'In triangle ABO: 90° + '+nn(h)+'° + ∠ABO = 180°.');B.r('tri',QP,'∠ABO');
+  var F=shapeF('rhombus',180-q.a,0,PG.BOX,true);F.names=['A','B','C','D',{t:'O',dx:14,dy:-8}];
+  F.lines=[{a:0,b:2},{a:1,b:3}];F.angs=[{v:0,kind:'between',between:[1,3],g:q.a+'°',r:52},{v:0,kind:'between',between:[1,4],val:h,st:s2,r:30},{v:4,kind:'between',between:[0,1],val:90,st:s1,sq:true,r:24},{v:1,kind:'between',between:[0,4],val:t2,st:s3,r:30}];G.F=F;
+  return done(G,B,q,'ABCD is a rhombus whose diagonals meet at O. ∠BAD = '+q.a+'°. Find ∠AOB, ∠BAO and ∠ABO.','∠AOB = 90°, ∠BAO = '+nn(h)+'°, ∠ABO = '+nn(t2)+'°.',W('∠AOB = <b>90°</b>','rperp')+W('∠BAO = '+FR(q.a,2)+' = <b>'+nn(h)+'°</b>','rbis')+W('∠ABO = 180° − 90° − '+nn(h)+'° = <b>'+nn(t2)+'°</b>','tri'),'Find ∠ABO (°).',s3,FQ);}};
+TQ.rect={gen:function(){return {a:pick([50,60,70,80,100,110,120,130])};},make:function(q){
+  var b=(180-q.a)/2,c=90-b,B=PG.build(q),G={},w=Math.tan(q.a/2*RAD);
+  var s1=B.v('∠OAB + ∠OBA (°)','180° − ∠AOB',180-q.a,'The angles of triangle AOB add up to 180°.');B.r('tri',QP,'triangle AOB');
+  var s2=B.v('∠OAB (°)','OA = OB, so the two angles are equal: divide by 2',b,'Isosceles triangle AOB: share '+(180-q.a)+'° equally.');B.r('rdisos',['rdisos','iso','rect','par','tri','quad'],'∠OAB');
+  var s3=B.v('∠OAD (°)','90° − ∠OAB',c,'∠DAB is a right angle and ∠DAB = ∠OAB + ∠OAD.');B.r('rect',QP,'∠OAD');
+  var P=PG.fit([[-w,1],[w,1],[w,-1],[-w,-1],[0,0]],PG.BOX);
+  G.F={pts:P,n:4,names:['A','B','C','D',{t:'O',dx:0,dy:-12}],lines:[{a:0,b:2},{a:1,b:3}],eq:[{a:0,b:4},{a:1,b:4},{a:2,b:4},{a:3,b:4}],angs:[{v:4,kind:'between',between:[0,1],g:q.a+'°',r:30},{v:0,kind:'between',between:[4,1],val:b,st:s2,r:38},{v:0,kind:'between',between:[4,3],val:c,st:s3,r:38}]};
+  return done(G,B,q,'ABCD is a rectangle. Its diagonals AC and BD meet at O. ∠AOB = '+q.a+'°. Find ∠OAB and ∠OAD.','∠OAB = '+nn(b)+'° and ∠OAD = '+nn(c)+'°.',W('∠OAB + ∠OBA = 180° − '+q.a+'° = '+(180-q.a)+'°','tri')+W('∠OAB = '+FR(180-q.a,2)+' = <b>'+nn(b)+'°</b>','rdisos')+W('∠OAD = 90° − '+nn(b)+'° = <b>'+nn(c)+'°</b>','rect'),'Find ∠OAD (°).',s3,FQ);}};
+var SHN={square:'Square',rect:'Rectangle',para:'Parallelogram',rhombus:'Rhombus',trap:'Trapezium',kite:'Kite'};
+var CLUES={square:['4 equal sides','4 right angles','diagonals equal and perpendicular'],rect:['opposite sides equal and parallel','4 right angles','diagonals equal but not perpendicular'],
+  para:['opposite sides equal and parallel','opposite angles equal, no right angles','diagonals bisect each other but are not equal'],rhombus:['4 equal sides','opposite angles equal, no right angles','diagonals perpendicular and bisect the angles'],
+  trap:['exactly one pair of parallel sides','co-interior angles between the parallel sides add up to 180°'],kite:['two pairs of adjacent equal sides','one pair of equal opposite angles','diagonals meet at 90°, no parallel sides']};
+TQ.which={gen:function(){return {s:pick(Object.keys(SHN)),p:pick([60,65,70,75,110,115,120]),r:pick([55,65,100,115])};},make:function(q){
+  var B=PG.build(q),G={},np={square:'2 pairs',rect:'2 pairs',para:'2 pairs',rhombus:'2 pairs',trap:'1 pair',kite:'0 pairs'}[q.s];
+  var s1=B.c('Pairs of parallel sides','count the parallel sides in the picture',['0 pairs','1 pair','2 pairs'],np,'Look at the arrows on the sides: each pair of parallel sides has the same arrows.');
+  var s2=B.c('The quadrilateral','use the clues and the picture',Object.keys(SHN).map(function(k){return SHN[k];}),SHN[q.s],'Match the clues: '+CLUES[q.s].join('; ')+'.');
+  var F=shapeF(q.s,q.s==='kite'?q.p:q.p,q.r);if(q.s==='kite')F=shapeF('kite',q.p,q.r);G.F=F;
+  return done(G,B,q,'Which quadrilateral has these clues? '+CLUES[q.s].join('; ')+'.','It is a '+SHN[q.s].toLowerCase()+'.',W('Parallel sides: <b>'+np+'</b>. The clues fit a <b>'+SHN[q.s].toLowerCase()+'</b>.'),'Name the quadrilateral.',s2,FQ);}};
+})();
+</script>
+<script>
+/* ================= generators: polygons (registry PG.PK) ================= */
+(function(){
+'use strict';
+var PG=window.PG,ri=MT.ri,pick=MT.pick,nn=PG.nn,W=PG.W,RAD=PG.RAD,PK=PG.PK={};
+var PP=PG.pools.poly,EP=PG.pools.ex,algGen=PG.algGen,algSteps=PG.algSteps;
+var FP='<b>Polygons:</b> interior angles add up to (n − 2) × 180°. Exterior angles of any polygon add up to 360°. At each vertex interior + exterior = 180°. A regular polygon has equal angles: each exterior angle = '+FR('360°','n')+'.';
+var PN={3:'triangle',4:'quadrilateral',5:'pentagon',6:'hexagon',7:'heptagon',8:'octagon',9:'nonagon',10:'decagon',12:'dodecagon'};
+var NAMES=['pentagon','hexagon','heptagon','octagon','nonagon','decagon','dodecagon'];
+var LET='ABCDEFGHIJKL';
+function reg(n,r){return PG.regpts(n,450,150,r||112);}
+function sumOf(a){return a.reduce(function(x,y){return x+y;},0);}
+function done(G,B,txt,final,work,ask,idx){G.text=txt;G.steps=B.steps;G.final=final;G.work=work;G.pr={ask:ask,idx:idx};G.facts=FP;return G;}
+function turnsOf(angs){return angs.map(function(a){return 180-a;});}
+/* open corner figure: vertex V with two rays; interior angle X between them, exterior beyond */
+function corner(X){var V=[420,232],L=230,t=(180-X)*RAD;return [[V[0]-L,V[1]],V,[V[0]+L*Math.cos(t),V[1]-L*Math.sin(t)]];}
+
+PK.sum={gen:function(){return {n:ri(5,16)};},make:function(q){var n=q.n,s=(n-2)*180,B=PG.build(q),G={};
+  var s1=B.v('Number of triangles: n − 2',n+' − 2',n-2,'From one corner you can split an n-sided polygon into n − 2 triangles.');B.r('ntri',PP,'the number of triangles');
+  var s2=B.v('Sum of the interior angles (°)',(n-2)+' × 180°',s,'Each triangle has an angle sum of 180°.');B.r('tri',PP,'the sum');
+  G.F={pts:reg(n),fan:{st:s1},texts:[{x:450,y:296,t:n+' sides',always:true},{x:450,y:322,t:(n-2)+' triangles: sum = '+s+'°',st:s2}]};
+  return done(G,B,'Find the sum of the interior angles of a polygon with '+n+' sides.',s+'°.',W('Sum = (n − 2) × 180° = '+(n-2)+' × 180° = <b>'+s+'°</b>','psum'),'Find the sum of the interior angles (°).',s2);}};
+PK.nfrom={gen:function(){return {n:ri(5,16)};},make:function(q){var n=q.n,S=(n-2)*180,B=PG.build(q),G={};
+  var s1=B.v('Number of triangles: n − 2',FR(S,180),n-2,'Sum = (n − 2) × 180°, so n − 2 = '+FR(S,180)+'.');
+  var s2=B.v('Number of sides n','(n − 2) + 2',n,'Add 2 back.');B.r('psum',PP,'the equation');
+  G.F={pts:reg(n),gate:s2,gateText:'n = ?',texts:[{x:450,y:300,t:'interior angles add up to '+S+'°',always:true},{x:450,y:324,t:'n = '+n,st:s2}]};
+  return done(G,B,'The interior angles of a polygon add up to '+S+'°. Find the number of sides.','The polygon has '+n+' sides.',W('(n − 2) × 180° = '+S+'°, so n − 2 = '+(n-2)+' and n = <b>'+n+'</b>.','psum'),'Find the number of sides.',s2);}};
+PK.miss={gen:function(){var n=pick([5,6,5]),tot=(n-2)*180,known,m,i,s;do{known=[];s=0;for(i=0;i<n-1;i++){var v=ri(90,150);known.push(v);s+=v;}m=tot-s;}while(m<70||m>170);return {n:n,known:known,m:m};},make:function(q){
+  var tot=(q.n-2)*180,ks=sumOf(q.known),nm=q.n===5?'pentagon':'hexagon',B=PG.build(q),G={};
+  var s1=B.v('Sum of all the interior angles (°)','('+q.n+' − 2) × 180°',tot,'Sum = (n − 2) × 180°.');B.r('psum',PP,'the total');
+  B.v('Sum of the angles you are given (°)',q.known.join(' + '),ks,'Add the given angles.');
+  var s3=B.v('The missing angle (°)','total − given',q.m,tot+' − '+ks+'.');
+  var angs=q.known.map(function(v,i){return {v:i,g:v+'°'};});angs.push({v:q.n-1,val:q.m,st:s3});
+  G.F={pts:PG.irr(turnsOf(q.known.concat([q.m]))),angs:angs};
+  return done(G,B,'The diagram shows the '+nm+'. '+(q.n-1)+' of its interior angles are '+q.known.join('°, ')+'°. Find the other interior angle.','The missing angle is '+q.m+'°.',W('Total = '+(q.n-2)+' × 180° = '+tot+'°. Given = '+ks+'°.','psum')+W('Missing = '+tot+' − '+ks+' = <b>'+q.m+'°</b>'),'Find the missing angle (°).',s3);}};
+PK.ext={gen:function(){var k,s,i,m;do{k=[];s=0;for(i=0;i<4;i++){var v=ri(40,95);k.push(v);s+=v;}m=360-s;}while(m<30||m>110);return {n:5,known:k,m:m};},make:function(q){
+  var ks=sumOf(q.known),inn=180-q.m,B=PG.build(q),G={};
+  B.v('Sum of the four exterior angles (°)',q.known.join(' + '),ks,'Add them.');
+  var s2=B.v('The fifth exterior angle (°)','360° − that sum',q.m,'The exterior angles of ANY polygon add up to 360°.');B.r('pext',EP,'the fifth exterior angle');
+  var s3=B.v('Interior angle at that vertex (°)','180° − the exterior angle',inn,'Interior and exterior angles at a vertex add up to 180° (straight line).');B.r('adj',EP,'the interior angle');
+  var angs=q.known.map(function(v,i){return {v:i,kind:'ext',g:v+'°',r:30};});angs.push({v:4,kind:'ext',val:q.m,st:s2,r:30},{v:4,val:inn,st:s3,r:28});
+  G.F={pts:PG.irr(q.known.concat([q.m]).map(function(e){return e;}),{x:210,y:70,w:480,h:196}),angs:angs};
+  return done(G,B,'A playground is fenced in the shape of a convex pentagon. Four of its exterior angles are '+q.known.join('°, ')+'°. Find the fifth exterior angle, and the interior angle at that vertex.','Exterior '+q.m+'°, interior '+inn+'°.',W(q.known.join(' + ')+' = '+ks+'°. Fifth exterior = 360° − '+ks+'° = '+q.m+'°.','pext')+W('Interior = 180° − '+q.m+'° = <b>'+inn+'°</b>','adj'),'Find the fifth exterior angle (°).',s2);}};
+PK.reg={gen:function(){return {n:pick([5,6,8,9,10,12,15,18,20,24,30]),byExt:Math.random()<0.5};},make:function(q){
+  var n=q.n,E=360/n,I=180-E,sm=(n-2)*180,B=PG.build(q),G={},sn,si,txt,tx0,ang,pre;
+  if(q.byExt){txt='Each exterior angle of a regular polygon is '+nn(E)+'°. Find the number of sides, each interior angle and the sum of the interior angles.';
+    sn=B.v('Number of sides n',FR('360°','the exterior angle'),n,'The exterior angles add up to 360°: n = '+FR(360,nn(E))+'.');B.r('pext',EP,'n');
+    si=B.v('Each interior angle (°)','180° − the exterior angle',I,'180 − '+nn(E)+'.');B.r('adj',EP,'the interior angle');
+    B.v('Sum of the interior angles (°)','(n − 2) × 180°',sm,'('+n+' − 2) × 180.');
+    ang=[{v:0,kind:'ext',g:nn(E)+'°',r:30},{v:0,val:I,st:si,r:30}];pre=[{v:1,kind:'between',between:[0,2],val:I,st:si,r:56},{v:1,kind:'ext',g:nn(E)+'°',r:40}];
+    G.work=W('n = '+FR(360,nn(E))+' = <b>'+n+'</b>','pext')+W('Interior = 180° − '+nn(E)+'° = '+nn(I)+'°','adj')+W('Sum = '+(n-2)+' × 180° = <b>'+sm+'°</b>');}
+  else{txt='Each interior angle of a regular polygon is '+nn(I)+'°. Find each exterior angle, the number of sides and the sum of the interior angles.';
+    var se=B.v('Each exterior angle (°)','180° − the interior angle',E,'Interior + exterior = 180° at each vertex: 180 − '+nn(I)+'.');B.r('adj',EP,'the exterior angle');
+    sn=B.v('Number of sides n',FR('360°','the exterior angle'),n,'The exterior angles add up to 360°: '+FR(360,nn(E))+'.');B.r('pext',EP,'n');
+    B.v('Sum of the interior angles (°)','(n − 2) × 180°',sm,'('+n+' − 2) × 180.');
+    ang=[{v:0,g:nn(I)+'°',r:30},{v:0,kind:'ext',val:E,st:se,r:30}];pre=[{v:1,kind:'between',between:[0,2],g:nn(I)+'°',r:56},{v:1,kind:'ext',val:E,st:se,r:40}];
+    G.work=W('Exterior = 180° − '+nn(I)+'° = '+nn(E)+'°','adj')+W('n = '+FR(360,nn(E))+' = <b>'+n+'</b>','pext')+W('Sum = ('+n+' − 2) × 180° = <b>'+sm+'°</b>');}
+  G.F={pts:reg(n),gate:sn,gateText:'one corner of a regular polygon: n = ?',pre:{pts:corner(I),n:3,open:true,angs:pre},angs:ang,texts:[{x:450,y:324,t:q.byExt?'exterior angle = '+nn(E)+'°':'interior angle = '+nn(I)+'°',always:true}]};
+  G.text=txt;G.steps=B.steps;G.final=q.byExt?'n = '+n+', interior '+nn(I)+'°, sum '+sm+'°.':'Exterior '+nn(E)+'°, n = '+n+', sum '+sm+'°.';G.pr={ask:'Find the number of sides.',idx:sn};G.facts=FP;return G;}};
+PK.alg={gen:function(){for(var t=0;t<5000;t++){var p=pick([2,3]),qq=pick([2,3]),c=pick([10,20]),d=pick([10,20]),x=ri(20,40),k1=ri(105,140),k2=ri(105,140),k3=720-(2*p+qq)*x-(c-d)-k1-k2,vs=[p*x,p*x+c,qq*x-d,k1,k2,k3];
+  if(k3>=90&&k3<=170&&Math.min.apply(null,vs)>=40&&Math.max.apply(null,vs)<=170)return {p:p,q:qq,c:c,d:d,x:x,known:[k1,k2,k3]};}
+  return {p:3,q:3,c:10,d:10,x:30,known:[150,150,150]};},make:function(q){
+  var p=q.p,qq=q.q,c=q.c,d=q.d,x=q.x,kn=q.known,ks=sumOf(kn),cs=c-d,nx=2*p+qq,B=PG.build(q),G={};
+  B.v('Sum of the interior angles of a hexagon (°)','(6 − 2) × 180°',720,'(n − 2) × 180° with n = 6.');B.r('psum',PP,'the total');
+  B.v('Sum of the three numbers (°)',kn.join(' + '),ks,'Add '+kn.join(', ')+'.');
+  B.v('Total number of x',p+'x + '+p+'x + '+qq+'x',nx,p+' + '+p+' + '+qq+'.');
+  B.v('Total of the constants (+'+c+' and −'+d+')',c+' − '+d,cs,'+'+c+' and −'+d+' together: '+c+' − '+d+'.');
+  var s5=B.v('x',FR('720 − '+ks+' − '+cs,nx),x,nx+'x + '+cs+' + '+ks+' = 720, so x = '+FR('720 − '+ks+' − '+cs,nx)+'.');
+  var vals=[p*x,p*x+c,qq*x-d].concat(kn),ex=[PG.tx(p,0),PG.tx(p,c),PG.tx(qq,-d)];
+  G.F={pts:PG.irr(turnsOf(vals)),angs:vals.map(function(v,i){return i<3?{v:i,g:ex[i],add:' = '+v+'°',st:s5,s:13}:{v:i,g:v+'°'};})};
+  return done(G,B,'The six interior angles of a hexagon are '+p+'x°, ('+p+'x + '+c+')°, ('+qq+'x − '+d+')°, '+kn[0]+'°, '+kn[1]+'° and '+kn[2]+'°. Find the value of x.','x = '+x+'.',W(nx+'x + '+cs+' + '+ks+' = 720','psum')+W(nx+'x = '+(720-ks-cs)+' and x = '+FR(720-ks-cs,nx)+' = <b>'+x+'</b>.'),'Find x.',s5);}};
+
+/* ---- new kinds ---- */
+PK.regint={gen:function(){return {n:pick([5,6,8,9,10,12,15,18,20])};},make:function(q){var n=q.n,sm=(n-2)*180,I=sm/n,B=PG.build(q),G={};
+  var s1=B.v('Sum of the interior angles (°)','('+n+' − 2) × 180°',sm,'Sum = (n − 2) × 180°.');B.r('psum',PP,'the sum');
+  var s2=B.v('Each interior angle (°)',FR(sm+'°',n),I,'Share '+sm+'° equally between '+n+' angles: '+FR(sm,n)+'.');B.r('regint',PP,'each interior angle');
+  G.F={pts:reg(n),angs:[{v:0,val:I,st:s2,r:30}],texts:[{x:450,y:324,t:'regular '+n+'-sided polygon',always:true}]};
+  return done(G,B,'Find each interior angle of a regular polygon with '+n+' sides.','Each interior angle is '+nn(I)+'°.',W('Sum = ('+n+' − 2) × 180° = '+sm+'°','psum')+W('Each interior angle = '+FR(sm,n)+' = <b>'+nn(I)+'°</b>','regint'),'Find each interior angle (°).',s2);}};
+PK.regext={gen:function(){return {n:pick([5,6,8,9,10,12,15,18,20,24])};},make:function(q){var n=q.n,E=360/n,I=180-E,B=PG.build(q),G={};
+  var s1=B.v('Each exterior angle (°)',FR('360°',n),E,'The exterior angles add up to 360° and are all equal: '+FR(360,n)+'.');B.r('pext',PP,'each exterior angle');
+  var s2=B.v('Each interior angle (°)','180° − the exterior angle',I,'Interior + exterior = 180°: 180 − '+nn(E)+'.');B.r('adj',PP,'each interior angle');
+  G.F={pts:reg(n),angs:[{v:0,kind:'ext',val:E,st:s1,r:30},{v:0,val:I,st:s2,r:30}],texts:[{x:450,y:324,t:'regular '+n+'-sided polygon',always:true}]};
+  return done(G,B,'Find each exterior angle and each interior angle of a regular polygon with '+n+' sides.','Exterior '+nn(E)+'°, interior '+nn(I)+'°.',W('Exterior angle = '+FR('360°',n)+' = <b>'+nn(E)+'°</b>','pext')+W('Interior angle = 180° − '+nn(E)+'° = <b>'+nn(I)+'°</b>','adj'),'Find each exterior angle (°).',s1);}};
+PK.regcheck={gen:function(){var yes=[108,120,135,140,144,150,156,160,162,165,168,170],no=[100,110,115,125,130,145,155,164,166,148];return {X:pick(Math.random()<0.5?yes:no)};},make:function(q){
+  var E=180-q.X,n=360/E,whole=Math.abs(n-Math.round(n))<1e-9,B=PG.build(q),G={};
+  var s1=B.v('Exterior angle (°)','180° − the interior angle',E,'Interior + exterior = 180°: 180 − '+q.X+'.');B.r('adj',PP,'the exterior angle');
+  var s2=B.v('Number of sides n',FR('360°',E+'°')+' (2 decimal places if needed)',n,'The exterior angles of a regular polygon add up to 360°: n = '+FR(360,E)+'.',0.006);
+  var s3=B.c('Is there a regular polygon with this interior angle?','n must be a whole number',['Yes, n is a whole number','No, n is not a whole number'],whole?'Yes, n is a whole number':'No, n is not a whole number','The number of sides must be a whole number.');
+  var P=corner(q.X);
+  G.F={pts:P,n:3,open:true,angs:[{v:1,kind:'between',between:[0,2],g:q.X+'°',r:56},{v:1,kind:'ext',val:E,st:s1,r:40}],texts:[{x:450,y:322,t:'each interior angle = '+q.X+'°',always:true}]};
+  return done(G,B,'Can a regular polygon have each interior angle equal to '+q.X+'°? Show your working.',whole?'Yes: n = '+nn(n)+', a regular '+nn(n)+'-sided polygon.':'No: n = '+nn(MT.round(n,2))+' is not a whole number.',W('Exterior angle = 180° − '+q.X+'° = '+E+'°','adj')+W('n = '+FR(360,E)+' = '+nn(MT.round(n,2))+'. '+(whole?'<b>A whole number, so it is possible.</b>':'<b>Not a whole number, so it is impossible.</b>'),'pext'),'Is n a whole number?',s3);}};
+PK.regdiag={gen:function(){return {n:pick([5,6,8,9,10,12])};},make:function(q){var n=q.n,sm=(n-2)*180,I=sm/n,t=(180-I)/2,B=PG.build(q),G={};
+  var s1=B.v('Sum of the interior angles (°)','('+n+' − 2) × 180°',sm,'Sum = (n − 2) × 180°.');
+  var s2=B.v('Each interior angle ∠ABC (°)',FR(sm+'°',n),I,'All the interior angles of a regular polygon are equal: '+FR(sm,n)+'.');B.r('regint',PP,'∠ABC');
+  var s3=B.v('∠BAC (°)','in triangle ABC: half of (180° − ∠ABC)',t,'BA = BC, so ∠BAC = ∠BCA and the angles of triangle ABC add up to 180°: '+FR('180 − '+nn(I),2)+'.');B.r('iso',PP,'∠BAC');
+  var P=reg(n,108);
+  G.F={pts:P,names:LET.slice(0,n).split(''),lines:[{a:0,b:2,dash:false}],eq:[{a:0,b:1},{a:1,b:2}],angs:[{v:1,val:I,st:s2,r:30},{v:0,kind:'between',between:[1,2],val:t,st:s3,r:34}]};
+  return done(G,B,PN[n]?'ABCDEFGHIJKL'.slice(0,n)+' is a regular '+PN[n]+'. Find ∠ABC and ∠BAC.':'A regular polygon has '+n+' sides. Find ∠ABC and ∠BAC.','∠ABC = '+nn(I)+'° and ∠BAC = '+nn(t)+'°.',W('Sum = '+sm+'°; ∠ABC = '+FR(sm,n)+' = '+nn(I)+'°','regint')+W('∠BAC = '+FR('180° − '+nn(I)+'°',2)+' = <b>'+nn(t)+'°</b>','iso'),'Find ∠BAC (°).',s3);}};
+PK.adj={gen:function(){return {i:ri(60,160),mode:pick(['int','ext'])};},make:function(q){var o=180-q.i,B=PG.build(q),G={},P=corner(q.i),s;
+  if(q.mode==='int'){s=B.v('Exterior angle (°)','180° − the interior angle',o,'The interior and exterior angles at a vertex lie on a straight line: 180 − '+q.i+'.');B.r('adj',PP,'the exterior angle');
+    G.F={pts:P,n:3,open:true,angs:[{v:1,kind:'between',between:[0,2],g:q.i+'°',r:56},{v:1,kind:'ext',val:o,st:s,r:40}]};}
+  else{s=B.v('Interior angle (°)','180° − the exterior angle',q.i,'The interior and exterior angles at a vertex lie on a straight line: 180 − '+o+'.');B.r('adj',PP,'the interior angle');
+    G.F={pts:P,n:3,open:true,angs:[{v:1,kind:'between',between:[0,2],val:q.i,st:s,r:56},{v:1,kind:'ext',g:o+'°',r:40}]};}
+  var a=q.mode==='int'?q.i:o,b=q.mode==='int'?o:q.i;
+  return done(G,B,q.mode==='int'?'The interior angle of a polygon at one vertex is '+a+'°. Find the exterior angle at that vertex.':'The exterior angle of a polygon at one vertex is '+o+'°. Find the interior angle at that vertex.',q.mode==='int'?'Exterior angle = '+b+'°.':'Interior angle = '+q.i+'°.',W('180° − '+a+'° = <b>'+b+'°</b>','adj'),q.mode==='int'?'Find the exterior angle (°).':'Find the interior angle (°).',s);}};
+PK.ialg={gen:function(){var n=pick([5,6]),g=algGen(n,(n-2)*180,60,170);return {n:n,terms:g.terms,x:g.x};},make:function(q){
+  var n=q.n,T=(n-2)*180,t=q.terms,B=PG.build(q),G={},A=algSteps(B,t,q.x,T,'psum',PP,'angle sum of a '+PN[n]),vals=t.map(function(m){return m.p*q.x+m.c;}),mx=Math.max.apply(null,vals);
+  var s4=B.v('The largest angle (°)','put x = '+q.x+' into each angle',mx,'Work out each angle with x = '+q.x+', then pick the biggest.');
+  G.F={pts:PG.irr(turnsOf(vals)),angs:t.map(function(m,i){return {v:i,g:PG.tx(m.p,m.c),add:m.p?' = '+vals[i]+'°':'',st:A.s3,s:13};})};
+  return done(G,B,'The interior angles of a '+PN[n]+' are '+t.map(function(m){return PG.tx(m.p,m.c);}).join(', ')+'. Find x and the size of the largest angle.','x = '+q.x+' and the largest angle is '+mx+'°.',A.work+W('Largest angle = <b>'+mx+'°</b>'),'Find x.',A.s3);}};
+PK.ealg={gen:function(){var n=pick([4,5]),g=algGen(n,360,20,140);return {n:n,terms:g.terms,x:g.x};},make:function(q){
+  var n=q.n,t=q.terms,B=PG.build(q),G={},A=algSteps(B,t,q.x,360,'pext',EP,'exterior angles of a polygon'),vals=t.map(function(m){return m.p*q.x+m.c;}),mx=Math.max.apply(null,vals),im=vals.indexOf(mx);
+  var s4=B.v('The largest exterior angle (°)','put x = '+q.x+' into each angle',mx,'Work out each exterior angle with x = '+q.x+', then pick the biggest.');
+  var s5=B.v('Interior angle at that vertex (°)','180° − the exterior angle',180-mx,'Interior + exterior = 180°.');B.r('adj',EP,'the interior angle');
+  var angs=t.map(function(m,i){return {v:i,kind:'ext',g:PG.tx(m.p,m.c),add:m.p?' = '+vals[i]+'°':'',st:A.s3,s:13,r:30};});angs.push({v:im,val:180-mx,st:s5,r:30});
+  G.F={pts:PG.irr(vals,{x:210,y:70,w:480,h:196}),angs:angs};
+  return done(G,B,'The exterior angles of a '+PN[n]+' are '+t.map(function(m){return PG.tx(m.p,m.c);}).join(', ')+'. Find x, the largest exterior angle and the interior angle at that vertex.','x = '+q.x+', largest exterior '+mx+'°, interior '+(180-mx)+'°.',A.work+W('Largest exterior angle = '+mx+'°; interior = 180° − '+mx+'° = <b>'+(180-mx)+'°</b>','adj'),'Find x.',A.s3);}};
+PK.extratio={gen:function(){for(var t=0;t<3000;t++){var k=ri(4,6),r=[],s=0,i;for(i=0;i<k;i++){var v=ri(1,5);r.push(v);s+=v;}if(360%s===0&&Math.max.apply(null,r)*360/s<=150)return {r:r};}return {r:[1,2,3,4]};},make:function(q){
+  var r=q.r,s=sumOf(r),one=360/s,mx=Math.max.apply(null,r),im=r.indexOf(mx),B=PG.build(q),G={};
+  B.v('Total number of parts',r.join(' + '),s,'Add the terms of the ratio.');
+  var s2=B.v('Size of one part (°)',FR('360°',s),one,'The exterior angles add up to 360°, shared in '+s+' equal parts.');B.r('pext',EP,'sharing 360°');
+  var s3=B.v('Largest exterior angle (°)',mx+' × one part',mx*one,'The largest term of the ratio is '+mx+'.');
+  var s4=B.v('Smallest interior angle (°)','180° − the largest exterior angle',180-mx*one,'The smallest interior angle is at the vertex with the largest exterior angle.');B.r('adj',EP,'the interior angle');
+  var angs=r.map(function(v,i){return {v:i,kind:'ext',g:v+' parts',add:' = '+nn(v*one)+'°',st:s2,s:13,r:30};});angs.push({v:im,val:180-mx*one,st:s4,r:30});
+  G.F={pts:PG.irr(r.map(function(v){return v*one;}),{x:210,y:70,w:480,h:196}),angs:angs};
+  return done(G,B,'The '+r.length+' exterior angles of a polygon are in the ratio '+r.join(' : ')+'. Find the largest exterior angle and the smallest interior angle.','Largest exterior '+nn(mx*one)+'°, smallest interior '+nn(180-mx*one)+'°.',W('Parts = '+s+'; 1 part = '+FR('360°',s)+' = '+nn(one)+'°','pext')+W('Largest exterior = '+mx+' × '+nn(one)+'° = '+nn(mx*one)+'°')+W('Smallest interior = 180° − '+nn(mx*one)+'° = <b>'+nn(180-mx*one)+'°</b>','adj'),'Find the smallest interior angle (°).',s4);}};
+PK.nfe={gen:function(){return {n:pick([5,6,8,9,10,12,15,18,20,24,30,36])};},make:function(q){var n=q.n,E=360/n,I=180-E,B=PG.build(q),G={},nm=PN[n];
+  var s1=B.v('Number of sides n',FR('360°',nn(E)+'°'),n,'The exterior angles add up to 360°: n = '+FR(360,nn(E))+'.');B.r('pext',PP,'n');
+  var sa=B.c('Name of the polygon','a polygon with '+(nm?'this many':'n')+' sides',NAMES.map(function(x){return x;}).concat(['polygon with more than 12 sides']),nm||'polygon with more than 12 sides','Count: 5 pentagon, 6 hexagon, 7 heptagon, 8 octagon, 9 nonagon, 10 decagon, 12 dodecagon.');
+  var s3=B.v('Each interior angle (°)','180° − the exterior angle',I,'Interior + exterior = 180°: 180 − '+nn(E)+'.');B.r('adj',PP,'each interior angle');
+  G.F={pts:reg(n),gate:s1,gateText:'one corner of a regular polygon: n = ?',pre:{pts:corner(I),n:3,open:true,angs:[{v:1,kind:'between',between:[0,2],val:I,st:s3,r:56},{v:1,kind:'ext',g:nn(E)+'°',r:40}]},angs:[{v:0,kind:'ext',g:nn(E)+'°',r:30},{v:0,val:I,st:s3,r:30}],texts:[{x:450,y:324,t:'each exterior angle = '+nn(E)+'°',always:true}]};
+  return done(G,B,'Each exterior angle of a regular polygon is '+nn(E)+'°. Find the number of sides, name the polygon and find each interior angle.','n = '+n+(nm?' ('+nm+')':'')+', interior angle '+nn(I)+'°.',W('n = '+FR(360,nn(E))+' = <b>'+n+'</b>'+(nm?' — a '+nm:''),'pext')+W('Interior angle = 180° − '+nn(E)+'° = <b>'+nn(I)+'°</b>','adj'),'Find the number of sides.',s1);}};
+})();
+</script>
+<script>
+/* ================= explorers: triangle sum, exterior angle of a triangle, quadrilaterals ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,PG=window.PG,RAD=PG.RAD,nn=PG.nn,norm=PG.norm,ptx=PG.ptx;
+function svgPt(svg,e){var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;var m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:p.x,y:p.y};}
+PG.svgPt=svgPt;
+function dirTo(v,p){return Math.atan2(p[1]-v[1],p[0]-v[0]);}
+function shortW(svg,v,p1,p2,r,col,txt,o){var a1=dirTo(v,p1);PG.wedge(svg,v,a1,norm(dirTo(v,p2)-a1),r,col,txt,o);}
+/* largest-remainder rounding so that the rounded angles add up exactly to the total */
+PG.lrnd=function(vals,total){var f=vals.map(Math.floor),rem=total-f.reduce(function(a,b){return a+b;},0),idx=vals.map(function(v,i){return [v-f[i],i];}).sort(function(a,b){return b[0]-a[0];}),k;for(k=0;k<rem&&k<idx.length;k++)f[idx[k][1]]++;return f;};
+
+/* ---------------- 1. triangle angle sum ---------------- */
+var tHide=false,CA='#4c9aff',CB='#ff922b',CC='#3ec28f';
+function kindOf(A,B,C){var m=Math.max(A,B,C),t=m>90?'obtuse-angled':m===90?'right-angled':'acute-angled',e=(A===B)+(B===C)+(A===C),s=e===3?'equilateral':e===1?'isosceles':'scalene';return t+' '+s+' triangle';}
+function tDraw(){
+  var A=+$('tA').value,B=+$('tB').value;if(A+B>170){B=170-A;$('tB').value=B;}
+  $('tAt').textContent=A+'°';$('tBt').textContent=B+'°';
+  var C=180-A-B,svg=$('tSvg'),tear=$('tTear').checked,par=$('tPar').checked;MT.clear(svg);
+  var c=300*Math.sin(B*RAD)/Math.sin((A+B)*RAD),P=PG.fit([[0,0],[300,0],[c*Math.cos(A*RAD),c*Math.sin(A*RAD)]],{x:50,y:50,w:tear?430:500,h:240}),Pa=P[0],Pb=P[1],Pc=P[2];
+  svg.appendChild(el('polygon',{points:P.join(' '),fill:'#fffdf7',stroke:'#302e20','stroke-width':3,'stroke-linejoin':'round'}));
+  if(par){var y=Pc[1];svg.appendChild(el('line',{x1:Math.max(10,Pc[0]-190),y1:y,x2:Math.min(890,Pc[0]+190),y2:y,stroke:'#d6336c','stroke-width':2.4,'stroke-dasharray':'7 4'}));
+    shortW(svg,Pc,[Pc[0]-100,Pc[1]],Pa,34,CA,'A');shortW(svg,Pc,[Pc[0]+100,Pc[1]],Pb,34,CB,'B');ptx(svg,Pc[0]+10,Pc[1]-44,'alternate angles',{s:13,f:'#d6336c'});}
+  shortW(svg,Pa,Pb,Pc,36,CA,'A = '+A+'°');shortW(svg,Pb,Pc,Pa,36,CB,'B = '+B+'°');shortW(svg,Pc,Pa,Pb,36,CC,tHide?'C = ?':'C = '+C+'°');
+  if(tear){var y2=250,sx=700,ang=0;svg.appendChild(el('line',{x1:510,y1:y2,x2:890,y2:y2,stroke:'#302e20','stroke-width':3}));
+    [[A,CA,'A'],[B,CB,'B'],[C,CC,tHide?'C':'C']].forEach(function(p){PG.wedge(svg,[sx,y2],Math.PI+ang*RAD,p[0]*RAD,100,p[1],p[2],{lr:70,s:16});ang+=p[0];});
+    ptx(svg,sx,y2+34,tHide?'A + B + C = ? (a straight line)':'A + B + C = 180° (a straight line)',{s:15});}
+  $('tEq').textContent=tHide?A+'° + '+B+'° + C = 180°':A+'° + '+B+'° + '+C+'° = 180°';
+  $('tMsg').textContent=tHide?'The three angles of a triangle add up to 180°. Find C.':'The three angles of a triangle always add up to 180°. This is an '+kindOf(A,B,C)+'. Try "line up the corners" or "show why".';
+}
+['tA','tB'].forEach(function(i){$(i).oninput=function(){tHide=false;$('tRes').textContent='';tDraw();};});$('tTear').onchange=tDraw;$('tPar').onchange=tDraw;
+function setAB(a,b){tHide=false;$('tA').value=a;$('tB').value=b;tDraw();}
+$('tEqu').onclick=function(){setAB(60,60);};$('tIso').onclick=function(){setAB(70,70);};$('tRt').onclick=function(){setAB(90,40);};$('tObt').onclick=function(){setAB(120,30);};
+$('tNew').onclick=function(){$('tA').value=ri(30,90);$('tB').value=ri(30,80);tHide=true;$('tAns').value='';$('tRes').textContent='';$('tRes').className='msg';tDraw();};
+MT.checker('tAns','tChk','tRes',function(){var A=+$('tA').value,B=+$('tB').value;B=Math.min(B,170-A);return {v:180-A-B,show:(180-A-B)+'°',hint:'Not yet. Add the two angles you know and subtract from 180°.'};});
+PG.triOnQ=function(q){$('tA').value=Math.max(10,Math.min(150,q.A));$('tB').value=Math.max(10,Math.min(150,q.B));tHide=true;tDraw();};
+PG.triDraw=tDraw;
+
+/* ---------------- 2. exterior angle of a triangle ---------------- */
+var EP=[[300,52],[110,280],[500,280]],eDrag=-1;
+function eOK(P){var i;for(i=0;i<3;i++){var a=PG.intAngle(P,i);if(a<12||a>156)return false;var q=P[(i+1)%3];if(Math.hypot(q[0]-P[i][0],q[1]-P[i][1])<60)return false;if(P[i][0]<20||P[i][0]>700||P[i][1]<24||P[i][1]>316)return false;}return true;}
+function eDraw(){
+  var svg=$('eSvg'),v=+$('eSide').value,P=EP,from=(v+2)%3,o1=(v+1)%3,o2=(v+2)%3,i;MT.clear(svg);
+  var raw=[0,1,2].map(function(k){return PG.intAngle(P,k);}),r=PG.lrnd(raw,180),ex=180-r[v];
+  var L='ABC';
+  svg.appendChild(el('polygon',{points:P.join(' '),fill:'#fffdf7',stroke:'#385943','stroke-width':3,'stroke-linejoin':'round'}));
+  var vp=P[v],a=dirTo(P[from],vp),len=110;
+  svg.appendChild(el('line',{x1:vp[0],y1:vp[1],x2:vp[0]+len*Math.cos(a),y2:vp[1]+len*Math.sin(a),stroke:'#385943','stroke-width':3,'stroke-linecap':'round'}));
+  ptx(svg,vp[0]+(len+16)*Math.cos(a),vp[1]+(len+16)*Math.sin(a)+5,'D',{s:17});
+  var nx=P[(v+1)%3],A1=a,sw=norm(dirTo(vp,nx)-A1);
+  PG.wedge(svg,vp,A1,sw,40,'#d9480f',ex+'°',{dash:true,fo:.4});
+  var pc=['#2f6fd0','#2b8a3e'];
+  [o1,o2].forEach(function(k,j){var pr=P[(k+2)%3],nn2=P[(k+1)%3];
+    var a1=dirTo(P[k],nn2),s2=norm(dirTo(P[k],pr)-a1);PG.wedge(svg,P[k],a1,s2,30,pc[j],r[k]+'°',{});});
+  (function(){var k=v,a1=dirTo(P[k],P[(k+1)%3]),s2=norm(dirTo(P[k],P[(k+2)%3])-a1);PG.wedge(svg,P[k],a1,s2,26,'#868e96',r[k]+'°',{});})();
+  for(i=0;i<3;i++){var q=P[i],cx=(P[0][0]+P[1][0]+P[2][0])/3,cy=(P[0][1]+P[1][1]+P[2][1])/3,dx=q[0]-cx,dy=q[1]-cy,d=Math.hypot(dx,dy)||1;ptx(svg,q[0]+dx/d*22,q[1]+dy/d*22+5,L[i],{s:17});}
+  if($('eCmp').checked){var O=[690,300],R=96,c1=r[o1],c2=r[o2];
+    svg.appendChild(el('line',{x1:O[0],y1:O[1],x2:O[0]+170,y2:O[1],stroke:'#302e20','stroke-width':3}));
+    PG.wedge(svg,O,0,-c1*RAD,R,pc[0],c1+'°',{lr:R*0.62});PG.wedge(svg,O,-c1*RAD,-c2*RAD,R,pc[1],c2+'°',{lr:R*0.62});
+    svg.appendChild(el('path',{d:'M'+(O[0]+R+22)+' '+O[1]+' A'+(R+22)+' '+(R+22)+' 0 '+(ex>180?1:0)+' 0 '+(O[0]+(R+22)*Math.cos(ex*RAD))+' '+(O[1]-(R+22)*Math.sin(ex*RAD)),fill:'none',stroke:'#d9480f','stroke-width':3,'stroke-dasharray':'6 4'}));
+    ptx(svg,O[0]+110,O[1]-(R+30)*Math.sin(ex*RAD/2)-4,'exterior = '+ex+'°',{s:14,f:'#d9480f'});ptx(svg,O[0]+60,O[1]+26,L[o1]+' + '+L[o2]+' side by side',{s:13});}
+  (function(){var y=10,f=13;var items=[['#d9480f','exterior angle',true],[pc[0],'interior '+L[o1]+' (opposite)',false],[pc[1],'interior '+L[o2]+' (opposite)',false],['#868e96','interior '+L[v]+' (next to it)',false]];items.forEach(function(it,k){var x=12+(k<1?0:0);svg.appendChild(el('rect',{x:12,y:y+k*20,width:13,height:13,fill:it[0],'fill-opacity':.4,stroke:it[0],'stroke-width':1.6,'stroke-dasharray':it[2]?'3 2':''}));ptx(svg,30,y+k*20+11,it[1],{a:'start',s:12,f:it[0]});});})();
+  for(i=0;i<3;i++){svg.appendChild(el('circle',{cx:P[i][0],cy:P[i][1],r:13,fill:'rgba(76,154,255,.18)',stroke:'#4c9aff','stroke-width':2,'class':'hdl','data-i':i}));}
+  $('eEq').textContent=L[o1]+' + '+L[o2]+' = '+r[o1]+'° + '+r[o2]+'° = '+(r[o1]+r[o2])+'°';
+  $('eMsg').textContent='The exterior angle at '+L[v]+' is '+ex+'° (180° − '+r[v]+'°). It equals the sum of the two interior opposite angles, '+L[o1]+' and '+L[o2]+': '+r[o1]+'° + '+r[o2]+'° = '+(r[o1]+r[o2])+'°. Drag a corner: it always stays true.';
+}
+(function(){var svg=$('eSvg');
+  svg.addEventListener('pointerdown',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-i')!==null){eDrag=+t.getAttribute('data-i');try{svg.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();}});
+  svg.addEventListener('pointermove',function(e){if(eDrag<0)return;var p=svgPt(svg,e),old=EP[eDrag];EP[eDrag]=[p.x,p.y];if(!eOK(EP))EP[eDrag]=old;eDraw();});
+  function up(){eDrag=-1;}svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  $('eSide').onchange=eDraw;$('eCmp').onchange=eDraw;
+  PG.ext3OnQ=function(q){var A=Math.max(15,Math.min(140,q.A||60)),B=Math.max(15,Math.min(140,q.B||70)),P;if(A+B>160)B=160-A;P=PG.triPts(B,180-A-B,{x:60,y:40,w:560,h:260});if(eOK(P)){EP=P;$('eSide').value='2';eDraw();}};
+  $('eRnd').onclick=function(){var t=0,P;do{P=[[ri(160,460),ri(50,130)],[ri(90,200),ri(250,300)],[ri(380,560),ri(250,300)]];t++;}while(!eOK(P)&&t<200);if(eOK(P))EP=P;eDraw();};
+})();
+PG.extDraw=eDraw;
+
+/* ---------------- 3. quadrilaterals ---------------- */
+var QF={square:['4 equal sides','4 right angles','2 pairs of parallel sides','Diagonals equal and perpendicular'],
+ rect:['Opposite sides equal','4 right angles','2 pairs of parallel sides','Diagonals equal'],
+ para:['Opposite sides equal and parallel','Opposite angles equal','Co-interior angles add up to 180°','Diagonals bisect each other'],
+ rhombus:['4 equal sides','Opposite angles equal','Diagonals perpendicular and bisect the angles','2 pairs of parallel sides'],
+ trap:['Exactly 1 pair of parallel sides','Co-interior angles between the parallel sides add up to 180°'],
+ kite:['2 pairs of adjacent equal sides','One pair of equal opposite angles','Diagonals cross at 90°','One diagonal is a line of symmetry']};
+var QN={square:'Square',rect:'Rectangle',para:'Parallelogram',rhombus:'Rhombus',trap:'Trapezium',kite:'Kite'};
+var QCFG={square:null,rect:null,para:{p:['Angle D',40,140,70]},rhombus:{p:['Angle D',40,140,70]},trap:{p:['Angle D',50,130,70],r:['Angle C',50,130,60]},kite:{p:['Angle A',40,140,80],r:['Angle C',40,120,60]}};
+function isect(a,b,c,d){var x1=a[0],y1=a[1],x2=b[0],y2=b[1],x3=c[0],y3=c[1],x4=d[0],y4=d[1],den=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);if(Math.abs(den)<1e-9)return null;var t=((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/den;return [x1+t*(x2-x1),y1+t*(y2-y1)];}
+function qSetup(key){var c=QCFG[key],on=!!c,two=!!(c&&c.r);
+  $('qP').hidden=$('qPl').hidden=$('qPt').hidden=!on;$('qR').hidden=$('qRl').hidden=$('qRt').hidden=!two;
+  if(on){$('qPl').textContent=c.p[0];$('qP').min=c.p[1];$('qP').max=c.p[2];$('qP').value=c.p[3];}
+  if(two){$('qRl').textContent=c.r[0];$('qR').min=c.r[1];$('qR').max=c.r[2];$('qR').value=c.r[3];}
+  qDraw();}
+function qDraw(){
+  var key=$('qS').value,svg=$('qSvg'),p=+$('qP').value,r=+$('qR').value,F=PG.shapeF(key,p,r,{x:210,y:30,w:480,h:250}),P=F.pts,i,L='ABCD';MT.clear(svg);
+  $('qPt').textContent=p+'°';$('qRt').textContent=r+'°';
+  var raw=[0,1,2,3].map(function(k){return Math.round(PG.intAngle(P,k)*10)/10;});
+  svg.appendChild(el('polygon',{points:P.join(' '),fill:'#eef2de',stroke:'#385943','stroke-width':3,'stroke-linejoin':'round'}));
+  var O=null;if($('qDg').checked){O=isect(P[0],P[2],P[1],P[3]);[[0,2],[1,3]].forEach(function(d){svg.appendChild(el('line',{x1:P[d[0]][0],y1:P[d[0]][1],x2:P[d[1]][0],y2:P[d[1]][1],stroke:'#d6336c','stroke-width':2,'stroke-dasharray':'6 4'}));});
+    if(O){svg.appendChild(el('circle',{cx:O[0],cy:O[1],r:3.5,fill:'#d6336c'}));if(key==='square'||key==='rhombus'||key==='kite'){var a1=dirTo(O,P[0]);PG.wedge(svg,O,a1,norm(dirTo(O,P[1])-a1),18,'#d6336c','',{sq:true});}}}
+  if($('qMk').checked){F.eq.forEach(function(m){PG.fig(svg,{keep:true,pts:P,n:4,nopoly:true,eq:[m]},null);});F.par.forEach(function(m){PG.fig(svg,{keep:true,pts:P,n:4,nopoly:true,par:[m]},null);});}
+  if($('qAng').checked){for(i=0;i<4;i++){var sq=Math.abs(raw[i]-90)<0.05;var pr=P[(i+3)%4],nx=P[(i+1)%4],a1=dirTo(P[i],nx),s2=norm(dirTo(P[i],pr)-a1);
+    PG.wedge(svg,P[i],a1,s2,30,PG.pal[i],nn(raw[i])+'°',{sq:sq,tc:'#302e20'});}}
+  for(i=0;i<4;i++){var cx=(P[0][0]+P[1][0]+P[2][0]+P[3][0])/4,cy=(P[0][1]+P[1][1]+P[2][1]+P[3][1])/4,dx=P[i][0]-cx,dy=P[i][1]-cy,d=Math.hypot(dx,dy)||1;ptx(svg,P[i][0]+dx/d*20,P[i][1]+dy/d*20+5,L[i],{s:17});}
+  if(O)ptx(svg,O[0]+12,O[1]-8,'O',{s:15});
+  var A=raw[0],Bq=raw[1],C=raw[2],D=raw[3],s=nn(MT.round(A+Bq+C+D,1)),lt;
+  if(key==='square'||key==='rect')lt='All four angles are 90°. 90° + 90° + 90° + 90° = 360°.';
+  else if(key==='para'||key==='rhombus')lt='A = C = '+nn(A)+'° and B = D = '+nn(Bq)+'° (opposite angles equal). A + D = '+nn(A)+'° + '+nn(D)+'° = '+nn(MT.round(A+D,1))+'° (co-interior angles). Sum = '+s+'°.';
+  else if(key==='trap')lt='AB ∥ DC: A + D = '+nn(A)+'° + '+nn(D)+'° = '+nn(MT.round(A+D,1))+'° and B + C = '+nn(Bq)+'° + '+nn(C)+'° = '+nn(MT.round(Bq+C,1))+'° (co-interior angles). Sum = '+s+'°.';
+  else lt='B = D = '+nn(Bq)+'° (the angles between the unequal sides). A + B + C + D = '+nn(A)+'° + '+nn(Bq)+'° + '+nn(C)+'° + '+nn(D)+'° = '+s+'°.';
+  $('qLive').textContent=lt;
+  $('qTab').innerHTML='<tr><th>'+QN[key]+'</th></tr>'+QF[key].map(function(f){return '<tr><td>'+f+'</td></tr>';}).join('');
+  $('qMsg').textContent='All quadrilaterals have 4 sides and angles that add up to 360°. Change the shape, or move the sliders to bend it.';
+}
+$('qS').onchange=function(){qSetup($('qS').value);};['qP','qR'].forEach(function(i){$(i).oninput=qDraw;});['qAng','qMk','qDg'].forEach(function(i){$(i).onchange=qDraw;});
+PG.quadSet=function(k){$('qS').value=k;qSetup(k);};
+qSetup('para');tDraw();eDraw();
+})();
+</script>
+<script>
+/* ================= polygon explorer (Polygons, Interior angles, Exterior angles tabs) ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,PG=window.PG,RAD=PG.RAD,TAU=2*Math.PI,nn=PG.nn,norm=PG.norm,ptx=PG.ptx,pal=PG.pal;
+var BOX={x:90,y:58,w:440,h:258};
+function dir(a,b){return Math.atan2(b[1]-a[1],b[0]-a[0]);}
+function extW(P,i){var n=P.length,v=P[i],pr=P[(i+n-1)%n],nx=P[(i+1)%n],a1=dir(pr,v);return {a1:a1,sw:norm(dir(v,nx)-a1)};}
+function convexOK(P){var n=P.length,i,sg=0,tot=0;for(i=0;i<n;i++){var a=P[(i+n-1)%n],b=P[i],c=P[(i+1)%n],cr=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);
+  if(Math.abs(cr)<1e-6)return false;if(sg===0)sg=cr>0?1:-1;else if((cr>0?1:-1)!==sg)return false;
+  var ang=PG.intAngle(P,i);if(ang<10||ang>170)return false;tot+=180-ang;
+  if(Math.hypot(c[0]-b[0],c[1]-b[1])<24)return false;if(b[0]<24||b[0]>BOX.x+BOX.w+10||b[1]<24||b[1]>356)return false;}
+  return Math.abs(tot-360)<1.5;}
+function randTurns(n){for(var t=0;t<500;t++){var w=[],s=0,i;for(i=0;i<n;i++){w.push(0.55+Math.random());s+=w[i];}var e=w.map(function(x){return x/s*360;});if(Math.max.apply(null,e)<=150&&Math.min.apply(null,e)>=18)return e;}return null;}
+
+/* cfg: {kind:'poly'|'int'|'ext', n, min, max, irr, views:[[id,label,checked]], walk} */
+PG.PE=function(host,pre,cfg){
+  var st={n:cfg.n,mode:'reg',P:null,drag:-1,walk:null},svg;
+  var h='<div class="row"><span class="lbl">Sides n</span><input type="range" id="'+pre+'N" min="'+cfg.min+'" max="'+cfg.max+'" value="'+cfg.n+'" aria-label="Number of sides"><b id="'+pre+'Nt"></b>';
+  if(cfg.irr)h+='<span class="lbl">Shape</span><select id="'+pre+'Mode" aria-label="Regular or irregular"><option value="reg">Regular</option><option value="irr">Irregular (drag the corners)</option></select><button class="btn" id="'+pre+'Rnd">New random shape</button>';
+  h+='</div><div class="row" style="margin-top:8px">';
+  cfg.views.forEach(function(v){h+='<label class="mt-tog"><input type="checkbox" id="'+pre+'V_'+v[0]+'"'+(v[2]?' checked':'')+'> '+v[1]+'</label>';});
+  if(cfg.walk)h+='<button class="btn pri" id="'+pre+'Walk">Walk round</button>';
+  h+='</div><svg class="fig" id="'+pre+'Svg" viewBox="0 0 900 370" role="img" aria-label="Polygon and its angles" style="margin-top:8px"></svg><div class="big" id="'+pre+'Eq" style="font-size:1.25rem"></div><p class="msg hint" id="'+pre+'Msg"></p>';
+  $(host).innerHTML=h;svg=$(pre+'Svg');
+  function V(id){var e=$(pre+'V_'+id);return !!(e&&e.checked);}
+  function build(){var n=st.n;
+    if(st.mode==='reg'||!cfg.irr){st.P=PG.regpts(n,BOX.x+BOX.w/2,BOX.y+BOX.h/2,Math.min(146,BOX.h/2-4));return;}
+    var tries,P=null;
+    for(tries=0;tries<60&&!P;tries++){var t=randTurns(n),Q=t?PG.fromTurns(t):null;if(!Q)continue;
+      var xs=Q.map(function(p){return p[0];}),ys=Q.map(function(p){return p[1];}),w=Math.max.apply(null,xs)-Math.min.apply(null,xs),h2=Math.max.apply(null,ys)-Math.min.apply(null,ys),ed=Q.map(function(p,i){var q=Q[(i+1)%n];return Math.hypot(q[0]-p[0],q[1]-p[1]);});
+      if(Math.min(w,h2)/Math.max(w,h2)>0.6&&Math.min.apply(null,ed)/Math.max.apply(null,ed)>0.3){var F=PG.fit(Q,BOX);if(convexOK(F))P=F;}}
+    st.P=P||PG.regpts(n,BOX.x+BOX.w/2,BOX.y+BOX.h/2,125);}
+  function vals(){var P=st.P,n=P.length,raw=P.map(function(p,i){return PG.intAngle(P,i);});
+    if(st.mode==='reg'||!cfg.irr){var e=(n-2)*180/n;return {int:P.map(function(){return e;}),ext:P.map(function(){return 360/n;}),exact:true};}
+    var r=PG.lrnd(raw,(n-2)*180);return {int:r,ext:r.map(function(x){return 180-x;}),exact:false};}
+  function fmt(x){return nn(MT.round(x,1));}
+  function draw(){
+    var n=st.n,P=st.P,i,single=!!cfg.single,V0=vals(),walk=st.walk;MT.clear(svg);$(pre+'Nt').textContent=n;
+    var cx=0,cy=0;P.forEach(function(p){cx+=p[0];cy+=p[1];});cx/=n;cy/=n;
+    var showLab=function(i){return single?i===0:n<=10||i===0;};
+    if(V('fan')){for(i=1;i<n-1;i++)svg.appendChild(el('polygon',{points:[P[0],P[i],P[i+1]].join(' '),fill:pal[(i-1)%pal.length],'fill-opacity':.42,stroke:'#385943','stroke-width':1.4}));
+      for(i=2;i<n-1;i++)svg.appendChild(el('line',{x1:P[0][0],y1:P[0][1],x2:P[i][0],y2:P[i][1],stroke:'#385943','stroke-width':1.6,'stroke-dasharray':'5 4'}));}
+    svg.appendChild(el('polygon',{points:P.join(' '),fill:V('fan')?'none':'#eef2de',stroke:'#385943','stroke-width':3,'stroke-linejoin':'round'}));
+    var intOn=V('int'),extOn=V('ext')&&!walk;
+    if(extOn){for(i=0;i<n;i++){if(single&&i>0)continue;var v=P[i],w=extW(P,i);svg.appendChild(el('line',{x1:v[0],y1:v[1],x2:v[0]+(single?66:58)*Math.cos(w.a1),y2:v[1]+(single?66:58)*Math.sin(w.a1),stroke:'#385943','stroke-width':2.6,'stroke-dasharray':'4 3'}));
+      PG.wedge(svg,v,w.a1,w.sw,n>10?20:28,'#d9480f',showLab(i)?fmt(V0.ext[i])+'°':'',{s:n>8?12:14,lr:(n>10?20:28)+(single?24:20),dash:true,fo:.4});}}
+    if(intOn){for(i=0;i<n;i++){if(single&&i>0)continue;var iw=PG.intW(P,n,i);PG.wedge(svg,P[i],iw.a1,iw.sw,n>10?20:26,cfg.kind==='int'?pal[i%pal.length]:'#2f6fd0',showLab(i)?fmt(V0.int[i])+'°':'',{s:n>8?12:14,lr:(n>10?20:26)+(single?26:22)});}}
+    if(V('gather')||(walk&&cfg.kind==='ext')){var G=[725,190],R=88,a=-Math.PI/2,done=walk?walk.doneTurns:n,tot=0;
+      for(i=0;i<n;i++){var idx=i;if(walk){if(idx>=walk.order.length)break;}var k=walk?walk.order[i]:i;if(walk&&i>=walk.doneCount&&!(i===walk.doneCount&&walk.partial>0))break;
+        var e=V0.ext[k]*RAD,frac=(walk&&i===walk.doneCount)?walk.partial:1,sw=e*frac;
+        PG.wedge(svg,G,a,sw,R,pal[k%pal.length],(frac===1&&n<=10)?fmt(V0.ext[k])+'°':'',{lr:R*0.68,s:13,fo:.5,dash:true});a+=sw;tot+=V0.ext[k]*frac;}
+      svg.appendChild(el('circle',{cx:G[0],cy:G[1],r:3,fill:'#302e20'}));
+      ptx(svg,G[0],G[1]+R+34,V('gather')&&!walk?'all the exterior angles at one point':'turned so far: '+fmt(tot)+'°',{s:15});
+      if(V('gather')&&!walk)ptx(svg,G[0],G[1]+R+56,'= '+fmt(V0.ext.reduce(function(x,y){return x+y;},0))+'° (a full turn)',{s:15,f:'#2b8a3e'});}
+    if(walk){walk.draw(svg,P,V0);}
+    for(i=0;i<n;i++){var q=P[i],dx=q[0]-cx,dy=q[1]-cy,d=Math.hypot(dx,dy)||1;if(n<=12&&cfg.kind!=='poly')ptx(svg,q[0]+dx/d*(single?20:(extOn||intOn)?44:18),q[1]+dy/d*(single?20:(extOn||intOn)?44:18)+5,String.fromCharCode(65+i),{s:14,f:'#6b6f55'});}
+    if(cfg.irr&&st.mode==='irr'&&!walk)for(i=0;i<n;i++)svg.appendChild(el('circle',{cx:P[i][0],cy:P[i][1],r:12,fill:'rgba(76,154,255,.2)',stroke:'#4c9aff','stroke-width':2,'class':'hdl','data-i':i}));
+    if(extOn||(walk&&cfg.kind==='ext')||(V('ext')&&walk))PG.legend(svg,intOn);
+    text(V0);
+  }
+  function sumList(a){return a.map(function(x){return fmt(x)+'°';}).join(' + ');}
+  function text(V0){var n=st.n,S=(n-2)*180,eq=$(pre+'Eq'),msg=$(pre+'Msg'),walk=st.walk;
+    if(cfg.kind==='poly'){eq.innerHTML='('+n+' − 2) × 180° = '+S+'°';
+      msg.innerHTML='From one corner you can draw '+(n-3)+' diagonal'+(n-3===1?'':'s')+', making '+(n-2)+' triangle'+(n-2===1?'':'s')+'. The interior angles add up to '+S+'°. If the polygon is regular, each interior angle = '+FR(S+'°',n)+' = '+fmt(S/n)+'° and each exterior angle = '+FR('360°',n)+' = '+fmt(360/n)+'°. A '+n+'-sided polygon is called '+(PGN(n))+'.';}
+    else if(cfg.kind==='int'){
+      if(V0.exact){eq.innerHTML='('+n+' − 2) × 180° = '+S+'°';msg.innerHTML='A regular polygon has equal interior angles: each = '+FR(S+'°',n)+' = '+fmt(S/n)+'°. Switch to "Irregular" and drag the corners: the angles change but the sum stays '+S+'°.';}
+      else{eq.innerHTML='<div class="pgsmall">'+sumList(V0.int)+' = '+S+'°</div>('+n+' − 2) × 180° = '+S+'°';msg.innerHTML='However you drag the corners, the '+n+' interior angles always add up to '+S+'°, because the polygon splits into '+(n-2)+' triangles of 180° each. Turn on "split into triangles" to see them.';}}
+    else{
+      if(walk){var w=walk.turned;eq.innerHTML=walk.finished?'<div class="pgsmall">'+sumList(V0.ext)+' = 360°</div>You turned 360° and ended facing the way you started.':'turned so far: '+fmt(w)+'°';
+        msg.innerHTML=walk.finished?'Walking once round any polygon you make one full turn of 360°, so the exterior angles add up to 360°.':'Walk along each side and turn through the exterior angle at each corner.';return;}
+      if(V0.exact){eq.innerHTML=n+' × '+fmt(360/n)+'° = 360°';msg.innerHTML='A regular polygon has '+n+' equal exterior angles: each = '+FR('360°',n)+' = '+fmt(360/n)+'°. At each corner interior + exterior = 180°, so each interior angle = '+fmt(180-360/n)+'°.';}
+      else{eq.innerHTML='<div class="pgsmall">'+sumList(V0.ext)+' = 360°</div>';msg.innerHTML='Drag a corner: the exterior angles change but they always add up to 360°. Try "gather the exterior angles at a point", or press "Walk round".';}}
+  }
+  function PGN(n){return {3:'a triangle',4:'a quadrilateral',5:'a pentagon',6:'a hexagon',7:'a heptagon',8:'an octagon',9:'a nonagon',10:'a decagon',11:'an 11-gon',12:'a dodecagon'}[n]||'a '+n+'-gon';}
+  /* ---- walk round ---- */
+  function startWalk(){stopWalk();var P=st.P,n=P.length,V0=vals(),segs=[],k,tot=0;
+    for(k=0;k<n;k++){var len=Math.hypot(P[(k+1)%n][0]-P[k][0],P[(k+1)%n][1]-P[k][1]);segs.push({t:'move',k:k,d:Math.max(350,Math.min(900,len*3.6))});segs.push({t:'turn',v:(k+1)%n,k:k,d:700});}
+    segs.forEach(function(s){s.t0=tot;tot+=s.d;});
+    var order=[];for(k=0;k<n;k++)order.push((k+1)%n);
+    var W={t:0,total:tot,finished:false,turned:0,doneCount:0,partial:0,order:order,doneTurns:0,t0:performance.now()};
+    W.draw=function(sv,P2,Vx){var n2=P2.length,i,pos,head,seg=null;
+      for(i=0;i<segs.length;i++){if(W.t>=segs[i].t0&&W.t<segs[i].t0+segs[i].d){seg=segs[i];break;}}if(!seg)seg=segs[segs.length-1];
+      var u=Math.max(0,Math.min(1,(W.t-seg.t0)/seg.d)),kk=seg.k,A=P2[kk],Bp=P2[(kk+1)%n2],d0=dir(A,Bp),d1=dir(Bp,P2[(kk+2)%n2]),turn=norm(d1-d0);
+      for(i=0;i<n2;i++){if(i<W.doneCount){var vtx=order[i],w=extW(P2,vtx);sv.appendChild(el('line',{x1:P2[vtx][0],y1:P2[vtx][1],x2:P2[vtx][0]+46*Math.cos(w.a1),y2:P2[vtx][1]+46*Math.sin(w.a1),stroke:'#385943','stroke-width':2,'stroke-dasharray':'3 3'}));
+        PG.wedge(sv,P2[vtx],w.a1,w.sw,26,'#d9480f',n2<=10?fmt(Vx.ext[vtx])+'°':'',{s:13,lr:46,dash:true,fo:.4});}}
+      if(seg.t==='move'){pos=[A[0]+(Bp[0]-A[0])*u,A[1]+(Bp[1]-A[1])*u];head=d0;}else{pos=Bp;head=d0+turn*u;
+        var w2=extW(P2,seg.v);if(u>0){PG.wedge(sv,Bp,w2.a1,w2.sw*u,26,'#d9480f','',{dash:true,fo:.4});}}
+      sv.appendChild(el('line',{x1:pos[0],y1:pos[1],x2:pos[0]+36*Math.cos(head),y2:pos[1]+36*Math.sin(head),stroke:'#d6336c','stroke-width':3.5,'stroke-linecap':'round'}));
+      sv.appendChild(el('circle',{cx:pos[0],cy:pos[1],r:8,fill:'#ff922b',stroke:'#302e20','stroke-width':2}));
+      var dn=0,part=0,tr=0;for(i=0;i<segs.length;i++){var s=segs[i];if(s.t!=='turn')continue;if(W.t>=s.t0+s.d){dn++;tr+=Vx.ext[s.v];}else if(W.t>s.t0){part=(W.t-s.t0)/s.d;tr+=Vx.ext[s.v]*part;}}
+      W.doneCount=dn;W.partial=part;W.turned=tr;};
+    st.walk=W;
+    (function tick(now){if(st.walk!==W)return;W.t=now-W.t0;if(W.t>=W.total){W.t=W.total;W.finished=true;W.doneCount=n;W.partial=0;W.turned=360;draw();$(pre+'Walk').textContent='Walk round again';return;}
+      draw();W.raf=requestAnimationFrame(tick);})(performance.now());
+    $(pre+'Walk').textContent='Stop';}
+  function stopWalk(){if(st.walk&&st.walk.raf)cancelAnimationFrame(st.walk.raf);st.walk=null;if(cfg.walk)$(pre+'Walk').textContent='Walk round';}
+  /* ---- events ---- */
+  function rebuild(){stopWalk();build();draw();}
+  $(pre+'N').oninput=function(){st.n=+$(pre+'N').value;rebuild();};
+  cfg.views.forEach(function(v){$(pre+'V_'+v[0]).onchange=function(){if(st.walk&&!st.walk.finished)return draw();stopWalk();draw();};});
+  if(cfg.irr){$(pre+'Mode').onchange=function(){st.mode=$(pre+'Mode').value;rebuild();};$(pre+'Rnd').onclick=function(){if($(pre+'Mode').value!=='irr'){$(pre+'Mode').value='irr';st.mode='irr';}rebuild();};}
+  if(cfg.walk)$(pre+'Walk').onclick=function(){if(st.walk&&!st.walk.finished){stopWalk();draw();}else startWalk();};
+  svg.addEventListener('pointerdown',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-i')!==null){st.drag=+t.getAttribute('data-i');try{svg.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();}});
+  svg.addEventListener('pointermove',function(e){if(st.drag<0)return;var p=PG.svgPt(svg,e),old=st.P[st.drag];st.P[st.drag]=[p.x,p.y];if(!convexOK(st.P))st.P[st.drag]=old;draw();});
+  function up(){st.drag=-1;}svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  build();draw();
+  return {set:function(n){st.n=Math.max(cfg.min,Math.min(cfg.max,n));$(pre+'N').value=st.n;rebuild();},draw:draw,st:st};
+};
+})();
+</script>
+<script>
+/* ================= wiring: guided cards, practice, lesson links ================= */
+(function(){
+'use strict';
+var $=MT.$,ri=MT.ri,pick=MT.pick,PG=window.PG,TQ=PG.TQ,PK=PG.PK;
+var TQM=[['tri3','Third angle of a triangle','Triangles'],['rtri','Right-angled triangle','Triangles'],['isoa','Isosceles: apex angle given','Triangles'],['isob','Isosceles: base angle given','Triangles'],['equi','Equilateral triangle','Triangles'],['trat','Angles in a ratio','Triangles'],['trialg','Triangle angles with x','Triangles'],
+ ['ext','Exterior angle (angle sum, then straight line)','Exterior angle of a triangle'],['extthm','Exterior angle theorem','Exterior angle of a triangle'],['ext2','Exterior angle given, find an interior angle','Exterior angle of a triangle'],['extalg','Exterior angle with x','Exterior angle of a triangle'],['isoext','Isosceles triangle with an exterior angle','Exterior angle of a triangle'],['chase1','Triangle split by a line (angle chase)','Exterior angle of a triangle'],
+ ['line3','Angles on a straight line','Straight line and point'],['pt4','Angles at a point','Straight line and point'],
+ ['which','Which quadrilateral?','Quadrilaterals'],['quad4','Fourth angle of a quadrilateral','Quadrilaterals'],['quadalg','Quadrilateral angles with x','Quadrilaterals'],['para','Parallelogram','Quadrilaterals'],['paraopp','Parallelogram with x (opposite angles)','Quadrilaterals'],['paralg','Parallelogram with x (co-interior angles)','Quadrilaterals'],['kite','Kite','Quadrilaterals'],['trap','Trapezium','Quadrilaterals'],['rhomb','Rhombus diagonals','Quadrilaterals'],['rect','Rectangle diagonals','Quadrilaterals']];
+var PKM=[['sum','Sum of the interior angles','Interior angles'],['nfrom','Number of sides from the sum','Interior angles'],['miss','Missing interior angle','Interior angles'],['regint','Each interior angle of a regular polygon','Interior angles'],['regdiag','Angles in a regular polygon (diagonal)','Interior angles'],['ialg','Interior angles with x','Interior angles'],['alg','Hexagon angles with x','Interior angles'],
+ ['ext','Exterior angles (fifth angle)','Exterior angles'],['regext','Each exterior angle of a regular polygon','Exterior angles'],['extratio','Exterior angles in a ratio','Exterior angles'],['ealg','Exterior angles with x','Exterior angles'],['nfe','Number of sides from the exterior angle','Exterior angles'],
+ ['adj','Interior and exterior angle at a vertex','Interior and exterior'],['reg','Regular polygon: find n, interior, sum','Interior and exterior'],['regcheck','Can a regular polygon have this angle?','Interior and exterior']];
+function pickK(menu,keys){return keys.map(function(k){return menu.filter(function(m){return m[0]===k;})[0].slice(0,2);});}
+var TRI=['tri3','rtri','isoa','isob','equi','trat','trialg'],EXT3=['line3','ext','extthm','ext2','extalg','isoext','chase1'],QUAD=['which','quad4','quadalg','para','paraopp','paralg','kite','trap','rhomb','rect'];
+var POLY=['sum','nfrom','regint','regext','regcheck','nfe','regdiag'],INT=['miss','sum','nfrom','adj','ialg','alg'],EXT=['ext','adj','regext','reg','extratio','ealg','nfe'];
+
+/* explorers */
+var peP=PG.PE('polyBox','pp',{kind:'poly',n:6,min:3,max:20,irr:false,single:true,views:[['fan','split into triangles',true],['int','show an interior angle',false],['ext','show an exterior angle',false]]});
+var peI=PG.PE('intBox','ip',{kind:'int',n:5,min:3,max:12,irr:true,views:[['int','interior angles',true],['fan','split into triangles',false]]});
+var peX=window.__PEX=PG.PE('extBox','xp',{kind:'ext',n:5,min:3,max:12,irr:true,walk:true,views:[['ext','exterior angles',true],['int','interior angles',false],['gather','gather the exterior angles at a point',false]]});
+
+/* guided cards on each explorer tab, and the two step tabs */
+var __T=window.__PGT={};
+var cardOpt=function(t){return {whole:true,title:t};};
+__T.gtri=PG.card('triMount','gtri',TQ,pickK(TQM,TRI),cardOpt('Practice: angles in triangles'));
+__T.gext3=PG.card('ext3Mount','gext3',TQ,pickK(TQM,EXT3),cardOpt('Practice: exterior angle of a triangle'));
+__T.gquad=PG.card('quadMount','gquad',TQ,pickK(TQM,QUAD),cardOpt('Practice: quadrilaterals'));
+__T.gpoly=PG.card('polyMount','gpoly',PK,pickK(PKM,POLY),cardOpt('Practice: polygons'));
+__T.gint=PG.card('intMount','gint',PK,pickK(PKM,INT),cardOpt('Practice: interior angles'));
+__T.gext=PG.card('extMount','gext',PK,pickK(PKM,EXT),cardOpt('Practice: exterior angles'));
+var TQS=__T.tq=PG.card('tqMount','tq',TQ,TQM,{});
+var PGS=__T.pg=PG.card('pgMount','pg',PK,PKM,{});
+
+/* lesson questions open the matching tab */
+MT.onQ=function(q){
+  if(q.tab==='tri')PG.triOnQ(q);
+  else if(q.tab==='quad'&&q.shape)PG.quadSet(q.shape);
+  else if(q.tab==='poly'&&q.n)peP.set(q.n);
+  else if(q.tab==='int'&&q.n)peI.set(q.n);
+  else if(q.tab==='ext'&&q.n)peX.set(q.n);
+  else if(q.tab==='ext3')PG.ext3OnQ(q);
+  else if(q.tab==='tq'&&q.q&&TQ[q.q.k]){TQS.set(q.q);}
+  else if(q.tab==='pg'&&q.q&&PK[q.q.k]){PGS.set(q.q);}
+};
+
+/* ---------------- practice: one answer and one reason ---------------- */
+var TOP={tri:{r:TQ,k:TRI.slice(0,7)},ext3:{r:TQ,k:['ext','extthm','ext2','extalg','isoext','chase1']},quad:{r:TQ,k:QUAD},int:{r:PK,k:['sum','nfrom','miss','ialg','adj','alg']},ext:{r:PK,k:['ext','extratio','ealg','nfe','regext']},reg:{r:PK,k:['regint','regext','reg','regcheck','regdiag','nfe']}};
+var PQ=null,hn=0;
+function ctl(id,step){if(step.choice)return '<select id="'+id+'" aria-label="Your answer"><option value="">choose…</option>'+step.choice.map(function(c){return '<option>'+c+'</option>';}).join('')+'</select>';return '<input type="text" id="'+id+'" autocomplete="off" aria-label="Your answer" style="width:140px;text-align:right">';}
+function pNew(){var sel=$('rT').value,keys=sel==='mix'?Object.keys(TOP):[sel],t=TOP[pick(keys)],k=pick(t.k),q=PG.newQ(t.r,k),G=t.r[k].make(q),i=G.pr.idx,st=G.steps[i],rs=G.steps[i+1]&&G.steps[i+1].choice&&!st.choice?G.steps[i+1]:null;
+  PQ={G:G,st:st,rs:rs,i:i};hn=0;$('rQ').textContent=G.text;$('rAsk').textContent=G.pr.ask;
+  $('rAnsBox').innerHTML=ctl('rAns',st);$('rReasonBox').innerHTML=rs?ctl('rReason',rs).replace('choose…','choose the reason…'):'';
+  PG.fig($('rSvg'),G.F,G.steps.map(function(){return false;}));MT.msg('rRes','');$('rWork').hidden=true;}
+function okVal(s,raw){if(s.choice)return String(raw)===String(s.ans);var x=MT.parse(raw);return x!==null&&Math.abs(x-s.ans)<=s.tol;}
+$('rNew').onclick=pNew;$('rT').onchange=pNew;
+$('rChk').onclick=function(){var a=$('rAns').value;if(String(a).trim()===''){MT.msg('rRes','Type your answer first.','warn');return;}
+  if(!PQ.st.choice&&MT.parse(a)===null){MT.msg('rRes','Type a number.','warn');return;}
+  if(!okVal(PQ.st,a)){MT.msg('rRes','Not yet. '+PQ.st.hint,'warn');return;}
+  if(PQ.rs){var r=$('rReason').value;if(!r){MT.msg('rRes','Your answer is right. Now choose the reason.','hint');return;}
+    if(r!==PQ.rs.ans){MT.msg('rRes','Not yet. '+PQ.rs.hint,'warn');return;}}
+  MT.msg('rRes','','ok');$('rRes').className='msg ok';MT.setH($('rRes'),'Correct! '+(PQ.G.final||''));PG.fig($('rSvg'),PQ.G.F,null);};
+$('rHint').onclick=function(){var s=PQ.G.steps,i=Math.min(hn,PQ.i);hn++;MT.msg('rRes','Hint '+hn+': '+s[i].hint,'warn');};
+$('rShow').onclick=function(){$('rWork').innerHTML=PQ.G.work;$('rWork').hidden=false;PG.fig($('rSvg'),PQ.G.F,null);};
+window.__PGP=function(){return PQ;};
+pNew();
+
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

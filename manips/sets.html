@@ -1,0 +1,341 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sets &amp; Venn Diagrams — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Sets &amp; Venn Diagrams</h1>
+  </header>
+  <p class="lead">Sort numbers into a Venn diagram, shade regions, read set notation, and count with n(A ∪ B); then work step by step: list a set and its complement, two-set counting (at least one, both, neither, a set inside another), three-set Venn diagrams, and counting subsets.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="venn" aria-selected="false">Venn diagram</button>
+    <button class="tab" role="tab" data-tab="note" aria-selected="false">Set notation</button>
+    <button class="tab" role="tab" data-tab="cnt" aria-selected="false">Counting</button>
+    <button class="tab" role="tab" data-tab="cust" aria-selected="false">Your own sets</button>
+    <button class="tab" role="tab" data-tab="sl" aria-selected="false">List &amp; count a set</button>
+    <button class="tab" role="tab" data-tab="st" aria-selected="false">Two sets</button>
+    <button class="tab" role="tab" data-tab="sr" aria-selected="false">Three sets</button>
+    <button class="tab" role="tab" data-tab="sb" aria-selected="false">Subsets</button>
+    <button class="tab" role="tab" data-tab="prac" aria-selected="false">Practice</button>
+  </div>
+  <section class="panel" data-panel="venn" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">ε =</span><select id="vU"><option value="20">{1, 2, ..., 20}</option><option value="30">{1, 2, ..., 30}</option><option value="12">{1, 2, ..., 12}</option></select>
+        <span class="lbl">A =</span><select id="vA"></select><span class="lbl">B =</span><select id="vB"></select>
+        <span class="lbl">Shade</span><select id="vS"><option value="u">A ∪ B</option><option value="i">A ∩ B</option><option value="a">A′</option><option value="b">B′</option><option value="ab">A ∩ B′</option><option value="ba">A′ ∩ B</option><option value="n">(A ∪ B)′</option><option value="none">none</option></select></div>
+      <svg class="fig" id="vSvg" viewBox="0 0 900 380" role="img" aria-label="Venn diagram"></svg>
+      <table class="cmp" id="vTab" style="margin-top:10px"></table>
+      <p class="msg hint" id="vMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="note" hidden>
+
+    <div class="card">
+      <div class="row"><button class="btn pri" id="nNew">New question</button></div>
+      <svg class="fig" id="nSvg" viewBox="0 0 900 260" role="img" aria-label="Shaded Venn diagram"></svg>
+      <div class="big" id="nQ" style="font-size:1.15rem">Which set notation describes the shaded region?</div>
+      <div class="opts" id="nOpts"></div>
+      <p class="msg" id="nMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="cnt" hidden>
+
+    <div class="card">
+      <div class="row"><button class="btn pri" id="cNew">New question</button></div>
+      <svg class="fig" id="cSvg" viewBox="0 0 900 260" role="img" aria-label="Venn diagram with counts"></svg>
+      <div class="big" id="cQ" style="font-size:1.15rem"></div>
+      <div class="row"><span class="lbl">Answer</span><input type="number" id="cAns"><button class="btn pri" id="cChk">Check</button><span class="msg" id="cRes" style="margin:0"></span></div>
+      <p class="msg hint" id="cMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="cust" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">\u03BE =</span><input type="text" id="uU" style="width:240px" aria-label="Universal set" placeholder="e.g. 1, 2, 3, ... 12">
+        <span class="lbl">A =</span><input type="text" id="uA" style="width:160px" aria-label="Set A"><span class="lbl">B =</span><input type="text" id="uB" style="width:160px" aria-label="Set B">
+        <span class="lbl">Shade</span><select id="uS"><option value="none">none</option><option value="u">A \u222A B</option><option value="i">A \u2229 B</option><option value="a">A\u2032</option><option value="b">B\u2032</option><option value="ab">A \u2229 B\u2032</option><option value="ba">A\u2032 \u2229 B</option><option value="n">(A \u222A B)\u2032</option></select></div>
+      <svg class="fig" id="uSvg" viewBox="0 0 900 380" role="img" aria-label="Venn diagram of your sets"></svg>
+      <table class="cmp" id="uTab" style="margin-top:10px"></table>
+      <p class="msg hint" id="uMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="sl" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="slT" aria-label="Problem"><option value="mix">Mixed</option><option value="mult">Multiples</option><option value="fac">Factors</option><option value="prime">Primes</option><option value="sq">Squares</option></select><button class="btn pri" id="slNew">New set</button></div>
+      <div class="mt-qtext mt-hide" id="slQ"></div>
+      <svg class="fig" id="slSvg" viewBox="0 0 900 380" role="img" aria-label="Venn diagram"></svg>
+      <div class="msg hint mt-facts" id="slMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="slCoach"></div>
+      <div class="mt-steps" id="slSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="slChk">Check</button><button class="btn" id="slHint">Hint</button><button class="btn" id="slShow">Show the working</button></div>
+      <p class="msg" id="slRes"></p><div class="mt-wk" id="slWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="st" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="stT" aria-label="Problem"><option value="mix">Mixed</option><option value="uni">At least one, only, neither</option><option value="both">Find the overlap</option><option value="sub">One set inside another</option></select><button class="btn pri" id="stNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="stQ"></div>
+      <svg class="fig" id="stSvg" viewBox="0 0 900 380" role="img" aria-label="Venn diagram"></svg>
+      <div class="msg hint mt-facts" id="stMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="stCoach"></div>
+      <div class="mt-steps" id="stSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="stChk">Check</button><button class="btn" id="stHint">Hint</button><button class="btn" id="stShow">Show the working</button></div>
+      <p class="msg" id="stRes"></p><div class="mt-wk" id="stWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="sr" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="srNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="srQ"></div>
+      <svg class="fig" id="srSvg" viewBox="0 0 900 380" role="img" aria-label="Venn diagram"></svg>
+      <div class="msg hint mt-facts" id="srMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="srCoach"></div>
+      <div class="mt-steps" id="srSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="srChk">Check</button><button class="btn" id="srHint">Hint</button><button class="btn" id="srShow">Show the working</button></div>
+      <p class="msg" id="srRes"></p><div class="mt-wk" id="srWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="sb" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="sbNew">New set</button></div>
+      <div class="mt-qtext mt-hide" id="sbQ"></div>
+      <svg class="fig" id="sbSvg" viewBox="0 0 900 380" role="img" aria-label="Venn diagram"></svg>
+      <div class="msg hint mt-facts" id="sbMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="sbCoach"></div>
+      <div class="mt-steps" id="sbSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="sbChk">Check</button><button class="btn" id="sbHint">Hint</button><button class="btn" id="sbShow">Show the working</button></div>
+      <p class="msg" id="sbRes"></p><div class="mt-wk" id="sbWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="prac" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Topic</span><select id="pT" aria-label="Topic"><option value="mix">Mixed</option><option value="sl">List and count a set</option><option value="st">Two sets</option><option value="sr">Three sets</option><option value="sb">Subsets</option></select><button class="btn pri" id="pNew">New question</button></div>
+      <div class="mt-qtext" id="pQ"></div>
+      <svg class="fig" id="pSvg" viewBox="0 0 900 380" role="img" aria-label="Figure"></svg>
+      <p class="mt-ask" id="pAsk"></p>
+      <div class="row" style="justify-content:center"><input type="number" id="pAns" step="any" style="width:150px" aria-label="Your answer"><button class="btn pri" id="pChk">Check</button><button class="btn" id="pHint">Hint</button><button class="btn" id="pShow">Show working</button></div>
+      <p class="msg" id="pRes"></p><div class="mt-wk" id="pWork" hidden></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS;
+
+var RULES={
+ even:['even numbers',function(n){return n%2===0;}],odd:['odd numbers',function(n){return n%2===1;}],
+ prime:['prime numbers',function(n){if(n<2)return false;for(var i=2;i*i<=n;i++)if(n%i===0)return false;return true;}],
+ m3:['multiples of 3',function(n){return n%3===0;}],m5:['multiples of 5',function(n){return n%5===0;}],
+ lt10:['numbers less than 10',function(n){return n<10;}],gt10:['numbers greater than 10',function(n){return n>10;}],
+ sq:['square numbers',function(n){return Math.sqrt(n)%1===0;}],f12:['factors of 12',function(n){return 12%n===0;}]
+};
+['vA','vB'].forEach(function(id,i){var s=$(id);Object.keys(RULES).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=RULES[k][0];s.appendChild(o);});});
+$('vA').value='even';$('vB').value='lt10';
+function inRegion(a,b,r){switch(r){case 'u':return a||b;case 'i':return a&&b;case 'a':return !a;case 'b':return !b;case 'ab':return a&&!b;case 'ba':return !a&&b;case 'n':return !a&&!b;default:return false;}}
+function venn(svg,U,fa,fb,shade,counts,list){
+  MT.clear(svg);var rr={A:[330,170,130],B:[570,170,130]};
+  svg.appendChild(el('rect',{x:20,y:15,width:860,height:350,rx:12,fill:'#fff',stroke:'#302e20','stroke-width':3}));svg.appendChild(el('text',{x:36,y:42,'font-size':20,'font-weight':900},'ε'));
+  var defs=el('defs',{});defs.innerHTML='<clipPath id="ca"><circle cx="380" cy="190" r="130"/></clipPath><clipPath id="cb"><circle cx="520" cy="190" r="130"/></clipPath>';svg.appendChild(defs);
+  var col='#a5d8ff';
+  function rect(clip,fill){var r=el('rect',{x:20,y:15,width:860,height:350,fill:fill,'fill-opacity':.7});if(clip)r.setAttribute('clip-path','url(#'+clip+')');return r;}
+  var sh=function(r){return shade===r;};
+  if(shade==='u'){svg.appendChild(rect('ca',col));svg.appendChild(rect('cb',col));}
+  else if(shade==='i'){var g=el('g',{'clip-path':'url(#ca)'});g.appendChild(rect('cb',col));svg.appendChild(g);}
+  else if(shade==='a'||shade==='n'||shade==='b'||shade==='ab'||shade==='ba'){
+    /* build with masks via even-odd overlay of white shapes */
+    if(shade==='a'){svg.appendChild(rect(null,col));var w=el('circle',{cx:380,cy:190,r:130,fill:'#fff'});svg.appendChild(w);}
+    if(shade==='b'){svg.appendChild(rect(null,col));svg.appendChild(el('circle',{cx:520,cy:190,r:130,fill:'#fff'}));}
+    if(shade==='n'){svg.appendChild(rect(null,col));svg.appendChild(el('circle',{cx:380,cy:190,r:130,fill:'#fff'}));svg.appendChild(el('circle',{cx:520,cy:190,r:130,fill:'#fff'}));}
+    if(shade==='ab'){svg.appendChild(el('circle',{cx:380,cy:190,r:130,fill:col,'fill-opacity':.7}));var g2=el('g',{'clip-path':'url(#ca)'});g2.appendChild(el('circle',{cx:520,cy:190,r:130,fill:'#fff'}));svg.appendChild(g2);}
+    if(shade==='ba'){svg.appendChild(el('circle',{cx:520,cy:190,r:130,fill:col,'fill-opacity':.7}));var g3=el('g',{'clip-path':'url(#cb)'});g3.appendChild(el('circle',{cx:380,cy:190,r:130,fill:'#fff'}));svg.appendChild(g3);}
+  }
+  svg.appendChild(el('circle',{cx:380,cy:190,r:130,fill:'none',stroke:'#1c6fb8','stroke-width':3}));svg.appendChild(el('circle',{cx:520,cy:190,r:130,fill:'none',stroke:'#c2570a','stroke-width':3}));
+  svg.appendChild(el('text',{x:290,y:70,'font-size':22,'font-weight':900,fill:'#1c6fb8'},'A'));svg.appendChild(el('text',{x:610,y:70,'font-size':22,'font-weight':900,fill:'#c2570a'},'B'));
+  if(counts){[[320,'a'],[450,'i'],[580,'b'],[800,'n']].forEach(function(p){svg.appendChild(el('text',{x:p[0],y:p[0]===800?330:200,'text-anchor':'middle','font-size':34,'font-weight':900,fill:'#302e20'},counts[p[1]]));});return;}
+  var reg={a:[],i:[],b:[],n:[]};
+  var LST=list||(function(){var o=[];for(var k=1;k<=U;k++)o.push(k);return o;})();
+  LST.forEach(function(n){var a=fa(n),b=fb(n);reg[a&&b?'i':a?'a':b?'b':'n'].push(n);});
+  function place(list,cx,cy,w,h){var cols=Math.max(1,Math.ceil(Math.sqrt(list.length*w/h)));var rows=Math.ceil(list.length/cols);list.forEach(function(v,i){var x=cx+((i%cols)-(cols-1)/2)*Math.min(34,w/cols),y=cy+(Math.floor(i/cols)-(rows-1)/2)*Math.min(26,h/rows);svg.appendChild(el('text',{x:x,y:y+5,'text-anchor':'middle','font-size':16,'font-weight':800,fill:'#302e20'},v));});}
+  place(reg.a,320,195,120,170);place(reg.i,450,195,100,170);place(reg.b,580,195,120,170);place(reg.n,790,300,150,110);
+  return reg;
+}
+function vDraw(){
+  var U=+$('vU').value,A=RULES[$('vA').value],B=RULES[$('vB').value],sh=$('vS').value,svg=$('vSvg');
+  var reg=venn(svg,U,A[1],B[1],sh);
+  var nA=reg.a.length+reg.i.length,nB=reg.b.length+reg.i.length;
+  $('vTab').innerHTML='<tr><th>n(A)</th><th>n(B)</th><th>n(A ∩ B)</th><th>n(A ∪ B)</th><th>n(A′)</th><th>n(ε)</th></tr><tr><td>'+nA+'</td><td>'+nB+'</td><td>'+reg.i.length+'</td><td>'+(nA+nB-reg.i.length)+'</td><td>'+(U-nA)+'</td><td>'+U+'</td></tr>';
+  $('vMsg').textContent='A = '+A[0]+', B = '+B[0]+'. n(A ∪ B) = n(A) + n(B) '+MINUS+' n(A ∩ B) = '+nA+' + '+nB+' '+MINUS+' '+reg.i.length+' = '+(nA+nB-reg.i.length)+'. The overlap (A ∩ B) holds the numbers in both sets.';
+}
+['vU','vA','vB','vS'].forEach(function(i){$(i).oninput=vDraw;});
+/* ---------- notation quiz ---------- */
+var NOT={u:'A ∪ B',i:'A ∩ B',a:'A′',b:'B′',ab:'A ∩ B′',ba:'A′ ∩ B',n:'(A ∪ B)′'};
+var nq=null;
+function nNew(){var keys=Object.keys(NOT);nq=keys[ri(0,keys.length-1)];venn($('nSvg'),0,function(){return false;},function(){return false;},nq,{a:'',i:'',b:'',n:''});
+  var o=$('nOpts');o.innerHTML='';keys.forEach(function(k){var b=document.createElement('button');b.className='btn';b.textContent=NOT[k];b.onclick=function(){var m=$('nMsg');if(k===nq){m.textContent='Correct! '+NOT[nq]+' is the shaded region.';m.className='msg ok';}else{m.textContent='Not quite. ∪ means "or" (everything in either), ∩ means "and" (the overlap), ′ means "not in".';m.className='msg warn';}};o.appendChild(b);});
+  $('nMsg').textContent='';$('nMsg').className='msg';}
+$('nNew').onclick=nNew;
+/* ---------- counting ---------- */
+var cq=null;
+function cNew(){
+  var onlyA=ri(2,12),both=ri(1,8),onlyB=ri(2,12),out=ri(1,10);cq={a:onlyA,i:both,b:onlyB,n:out};
+  var kind=ri(0,3);var qs=['Find n(A ∪ B).','Find n(A).','Find n(ε).','Find n(A′ ∩ B).'],ans=[onlyA+both+onlyB,onlyA+both,onlyA+both+onlyB+out,onlyB][kind];
+  var show={a:cq.a,i:cq.i,b:cq.b,n:cq.n};cq.ans=ans;cq.kind=kind;
+  venn($('cSvg'),0,function(){return false;},function(){return false;},'none',show);
+  $('cQ').textContent=qs[kind];$('cAns').value='';$('cRes').textContent='';$('cRes').className='msg';$('cMsg').textContent='';
+}
+$('cNew').onclick=cNew;
+MT.checker('cAns','cChk','cRes',function(){var q=cq;$('cMsg').textContent=['n(A ∪ B) = '+q.a+' + '+q.i+' + '+q.b+' (add the three parts inside the circles).','n(A) = '+q.a+' + '+q.i+' (A includes the overlap).','n(ε) = everything: '+q.a+' + '+q.i+' + '+q.b+' + '+q.n+'.','A′ ∩ B = in B but not in A: only the right-hand part.'][q.kind];return {v:cq.ans,show:cq.ans,hint:'Not yet. Check which regions of the diagram the question includes.'};});
+function plist(t){return (t||'').split(/[\s,;{}.\u2026]+/).filter(Boolean).map(Number).filter(function(x){return !isNaN(x);});}
+function uDraw(){
+  var Ul=plist($('uU').value),Al=plist($('uA').value),Bl=plist($('uB').value),sh=$('uS').value;if(!Ul.length)Ul=[1];
+  var reg=venn($('uSvg'),0,function(n){return Al.indexOf(n)>=0;},function(n){return Bl.indexOf(n)>=0;},sh,null,Ul);
+  var nA=reg.a.length+reg.i.length,nB=reg.b.length+reg.i.length;
+  $('uTab').innerHTML='<tr><th>n(A)</th><th>n(B)</th><th>n(A \u2229 B)</th><th>n(A \u222A B)</th><th>n(A\u2032)</th><th>n(\u03BE)</th></tr><tr><td>'+nA+'</td><td>'+nB+'</td><td>'+reg.i.length+'</td><td>'+(nA+nB-reg.i.length)+'</td><td>'+(Ul.length-nA)+'</td><td>'+Ul.length+'</td></tr>';
+  $('uMsg').textContent='Type your own sets (numbers separated by commas) and shade a region. Elements of A and B must be in \u03BE to appear.';
+}
+['uU','uA','uB','uS'].forEach(function(i){$(i).oninput=uDraw;});
+$('uU').value='1, 2, 3, 4, 5, 6, 7, 8, 9, 10';$('uA').value='2, 4, 6, 8, 10';$('uB').value='3, 6, 9';uDraw();
+MT.onQ=function(q){
+  if(q.tab==='cust'){$('uU').value=q.U.join(', ');$('uA').value=q.A.join(', ');$('uB').value=q.B.join(', ');$('uS').value='none';uDraw();}
+};
+
+/* ================= guided tabs ================= */
+var pickR=MT.pick;
+function nn(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):String(MT.round(x,4));}
+function ptx(svg,x,y,s,o){o=o||{};svg.appendChild(el('text',{x:x,y:y,'text-anchor':o.a||'middle','font-size':o.s||18,'font-weight':900,fill:o.f||'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3},s));}
+var TGT=null;function tg(id){return TGT||$(id);}
+function plain3(id,lines){var svg=tg(id);MT.clear(svg);lines.forEach(function(l,i){ptx(svg,450,50+i*44,l,{s:i?18:22});});}
+function cnt(v,sa){return sa?String(v):'?';}
+
+/* ----- list and count a set ----- */
+var SLQ=null;
+function slGen(sel){sel=sel||$('slT').value;var k=sel==='mix'?pickR(['mult','fac','prime','sq']):sel,q={k:k};
+  if(k==='mult'){q.N=pickR([15,20,24,30,40]);q.m=pickR([3,4,5,6,7]);}
+  else if(k==='fac'){q.N=pickR([20,30,36]);q.m=pickR([12,18,24,30,36].filter(function(v){return v<=q.N;}));if(!q.m)q.m=12;}
+  else if(k==='prime'){q.N=pickR([20,30,40]);}
+  else{q.N=pickR([30,40,50]);}
+  return q;}
+function slRule(Q){var k=Q.k,f,name;
+  if(k==='mult'){f=function(n){return n%Q.m===0;};name='multiples of '+Q.m;}
+  else if(k==='fac'){f=function(n){return Q.m%n===0;};name='factors of '+Q.m;}
+  else if(k==='prime'){f=function(n){if(n<2)return false;for(var i=2;i*i<=n;i++)if(n%i===0)return false;return true;};name='prime numbers';}
+  else{f=function(n){return Math.sqrt(n)%1===0;};name='square numbers';}
+  return {f:f,name:name};}
+function slMake(Q){var R=slRule(Q),els=[],i;for(i=1;i<=Q.N;i++)if(R.f(i))els.push(i);var nA=els.length,G={};
+  G.text='ξ = {x : x is an integer and 1 ≤ x ≤ '+Q.N+'} and A is the set of '+R.name+' in ξ. List the elements of A, then state n(A) and n(A′).';
+  G.steps=[{label:'n(A)',sub:'count the elements of A',ans:nA,tol:1e-9,hint:'List the '+R.name+' from 1 to '+Q.N+': '+els.join(', ')+'. Count them.'},{label:'n(ξ)',sub:'how many numbers are in ξ',ans:Q.N,tol:1e-9,hint:'ξ = {1, 2, …, '+Q.N+'} has '+Q.N+' elements.'},{label:'n(A′)',sub:'n(ξ) − n(A)',ans:Q.N-nA,tol:1e-9,hint:'A′ is everything in ξ that is NOT in A: '+Q.N+' − '+nA+'.'}];
+  G.final='n(A) = '+nA+', n(A′) = '+(Q.N-nA)+'.';G.work='<div>A = {'+els.join(', ')+'}, so n(A) = <b>'+nA+'</b>.</div><div>n(A′) = n(ξ) − n(A) = '+Q.N+' − '+nA+' = <b>'+(Q.N-nA)+'</b>.</div>';G.pr={ask:'Find n(A′).',idx:2};
+  G.draw=function(sa){var svg=tg('slSvg');MT.clear(svg);if(sa){venn(svg,Q.N,R.f,function(){return false;},'none',null);}else plain3('slSvg',['ξ = {1, 2, 3, …, '+Q.N+'}','A = the '+R.name,'n(A) = ?    n(A′) = ?']);};
+  G.facts='<b>Set notation:</b> ξ is the universal set, A′ is the complement (everything in ξ that is NOT in A), n(A) counts the elements of A, and n(A′) = n(ξ) − n(A).';
+  return G;}
+function slBuild(){var G=slMake(SLQ);$('slQ').textContent=G.text;return G;}
+var SLS=MT.Stepper('sl',slBuild);$('slNew').onclick=function(){SLQ=slGen();SLS.go(false);};$('slT').onchange=function(){SLQ=slGen();SLS.go(false);};
+
+/* ----- two sets ----- */
+var STQ=null;
+function stGen(sel){sel=sel||$('stT').value;var k=sel==='mix'?pickR(['uni','both','sub']):sel,q={k:k},oa=ri(3,20),bo=ri(2,12),ob=ri(3,18),ne=ri(2,12);
+  if(k==='sub'){q.S=ri(4,12);q.B=q.S+ri(5,20);q.T=q.B+ri(5,18);}else{q.oa=oa;q.bo=bo;q.ob=ob;q.ne=ne;q.T=oa+bo+ob+ne;}
+  return q;}
+function stMake(Q){var k=Q.k,G={},steps=[];
+  if(k==='uni'||k==='both'){var a=Q.oa+Q.bo,b=Q.ob+Q.bo,u=Q.oa+Q.bo+Q.ob;
+    if(k==='uni'){G.text='In a class of '+Q.T+' pupils, '+a+' play badminton and '+b+' play table tennis. '+Q.bo+' pupils play both games. Find the number who play at least one of the games, the number who play only badminton, the number who play only table tennis, and the number who play neither.';
+      steps=[{label:'Play at least one game: n(B ∪ T)',sub:'n(B) + n(T) − n(B ∩ T)',ans:u,tol:1e-9,hint:'Those who play both are counted twice, so subtract them once: '+a+' + '+b+' − '+Q.bo+'.'},{label:'Only badminton',sub:'n(B) − both',ans:Q.oa,tol:1e-9,hint:a+' − '+Q.bo+'.'},{label:'Only table tennis',sub:'n(T) − both',ans:Q.ob,tol:1e-9,hint:b+' − '+Q.bo+'.'},{label:'Neither game',sub:'n(ξ) − n(B ∪ T)',ans:Q.ne,tol:1e-9,hint:Q.T+' − '+u+'.'}];
+      G.final='At least one: '+u+'; only B: '+Q.oa+'; only T: '+Q.ob+'; neither: '+Q.ne+'.';G.work='<div>n(B ∪ T) = '+a+' + '+b+' − '+Q.bo+' = <b>'+u+'</b>.</div><div>Only badminton = '+a+' − '+Q.bo+' = '+Q.oa+'; only table tennis = '+b+' − '+Q.bo+' = '+Q.ob+'.</div><div>Neither = '+Q.T+' − '+u+' = <b>'+Q.ne+'</b>.</div>';G.pr={ask:'How many play neither game?',idx:3};}
+    else{G.text='In a group of '+Q.T+' pupils, '+a+' study Art, '+b+' study Music and '+Q.ne+' study neither. How many study both?';
+      steps=[{label:'Study at least one: n(A ∪ M)',sub:'n(ξ) − neither',ans:u,tol:1e-9,hint:Q.T+' − '+Q.ne+'.'},{label:'Study both: n(A ∩ M)',sub:'n(A) + n(M) − n(A ∪ M)',ans:Q.bo,tol:1e-9,hint:'n(A ∪ M) = n(A) + n(M) − n(A ∩ M), so n(A ∩ M) = '+a+' + '+b+' − '+u+'.'},{label:'Art only',sub:'n(A) − both',ans:Q.oa,tol:1e-9,hint:a+' − '+Q.bo+'.'},{label:'Music only',sub:'n(M) − both',ans:Q.ob,tol:1e-9,hint:b+' − '+Q.bo+'.'}];
+      G.final=Q.bo+' study both.';G.work='<div>At least one = '+Q.T+' − '+Q.ne+' = '+u+'.</div><div>Both = '+a+' + '+b+' − '+u+' = <b>'+Q.bo+'</b>. (Art only '+Q.oa+', Music only '+Q.ob+'.)</div>';G.pr={ask:'How many study both?',idx:1};}
+    G.draw=function(sa){var svg=tg('stSvg');var cs=k==='uni'?{a:cnt(Q.oa,sa),i:cnt(Q.bo,true),b:cnt(Q.ob,sa),n:cnt(Q.ne,sa)}:{a:cnt(Q.oa,sa),i:cnt(Q.bo,sa),b:cnt(Q.ob,sa),n:cnt(Q.ne,true)};venn(svg,0,function(){return false;},function(){return false;},'none',cs);ptx(svg,640,360,'n(ξ) = '+Q.T,{s:16,a:'start'});};}
+  else{var T=Q.T,B=Q.B,S=Q.S;G.text='ξ is the set of the '+T+' members of a school band. W is the set of members who play a wind instrument and F is the set who play the flute. Every flute player plays a wind instrument. n(W) = '+B+' and n(F) = '+S+'. Find n(W′), the number who play a wind instrument but not the flute, and n(F′).';
+    steps=[{label:'n(W′)',sub:'n(ξ) − n(W)',ans:T-B,tol:1e-9,hint:T+' − '+B+'.'},{label:'Wind but not the flute',sub:'n(W) − n(F) (F is inside W)',ans:B-S,tol:1e-9,hint:'Every flute player is also in W, so remove them: '+B+' − '+S+'.'},{label:'n(F′)',sub:'n(ξ) − n(F)',ans:T-S,tol:1e-9,hint:T+' − '+S+'.'}];
+    G.final='n(W′) = '+(T-B)+'; wind not flute = '+(B-S)+'; n(F′) = '+(T-S)+'.';G.work='<div>n(W′) = '+T+' − '+B+' = <b>'+(T-B)+'</b>.</div><div>F ⊂ W, so wind but not flute = '+B+' − '+S+' = <b>'+(B-S)+'</b>.</div><div>n(F′) = '+T+' − '+S+' = <b>'+(T-S)+'</b>.</div>';G.pr={ask:'Find the number who play a wind instrument but not the flute.',idx:1};
+    G.draw=function(sa){var svg=tg('stSvg');MT.clear(svg);svg.appendChild(el('rect',{x:20,y:15,width:860,height:350,rx:12,fill:'#fff',stroke:'#302e20','stroke-width':3}));ptx(svg,36,42,'ε',{s:20,a:'start'});svg.appendChild(el('circle',{cx:450,cy:195,r:140,fill:'#cfe8ff','fill-opacity':.7,stroke:'#1c6fb8','stroke-width':3}));svg.appendChild(el('circle',{cx:450,cy:235,r:70,fill:'#ffd8a8','fill-opacity':.8,stroke:'#c2570a','stroke-width':3}));ptx(svg,450,120,'W (wind)',{f:'#1c6fb8'});ptx(svg,450,238,'F (flute) '+S,{s:16,f:'#c2570a'});ptx(svg,450,160,cnt(B-S,sa),{s:26});ptx(svg,800,330,cnt(T-B,sa),{s:26});ptx(svg,640,360,'n(ξ) = '+T+',  n(W) = '+B,{s:15,a:'start'});};}
+  G.steps=steps;
+  G.facts='<b>Two sets:</b> n(A ∪ B) = n(A) + n(B) − n(A ∩ B). The numbers in each region add up to n(ξ). Fill in the overlap first, then the "only" parts, then the outside.';
+  return G;}
+function stBuild(){var G=stMake(STQ);$('stQ').textContent=G.text;return G;}
+var STS=MT.Stepper('st',stBuild);$('stNew').onclick=function(){STQ=stGen();STS.go(false);};$('stT').onchange=function(){STQ=stGen();STS.go(false);};
+
+/* ----- three sets ----- */
+var SRQ=null;
+function srGen(){var q={abc:ri(1,6),ab:ri(2,8),ac:ri(2,8),bc:ri(2,8),a:ri(4,15),b:ri(4,15),c:ri(4,15),n:ri(2,12)};q.T=q.abc+q.ab+q.ac+q.bc+q.a+q.b+q.c+q.n;return q;}
+function threeVenn(id,cs,nm){nm=nm||['Tea','Coffee','Juice'];var svg=tg(id);MT.clear(svg);svg.appendChild(el('rect',{x:20,y:15,width:860,height:350,rx:12,fill:'#fff',stroke:'#302e20','stroke-width':3}));ptx(svg,36,42,'ε',{s:20,a:'start'});
+  var C=[['#a5d8ff',390,150],['#ffd8a8',510,150],['#b2f2bb',450,235]];C.forEach(function(c){svg.appendChild(el('circle',{cx:c[1],cy:c[2],r:105,fill:c[0],'fill-opacity':.45,stroke:'#302e20','stroke-width':3}));});
+  ptx(svg,300,60,nm[0],{s:16,f:'#1c6fb8'});ptx(svg,600,60,nm[1],{s:16,f:'#c2570a'});ptx(svg,450,355,nm[2],{s:16,f:'#2f9e55'});
+  [[330,130,'a'],[570,130,'b'],[450,320,'c'],[450,105,'ab'],[390,235,'ac'],[510,235,'bc'],[450,170,'abc'],[800,320,'n']].forEach(function(p){ptx(svg,p[0],p[1],cs[p[2]],{s:24});});}
+function srMake(Q){var G={},ab=Q.ab+Q.abc,ac=Q.ac+Q.abc,bc=Q.bc+Q.abc,A=Q.a+Q.ab+Q.ac+Q.abc,B=Q.b+Q.ab+Q.bc+Q.abc,C=Q.c+Q.ac+Q.bc+Q.abc,uni=Q.a+Q.b+Q.c+Q.ab+Q.ac+Q.bc+Q.abc;
+  G.text='In a survey of '+Q.T+' people, '+A+' like tea, '+B+' like coffee and '+C+' like juice. '+ab+' like tea and coffee, '+ac+' like tea and juice, '+bc+' like coffee and juice, and '+Q.abc+' like all three. How many like none of the three?';
+  G.steps=[{label:'Tea and coffee ONLY',sub:'n(T ∩ C) − all three',ans:Q.ab,tol:1e-9,hint:'The '+ab+' who like tea and coffee include the '+Q.abc+' who like all three: '+ab+' − '+Q.abc+'.'},{label:'Tea and juice ONLY',sub:'n(T ∩ J) − all three',ans:Q.ac,tol:1e-9,hint:ac+' − '+Q.abc+'.'},{label:'Coffee and juice ONLY',sub:'n(C ∩ J) − all three',ans:Q.bc,tol:1e-9,hint:bc+' − '+Q.abc+'.'},{label:'Tea ONLY',sub:'n(T) − (the three regions that include tea)',ans:Q.a,tol:1e-9,hint:A+' − ('+Q.ab+' + '+Q.ac+' + '+Q.abc+').'},{label:'Like at least one: n(T ∪ C ∪ J)',sub:'add all 7 regions (or inclusion–exclusion)',ans:uni,tol:1e-9,hint:'n(T) + n(C) + n(J) − n(T∩C) − n(T∩J) − n(C∩J) + n(T∩C∩J) = '+A+' + '+B+' + '+C+' − '+ab+' − '+ac+' − '+bc+' + '+Q.abc+'.'},{label:'Like none of the three',sub:'n(ξ) − n(T ∪ C ∪ J)',ans:Q.n,tol:1e-9,hint:Q.T+' − '+uni+'.'}];
+  G.final=Q.n+' like none of the three.';G.work='<div>Only tea & coffee = '+ab+' − '+Q.abc+' = '+Q.ab+'; only tea & juice = '+Q.ac+'; only coffee & juice = '+Q.bc+'.</div><div>Tea only = '+A+' − ('+Q.ab+' + '+Q.ac+' + '+Q.abc+') = '+Q.a+' (similarly coffee only '+Q.b+', juice only '+Q.c+').</div><div>At least one = '+uni+'; none = '+Q.T+' − '+uni+' = <b>'+Q.n+'</b>.</div>';G.pr={ask:'How many like none of the three?',idx:5};
+  G.facts='<b>Three sets:</b> start in the middle (all three), then work out the "exactly two" regions by subtracting the middle, then the "only one" regions, and finally the outside: n(ξ) minus everything inside the circles.';
+  G.draw=function(sa){threeVenn('srSvg',{abc:cnt(Q.abc,true),ab:cnt(Q.ab,sa),ac:cnt(Q.ac,sa),bc:cnt(Q.bc,sa),a:cnt(Q.a,sa),b:cnt(Q.b,sa),c:cnt(Q.c,sa),n:cnt(Q.n,sa)},Q.nm?Q.nm.map(function(s){return s.charAt(0).toUpperCase()+s.slice(1);}):null);};
+  return G;}
+function srBuild(){var G=srMake(SRQ);$('srQ').textContent=G.text;return G;}
+var SRS=MT.Stepper('sr',srBuild);$('srNew').onclick=function(){SRQ=srGen();SRS.go(false);};
+
+/* ----- subsets ----- */
+var SBQ=null;
+function sbGen(){return {n:ri(2,7)};}
+function sbMake(Q){var n=Q.n,G={},p=Math.pow(2,n),els='abcdefg'.slice(0,n).split('');
+  G.text='The set A = {'+els.join(', ')+'} has '+n+' elements. How many subsets does A have, and how many proper subsets?';
+  G.steps=[{label:'Number of elements n',sub:'count the elements',ans:n,tol:1e-9,hint:'Count: '+els.join(', ')+'.'},{label:'Number of subsets',sub:'2ⁿ',ans:p,tol:1e-9,hint:'Each element is either in a subset or not: 2 choices for each of the '+n+' elements, so 2 × 2 × … = 2^'+n+'.'},{label:'Number of proper subsets',sub:'2ⁿ − 1',ans:p-1,tol:1e-9,hint:'A proper subset is any subset except A itself: '+p+' − 1.'}];
+  G.final=p+' subsets, '+(p-1)+' proper subsets.';G.work='<div>Number of subsets = 2^'+n+' = <b>'+p+'</b> (including ∅ and A itself).</div><div>Proper subsets = '+p+' − 1 = <b>'+(p-1)+'</b> (everything except A).</div>';G.pr={ask:'How many subsets does A have?',idx:1};
+  G.draw=function(sa){plain3('sbSvg',['A = {'+els.join(', ')+'}','number of subsets = 2^n = '+(sa?p:'?'),'proper subsets = 2^n − 1 = '+(sa?p-1:'?')]);};
+  G.facts='<b>Subsets:</b> a set with n elements has 2ⁿ subsets (including the empty set ∅ and the set itself). Proper subsets exclude the set itself.';
+  return G;}
+function sbBuild(){var G=sbMake(SBQ);$('sbQ').textContent=G.text;return G;}
+var SBS=MT.Stepper('sb',sbBuild);$('sbNew').onclick=function(){SBQ=sbGen();SBS.go(false);};
+
+/* ----- practice ----- */
+var PQ=null,hn=0;
+function pNew(){var sel=$('pT').value,g=sel==='mix'?pickR(['sl','st','sr','sb']):sel,G;
+  if(g==='sl')G=slMake(slGen('mix'));else if(g==='st')G=stMake(stGen('mix'));else if(g==='sr')G=srMake(srGen());else G=sbMake(sbGen());
+  TGT=$('pSvg');MT.clear(TGT);if(G.draw)G.draw(false);TGT=null;
+  PQ={G:G,st:G.steps[G.pr.idx]};hn=0;$('pQ').textContent=G.text;$('pAsk').textContent=G.pr.ask;$('pAns').value='';MT.msg('pRes','');$('pWork').hidden=true;}
+$('pNew').onclick=pNew;$('pT').onchange=pNew;
+$('pChk').onclick=function(){var x=MT.parse($('pAns').value);if($('pAns').value.trim()===''){MT.msg('pRes','Type your answer first.','warn');return;}if(x===null){MT.msg('pRes','Type a number.','warn');return;}
+  if(Math.abs(x-PQ.st.ans)<=PQ.st.tol+1e-9){MT.msg('pRes','','ok');$('pRes').className='msg ok';$('pRes').textContent='Correct! '+PQ.G.final;}else MT.msg('pRes','Not yet. '+PQ.st.hint,'warn');};
+$('pHint').onclick=function(){var s=PQ.G.steps,i=Math.min(hn,s.length-1);hn++;MT.msg('pRes','Hint '+hn+': '+s[i].hint,'warn');};
+$('pShow').onclick=function(){$('pWork').innerHTML=PQ.G.work;$('pWork').hidden=false;};
+var _oldOnQ=MT.onQ;
+MT.onQ=function(q){
+  if(q.tab==='sl'){SLQ=q.q;SLS.go(false);}else if(q.tab==='st'){STQ=q.q;STS.go(false);}else if(q.tab==='sr'){SRQ=q.q;SRS.go(false);}else if(q.tab==='sb'){SBQ=q.q;SBS.go(false);}
+  else if(_oldOnQ)_oldOnQ(q);
+};
+
+vDraw();nNew();cNew();SLQ=slGen();SLS.go(false);STQ=stGen();STS.go(false);SRQ=srGen();SRS.go(false);SBQ=sbGen();SBS.go(false);pNew();
+
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

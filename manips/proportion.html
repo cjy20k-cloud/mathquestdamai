@@ -1,0 +1,338 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Direct &amp; Inverse Proportion — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Direct &amp; Inverse Proportion</h1>
+  </header>
+  <p class="lead">Explore direct and inverse proportion with tables, arrows and graphs, test a table, find the constant and the equation, use the unitary method, and decide which kind of proportion a situation is.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="dir" aria-selected="false">Direct proportion</button>
+    <button class="tab" role="tab" data-tab="inv" aria-selected="false">Inverse proportion</button>
+    <button class="tab" role="tab" data-tab="test" aria-selected="false">Test a table</button>
+    <button class="tab" role="tab" data-tab="solve" aria-selected="false">Find k and solve</button>
+    <button class="tab" role="tab" data-tab="unit" aria-selected="false">Unitary method</button>
+    <button class="tab" role="tab" data-tab="which" aria-selected="false">Which type?</button>
+    <button class="tab" role="tab" data-tab="ch" aria-selected="false">Challenge problems</button>
+    <button class="tab" role="tab" data-tab="prac" aria-selected="false">Practice</button>
+  </div>
+
+  <!-- ===== Direct ===== -->
+  <section class="panel" data-panel="dir" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Constant k (y = kx)</span><input type="range" id="dK" min="0.5" max="20" step="0.5" value="3" aria-label="k"><b id="dKt"></b>
+        <span class="lbl">x</span><input type="range" id="dX" min="1" max="20" value="4" aria-label="x"><b id="dXt"></b>
+        <label class="mt-tog"><input type="checkbox" id="dC"> Compare y = kx + 2 (not proportional)</label></div>
+      <svg class="fig" id="dSvg" viewBox="0 0 900 330" role="img" aria-label="Direct proportion graph"></svg>
+      <div class="mt-tblwrap"><table class="cmp mt-rv" id="dTab" style="margin-top:10px"></table></div>
+      <div class="msg hint mt-facts" id="dMsg"></div>
+    </div>
+  </section>
+
+  <!-- ===== Inverse ===== -->
+  <section class="panel" data-panel="inv" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Constant k (y = <span class="fr"><span>k</span><span>x</span></span>)</span><input type="range" id="iK" min="2" max="60" value="12" aria-label="k"><b id="iKt"></b>
+        <span class="lbl">x</span><input type="range" id="iX" min="1" max="20" value="3" aria-label="x"><b id="iXt"></b></div>
+      <svg class="fig" id="iSvg" viewBox="0 0 900 330" role="img" aria-label="Inverse proportion graph"></svg>
+      <div class="mt-tblwrap"><table class="cmp mt-rv" id="iTab" style="margin-top:10px"></table></div>
+      <div class="msg hint mt-facts" id="iMsg"></div>
+    </div>
+  </section>
+
+  <!-- ===== Test a table ===== -->
+  <section class="panel" data-panel="test" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="tNew">New table</button></div>
+      <div class="mt-qtext mt-hide" id="tQ"></div>
+      <svg class="fig" id="tSvg" viewBox="0 0 900 190" role="img" aria-label="Table of x and y"></svg>
+      <div class="msg hint mt-facts" id="tMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="tCoach"></div>
+      <div class="mt-steps" id="tSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="tChk">Check my working</button><button class="btn" id="tHint">Hint</button><button class="btn" id="tShow">Show the working</button></div>
+      <p class="msg" id="tRes"></p>
+      <div class="mt-wk" id="tWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Find k and solve ===== -->
+  <section class="panel" data-panel="solve" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Type</span><select id="sT" aria-label="Direct or inverse"><option value="mix">Mixed</option><option value="dir">y is directly proportional to x</option><option value="inv">y is inversely proportional to x</option></select><button class="btn pri" id="sNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="sQ"></div>
+      <svg class="fig" id="sSvg" viewBox="0 0 900 190" role="img" aria-label="The two pairs of values"></svg>
+      <div class="msg hint mt-facts" id="sMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="sCoach"></div>
+      <div class="mt-steps" id="sSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="sChk">Check my working</button><button class="btn" id="sHint">Hint</button><button class="btn" id="sShow">Show the working</button></div>
+      <p class="msg" id="sRes"></p>
+      <div class="mt-wk" id="sWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Unitary method ===== -->
+  <section class="panel" data-panel="unit" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="uT" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="cost">Cost of some items (unitary method)</option><option value="val">Which is better value?</option><option value="work">Workers and time (inverse)</option></select><button class="btn pri" id="uNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="uQ"></div>
+      <svg class="fig" id="uSvg" viewBox="0 0 900 190" role="img" aria-label="The unitary method"></svg>
+      <div class="msg hint mt-facts" id="uMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="uCoach"></div>
+      <div class="mt-steps" id="uSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="uChk">Check my working</button><button class="btn" id="uHint">Hint</button><button class="btn" id="uShow">Show the working</button></div>
+      <p class="msg" id="uRes"></p>
+      <div class="mt-wk" id="uWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Which type? ===== -->
+  <section class="panel" data-panel="which" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="wNew">New situation</button></div>
+      <div class="mt-qtext" id="wQ"></div>
+      <div class="msg hint mt-facts" id="wMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your thinking</b></div>
+      <div class="msg hint mt-coach" id="wCoach"></div>
+      <div class="mt-steps" id="wSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="wChk">Check</button><button class="btn" id="wHint">Hint</button><button class="btn" id="wShow">Show the working</button></div>
+      <p class="msg" id="wRes"></p>
+      <div class="mt-wk" id="wWork" hidden></div>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="ch" hidden></section>
+  <!-- ===== Practice ===== --><!-- ===== Practice ===== -->
+  <section class="panel" data-panel="prac" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Question</span><select id="pT" aria-label="Kind of question"><option value="mix">Mixed</option><option value="dy">Direct: find y</option><option value="dx">Direct: find x</option><option value="iy">Inverse: find y</option><option value="ix">Inverse: find x</option><option value="eq">Find the constant k</option></select><button class="btn pri" id="pNew">New question</button></div>
+      <div class="mt-qtype" id="pType"></div>
+      <div class="mt-qtext" id="pQ"></div>
+      <p class="mt-ask" id="pAsk"></p>
+      <div class="row" style="justify-content:center"><input type="number" id="pAns" step="any" style="width:150px" aria-label="Your answer"><button class="btn pri" id="pChk">Check</button><button class="btn" id="pHint">Hint</button><button class="btn" id="pShow">Show working</button></div>
+      <p class="msg" id="pRes"></p>
+      <div class="mt-wk" id="pWork" hidden></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script src="challenge.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS,pick=MT.pick,msg=MT.msg,fr=MT.fr;
+function f(x){return Math.abs(x-Math.round(x))<1e-9?sg(Math.round(x)):sg(MT.round(x,4));}
+function tx(svg,x,y,s,o){o=o||{};svg.appendChild(el('text',{x:x,y:y,'text-anchor':o.a||'middle','font-size':o.s||16,'font-weight':o.w||800,fill:o.f||'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3},s));}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a;}
+
+/* ================= graphs ================= */
+function gridAxes(svg,xm,ym){
+  MT.clear(svg);var x0=60,y0=290,w=800,h=260;
+  svg.appendChild(el('line',{x1:x0,y1:y0,x2:x0+w,y2:y0,stroke:'#302e20','stroke-width':2}));svg.appendChild(el('line',{x1:x0,y1:y0,x2:x0,y2:y0-h,stroke:'#302e20','stroke-width':2}));
+  for(var i=0;i<=xm;i++){var X=x0+i*w/xm;svg.appendChild(el('line',{x1:X,y1:y0,x2:X,y2:y0+5,stroke:'#302e20'}));if(xm<=20||i%2===0)svg.appendChild(el('text',{x:X,y:y0+20,'text-anchor':'middle','font-size':12},i));}
+  for(var j=0;j<=5;j++){var Y=y0-j*h/5;svg.appendChild(el('line',{x1:x0-5,y1:Y,x2:x0,y2:Y,stroke:'#302e20'}));svg.appendChild(el('text',{x:x0-9,y:Y+4,'text-anchor':'end','font-size':12},MT.round(j*ym/5,1)));}
+  tx(svg,x0+w/2,y0+40,'x',{s:14});tx(svg,18,y0-h/2,'y',{s:14});
+  return {X:function(v){return x0+v/xm*w;},Y:function(v){return y0-v/ym*h;}};
+}
+function tab(id,xs,fn,rowLabel){var h='<tr><th>x</th>'+xs.map(function(x){return '<td>'+x+'</td>';}).join('')+'</tr><tr><th>y</th>'+xs.map(function(x){return '<td>'+MT.round(fn(x),2)+'</td>';}).join('')+'</tr>'+(rowLabel?rowLabel(xs):'');$(id).innerHTML=h;}
+function dDraw(){
+  var k=+$('dK').value,x=+$('dX').value,sa=MT.showAns(),cmp=$('dC').checked;$('dKt').textContent=k;$('dXt').textContent=x;
+  var xm=Math.max(10,Math.ceil(x)),ym=Math.max(10,Math.ceil((k*xm+(cmp?2:0))/10)*10),s=$('dSvg'),G=gridAxes(s,xm,ym);
+  s.appendChild(el('line',{x1:G.X(0),y1:G.Y(0),x2:G.X(xm),y2:G.Y(k*xm),stroke:'#d6336c','stroke-width':3}));
+  if(cmp)s.appendChild(el('line',{x1:G.X(0),y1:G.Y(2),x2:G.X(xm),y2:G.Y(k*xm+2),stroke:'#868e96','stroke-width':3,'stroke-dasharray':'7 5'}));
+  for(var i=1;i<=xm;i++)if(i*k<=ym)s.appendChild(el('circle',{cx:G.X(i),cy:G.Y(i*k),r:4,fill:'#4c9aff'}));
+  if(x*k<=ym)s.appendChild(el('circle',{cx:G.X(x),cy:G.Y(x*k),r:8,fill:'#ff922b',stroke:'#fff','stroke-width':2}));
+  if(sa&&x>=2&&x*k<=ym){ /* doubling arrows */
+    var x2=Math.floor(x/2);if(x2>=1&&Number.isInteger(x/2)){s.appendChild(el('line',{x1:G.X(x2),y1:G.Y(0),x2:G.X(x2),y2:G.Y(k*x2),stroke:'#2f9e55','stroke-width':1.5,'stroke-dasharray':'5 4'}));s.appendChild(el('line',{x1:G.X(x),y1:G.Y(0),x2:G.X(x),y2:G.Y(k*x),stroke:'#2f9e55','stroke-width':1.5,'stroke-dasharray':'5 4'}));tx(s,(G.X(x2)+G.X(x))/2,G.Y(0)-8,'×2',{f:'#2f9e55'});tx(s,G.X(x2)-6,G.Y(k*x2/2),'y: ×2',{f:'#2f9e55',a:'end'});}}
+  tab('dTab',[1,2,3,4,5,6],function(v){return k*v;},function(xs){return '<tr class="ry"><th>'+fr('y','x')+'</th>'+xs.map(function(){return '<td>'+k+'</td>';}).join('')+'</tr>'+(cmp?'<tr><th>y = kx + 2: '+fr('y','x')+'</th>'+xs.map(function(v){return '<td>'+MT.round((k*v+2)/v,2)+'</td>';}).join('')+'</tr>':'');});
+  $('dMsg').innerHTML='<b>y = '+k+'x.</b> When x doubles, y doubles. The ratio <b>'+fr('y','x')+' is always '+k+'</b>. The graph is a straight line <b>through the origin</b>. At x = '+x+', y = '+f(k*x)+'.'+(cmp?'<br>The dashed line y = '+k+'x + 2 is straight but misses the origin, and '+fr('y','x')+' is not constant: <b>not</b> direct proportion.':'');
+}
+function iDraw(){
+  var k=+$('iK').value,x=+$('iX').value,sa=MT.showAns();$('iKt').textContent=k;$('iXt').textContent=x;
+  var s=$('iSvg'),xm2=Math.max(12,Math.ceil(x)),ym=Math.max(10,k),G=gridAxes(s,xm2,ym);
+  var pts=[];for(var v=0.5;v<=xm2+0.01;v+=0.25){var y=k/v;if(y<=ym)pts.push(G.X(v)+','+G.Y(y));}
+  s.appendChild(el('polyline',{points:pts.join(' '),fill:'none',stroke:'#d6336c','stroke-width':3}));
+  for(var i=1;i<=xm2;i++)if(k/i<=ym)s.appendChild(el('circle',{cx:G.X(i),cy:G.Y(k/i),r:4,fill:'#4c9aff'}));
+  s.appendChild(el('circle',{cx:G.X(x),cy:G.Y(k/x),r:8,fill:'#ff922b',stroke:'#fff','stroke-width':2}));
+  if(sa){s.appendChild(el('rect',{x:G.X(0),y:G.Y(k/x),width:G.X(x)-G.X(0),height:G.Y(0)-G.Y(k/x),fill:'#ffd8a8','fill-opacity':0.35,stroke:'#e8590c','stroke-width':1.5}));tx(s,(G.X(0)+G.X(x))/2,(G.Y(k/x)+G.Y(0))/2+5,'area = x × y = '+k,{f:'#c2570a'});}
+  tab('iTab',[1,2,3,4,6,12],function(v){return k/v;},function(xs){return '<tr class="ry"><th>x × y</th>'+xs.map(function(){return '<td>'+k+'</td>';}).join('')+'</tr>';});
+  $('iMsg').innerHTML='<b>y = '+fr(k,'x')+'.</b> When x doubles, y halves. The product <b>x × y is always '+k+'</b> (the area of the shaded rectangle). At x = '+x+', y = '+f(k/x)+' ('+x+' × '+f(k/x)+' = '+k+'). The graph is a curve that never touches either axis.';
+}
+['dK','dX'].forEach(function(i){$(i).oninput=dDraw;});$('dC').onchange=dDraw;['iK','iX'].forEach(function(i){$(i).oninput=iDraw;});MT.reveal.push(dDraw,iDraw);
+
+/* ================= table drawing ================= */
+function drawTable(svg,xs,ys,hideLast){
+  MT.clear(svg);var n=xs.length,w=Math.min(110,780/n),x0=450-(n+1)*w/2;
+  ['x','y'].forEach(function(lab,r){var yy=40+r*60;svg.appendChild(el('rect',{x:x0,y:yy,width:w,height:46,fill:'#eef2de',stroke:'#385943','stroke-width':2}));tx(svg,x0+w/2,yy+30,lab,{s:20});
+    (r===0?xs:ys).forEach(function(v,i){var hid=hideLast&&r===1&&i===n-1&&!MT.showAns();svg.appendChild(el('rect',{x:x0+(i+1)*w,y:yy,width:w,height:46,fill:hid?'#fff':'#fff',stroke:'#385943','stroke-width':2,'stroke-dasharray':hid?'6 4':''}));tx(svg,x0+(i+1)*w+w/2,yy+30,hid?'?':f(v),{s:20,f:hid?'#d6336c':'#302e20'});});});
+}
+
+/* ================= Test a table ================= */
+var TQ=null;
+function tGen(){
+  var kind=pick(['dir','inv','non']),xs,ys,k;
+  if(kind==='dir'){k=pick([2,3,4,5,6,7,8,1.5,2.5,0.5]);xs=pick([[1,2,3,4],[2,4,6,8],[3,5,8,10],[1,3,5,7],[2,3,5,9]]);ys=xs.map(function(x){return k*x;});}
+  else if(kind==='inv'){k=pick([24,36,48,60,72,120]);var dv=[];for(var d=1;d<=k;d++)if(k%d===0&&d<=30)dv.push(d);dv=dv.sort(function(a,b){return a-b;});var start=ri(0,Math.max(0,dv.length-5));xs=dv.slice(start,start+4);ys=xs.map(function(x){return k/x;});}
+  else{var a=ri(2,6),b=ri(1,9)*(Math.random()<0.4?-1:1);xs=pick([[1,2,3,4],[2,4,6,8],[1,3,5,7]]);if(Math.random()<0.4){ys=xs.map(function(x){return a*x+b;});TQ={kind:'non',xs:xs,ys:ys,note:'y = '+a+'x '+(b<0?MINUS+' '+(-b):'+ '+b)};return;}ys=xs.map(function(x){return x*x;});TQ={kind:'non',xs:xs,ys:ys,note:'y = x²'};return;}
+  TQ={kind:kind,xs:xs,ys:ys,k:k};
+}
+function tBuild(){
+  var Q=TQ,xs=Q.xs,ys=Q.ys,G={},r=function(i){return ys[i]/xs[i];},p=function(i){return xs[i]*ys[i];};
+  $('tQ').textContent='Is y directly proportional to x, inversely proportional to x, or neither?';
+  G.steps=[
+    {label:fr('y','x')+' for the 1st column',sub:fr(ys[0],xs[0]),ans:r(0),tol:0.006,hint:'Divide y by x: '+fr(ys[0],xs[0])+'.'},
+    {label:fr('y','x')+' for the 2nd column',sub:fr(ys[1],xs[1]),ans:r(1),tol:0.006,hint:'Divide y by x: '+fr(ys[1],xs[1])+'.'},
+    {label:'x × y for the 1st column',sub:xs[0]+' × '+ys[0],ans:p(0),tol:0.006,hint:'Multiply: '+xs[0]+' × '+ys[0]+'.'},
+    {label:'x × y for the 2nd column',sub:xs[1]+' × '+ys[1],ans:p(1),tol:0.006,hint:'Multiply: '+xs[1]+' × '+ys[1]+'.'},
+    {label:'Which is it?',sub:'which of '+fr('y','x')+' or x × y stays the same?',choice:['directly proportional','inversely proportional','neither'],ans:Q.kind==='dir'?'directly proportional':Q.kind==='inv'?'inversely proportional':'neither',hint:'If '+fr('y','x')+' is the same in every column it is direct. If x × y is the same it is inverse. If neither stays the same, it is neither.'}
+  ];
+  if(Q.kind!=='non')G.steps.push({label:'The constant k',sub:Q.kind==='dir'?'k = '+fr('y','x'):'k = x × y',ans:Q.k,tol:0.006,hint:Q.kind==='dir'?'k is the value of '+fr('y','x')+', which is '+f(Q.k)+'.':'k is the value of x × y, which is '+f(Q.k)+'.'});
+  G.final=Q.kind==='dir'?'y is directly proportional to x: y = '+f(Q.k)+'x.':Q.kind==='inv'?'y is inversely proportional to x: y = '+fr(f(Q.k),'x')+'.':'y is neither directly nor inversely proportional to x ('+Q.note+').';
+  G.facts='Test <b>both</b>: '+fr('y','x')+' (constant for direct proportion) and x × y (constant for inverse proportion). Check <b>every</b> column.';
+  G.work='<div><b>'+fr('y','x')+':</b> '+ys.map(function(y,i){return fr(y,xs[i])+' = '+f(r(i));}).join(', ')+(Q.kind==='dir'?' → <b>always '+f(Q.k)+'</b>':' → not constant')+'.</div><div><b>x × y:</b> '+ys.map(function(y,i){return xs[i]+' × '+y+' = '+f(p(i));}).join(', ')+(Q.kind==='inv'?' → <b>always '+f(Q.k)+'</b>':' → not constant')+'.</div><div><b>Conclusion:</b> '+G.final+'</div>';
+  G.draw=function(sa){drawTable($('tSvg'),xs,ys,false);if(sa){}};
+  return G;
+}
+var TS=MT.Stepper('t',tBuild);$('tNew').onclick=function(){tGen();TS.go(false);};
+
+/* ================= Find k and solve ================= */
+var SQ=null;
+function sGen(){
+  var sel=$('sT').value,kind=sel==='mix'?pick(['dir','inv']):sel,k,x1,x2,y1,y2;
+  if(kind==='dir'){k=pick([2,3,4,5,6,7,8,9,12]);x1=ri(3,9);x2=x1+ri(2,9);var tgt=ri(2,5)*k*pick([2,3,5]);SQ={kind:kind,k:k,x1:x1,y1:k*x1,x2:x2,y2:k*x2,x3:tgt/k,y3:tgt};}
+  else{k=pick([24,36,48,60,72,120]);var dv=[];for(var d=2;d<=30;d++)if(k%d===0)dv.push(d);x1=pick(dv);do{x2=pick(dv);}while(x2===x1);y1=k/x1;var dv2=dv.filter(function(d){return d!==x1&&d!==x2;});var x3=pick(dv2.length?dv2:dv);SQ={kind:kind,k:k,x1:x1,y1:y1,x2:x2,y2:k/x2,x3:x3,y3:k/x3};}
+}
+function sBuild(){
+  var Q=SQ,dir=Q.kind==='dir',G={};
+  $('sQ').innerHTML='y is '+(dir?'directly':'inversely')+' proportional to x. When x = '+Q.x1+', y = '+f(Q.y1)+'. Find the equation connecting x and y, then find y when x = '+Q.x2+', and x when y = '+f(Q.y3)+'.';
+  G.steps=[
+    {label:'The constant k',sub:dir?'k = '+fr('y','x'):'k = x × y',ans:Q.k,tol:0.006,hint:dir?'y = kx, so k = '+fr('y','x')+' = '+fr(f(Q.y1),Q.x1)+'.':'y = '+fr('k','x')+', so k = x × y = '+Q.x1+' × '+f(Q.y1)+'.'},
+    {label:'y when x = '+Q.x2,sub:dir?'y = k × x':'y = '+fr('k','x'),ans:Q.y2,tol:0.006,hint:dir?'y = '+f(Q.k)+' × '+Q.x2+'.':'y = '+fr(f(Q.k),Q.x2)+'.'},
+    {label:'x when y = '+f(Q.y3),sub:dir?'x = '+fr('y','k'):'x = '+fr('k','y'),ans:Q.x3,tol:0.006,hint:dir?'Put y = '+f(Q.y3)+' into y = '+f(Q.k)+'x and divide: x = '+fr(f(Q.y3),f(Q.k))+'.':'Put y = '+f(Q.y3)+' into y = '+fr(f(Q.k),'x')+': x = '+fr(f(Q.k),f(Q.y3))+'.'}
+  ];
+  G.final='y = '+(dir?f(Q.k)+'x':fr(f(Q.k),'x'))+'; y = '+f(Q.y2)+' when x = '+Q.x2+'; x = '+f(Q.x3)+' when y = '+f(Q.y3)+'.';
+  G.facts=dir?'<b>Direct proportion:</b> y = kx. Find k from the pair of values, then use the equation both ways.':'<b>Inverse proportion:</b> y = '+fr('k','x')+', or xy = k. Find k from the pair of values, then use the equation both ways.';
+  G.work='<div><b>Step 1.</b> '+(dir?'y = kx → k = '+fr(f(Q.y1),Q.x1)+' = <b>'+f(Q.k)+'</b>. The equation is <b>y = '+f(Q.k)+'x</b>.':'y = '+fr('k','x')+' → k = '+Q.x1+' × '+f(Q.y1)+' = <b>'+f(Q.k)+'</b>. The equation is <b>y = '+fr(f(Q.k),'x')+'</b>.')+'</div><div><b>Step 2.</b> x = '+Q.x2+': y = '+(dir?f(Q.k)+' × '+Q.x2:fr(f(Q.k),Q.x2))+' = <b>'+f(Q.y2)+'</b>.</div><div><b>Step 3.</b> y = '+f(Q.y3)+': '+(dir?f(Q.y3)+' = '+f(Q.k)+'x → x = '+fr(f(Q.y3),f(Q.k)):f(Q.y3)+' = '+fr(f(Q.k),'x')+' → x = '+fr(f(Q.k),f(Q.y3)))+' = <b>'+f(Q.x3)+'</b>.</div>';
+  G.draw=function(sa){var svg=$('sSvg');MT.clear(svg);[[Q.x1,f(Q.y1),'given'],[Q.x2,sa?f(Q.y2):'?','find y'],[f(Q.x3),sa?'':'',''] ];var items=[['x = '+Q.x1+',  y = '+f(Q.y1),'#eef2de'],['x = '+Q.x2+',  y = '+(sa?f(Q.y2):'?'),'#fff'],['x = '+(sa?f(Q.x3):'?')+',  y = '+f(Q.y3),'#fff']];items.forEach(function(it,i){svg.appendChild(el('rect',{x:40+i*290,y:50,width:260,height:70,rx:12,fill:it[1],stroke:i===0?'#385943':'#d6336c','stroke-width':2.5,'stroke-dasharray':i===0?'':'6 4'}));tx(svg,170+i*290,94,it[0],{s:19});});tx(svg,170,40,'given',{s:13,f:'#52563e'});tx(svg,460,40,'find y',{s:13,f:'#d6336c'});tx(svg,750,40,'find x',{s:13,f:'#d6336c'});};
+  return G;
+}
+var SS=MT.Stepper('s',sBuild);$('sNew').onclick=function(){sGen();SS.go(false);};$('sT').onchange=function(){sGen();SS.go(false);};
+
+/* ================= Unitary method ================= */
+var UQ=null;
+function uGen(){
+  var sel=$('uT').value,t=sel==='mix'?pick(['cost','val','work']):sel;
+  if(t==='cost'){var n=ri(3,9),unit=pick([2,3,4,5,6,1.5,2.5]),m=n+ri(2,9),item=pick(['bottles of soya milk','cinema tickets','notebooks','packets of rice','metres of cloth']);UQ={t:t,n:n,c:n*unit,m:m,unit:unit,item:item};}
+  else if(t==='val'){var ua=pick([0.8,1.2,1.5,2,2.5,3]),ub=ua*pick([0.9,1.1,1.15]),qa=pick([200,300,250,400]),qb=pick([500,600,750,800,1000]);var pa=Math.round(ua*qa/100*100)/100*1,pb=Math.round(ub*qb/100*100)/100;UQ={t:t,qa:qa,pa:Math.round(ua*qa/10)/100*1,qb:qb,pb:Math.round(ub*qb/10)/100};UQ.pa=Math.round(ua*qa)/100;UQ.pb=Math.round(ub*qb)/100;}
+  else{var w=pick([2,3,4,5,6,8,9,10,12]),days=pick([6,8,10,12,15,18,20,24]),w2=pick([w*2,w*3,Math.round(w/2),w+Math.round(w/2)].filter(function(v){return v>0&&v!==w&&(w*days)%v===0;}));if(!w2||w===w2){w2=w*2;}UQ={t:t,w:w,d:days,w2:w2,total:w*days};}
+}
+function uBuild(){
+  var Q=UQ,G={},t=Q.t;
+  if(t==='cost'){
+    $('uQ').textContent=Q.n+' '+Q.item+' cost $'+f(Q.c)+'. All cost the same. Find the cost of '+Q.m+'.';
+    G.steps=[{label:'Cost of 1',sub:fr('$'+f(Q.c),Q.n),ans:Q.unit,tol:0.006,hint:'Divide the total cost by the number of items: '+fr(f(Q.c),Q.n)+'.'},{label:'Cost of '+Q.m+' ($)',sub:'cost of 1 × '+Q.m,ans:Q.unit*Q.m,tol:0.006,hint:'Multiply the cost of one by '+Q.m+': '+f(Q.unit)+' × '+Q.m+'.'}];
+    G.final='Cost of '+Q.m+' = $'+f(Q.unit*Q.m)+'.';G.facts='<b>Unitary method:</b> go down to <b>1</b> by dividing, then up to the number you want by multiplying. Cost and number are in <b>direct</b> proportion.';
+    G.work='<div><b>Step 1.</b> Cost of 1 = '+fr('$'+f(Q.c),Q.n)+' = <b>$'+f(Q.unit)+'</b>.</div><div><b>Step 2.</b> Cost of '+Q.m+' = '+f(Q.unit)+' × '+Q.m+' = <b>$'+f(Q.unit*Q.m)+'</b>.</div>';
+    G.draw=function(sa){var s=$('uSvg');MT.clear(s);[[Q.n,'$'+f(Q.c)],[1,sa?'$'+f(Q.unit):'$?'],[Q.m,sa?'$'+f(Q.unit*Q.m):'$?']].forEach(function(b,i){s.appendChild(el('rect',{x:70+i*290,y:60,width:200,height:60,rx:12,fill:i===0?'#eef2de':'#fff',stroke:i===0?'#385943':'#d6336c','stroke-width':2.5,'stroke-dasharray':i===0?'':'6 4'}));tx(s,170+i*290,98,b[0]+' item'+(b[0]>1?'s':'')+' = '+b[1],{s:17});});tx(s,265,52,'÷ '+Q.n,{f:'#2b6cb0'});tx(s,555,52,'× '+Q.m,{f:'#2b6cb0'});};
+  }else if(t==='val'){
+    var vu=Q.u||'g',vb=Q.u?1:100,PU=vb+' '+vu,ua=Q.pa/Q.qa*vb,ub=Q.pb/Q.qb*vb,betterA=ua<ub;
+    $('uQ').textContent='Brand A sells '+Q.qa+' '+vu+' for $'+f(Q.pa)+'. Brand B sells '+Q.qb+' '+vu+' of the same food for $'+f(Q.pb)+'. Which is better value for money?';
+    G.steps=[{label:'Brand A: price per '+PU+' ($)',sub:fr('$'+f(Q.pa),f(Q.qa/vb))+' ('+Q.qa+' '+vu+' = '+f(Q.qa/vb)+' lots of '+PU+')',ans:ua,tol:0.006,hint:'Find how many lots of '+PU+': '+fr(Q.qa,vb)+' = '+f(Q.qa/vb)+'. Then '+fr('$'+f(Q.pa),f(Q.qa/vb))+'.'},{label:'Brand B: price per '+PU+' ($)',sub:fr('$'+f(Q.pb),f(Q.qb/vb))+' ('+Q.qb+' '+vu+' = '+f(Q.qb/vb)+' lots of '+PU+')',ans:ub,tol:0.006,hint:'Find how many lots of '+PU+': '+fr(Q.qb,vb)+' = '+f(Q.qb/vb)+'. Then '+fr('$'+f(Q.pb),f(Q.qb/vb))+'.'},{label:'Which is better value?',sub:'the lower price per '+PU+'',choice:['Brand A','Brand B','The same'],ans:Math.abs(ua-ub)<0.005?'The same':betterA?'Brand A':'Brand B',hint:'Better value means <b>less</b> money for the same amount: compare '+MT.round(ua,2)+' and '+MT.round(ub,2)+'.'.replace(/<\/?b>/g,'')}];
+    G.final=(Math.abs(ua-ub)<0.005?'They are the same value.':(betterA?'Brand A':'Brand B')+' is better value.');G.facts='<b>Compare like with like:</b> work out the price of the <b>same amount</b> (here '+PU+') for each brand. The lower price is the better value.';
+    G.work='<div>A: '+fr('$'+f(Q.pa),f(Q.qa/vb))+' = <b>$'+MT.round(ua,3)+'</b> per '+PU+'.</div><div>B: '+fr('$'+f(Q.pb),f(Q.qb/vb))+' = <b>$'+MT.round(ub,3)+'</b> per '+PU+'.</div><div>'+G.final+'</div>';
+    G.draw=function(sa){var s=$('uSvg');MT.clear(s);[['Brand A',Q.qa+' '+vu,Q.pa,ua,'#4c9aff'],['Brand B',Q.qb+' '+vu,Q.pb,ub,'#ff922b']].forEach(function(b,i){s.appendChild(el('rect',{x:80+i*400,y:40,width:340,height:90,rx:14,fill:'#fff',stroke:b[4],'stroke-width':3}));tx(s,250+i*400,72,b[0],{s:20});tx(s,250+i*400,100,b[1]+' for $'+f(b[2]),{s:17});tx(s,250+i*400,122,sa?'$'+MT.round(b[3],3)+' per '+PU+'':'$? per '+PU+'',{s:14,f:sa?'#2f9e55':'#d6336c'});});};
+  }else{
+    $('uQ').textContent=Q.w+' workers take '+Q.d+' days to finish a job. All work at the same rate. How long will '+Q.w2+' workers take?';
+    var ans=Q.total/Q.w2;
+    G.steps=[{label:'Total work (worker-days)',sub:Q.w+' workers × '+Q.d+' days',ans:Q.total,tol:0.006,hint:'The job needs the same total work whatever the number of workers: '+Q.w+' × '+Q.d+'.'},{label:'Days for '+Q.w2+' workers',sub:fr('total','number of workers'),ans:ans,tol:0.006,hint:'Share the total work among '+Q.w2+' workers: '+fr(Q.total,Q.w2)+'.'}];
+    G.final=Q.w2+' workers take '+f(ans)+' days.';G.facts='<b>Inverse proportion:</b> more workers → fewer days. The <b>product</b> (workers × days) stays the same: it is the total work of the job.';
+    G.work='<div><b>Step 1.</b> Total work = '+Q.w+' × '+Q.d+' = <b>'+Q.total+' worker-days</b>.</div><div><b>Step 2.</b> '+Q.w2+' workers: '+fr(Q.total,Q.w2)+' = <b>'+f(ans)+' days</b>.</div><div>Check: '+Q.w2+' × '+f(ans)+' = '+Q.total+' ✓ (more workers, fewer days).</div>';
+    G.draw=function(sa){var s=$('uSvg');MT.clear(s);[[Q.w,Q.d,'#4c9aff'],[Q.w2,sa?f(ans):'?','#ff922b']].forEach(function(b,i){var x=80+i*400;s.appendChild(el('rect',{x:x,y:40,width:340,height:90,rx:14,fill:'#fff',stroke:b[2],'stroke-width':3}));tx(s,x+170,80,b[0]+' workers',{s:20});tx(s,x+170,112,b[1]+' days',{s:19,f:b[1]==='?'?'#d6336c':'#302e20'});});tx(s,450,92,'↔',{s:28});};
+  }
+  return G;
+}
+var US=MT.Stepper('u',uBuild);$('uNew').onclick=function(){uGen();US.go(false);};$('uT').onchange=function(){uGen();US.go(false);};
+
+/* ================= Which type? ================= */
+var BANK=[
+ ['The cost of buying apples at a fixed price per kilogram, and the mass bought.','dir'],['The distance travelled at a steady speed, and the time taken.','dir'],['The number of pages printed at a steady rate, and the time the printer runs.','dir'],['The perimeter of a square, and the length of one side.','dir'],['The amount of sugar needed for a recipe, and the number of people it serves.','dir'],['The mass of a pile of identical coins, and the number of coins.','dir'],
+ ['The number of workers on a job, and the time they take to finish it.','inv'],['The speed of a car on a fixed journey, and the time taken.','inv'],['The number of friends sharing a prize, and the amount each gets.','inv'],['The number of pages read each day, and the days to finish a book.','inv'],['The number of taps filling a tank, and the time to fill it.','inv'],['The length of a rectangle of fixed area, and its width.','inv'],
+ ['A person’s age, and their height.','non'],['The side of a square, and its area.','non'],['A taxi fare with a $4 starting charge, and the distance travelled.','non'],['The temperature outside, and the number of ice creams sold.','non'],['The number of sides of a polygon, and the sum of its angles.','non'],['The height of a candle, and the time it has been burning.','non']
+];
+var WQ=null;
+function wGen(){WQ=pick(BANK);}
+function wBuild(){
+  var Q=WQ,type=Q[1],G={},names={dir:'directly proportional',inv:'inversely proportional',non:'neither'};
+  $('wQ').textContent=Q[0];
+  G.steps=[
+    {label:'If one quantity doubles, what happens to the other?',sub:'think about the situation',choice:['it doubles','it halves','it does something else'],ans:type==='dir'?'it doubles':type==='inv'?'it halves':'it does something else',hint:type==='dir'?'Twice as many items cost twice as much; twice the time covers twice the distance.':type==='inv'?'Twice as many workers need only half the time; sharing among twice as many gives each half.':'Think: does doubling one really double or halve the other? Here it does not follow a simple rule (or there is a fixed starting amount).'},
+    {label:'The two quantities are',sub:'name the relationship',choice:['directly proportional','inversely proportional','neither'],ans:names[type],hint:'Doubling makes the other double → direct. Doubling makes the other halve → inverse. Anything else → neither.'}
+  ];
+  G.final='They are '+names[type]+'.';G.facts='A quick test: <b>double one quantity</b> and see what the other does.';
+  G.work='<div>'+({dir:'Doubling one quantity doubles the other ('+fr('y','x')+' stays the same): <b>direct proportion</b>, y = kx.',inv:'Doubling one quantity halves the other (x × y stays the same): <b>inverse proportion</b>, y = '+fr('k','x')+'.',non:'Doubling one quantity does not double or halve the other, so the quantities are <b>neither</b> directly nor inversely proportional.'})[type]+'</div>';
+  return G;
+}
+var WS=MT.Stepper('w',wBuild);$('wNew').onclick=function(){wGen();WS.go(false);};
+
+/* ================= Practice ================= */
+var PQ=null,hn=0;
+function pGen(sel){
+  var t=sel==='mix'?pick(['dy','dx','iy','ix','eq']):sel,q={type:t},k,x1,x2,y1;
+  if(t==='dy'||t==='dx'||t==='eq'){k=pick([2,3,4,5,6,7,8,9,12]);x1=ri(3,9);y1=k*x1;x2=x1+ri(2,8);}
+  else{k=pick([24,36,48,60,72]);var dv=[];for(var d=2;d<=24;d++)if(k%d===0)dv.push(d);x1=pick(dv);do{x2=pick(dv);}while(x2===x1);y1=k/x1;}
+  var kw=t[0]==='d'||t==='eq'?'directly':'inversely';
+  if(t==='eq'){q.text='y is directly proportional to x. When x = '+x1+', y = '+y1+'.';q.ask='Find the constant k in y = kx.';q.ans=k;q.hints=['y = kx, so k = '+fr('y','x')+'.','k = '+fr(y1,x1)+'.'];q.work='<div>k = '+fr('y','x')+' = '+fr(y1,x1)+' = <b>'+k+'</b>, so y = '+k+'x.</div>';}
+  else if(t==='dy'){q.text='y is directly proportional to x. When x = '+x1+', y = '+y1+'.';q.ask='Find y when x = '+x2+'.';q.ans=k*x2;q.hints=['Find k first: k = '+fr('y','x')+' = '+fr(y1,x1)+'.','Then y = k × '+x2+' = '+k+' × '+x2+'.'];q.work='<div>k = '+fr(y1,x1)+' = '+k+'. y = '+k+' × '+x2+' = <b>'+(k*x2)+'</b>.</div>';}
+  else if(t==='dx'){var yy=k*x2;q.text='y is directly proportional to x. When x = '+x1+', y = '+y1+'.';q.ask='Find x when y = '+yy+'.';q.ans=x2;q.hints=['k = '+fr('y','x')+' = '+fr(y1,x1)+' = '+k+'.','Solve '+yy+' = '+k+'x: divide '+yy+' by '+k+'.'];q.work='<div>k = '+k+'. '+yy+' = '+k+'x → x = '+fr(yy,k)+' = <b>'+x2+'</b>.</div>';}
+  else if(t==='iy'){q.text='y is inversely proportional to x. When x = '+x1+', y = '+y1+'.';q.ask='Find y when x = '+x2+'.';q.ans=k/x2;q.hints=['Find k first: k = x × y = '+x1+' × '+y1+'.','Then y = '+fr('k','x')+' = '+fr(k,x2)+'.'];q.work='<div>k = '+x1+' × '+y1+' = '+k+'. y = '+fr(k,x2)+' = <b>'+f(k/x2)+'</b>.</div>';}
+  else{var y2=k/x2;q.text='y is inversely proportional to x. When x = '+x1+', y = '+y1+'.';q.ask='Find x when y = '+f(y2)+'.';q.ans=x2;q.hints=['k = x × y = '+x1+' × '+y1+' = '+k+'.','Solve '+f(y2)+' = '+fr(k,'x')+': x = '+fr(k,f(y2))+'.'];q.work='<div>k = '+k+'. '+f(y2)+' = '+fr(k,'x')+' → x = '+fr(k,f(y2))+' = <b>'+x2+'</b>.</div>';}
+  return q;
+}
+function pNew(){PQ=pGen($('pT').value);hn=0;$('pType').textContent=({dy:'Direct proportion',dx:'Direct proportion',iy:'Inverse proportion',ix:'Inverse proportion',eq:'The constant k'})[PQ.type];$('pQ').textContent=PQ.text;$('pAsk').textContent=PQ.ask;$('pAns').value='';msg('pRes','');$('pWork').hidden=true;}
+$('pNew').onclick=pNew;$('pT').onchange=pNew;
+$('pChk').onclick=function(){var x=MT.parse($('pAns').value);if($('pAns').value.trim()===''){msg('pRes','Type your answer first.','warn');return;}if(x===null){msg('pRes','Type a number.','warn');return;}
+  if(Math.abs(x-PQ.ans)<0.006){msg('pRes','','ok');$('pRes').className='msg ok';$('pRes').textContent='Correct! '+f(PQ.ans);}else msg('pRes','Not yet. '+PQ.hints[0],'warn');};
+$('pHint').onclick=function(){var h=PQ.hints[Math.min(hn,PQ.hints.length-1)];hn++;msg('pRes','Hint '+hn+': '+h,'warn');};
+$('pShow').onclick=function(){$('pWork').innerHTML=PQ.work;$('pWork').hidden=false;};
+
+/* ================= questions that open this tool ================= */
+MT.onQ=function(q){
+  if(q.tab==='dir'){$('dK').value=q.k;$('dX').value=q.x;dDraw();}
+  else if(q.tab==='inv'){$('iK').value=q.k;$('iX').value=q.x;iDraw();}
+  else if(q.tab==='test'){var k=null;TQ={kind:'non',xs:q.xs,ys:q.ys,note:''};var dirK=q.ys[0]/q.xs[0],invK=q.xs[0]*q.ys[0];if(q.ys.every(function(y,i){return Math.abs(y/q.xs[i]-dirK)<1e-9;})){TQ.kind='dir';TQ.k=dirK;}else if(q.ys.every(function(y,i){return Math.abs(y*q.xs[i]-invK)<1e-9;})){TQ.kind='inv';TQ.k=invK;}TS.go(false);}
+  else if(q.tab==='solve'){var dir=q.kind!=='inv',k2=dir?q.y1/q.x1:q.x1*q.y1;SQ={kind:q.kind==='inv'?'inv':'dir',k:k2,x1:q.x1,y1:q.y1,x2:q.x2,y2:dir?k2*q.x2:k2/q.x2,x3:q.x3!=null?q.x3:q.x2,y3:q.y3!=null?q.y3:(dir?k2*q.x2:k2/q.x2)};SS.go(false);}
+  else if(q.tab==='unit'){if(q.kind==='cost')UQ={t:'cost',n:q.n,c:q.c,m:q.m,unit:q.c/q.n,item:q.item||'items'};else if(q.kind==='val')UQ={t:'val',qa:q.qa,pa:q.pa,qb:q.qb,pb:q.pb,u:q.u};else UQ={t:'work',w:q.w,d:q.d,w2:q.w2,total:q.w*q.d};US.go(false);}
+};
+dDraw();iDraw();tGen();TS.go(false);sGen();SS.go(false);uGen();US.go(false);wGen();WS.go(false);pNew();
+if(window.CH){var CHM=CH.mount(document.querySelector('[data-panel="ch"]'),'prop');CH.hook(CHM);window.__CH=CHM;}else{var chb=document.querySelector('[data-tab="ch"]');if(chb)chb.style.display='none';}
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

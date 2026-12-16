@@ -1,0 +1,721 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Indices &amp; Standard Form — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<style>
+.lawpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:12px}
+.lawbtn{text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;font:inherit;cursor:pointer;color:var(--ink)}
+.lawbtn:hover{border-color:var(--worked)}
+.lawbtn:focus-visible{outline:3px solid #5C7CFA;outline-offset:1px}
+.lawbtn b{display:block;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.lawbtn .f{display:block;font-weight:800;font-size:1.05rem;margin:3px 0 1px}
+.lawbtn small{display:block;color:var(--muted);font-weight:700;font-size:.8rem}
+.lawbtn[aria-pressed=true]{border-color:var(--worked);background:var(--worked-bg)}
+.lawbtn[aria-pressed=true] b{color:var(--worked)}
+@media (max-width:600px){.lawpick{grid-template-columns:1fr 1fr;gap:6px}.lawbtn{padding:7px 9px}.lawbtn .f{font-size:.92rem}.lawbtn small{display:none}.lawbtn b{font-size:.7rem}}
+.ctl{display:inline-flex;align-items:center;gap:6px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--worked)}
+.stepper{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 2px}
+.dots{display:flex;gap:6px;align-items:center;margin-left:4px}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--worked);background:#fff;padding:0;cursor:pointer}
+.dot.on{background:var(--worked)}
+.stp{font-weight:800;font-size:.85rem;color:var(--muted)}
+.btn[disabled]{opacity:.4;cursor:default}
+.tl{transition:transform .75s ease,opacity .6s ease}
+.tl rect{stroke:#385943;stroke-width:2;transition:fill .4s}
+.tl text{font-weight:900;text-anchor:middle;fill:#302e20}
+.tl .mx{fill:#52563e;font-weight:800;opacity:0;transition:opacity .4s}
+.tl .mx.on{opacity:1}
+.tl line{stroke:#c0392b;stroke-width:3.5;stroke-linecap:round;opacity:0;transition:opacity .4s}
+.tl[data-cut="1"] rect{fill:#ececec}
+.tl[data-cut="1"] text{fill:#aaa}
+.tl[data-cut="1"] line{opacity:1}
+.ann{animation:lfade .55s ease}
+@keyframes lfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.tl,.tl rect,.tl line{transition:none}.ann{animation:none}}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;font-size:.85em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 5px}
+.eqline{font-size:1.45rem;min-height:2.6em;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+/* workings ledger: every step so far stays on screen, the current step is highlighted */
+.eqline.ledger{flex-direction:column;align-items:stretch;gap:4px;font-size:1.2rem;max-width:640px;margin:8px auto 0;text-align:left}
+.wrow{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:10px;opacity:.62;font-size:.92em}
+.wrow .wn{flex:none;width:1.6em;height:1.6em;border-radius:50%;background:#e5e7d8;color:#52563e;font-size:.7em;font-weight:900;display:flex;align-items:center;justify-content:center}
+.wrow .we{flex:1;min-width:0}
+.wrow.cur{opacity:1;font-size:1.05em;font-weight:800;background:#fff7d9;box-shadow:inset 0 0 0 2px var(--worked);animation:lfade .55s ease}
+.wrow.cur .wn{background:var(--worked);color:#fff}
+.msg.warn.bad{background:#fdecec;padding:8px 12px;border-radius:10px}
+.qtxt{font-size:1.5rem;font-weight:800;text-align:center;margin:8px 0}
+.ask{text-align:center;font-weight:800;color:#8a4b00;background:#fff7d9;border-radius:10px;padding:6px 12px;margin:6px auto 10px;max-width:640px}
+.ask:empty{display:none}
+/* in a question: tiles stay visible, the working (labels, rules, checks, practice) waits for "Show the working" */
+body.mt-q .lawpick,body.mt-q #lPrac,body.mt-q .chk{display:none}
+body.mt-hidetext:not(.mt-reveal) svg.fig:not(#fSvg) .tl text{visibility:visible}
+</style>
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Indices &amp; Standard Form</h1>
+  </header>
+  <p class="lead">Step through the four index laws, zero and negative powers, fractional powers and standard form, one tile at a time.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="laws" aria-selected="false">Index laws</button>
+    <button class="tab" role="tab" data-tab="neg" aria-selected="false">Zero &amp; negative powers</button>
+    <button class="tab" role="tab" data-tab="frac" aria-selected="false">Fractional powers</button>
+    <button class="tab" role="tab" data-tab="std" aria-selected="false">Standard form</button>
+    <button class="tab" role="tab" data-tab="prac" aria-selected="false">Practice</button>
+  </div>
+  <section class="panel" data-panel="laws" hidden>
+
+    <div class="lawpick" role="group" aria-label="Choose an index law">
+      <button type="button" class="lawbtn" data-law="mul" aria-pressed="true"><b>1 · Product law</b><span class="f">a<sup>m</sup> × a<sup>n</sup> = a<sup>m+n</sup></span><small>same base: add the indices</small></button>
+      <button type="button" class="lawbtn" data-law="div" aria-pressed="false"><b>2 · Quotient law</b><span class="f">a<sup>m</sup> ÷ a<sup>n</sup> = a<sup>m−n</sup></span><small>same base: subtract the indices</small></button>
+      <button type="button" class="lawbtn" data-law="pow" aria-pressed="false"><b>3 · Power law</b><span class="f">(a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup></span><small>a power of a power: multiply the indices</small></button>
+      <button type="button" class="lawbtn" data-law="brk" aria-pressed="false"><b>4 · Products &amp; quotients</b><span class="f">(ab)<sup>n</sup> = a<sup>n</sup>b<sup>n</sup></span><small>and (a/b)<sup>n</sup> = a<sup>n</sup>/b<sup>n</sup>: the index reaches every factor</small></button>
+    </div>
+    <div class="card">
+      <div class="row">
+        <span class="ctl"><span class="lbl">Base a</span><input type="number" id="lA" min="2" max="9" value="2" aria-label="Base a"></span>
+        <span class="ctl" id="lBw" hidden><span class="lbl">Base b</span><input type="number" id="lB" min="2" max="9" value="3" aria-label="Base b"></span>
+        <span class="ctl" id="lMw"><span class="lbl">m</span><input type="number" id="lM" min="1" max="8" value="3" aria-label="Index m"></span>
+        <span class="ctl"><span class="lbl">n</span><input type="number" id="lN" min="1" max="8" value="2" aria-label="Index n"></span>
+        <span class="ctl" id="lOw" hidden><span class="lbl">Show</span><select id="lOp" aria-label="Product or quotient"><option value="mul">(a × b)ⁿ product</option><option value="div">(a ÷ b)ⁿ quotient</option></select></span>
+        <label class="chk"><input type="checkbox" id="lLet">Letters instead of numbers</label>
+        <label class="chk" id="lDw"><input type="checkbox" id="lDiff">Different bases</label>
+      </div>
+      <div class="stepper">
+        <button type="button" class="btn" id="lBack">◂ Back</button>
+        <button type="button" class="btn pri" id="lNext">Next ▸</button>
+        <button type="button" class="btn" id="lPlay">▶ Play</button>
+        <button type="button" class="btn" id="lReset">↺ Start again</button>
+        <span class="dots" id="lDots" aria-hidden="true"></span><span class="stp" id="lStp"></span>
+      </div>
+      <div class="big eqline" id="lEq" aria-live="polite"></div>
+      <svg class="fig" id="lSvg" viewBox="0 0 900 260" role="img" aria-label="Factors written out as tiles"></svg>
+      <p class="msg hint" id="lMsg"></p>
+      <div class="val" id="lVal"></div>
+      <p class="msg warn bad" id="lBad"></p>
+    </div>
+    <div class="card" id="lPrac">
+      <div class="row"><b>Your turn</b><button class="btn pri" id="lNew">New question</button></div>
+      <div class="qtxt" id="lQ"></div>
+      <p class="ask" id="lAsk"></p>
+      <div class="row" style="justify-content:center"><span class="lbl">The missing index is</span><input type="text" id="lAns" aria-label="Your answer" style="width:90px" inputmode="numeric"><button class="btn pri" id="lChk">Check</button><span class="msg" id="lRes" style="margin:0"></span></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="neg" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Base</span><input type="number" id="nA" min="2" max="9" value="2"><span class="lbl">Smallest power</span><input type="range" id="nP" min="-5" max="0" value="-3" aria-label="Lowest power"><b id="nPt"></b></div>
+      <div class="stepper">
+        <button type="button" class="btn" id="nBack">◂ Back</button>
+        <button type="button" class="btn pri" id="nNext">Next ▸</button>
+        <button type="button" class="btn" id="nPlay">▶ Play</button>
+        <button type="button" class="btn" id="nReset">↺ Start again</button>
+        <span class="dots" id="nDots" aria-hidden="true"></span><span class="stp" id="nStp"></span>
+      </div>
+      <div class="big eqline" id="nEq" aria-live="polite"></div>
+      <svg class="fig" id="nSvg" viewBox="0 0 900 215" role="img" aria-label="Dividing by the base again and again"></svg>
+      <p class="msg hint" id="nMsg"></p>
+      <table class="cmp" id="nTab" style="margin-top:10px"></table>
+      <div class="val" id="nVal"></div>
+      <p class="msg warn bad" id="nBad"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="frac" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Base</span><input type="number" id="fA" min="1" max="200" value="64"><span class="lbl">Power</span><input type="number" id="fN" min="1" max="6" value="2"><b>/</b><input type="number" id="fD" min="2" max="4" value="3"></div>
+      <div class="stepper">
+        <button type="button" class="btn" id="fBack">◂ Back</button>
+        <button type="button" class="btn pri" id="fNext">Next ▸</button>
+        <button type="button" class="btn" id="fPlay">▶ Play</button>
+        <button type="button" class="btn" id="fReset">↺ Start again</button>
+        <span class="dots" id="fDots" aria-hidden="true"></span><span class="stp" id="fStp"></span>
+      </div>
+      <div class="big eqline" id="fEq" aria-live="polite"></div>
+      <svg class="fig" id="fSvg" viewBox="0 0 900 262" role="img" aria-label="The root, then the power, as tiles"></svg>
+      <p class="msg hint" id="fMsg"></p>
+      <div class="val" id="fVal"></div>
+      <p class="msg warn bad" id="fBad"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="std" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Number</span><input type="number" id="sN" value="45000" step="any" style="width:150px"><button class="btn pri" id="sNew">New number</button></div>
+      <div class="stepper">
+        <button type="button" class="btn" id="sBack">◂ Back</button>
+        <button type="button" class="btn pri" id="sNext">Next ▸</button>
+        <button type="button" class="btn" id="sPlay">▶ Play</button>
+        <button type="button" class="btn" id="sReset">↺ Start again</button>
+        <span class="dots" id="sDots" aria-hidden="true"></span><span class="stp" id="sStp"></span>
+      </div>
+      <div class="big eqline" id="sEq" aria-live="polite"></div>
+      <svg class="fig" id="sSvg" viewBox="0 0 900 250" role="img" aria-label="Moving the decimal point along the digit tiles"></svg>
+      <p class="msg hint" id="sMsg"></p>
+      <div class="val" id="sVal"></div>
+      <p class="msg warn bad" id="sBad"></p>
+      <p class="ask" id="sAsk"></p>
+      <div class="row"><span class="lbl">Your answer: a =</span><input type="number" id="sAns1" step="any"><span class="lbl">n =</span><input type="number" id="sAns2"><button class="btn pri" id="sChk">Check</button><span class="msg" id="sRes" style="margin:0"></span></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="prac" hidden>
+
+    <div class="card">
+      <div class="row"><button class="btn pri" id="pNew">New question</button></div>
+      <div class="big" id="pQ"></div>
+      <p class="ask" id="pAsk"></p>
+      <div class="row" style="justify-content:center"><span class="lbl" id="pLbl">Answer</span><input type="text" id="pAns" aria-label="Your answer" style="width:140px" autocomplete="off"><button class="btn pri" id="pChk">Check</button><span class="msg" id="pRes" style="margin:0"></span></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS;
+
+function gcd(a,b){return b?gcd(b,a%b):a;}
+function sup(n){return String(n).replace(/-/g,'⁻').replace(/0/g,'⁰').replace(/1/g,'¹').replace(/2/g,'²').replace(/3/g,'³').replace(/4/g,'⁴').replace(/5/g,'⁵').replace(/6/g,'⁶').replace(/7/g,'⁷').replace(/8/g,'⁸').replace(/9/g,'⁹');}
+/* ---------- index laws: the four laws, one step at a time ---------- */
+var W=900,narrow=false,COL={A:'#a5d8ff',B:'#ffd8a8',C:'#b2f2bb',D:'#eebefa'},ROWCOL=[COL.A,COL.B,COL.C,COL.D];
+var law='mul',stage=0,model=null,playT=null,svgL=$('lSvg'),layT=null,layA=null;
+function pwH(b,e){return b+'<sup>'+(e<0?'−'+(-e):e)+'</sup>';}
+function pwS(b,e){return b+sup(e);}
+function rep(s,k,j){var a=[],i;for(i=0;i<k;i++)a.push(s);return a.join(j||' × ');}
+function big(b,e){return (BigInt(b)**BigInt(e));}
+function fmt(v){return v.toLocaleString('en-US');}
+function frH(a,b){return '<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';}
+function GAP(){return narrow?14:20;}
+function SEP(){return narrow?36:50;}
+function gm(c){var g=GAP(),w=Math.max(18,Math.min(46,Math.floor((W-80)/Math.max(c,1))-g));return {w:w,h:Math.min(36,w),g:g,dx:w+g};}
+function cxs(c,G){return (W-(c*G.dx-G.g))/2;}
+function T(t,col){return {t:t,col:col,st:[]};}
+function at(t,s,x,y,op,cut){t.st[s]=[x,y,op==null?1:op,cut?1:0];}
+function tx(g,x,y,s,o){o=o||{};if(narrow&&String(s).length>44)return;g.appendChild(el('text',{x:x,y:y,'text-anchor':o.a||'middle','font-size':o.s||20,'font-weight':o.w||800,fill:o.f||'#302e20'},s));}
+function brace(g,x1,x2,y,label,up,col){var d=up?-1:1;g.appendChild(el('path',{d:'M'+x1+','+y+' v'+(8*d)+' H'+x2+' v'+(-8*d),fill:'none',stroke:col||'#385943','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'}));if(label)tx(g,(x1+x2)/2,y+(up?-14:30),label,{f:col||'#385943'});}
+function vbrace(g,x,y1,y2,label,col){g.appendChild(el('path',{d:'M'+x+','+y1+' h8 V'+y2+' h-8',fill:'none',stroke:col||'#385943','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'}));if(label)tx(g,x+16,(y1+y2)/2+6,label,{a:'start',f:col||'#385943'});}
+function line(g,x1,y1,x2,y2,col,w){g.appendChild(el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:col||'#302e20','stroke-width':w||3,'stroke-linecap':'round'}));}
+function plural(k,w,pl){return k+' '+(k===1?w:(pl||w+'s'));}
+
+/* each builder returns {H, tiles, nst, ann:[fn(g)], eq:[html], say:[text]} */
+function bMul(o){
+  var m=o.m,n=o.n,tot=m+n,G=gm(tot),dx=G.dx,x0=cxs(tot,G),sb=o.diff?o.sb:o.sa,tl=[],i,t,xa=cxs(m,G),xb=cxs(n,G),hh=G.h;
+  for(i=0;i<m;i++){t=T(o.sa,COL.A);at(t,0,xa+i*dx,48);at(t,1,x0+i*dx,128);at(t,2,x0+i*dx,128);tl.push(t);}
+  for(i=0;i<n;i++){t=T(sb,COL.B);at(t,0,xb+i*dx,168);at(t,1,x0+(m+i)*dx,128);at(t,2,x0+(m+i)*dx,128);tl.push(t);}
+  var ann=[function(g){
+      tx(g,W/2,36,pwS(o.sa,m)+' = '+plural(m,'factor')+' of '+o.sa);
+      tx(g,W/2,156,pwS(sb,n)+' = '+plural(n,'factor')+' of '+sb);
+    },function(g){
+      brace(g,x0,x0+m*dx-G.g,128+hh+8,plural(m,'factor'),false,'#1c7ed6');
+      brace(g,x0+m*dx,x0+tot*dx-G.g,128+hh+8,plural(n,'factor'),false,'#e8590c');
+      tx(g,W/2,60,'The two rows slide together. Nothing has changed: it is still one long multiplication.',{s:17,w:700,f:'#52563e'});
+    },function(g){
+      if(o.diff){brace(g,x0,x0+tot*dx-G.g,128+hh+8,tot+' factors, but not all alike',false,'#c0392b');tx(g,W/2,60,pwS(o.sa,m)+' × '+pwS(sb,n)+' cannot be written as one power',{f:'#c0392b'});}
+      else{brace(g,x0,x0+tot*dx-G.g,128+hh+8,m+' + '+n+' = '+tot+' factors of '+o.sa,false,'#2f9e55');tx(g,W/2,60,pwS(o.sa,m)+' × '+pwS(o.sa,n)+' = '+pwS(o.sa,tot),{s:26,f:'#2f9e55'});}
+    }];
+  var all=rep(o.sa,m)+' × '+rep(sb,n);
+  var eq=[pwH(o.sa,m)+' × '+pwH(sb,n),'('+rep(o.sa,m)+') × ('+rep(sb,n)+')',o.diff?all+' <span style="color:#c0392b">(not one base)</span>':all+' = '+pwH(o.sa,tot)];
+  var say=['<b>Step 1.</b> A power is a count of factors. '+pwS(o.sa,m)+' is '+plural(m,'factor')+' of '+o.sa+(o.diff?', and '+pwS(sb,n)+' is '+plural(n,'factor')+' of '+sb+'. The bases are different this time.':', and '+pwS(sb,n)+' is '+plural(n,'factor')+' of '+sb+'. Write each one out.'),
+    '<b>Step 2.</b> Multiplying means putting the factors side by side, so slide the rows together. There is still '+tot+' in total.',
+    o.diff?'<b>Step 3.</b> The row is a mixture of '+o.sa+'s and '+sb+'s. You can only count factors that are the <i>same</i>, so the answer cannot be one power. The product law needs the same base.'
+          :'<b>Step 3.</b> Count the factors: '+m+' + '+n+' = '+tot+', all of them '+o.sa+'. So '+pwS(o.sa,m)+' × '+pwS(o.sa,n)+' = '+pwS(o.sa,tot)+'. <b>Multiply the powers: add the indices.</b>'];
+  return {H:250,tiles:tl,nst:3,ann:ann,eq:eq,say:say};
+}
+function bDiv(o){
+  var m=o.m,n=o.n,c=Math.max(m,n),G=gm(c),dx=G.dx,x0=cxs(c,G),sb=o.diff?o.sb:o.sa,p=o.diff?0:Math.min(m,n),tl=[],i,t,s,hh=G.h,yT=50,yB=150,yMid=100,yBar=yT+hh+(yB-yT-hh)/2;
+  var nst=p+2,last=nst-1,rm=Math.max(m-p,0),rn=Math.max(n-p,0);
+  if(o.diff)nst=2;
+  function sx(k){return (W-(k*dx-G.g))/2;}
+  for(i=0;i<m;i++){t=T(o.sa,COL.A);for(s=0;s<nst;s++){
+    if(!o.diff&&s===last){if(i<p)at(t,s,x0+i*dx,yT,0,1);else at(t,s,sx(rm)+(i-p)*dx,yMid,1,0);}
+    else at(t,s,x0+i*dx,yT,1,!o.diff&&i<Math.min(s,p));}
+    tl.push(t);}
+  for(i=0;i<n;i++){t=T(sb,COL.B);for(s=0;s<nst;s++){
+    if(!o.diff&&s===last){if(i<p)at(t,s,x0+i*dx,yB,0,1);else at(t,s,sx(rn)+(i-p)*dx,yB,1,0);}
+    else at(t,s,x0+i*dx,yB,1,!o.diff&&i<Math.min(s,p));}
+    tl.push(t);}
+  var ann=[],eq=[],say=[],res;
+  ann[0]=function(g){tx(g,W/2,34,pwS(o.sa,m)+' on top: '+plural(m,'factor'),{f:'#1c7ed6'});line(g,x0-12,yBar,x0+c*dx-G.g+12,yBar,'#302e20',3);tx(g,W/2,yB+hh+28,pwS(sb,n)+' underneath: '+plural(n,'factor'),{f:'#e8590c'});};
+  eq[0]=pwH(o.sa,m)+' ÷ '+pwH(sb,n)+' = '+frH(pwH(o.sa,m),pwH(sb,n));
+  say[0]='<b>Step 1.</b> Write '+pwS(o.sa,m)+' ÷ '+pwS(sb,n)+' as a fraction. The top has '+plural(m,'factor')+' of '+o.sa+(o.diff?'; the bottom has '+plural(n,'factor')+' of '+sb+', a different base.':' and the bottom has '+plural(n,'factor')+' of '+sb+'. A division is a chance to cancel.');
+  if(o.diff){
+    ann[1]=function(g){tx(g,W/2,34,o.sa+' and '+sb+' are different numbers, so no pair cancels',{f:'#c0392b'});line(g,x0-12,yBar,x0+c*dx-G.g+12,yBar,'#302e20',3);tx(g,W/2,yB+hh+28,pwS(o.sa,m)+' ÷ '+pwS(sb,n)+' cannot be simplified to one power',{f:'#c0392b'});};
+    eq[1]=frH(rep(o.sa,m),rep(sb,n))+' <span style="color:#c0392b">(nothing cancels)</span>';
+    say[1]='<b>Step 2.</b> A '+o.sa+' only cancels with a '+o.sa+'. Nothing matches, so nothing cancels. The quotient law needs the same base.';
+  }else{
+    for(s=1;s<=p;s++)(function(s){
+      ann[s]=function(g){tx(g,W/2,34,'Cancel one pair at a time: '+o.sa+' ÷ '+o.sa+' = 1   ('+plural(s,'pair')+' cancelled)',{f:'#c0392b',s:19});line(g,x0-12,yBar,x0+c*dx-G.g+12,yBar,'#302e20',3);};
+      eq[s]=frH(rep(o.sa,m-s)||'1',rep(o.sa,n-s)||'1')+' <span style="color:#c0392b">('+plural(s,'pair')+' cancelled)</span>';
+      say[s]='<b>Step '+(s+1)+'.</b> Cancel one '+o.sa+' from the top with one '+o.sa+' from the bottom (a '+o.sa+' ÷ '+o.sa+' makes 1). That is '+plural(s,'pair')+' so far'+(s<p?'.':', and no more pairs are left to cancel.');
+    })(s);
+    var d=m-n;
+    res=d>0?pwS(o.sa,m)+' ÷ '+pwS(o.sa,n)+' = '+pwS(o.sa,d):d===0?pwS(o.sa,m)+' ÷ '+pwS(o.sa,n)+' = 1 = '+pwS(o.sa,0):pwS(o.sa,m)+' ÷ '+pwS(o.sa,n)+' = 1/'+pwS(o.sa,-d)+' = '+pwS(o.sa,d);
+    ann[last]=function(g){
+      if(d>0)tx(g,W/2,34,plural(d,'factor')+' of '+o.sa+' left on top',{f:'#1c7ed6'});
+      else if(d<0)tx(g,W/2,34,'nothing left on top',{f:'#52563e'});
+      else tx(g,W/2,34,'everything has cancelled',{f:'#52563e'});
+      if(d<0){line(g,W/2-70,yBar,W/2+70,yBar,'#302e20',3);tx(g,W/2,yBar-12,'1',{s:26});tx(g,W/2,yB+hh+28,plural(-d,'factor')+' of '+o.sa+' left underneath',{f:'#e8590c'});}
+      tx(g,W/2,d>0?yMid+hh+46:d<0?yB+hh+68:yB+hh+28,res,{s:26,f:'#2f9e55'});
+    };
+    eq[last]=d>0?frH(rep(o.sa,m),rep(o.sa,n))+' = '+rep(o.sa,d)+' = '+pwH(o.sa,d):d===0?frH(rep(o.sa,m),rep(o.sa,n))+' = 1 = '+pwH(o.sa,0):frH(rep(o.sa,m),rep(o.sa,n))+' = '+frH('1',rep(o.sa,-d))+' = '+pwH(o.sa,d);
+    say[last]='<b>Step '+(last+1)+'.</b> '+(d>0?'What survives is '+plural(d,'factor')+' of '+o.sa+' on top, so the answer is '+pwS(o.sa,d)+'. Count: '+m+' − '+n+' = '+d+'. <b>Divide the powers: subtract the indices.</b>'
+      :d===0?'Every factor cancelled, which leaves 1. Count: '+m+' − '+n+' = 0, so '+pwS(o.sa,0)+' = 1. That is why anything (except 0) to the power 0 is 1.'
+      :'The '+plural(-d,'factor')+' of '+o.sa+' that survive are underneath, so the answer is 1/'+pwS(o.sa,-d)+'. Count: '+m+' − '+n+' = '+d+', so a negative index means "this many factors on the bottom": '+pwS(o.sa,d)+' = 1/'+pwS(o.sa,-d)+'.');
+  }
+  return {H:(!o.diff&&m<n)?300:250,tiles:tl,nst:nst,ann:ann,eq:eq,say:say};
+}
+function bPow(o){
+  var m=o.m,n=o.n,G=gm(narrow?m+3:m),dx=G.dx,x0=cxs(m,G)-(narrow?30:0),rh=Math.max(26,Math.min(48,Math.floor(300/n))),hh=Math.min(G.h,rh-8),tl=[],r,i,t,s,Y0=52,nst=n+1;
+  G.h=hh;
+  for(r=0;r<n;r++)for(i=0;i<m;i++){t=T(o.sa,ROWCOL[r%4]);for(s=0;s<nst;s++)at(t,s,x0+i*dx,Y0+(r<=s?r:0)*rh,r<=s?1:0);tl.push(t);}
+  var H=Y0+n*rh+64,ann=[],eq=[],say=[];
+  for(s=0;s<=n;s++)(function(s){
+    ann[s]=function(g){
+      var shown=Math.min(s,n-1),j;
+      if(s<n){tx(g,W/2,32,'( '+pwS(o.sa,m)+' ) means '+plural(m,'factor')+' of '+o.sa+', and the outer index '+n+' says: write it '+plural(n,'time')+'.',{s:17,w:700,f:'#52563e'});
+        for(j=0;j<=shown;j++)tx(g,x0+m*dx+10,Y0+j*rh+hh*0.68,'copy '+(j+1)+' of '+n+': '+pwS(o.sa,m),{a:'start',s:16,f:'#52563e'});}
+      else{vbrace(g,x0+m*dx+6,Y0,Y0+(n-1)*rh+hh,n+' rows','#1c7ed6');brace(g,x0,x0+m*dx-G.g,Y0+(n-1)*rh+hh+8,m+' in each row',false,'#e8590c');tx(g,W/2,H-12,m+' × '+n+' = '+m*n+' factors of '+o.sa+'   →   ('+pwS(o.sa,m)+')'+sup(n)+' = '+pwS(o.sa,m*n),{s:22,f:'#2f9e55'});}
+    };
+    var cp=[],j;for(j=0;j<=Math.min(s,n-1);j++)cp.push(pwH(o.sa,m));
+    eq[s]=s<n?'('+pwH(o.sa,m)+')<sup>'+n+'</sup> = '+cp.join(' × ')+(s<n-1?' × …':''):'('+pwH(o.sa,m)+')<sup>'+n+'</sup> = '+rep(pwH(o.sa,m),n)+' = '+pwH(o.sa,m*n);
+    say[s]=s===0?'<b>Step 1.</b> The outer index tells you how many copies of '+pwS(o.sa,m)+' to multiply. Here is the first copy: '+plural(m,'factor')+'.'
+      :s<n?'<b>Step '+(s+1)+'.</b> Another copy. Each one adds '+plural(m,'more factor')+'. You now have '+(s+1)+' of the '+n+' copies, so '+(s+1)*m+' factors so far.'
+      :'<b>Step '+(s+1)+'.</b> '+(n>1?'All '+n+' copies are down.':'The single copy is down.')+' It is a grid: '+n+' rows of '+m+'. The number of factors is '+m+' × '+n+' = '+m*n+', so ('+pwS(o.sa,m)+')'+sup(n)+' = '+pwS(o.sa,m*n)+'. <b>A power of a power: multiply the indices.</b>';
+  })(s);
+  return {H:H,tiles:tl,nst:nst,ann:ann,eq:eq,say:say};
+}
+function bBrk(o){
+  var n=o.n,div=o.op==='div',sep=SEP(),gp=GAP(),G,w,dx,i,t,tl=[],sa=o.sa,sb=o.sb;
+  w=div?Math.floor((W-80-(n-1)*sep)/n)-gp:Math.floor((W-80-(n-1)*sep)/(2*n))-gp;w=Math.max(20,Math.min(46,w));G={w:w,h:Math.min(36,w),g:gp,dx:w+gp};dx=G.dx;var hh=G.h;
+  var pairW=div?G.w:2*G.dx-G.g,step=pairW+sep,total0=n*pairW+(n-1)*sep,xs0=(W-total0)/2;
+  var gapMid=40,total1=div?n*dx-G.g:2*n*dx-G.g+gapMid,xs1=(W-total1)/2;
+  if(!div){
+    for(i=0;i<n;i++){t=T(sa,COL.A);at(t,0,xs0+i*step,108);at(t,1,xs1+i*dx,108);at(t,2,xs1+i*dx,108);tl.push(t);t=T(sb,COL.B);at(t,0,xs0+i*step+dx,108);at(t,1,xs1+n*dx+gapMid+i*dx,108);at(t,2,xs1+n*dx+gapMid+i*dx,108);tl.push(t);}
+  }else{
+    for(i=0;i<n;i++){t=T(sa,COL.A);at(t,0,xs0+i*step,78);at(t,1,xs1+i*dx,78);at(t,2,xs1+i*dx,78);tl.push(t);t=T(sb,COL.B);at(t,0,xs0+i*step,148);at(t,1,xs1+i*dx,148);at(t,2,xs1+i*dx,148);tl.push(t);}
+  }
+  var ann=[],eq=[],say=[],H=div?300:250,yT=div?78:108,yb=div?148:108;
+  var lhs=div?'('+frH(sa,sb)+')<sup>'+n+'</sup>':'('+sa+' × '+sb+')<sup>'+n+'</sup>';
+  var jn=o.letters?'':' × ',lhsS=div?'('+sa+'/'+sb+')'+sup(n):(o.letters?'('+sa+sb+')':'('+sa+' × '+sb+')')+sup(n);
+  ann[0]=function(g){
+    var k;
+    if(!div){for(k=0;k<n;k++){var x=xs0+k*step;tx(g,x-10,yT+hh*0.72,'(',{s:34,w:500,a:'middle'});tx(g,x+pairW+10,yT+hh*0.72,')',{s:34,w:500,a:'middle'});if(k<n-1)tx(g,x+pairW+sep/2,yT+hh*0.72,'×',{s:26});}
+      tx(g,W/2,40,'The index '+n+' means '+plural(n,'copy','copies')+' of the whole bracket ('+sa+' × '+sb+'), multiplied together.',{s:17,w:700,f:'#52563e'});}
+    else{for(k=0;k<n;k++){var x2=xs0+k*step;line(g,x2-4,yT+hh+(yb-yT-hh)/2,x2+G.w+4,yT+hh+(yb-yT-hh)/2,'#302e20',3);if(k<n-1)tx(g,x2+pairW+sep/2,yT+hh+(yb-yT-hh)/2+9,'×',{s:26});}
+      tx(g,W/2,40,'The index '+n+' means '+plural(n,'copy','copies')+' of the whole fraction '+sa+'/'+sb+', multiplied together.',{s:17,w:700,f:'#52563e'});}
+  };
+  ann[1]=function(g){
+    tx(g,W/2,40,'Multiplication can be done in any order, so gather all the '+sa+'s together and all the '+sb+'s together.',{s:17,w:700,f:'#52563e'});
+    if(!div)tx(g,xs1+n*dx-G.g/2+gapMid/2,yT+hh*0.72,'×',{s:26});
+    else{line(g,xs1-8,yT+hh+(yb-yT-hh)/2,xs1+total1+8,yT+hh+(yb-yT-hh)/2,'#302e20',3);}
+  };
+  ann[2]=function(g){
+    if(!div){brace(g,xs1,xs1+n*dx-G.g,yT+hh+8,plural(n,'factor')+' of '+sa,false,'#1c7ed6');brace(g,xs1+n*dx+gapMid,xs1+total1,yT+hh+8,plural(n,'factor')+' of '+sb,false,'#e8590c');tx(g,xs1+n*dx-G.g/2+gapMid/2,yT+hh*0.72,'×',{s:26});tx(g,W/2,H-14,lhsS+' = '+pwS(sa,n)+' × '+pwS(sb,n),{s:24,f:'#2f9e55'});}
+    else{line(g,xs1-8,yT+hh+(yb-yT-hh)/2,xs1+total1+8,yT+hh+(yb-yT-hh)/2,'#302e20',3);brace(g,xs1,xs1+total1,yT-8,plural(n,'factor')+' of '+sa+' on top',true,'#1c7ed6');brace(g,xs1,xs1+total1,yb+hh+8,plural(n,'factor')+' of '+sb+' underneath',false,'#e8590c');tx(g,W/2,H-12,lhsS+' = '+pwS(sa,n)+'/'+pwS(sb,n),{s:24,f:'#2f9e55'});}
+  };
+  if(!div){
+    eq[0]=lhs;eq[1]=rep('('+sa+' × '+sb+')',n,' × ');
+    eq[2]=rep(sa,n)+' × '+rep(sb,n)+' = '+pwH(sa,n)+' × '+pwH(sb,n);
+    say[0]='<b>Step 1.</b> '+lhsS+' means the bracket ('+sa+' × '+sb+') written '+plural(n,'time')+', all multiplied together.';
+    say[1]='<b>Step 2.</b> Every copy brings one '+sa+' and one '+sb+'. Because multiplication can be re-ordered, collect the '+n+' '+sa+'s together and the '+n+' '+sb+'s together.';
+    say[2]='<b>Step 3.</b> Now count: '+plural(n,'factor')+' of '+sa+' and '+plural(n,'factor')+' of '+sb+'. So '+lhsS+' = '+pwS(sa,n)+jn+pwS(sb,n)+'. <b>The index reaches every factor inside the bracket.</b>';
+  }else{
+    eq[0]=lhs;eq[1]=rep(frH(sa,sb),n,' × ')+' = '+frH(rep(sa,n),rep(sb,n));
+    eq[2]=frH(rep(sa,n),rep(sb,n))+' = '+frH(pwH(sa,n),pwH(sb,n));
+    say[0]='<b>Step 1.</b> '+lhsS+' means the fraction '+sa+'/'+sb+' written '+plural(n,'time')+', all multiplied together.';
+    say[1]='<b>Step 2.</b> Multiplying fractions multiplies the tops and multiplies the bottoms. All the '+sa+'s go on top and all the '+sb+'s go underneath.';
+    say[2]='<b>Step 3.</b> Count: '+plural(n,'factor')+' of '+sa+' on top and '+plural(n,'factor')+' of '+sb+' underneath. So ('+sa+'/'+sb+')'+sup(n)+' = '+pwS(sa,n)+'/'+pwS(sb,n)+'. <b>The index reaches the top and the bottom.</b>';
+  }
+  return {H:H,tiles:tl,nst:3,ann:ann,eq:eq,say:say};
+}
+var BUILD={mul:bMul,div:bDiv,pow:bPow,brk:bBrk};
+
+function P(){
+  var o={A:Math.round(MT.num('lA',2,9,2)),B:Math.round(MT.num('lB',2,9,3)),m:Math.round(MT.num('lM',1,8,3)),n:Math.round(MT.num('lN',1,8,2)),letters:$('lLet').checked,diff:$('lDiff').checked,op:$('lOp').value};
+  if(law==='brk')o.n=Math.min(o.n,6);
+  var twoBases=law==='brk'||((law==='mul'||law==='div')&&o.diff);
+  if(twoBases&&o.B===o.A)o.B=o.A===9?8:o.A+1;
+  o.diff=o.diff&&(law==='mul'||law==='div');
+  o.sa=o.letters?'a':''+o.A;o.sb=o.letters?'b':''+o.B;
+  if(!twoBases&&(law==='mul'||law==='div'))o.sb=o.sa;
+  return o;
+}
+/* the numbers behind the picture, so the law can be checked */
+function check(o){
+  if(o.letters)return 'Letters stand for any number, so the law works every time. Switch to numbers to test it with real values.';
+  var A=o.A,B=o.B,m=o.m,n=o.n,ok=' ✓';
+  if(law==='mul'){
+    if(o.diff)return pwS(A,m)+' × '+pwS(B,n)+' = '+fmt(big(A,m))+' × '+fmt(big(B,n))+' = '+fmt(big(A,m)*big(B,n))+'. There is no single power to write, so the indices cannot be added.';
+    return pwS(A,m)+' × '+pwS(A,n)+' = '+fmt(big(A,m))+' × '+fmt(big(A,n))+' = '+fmt(big(A,m)*big(A,n))+'   and   '+pwS(A,m+n)+' = '+fmt(big(A,m+n))+ok;}
+  if(law==='div'){
+    if(o.diff)return FR(pwS(A,m),pwS(B,n))+' = '+FR(fmt(big(A,m)),fmt(big(B,n)))+'. It is not a power of one number, so the indices cannot be subtracted.';
+    var d=m-n;return FR(pwS(A,m),pwS(A,n))+' = '+FR(fmt(big(A,m)),fmt(big(A,n)))+' = '+(d>=0?fmt(big(A,m)/big(A,n)):'1/'+fmt(big(A,n)/big(A,m)))+'   and   '+pwS(A,d)+' = '+(d>=0?fmt(big(A,d)):'1/'+fmt(big(A,-d)))+ok;}
+  if(law==='pow')return '('+pwS(A,m)+')'+sup(n)+' = '+fmt(big(A,m))+sup(n)+' = '+fmt(big(big(A,m),n))+'   and   '+pwS(A,m*n)+' = '+fmt(big(A,m*n))+ok;
+  if(o.op==='div')return '('+A+'/'+B+')'+sup(n)+' = '+fmt(big(A,n))+'/'+fmt(big(B,n))+'   and   '+pwS(A,n)+'/'+pwS(B,n)+' = '+fmt(big(A,n))+'/'+fmt(big(B,n))+ok;
+  return '('+A+' × '+B+')'+sup(n)+' = '+(A*B)+sup(n)+' = '+fmt(big(A*B,n))+'   and   '+pwS(A,n)+' × '+pwS(B,n)+' = '+fmt(big(A,n))+' × '+fmt(big(B,n))+' = '+fmt(big(A,n)*big(B,n))+ok;
+}
+function mistake(o){
+  var A=o.letters?2:o.A,B=o.letters?3:o.B,m=o.m,n=o.n,pre='Common mistakes: ';
+  if(law==='mul'){var a=A;return pre+'the base does not change. '+pwS(a,m)+' × '+pwS(a,n)+' is NOT '+pwS(a*a,m+n)+' (that is '+fmt(big(a*a,m+n))+', but the product is '+fmt(big(a,m+n))+'). And you add the indices: '+m+' + '+n+', not '+m+' × '+n+' (that would give '+pwS(a,m*n)+' = '+fmt(big(a,m*n))+').';}
+  if(law==='div'){var a2=A;return pre+'the base stays the same. '+FR(pwS(a2,m),pwS(a2,n))+' is NOT '+pwS(1,m-n)+' (do not divide the bases: that always gives 1). You subtract the indices: '+m+' − '+n+', not '+FR(m,n)+'.';}
+  if(law==='pow'){var a3=A;return pre+'multiply the indices, do not add them. ('+pwS(a3,m)+')'+sup(n)+' = '+pwS(a3,m*n)+' = '+fmt(big(a3,m*n))+', not '+pwS(a3,m+n)+' = '+fmt(big(a3,m+n))+'. The product law adds; the power law multiplies.';}
+  if(o.op==='div')return pre+'the index must reach the top AND the bottom. ('+A+'/'+B+')'+sup(2)+' = '+pwS(A,2)+'/'+pwS(B,2)+' = '+(A*A)+'/'+(B*B)+', not '+A+'/'+pwS(B,2)+' = '+A+'/'+(B*B)+'. It does NOT spread across + or −: ('+A+' + '+B+')'+sup(2)+' = '+(A+B)*(A+B)+', but '+pwS(A,2)+' + '+pwS(B,2)+' = '+(A*A+B*B)+'.';
+  return pre+'the index must reach every factor. ('+A+' × '+B+')'+sup(2)+' = '+pwS(A,2)+' × '+pwS(B,2)+' = '+(A*A*B*B)+', not '+A+' × '+pwS(B,2)+'. It does NOT spread across + or −: ('+A+' + '+B+')'+sup(2)+' = '+(A+B)*(A+B)+', but '+pwS(A,2)+' + '+pwS(B,2)+' = '+(A*A+B*B)+'.';
+}
+
+function lSync(){
+  var two=law==='brk'||((law==='mul'||law==='div')&&$('lDiff').checked);
+  $('lBw').hidden=!two;$('lMw').hidden=law==='brk';$('lOw').hidden=law!=='brk';$('lDw').hidden=!(law==='mul'||law==='div');
+  [].forEach.call(document.querySelectorAll('.lawbtn'),function(b){b.setAttribute('aria-pressed',b.dataset.law===law);});
+}
+function lBuild(keep){
+  stopPlay();lSync();narrow=(document.documentElement.clientWidth||900)<640;W=narrow?560:900;
+  var o=P();model=BUILD[law](o);model.o=o;
+  MT.clear(svgL);svgL.setAttribute('viewBox','0 0 '+W+' '+model.H);
+  layT=el('g',{});layA=el('g',{});svgL.appendChild(layT);svgL.appendChild(layA);
+    model.tiles.forEach(function(t){
+    var g=el('g',{'class':'tl'});
+    t.g=g;layT.appendChild(g);
+  });
+  /* tile size: the same for every tile of a law */
+  var size=tileSize(o);model.size=size;
+  model.tiles.forEach(function(t){var g=t.g;g.appendChild(el('rect',{x:0,y:0,width:size.w,height:size.h,rx:8,fill:t.col}));g.appendChild(el('text',{x:size.w/2,y:size.h*0.68,'font-size':Math.round(size.h*0.55)},t.t));g.appendChild(el('line',{x1:5,y1:size.h-5,x2:size.w-5,y2:5}));
+    t.mx=el('text',{'class':'mx',x:size.w+size.g/2,y:size.h*0.66,'font-size':Math.max(15,Math.round(size.h*0.6))},'×');g.appendChild(t.mx);});
+  $('lDots').innerHTML='';
+  for(var k=0;k<model.nst;k++)(function(k){var d=document.createElement('button');d.type='button';d.className='dot';d.setAttribute('aria-label','Go to step '+(k+1));d.onclick=function(){stopPlay();go(k);};$('lDots').appendChild(d);})(k);
+  MT.setH($('lVal'),check(o));MT.setH($('lBad'),mistake(o));
+  go(keep?Math.min(stage,model.nst-1):0,true);
+}
+function tileSize(o){
+  if(law==='mul')return gm(o.m+o.n);
+  if(law==='div')return gm(Math.max(o.m,o.n));
+  if(law==='pow'){var G=gm(narrow?o.m+3:o.m),rh=Math.max(26,Math.min(48,Math.floor(300/o.n)));return {w:G.w,h:Math.min(G.h,rh-8),g:G.g};}
+  var n=o.n,div=o.op==='div',gp=GAP(),sp=SEP(),w=div?Math.floor((W-80-(n-1)*sp)/n)-gp:Math.floor((W-80-(n-1)*sp)/(2*n))-gp;w=Math.max(20,Math.min(46,w));return {w:w,h:Math.min(36,w),g:gp};
+}
+function go(s,instant){
+  stage=Math.max(0,Math.min(s,model.nst-1));
+  model.tiles.forEach(function(t){var p=t.st[stage]||t.st[t.st.length-1],g=t.g;
+    if(instant)g.style.transition='none';
+    g.style.transform='translate('+p[0]+'px,'+p[1]+'px)';g.style.opacity=p[2];g.setAttribute('data-cut',p[3]);
+    if(instant){void g.getBoundingClientRect();g.style.transition='';}});
+  /* a × sits in the gap between two neighbouring factors that are both showing */
+  var dxs=model.size.w+model.size.g;
+  function vis(p){return p[2]>0.5&&!p[3];}
+  model.tiles.forEach(function(t){var p=t.st[stage]||t.st[t.st.length-1],on=false;
+    if(vis(p))on=model.tiles.some(function(u){var q=u.st[stage]||u.st[u.st.length-1];return u!==t&&vis(q)&&Math.abs(q[1]-p[1])<1&&Math.abs(q[0]-(p[0]+dxs))<1;});
+    t.mx.setAttribute('class',on?'mx on':'mx');});
+  MT.clear(layA);var ag=el('g',{'class':'ann'});layA.appendChild(ag);model.ann[stage](ag);
+  $('lEq').innerHTML='<span>'+model.eq[stage]+'</span>';$('lMsg').innerHTML=model.say[stage];
+  $('lBack').disabled=stage===0;$('lNext').disabled=stage===model.nst-1;
+  $('lStp').textContent='Step '+(stage+1)+' of '+model.nst;
+  [].forEach.call($('lDots').children,function(d,i){d.className='dot'+(i===stage?' on':'');});
+  if(stage===model.nst-1)stopPlay();
+}
+function stopPlay(){if(playT){clearInterval(playT);playT=null;}$('lPlay').textContent='▶ Play';}
+function startPlay(){if(stage>=model.nst-1)go(0);$('lPlay').textContent='⏸ Pause';playT=setInterval(function(){if(stage>=model.nst-1){stopPlay();return;}go(stage+1);},2300);}
+$('lBack').onclick=function(){stopPlay();go(stage-1);};
+$('lNext').onclick=function(){stopPlay();go(stage+1);};
+$('lPlay').onclick=function(){if(playT)stopPlay();else startPlay();};
+$('lReset').onclick=function(){stopPlay();go(0);};
+function setLaw(k){law=k;lBuild(false);lQNew();}
+[].forEach.call(document.querySelectorAll('.lawbtn'),function(b){b.onclick=function(){setLaw(b.dataset.law);};});
+['lA','lB','lM','lN'].forEach(function(i){$(i).oninput=function(){lBuild(true);};});
+var lNar=(document.documentElement.clientWidth||900)<640;window.addEventListener('resize',function(){var nw=(document.documentElement.clientWidth||900)<640;if(nw!==lNar){lNar=nw;lBuild(true);negS.build(true);fracS.build(true);stdS.build(true);}});
+['lLet','lDiff','lOp'].forEach(function(i){$(i).onchange=function(){lBuild(true);lQNew();};});
+
+/* ---------- index laws: your turn ---------- */
+var lq=null;
+function lQNew(){
+  var bs=['2','3','5','x','a','k','p'],b=bs[ri(0,bs.length-1)],m=ri(2,6),n=ri(2,5),q,ans,show;
+  if(law==='mul'){q=pwH(b,m)+' × '+pwH(b,n)+' = '+b+'<sup>?</sup>';ans=m+n;show=pwS(b,m)+' × '+pwS(b,n)+' = '+pwS(b,m+n)+' (add: '+m+' + '+n+')';}
+  else if(law==='div'){var mm=n+ri(1,5);q=pwH(b,mm)+' ÷ '+pwH(b,n)+' = '+b+'<sup>?</sup>';ans=mm-n;show=FR(pwS(b,mm),pwS(b,n))+' = '+pwS(b,mm-n)+' (subtract: '+mm+' − '+n+')';}
+  else if(law==='pow'){q='('+pwH(b,m)+')<sup>'+n+'</sup> = '+b+'<sup>?</sup>';ans=m*n;show='('+pwS(b,m)+')'+sup(n)+' = '+pwS(b,m*n)+' (multiply: '+m+' × '+n+')';}
+  else{var c=ri(2,3),k=ri(2,3),e=ri(2,4);q='('+c+'x<sup>'+e+'</sup>)<sup>'+k+'</sup> = '+Math.pow(c,k)+'x<sup>?</sup>';ans=e*k;show='('+c+'x'+sup(e)+')'+sup(k)+' = '+pwS(c,k)+'x'+sup(e*k)+' = '+Math.pow(c,k)+'x'+sup(e*k);}
+  $('lAsk').textContent=law==='brk'?'Remove the bracket and write each part as a power. What whole number goes in place of the "?" (the index of x)?'
+    :'Write the left side as a single power of '+b+'. What whole number goes in place of the "?" (the index)?';
+  lq={ans:ans,show:show};$('lQ').innerHTML=q;$('lAns').value='';$('lRes').textContent='';$('lRes').className='msg';
+}
+$('lNew').onclick=lQNew;
+MT.checker('lAns','lChk','lRes',function(){return {v:[lq.ans],show:lq.show,hint:law==='mul'?'Not yet. Same base: add the indices.':law==='div'?'Not yet. Same base: subtract the indices.':law==='pow'?'Not yet. A power of a power: multiply the indices.':'Not yet. The index reaches every factor in the bracket: multiply the inside index by the outside index.'};});
+/* ---------- the other three tabs use the same stepper ---------- */
+function TW(t,col,w,h,fs,rx){var o=T(t,col);o.w=w;o.h=h;o.fs=fs;o.rx=rx;return o;}
+function mkStepper(pre,buildFn){
+  var S={stage:0,model:null,playT:null},svg=$(pre+'Svg');
+  S.stop=function(){if(S.playT){clearInterval(S.playT);S.playT=null;}$(pre+'Play').textContent='▶ Play';};
+  S.go=function(s,instant){
+    var m=S.model;if(!m)return;
+    S.stage=Math.max(0,Math.min(s,m.nst-1));
+    m.tiles.forEach(function(t){var p=t.st[S.stage]||t.st[t.st.length-1],g=t.g;
+      if(instant)g.style.transition='none';
+      g.style.transform='translate('+p[0]+'px,'+p[1]+'px)';g.style.opacity=p[2];g.setAttribute('data-cut',p[3]);
+      if(instant){void g.getBoundingClientRect();g.style.transition='';}});
+    MT.clear(m.layA);var ag=el('g',{'class':'ann'});m.layA.appendChild(ag);m.ann[S.stage](ag);
+    var eqEl=$(pre+'Eq');eqEl.classList.toggle('ledger',!!m.ledger);
+    if(m.ledger){ /* workings build up line by line: earlier lines stay (dimmed), the current one is highlighted */
+      var rows='',q;for(q=0;q<=S.stage;q++)rows+='<div class="wrow'+(q===S.stage?' cur':'')+'"><span class="wn">'+(q+1)+'</span><span class="we">'+m.eq[q]+'</span></div>';
+      eqEl.innerHTML=rows;
+    }else eqEl.innerHTML='<span>'+m.eq[S.stage]+'</span>';
+    $(pre+'Msg').innerHTML=m.say[S.stage];
+    $(pre+'Back').disabled=S.stage===0;$(pre+'Next').disabled=S.stage===m.nst-1;
+    $(pre+'Stp').textContent='Step '+(S.stage+1)+' of '+m.nst;
+    [].forEach.call($(pre+'Dots').children,function(d,i){d.className='dot'+(i===S.stage?' on':'');});
+    if(m.after)m.after(S.stage);
+    if(S.stage===m.nst-1)S.stop();
+  };
+  S.build=function(keep){
+    S.stop();narrow=(document.documentElement.clientWidth||900)<640;W=narrow?560:900;
+    var m=buildFn();S.model=m;MT.clear(svg);$(pre+'Dots').innerHTML='';
+    var off=!m||m.err;
+    ['Back','Next','Play','Reset'].forEach(function(b){$(pre+b).disabled=!!off;});
+    if(off){$(pre+'Eq').innerHTML='';$(pre+'Stp').textContent='';$(pre+'Msg').textContent=(m&&m.err)||'';[pre+'Val',pre+'Bad'].forEach(function(i){if($(i))$(i).textContent='';});return;}
+    svg.setAttribute('viewBox','0 0 '+W+' '+m.H);
+    var layT=el('g',{}),layA=el('g',{});svg.appendChild(layT);svg.appendChild(layA);m.layA=layA;
+    m.tiles.forEach(function(t){
+      var g=el('g',{'class':'tl'});t.g=g;layT.appendChild(g);
+      g.appendChild(el('rect',{x:0,y:0,width:t.w,height:t.h,rx:t.rx==null?8:t.rx,fill:t.col}));
+      if(t.t!=='')g.appendChild(el('text',{x:t.w/2,y:t.h*0.68,'font-size':t.fs||Math.round(t.h*0.55)},t.t));
+      g.appendChild(el('line',{x1:5,y1:t.h-5,x2:t.w-5,y2:5}));
+    });
+    for(var k=0;k<m.nst;k++)(function(k){var d=document.createElement('button');d.type='button';d.className='dot';d.setAttribute('aria-label','Go to step '+(k+1));d.onclick=function(){S.stop();S.go(k);};$(pre+'Dots').appendChild(d);})(k);
+    S.go(keep?Math.min(S.stage,m.nst-1):0,true);
+  };
+  $(pre+'Back').onclick=function(){S.stop();S.go(S.stage-1);};
+  $(pre+'Next').onclick=function(){S.stop();S.go(S.stage+1);};
+  $(pre+'Reset').onclick=function(){S.stop();S.go(0);};
+  $(pre+'Play').onclick=function(){
+    if(S.playT){S.stop();return;}
+    if(S.stage>=S.model.nst-1)S.go(0);
+    $(pre+'Play').textContent='⏸ Pause';
+    S.playT=setInterval(function(){if(S.stage>=S.model.nst-1){S.stop();return;}S.go(S.stage+1);},2300);
+  };
+  return S;
+}
+
+/* ---------- zero and negative powers: keep dividing by a ---------- */
+function bNeg(){
+  var a=Math.round(MT.num('nA',2,9,2)),lo=Math.round(MT.num('nP',-5,0,-3)),P0=4,nst=P0-lo+1,tl=[],i,j,s,t,k,c;
+  var w=46,h=36,gp=6,dx=w+gp,Y=44,YB=104,xr=(W-(P0*dx-gp))/2,xc=(W-w)/2;
+  $('nPt').textContent=lo;
+  function xb(cc,jj){return (W-(cc*dx-gp))/2+jj*dx;}
+  function val(kk){return kk>=0?fmt(big(a,kk)):'1/'+fmt(big(a,-kk));}
+  function dec(kk){var x=Math.pow(a,kk),r=Number(x.toPrecision(4));return (Math.abs(r-x)>1e-9*x?' ≈ ':' = ')+r;}
+  for(i=0;i<P0;i++){t=TW(''+a,COL.A,w,h);for(s=0;s<nst;s++){k=P0-s;at(t,s,xr+i*dx,Y,i<=k?1:0,i>=k?1:0);}tl.push(t);}
+  t=TW('1','#ffec99',w,h);for(s=0;s<nst;s++)at(t,s,xc,Y,P0-s<=0?1:0,0);tl.push(t);
+  for(j=0;j<5;j++){t=TW(''+a,COL.A,w,h);for(s=0;s<nst;s++){c=s-P0;if(c>0&&j<c)at(t,s,xb(c,j),YB,1,0);else at(t,s,xc,YB,0,0);}tl.push(t);}
+  var ann=[],eq=[],say=[];
+  for(s=0;s<nst;s++)(function(s){
+    var k=P0-s,c=-k,cutS=s>0?' <span style="color:#c0392b">(÷ '+a+')</span>':'';
+    ann[s]=function(G){
+      if(k>=1){
+        tx(G,W/2,22,s===0?pwS(a,k)+' is '+plural(k,'factor')+' of '+a:'Divide by '+a+': one factor goes',{s:19,f:s===0?'#302e20':'#c0392b'});
+        if(s>0)tx(G,xr+k*dx+w/2,Y-8,'÷ '+a,{s:16,f:'#c0392b'});
+        brace(G,xr,xr+k*dx-gp,Y+h+8,plural(k,'factor')+' left',false,'#1c7ed6');
+        tx(G,W/2,150,pwS(a,k)+' = '+val(k),{s:26,f:'#2f9e55'});
+      }else if(k===0){
+        tx(G,W/2,22,'Divide by '+a+' once more: nothing is left',{s:19,f:'#c0392b'});
+        tx(G,xr+w/2,Y-8,'÷ '+a,{s:16,f:'#c0392b'});
+        tx(G,xc+w/2,Y+h+26,'an empty product is 1',{s:16,f:'#52563e'});
+        tx(G,W/2,150,pwS(a,0)+' = 1',{s:26,f:'#2f9e55'});
+      }else{
+        tx(G,W/2,22,'Divide by '+a+' again: it goes underneath',{s:19,f:'#c0392b'});
+        line(G,xc+w/2-(c*dx-gp)/2-10,92,xc+w/2+(c*dx-gp)/2+10,92,'#302e20',3);
+        brace(G,xb(c,0),xb(c,0)+c*dx-gp,YB+h+8,plural(c,'factor')+' of '+a+' underneath',false,'#e8590c');
+        tx(G,W/2,206,pwS(a,k)+' = 1/'+pwS(a,c)+' = '+val(k),{s:26,f:'#2f9e55'});
+      }
+    };
+    eq[s]=k>=1?pwH(a,k)+' = '+rep(a,k)+' = '+fmt(big(a,k))+cutS
+      :k===0?pwH(a,0)+' = '+FR(a,a)+' = 1'
+      :pwH(a,k)+' = '+frH('1',pwH(a,c))+' = '+frH('1',fmt(big(a,c)))+dec(k);
+    say[s]=s===0?'<b>Step 1.</b> '+pwS(a,P0)+' means '+plural(P0,'factor')+' of '+a+': '+rep(a,P0)+' = '+fmt(big(a,P0))+'. Now keep dividing by '+a+', one step at a time, and watch the pattern.'
+      :k>=1?'<b>Step '+(s+1)+'.</b> Divide by '+a+': one factor of '+a+' is taken away, leaving '+plural(k,'factor')+'. '+pwS(a,k)+' = '+fmt(big(a,k))+'.'+(s===1?' <b>Each step down in the index divides the value by '+a+'.</b>':'')
+      :k===0?'<b>Step '+(s+1)+'.</b> Divide by '+a+' once more: the last factor goes and nothing is left to multiply. '+FR(a,a)+' = 1, so '+pwS(a,0)+' = 1. <b>Any base (except 0) to the power 0 is 1.</b>'
+      :k===-1?'<b>Step '+(s+1)+'.</b> Divide 1 by '+a+' again. You get 1/'+a+', so the factor of '+a+' now sits underneath: '+pwS(a,-1)+' = 1/'+a+'.'
+      :'<b>Step '+(s+1)+'.</b> Divide by '+a+' again: one more factor underneath, '+plural(c,'factor')+' in all. '+pwS(a,k)+' = 1/'+pwS(a,c)+' = 1/'+fmt(big(a,c))+'.'+(c===2?' <b>A negative index means "this many factors underneath": a'+sup('-n')+' = 1/a'+sup('n')+'.</b>':'');
+  })(s);
+  function after(s){
+    var h2='<tr><th>Power</th><th>Value</th><th>Pattern</th></tr>',p;
+    for(p=P0;p>=P0-s;p--){h2+='<tr'+(p===P0-s?' style="background:var(--worked-bg);font-weight:800"':'')+'><td>'+a+sup(p)+'</td><td>'+(p>=0?fmt(big(a,p)):'1/'+fmt(big(a,-p))+dec(p))+'</td><td>'+(p===P0?'':'÷ '+a)+'</td></tr>';}
+    $('nTab').innerHTML=h2;
+  }
+  MT.setH($('nVal'),lo<0?pwS(a,lo)+' = 1/'+pwS(a,-lo)+' = 1/'+fmt(big(a,-lo))+dec(lo)+'   and   '+FR(1,fmt(big(a,-lo)))+dec(lo)+' ✓'
+    :FR(pwS(a,1),pwS(a,1))+' = '+FR(a,a)+' = 1   and   '+pwS(a,0)+' = 1 ✓');
+  MT.setH($('nBad'),lo<0?'Common mistakes: a negative index does not make the answer negative. '+pwS(a,lo)+' is NOT '+MINUS+fmt(big(a,-lo))+'; it is the reciprocal, 1/'+fmt(big(a,-lo))+'. And '+pwS(a,0)+' is 1, not 0.'
+    :'Common mistakes: '+pwS(a,0)+' is 1, not 0 and not '+a+'. Going further down gives a negative index, but that is not a negative answer: '+pwS(a,-2)+' = 1/'+(a*a)+', not '+MINUS+(a*a)+'.');
+  return {H:215,tiles:tl,nst:nst,ann:ann,eq:eq,say:say,after:after};
+}
+var negS=mkStepper('n',bNeg);
+['nA','nP'].forEach(function(i){$(i).oninput=function(){negS.build(true);};});
+
+/* ---------- fractional powers: the root first, then the power ---------- */
+function bFrac(){
+  var a=Math.round(MT.num('fA',1,200,64)),n=Math.round(MT.num('fN',1,6,2)),d=Math.round(MT.num('fD',2,4,3));
+  var r=Math.pow(a,1/d),R=Math.round(r),exact=Math.pow(R,d)===a,rt=d===2?'√':d===3?'∛':'∜',ow=d===2?'square':d===3?'cube':'fourth';
+  var rl=exact?''+R:'≈'+MT.round(r,2),v=Math.pow(a,n/d),vn=v>=1000?fmt(Math.round(v)):''+MT.round(v,3);
+  var vs=exact?fmt(big(R,n)):'≈ '+vn,X=fmt(big(a,n));
+  var h=40,gp=14,mx=Math.max(n,d),wr=Math.min(Math.max(56,rl.length*14+16),Math.floor((W-60)/mx)-gp),dx=wr+gp,wA=d*dx-gp,Y1=62,Y2=164;
+  var fsr=Math.min(22,Math.floor((wr-8)/(rl.length*0.62))),wv=Math.min(W-60,Math.max(wr,vs.length*15+24)),fsv=Math.min(22,Math.floor((wv-8)/(vs.length*0.62)));
+  var xd=(W-wA)/2,xp=(W-(n*dx-gp))/2,tl=[],A,V,t,i,j,s;
+  A=TW(''+a,COL.C,wA,h);for(s=0;s<4;s++)at(A,s,xd,Y1,s===0?1:0,0);tl.push(A);
+  for(i=0;i<d;i++){t=TW(rl,COL.A,wr,h,fsr);for(s=0;s<4;s++)at(t,s,xd+i*dx,Y1,s===0?0:(s===1?1:0.45),0);tl.push(t);}
+  for(j=0;j<n;j++){t=TW(rl,COL.B,wr,h,fsr);for(s=0;s<4;s++)at(t,s,xp+j*dx,Y2,s===2?1:0,0);tl.push(t);}
+  V=TW(vs,'#b2f2bb',wv,h,fsv);for(s=0;s<4;s++)at(V,s,(W-wv)/2,Y2,s===3?1:0,0);tl.push(V);
+  var ex=a+'<sup>'+n+'/'+d+'</sup>',exS=a+'^('+n+'/'+d+')',ann=[],eq=[],say=[];
+  ann[0]=function(G){tx(G,W/2,28,exS,{s:28});tx(G,W/2,Y1+h+38,'bottom number '+d+': the '+ow+' root',{f:'#1c7ed6'});tx(G,W/2,Y1+h+68,'top number '+n+': the power',{f:'#e8590c'});};
+  ann[1]=function(G){var q;tx(G,W/2,28,'Split '+a+' into '+plural(d,'equal factor'),{s:19});
+    for(q=0;q<d-1;q++)tx(G,xd+q*dx+wr+gp/2,Y1+h*0.7,'×',{s:22});
+    brace(G,xd,xd+wA,Y1+h+8,exact?rep(R,d)+' = '+a:plural(d,'equal factor')+', each ≈ '+MT.round(r,2),false,'#1c7ed6');
+    tx(G,W/2,Y1+h+80,'so the '+ow+' root of '+a+' is '+rl,{f:'#1c7ed6'});};
+  ann[2]=function(G){var q;tx(G,W/2,28,'Now raise the root to the power '+n,{s:19});
+    tx(G,W/2,Y1+h+28,'the root: '+rl,{s:16,f:'#52563e'});
+    for(q=0;q<n-1;q++)tx(G,xp+q*dx+wr+gp/2,Y2+h*0.7,'×',{s:22});
+    brace(G,xp,xp+n*dx-gp,Y2+h+8,plural(n,'copy','copies')+' of '+rl,false,'#e8590c');};
+  ann[3]=function(G){tx(G,W/2,28,'Root first, then the power',{s:19});tx(G,W/2,Y2+h+46,exS+' = '+vs,{s:26,f:'#2f9e55'});};
+  eq[0]=ex+' = ('+rt+a+')<sup>'+n+'</sup>';
+  eq[1]=rt+a+' = '+(exact?R+' <span style="color:#52563e">because '+rep(R,d)+' = '+a+'</span>':'≈ '+MT.round(r,3));
+  eq[2]=exact?'('+R+')<sup>'+n+'</sup> = '+rep(R,n)+' = '+fmt(big(R,n)):'('+MT.round(r,3)+')<sup>'+n+'</sup> ≈ '+vn;
+  eq[3]=ex+' = ('+rt+a+')<sup>'+n+'</sup> = '+(exact?R+'<sup>'+n+'</sup> = ':'')+vs;
+  say[0]='<b>Step 1.</b> A fractional index has two jobs. In '+exS+' the <b>bottom number ('+d+')</b> is a <b>root</b> and the <b>top number ('+n+')</b> is a <b>power</b>. Do the root first, then the power.';
+  say[1]='<b>Step 2.</b> The '+ow+' root of '+a+' means: split '+a+' into '+plural(d,'equal factor')+'. '+(exact?rep(R,d)+' = '+a+', so '+rt+a+' = '+R+'.':'There is no whole number to use ('+rep('≈'+MT.round(r,2),d)+' only gets close to '+a+'), so the root is about '+MT.round(r,3)+'.');
+  say[2]='<b>Step 3.</b> The top number '+n+' is the power: multiply '+plural(n,'copy','copies')+' of the root. '+(exact?(n>1?rep(R,n)+' = '+fmt(big(R,n))+'.':'One copy is just '+R+'.'):'That gives about '+vn+'.');
+  say[3]='<b>Step 4.</b> So '+exS+' = ('+rt+a+')'+sup(n)+' = '+(exact?R+sup(n)+' = ':'')+vs+'. <b>The bottom number is the root, the top number is the power.</b>';
+  $('fVal').textContent=exact?'Other way round: take the power first, '+pwS(a,n)+' = '+X+', then the '+ow+' root: '+rt+X+' = '+fmt(big(R,n))+' ✓'
+    :'Same value either way: '+pwS(a,n)+' = '+X+', and the '+ow+' root of '+X+' ≈ '+vn+' ✓';
+  MT.setH($('fBad'),'Common mistakes: '+exS+' is NOT '+a+' × '+n+'/'+d+' (that is '+MT.round(a*n/d,2)+') and NOT '+FR(pwS(a,n),d)+'. The bottom number is a root, not a divisor; the top number is a power, not a multiplier.');
+  return {H:262,tiles:tl,nst:4,ann:ann,eq:eq,say:say,ledger:true};
+}
+var fracS=mkStepper('f',bFrac);
+['fA','fN','fD'].forEach(function(i){$(i).oninput=function(){fracS.build(true);};});
+
+/* ---------- standard form: slide the decimal point ---------- */
+function bStd(){
+  var x=parseFloat($('sN').value);
+  if(!isFinite(x)||x===0){$('sAsk').textContent='';return {err:'Enter a non-zero number.'};}
+  $('sAsk').textContent='Write '+x.toLocaleString('en-US',{maximumFractionDigits:12,useGrouping:Math.abs(x)>=10000})+' in standard form, a × 10ⁿ, where '+(x<0?'1 ≤ |a| < 10':'1 ≤ a < 10')+'. Type a and n in the boxes (n can be negative), then press Check.';
+  var neg=x<0,ax=Math.abs(x),pe=parseFloat(ax.toPrecision(12)).toExponential().split('e'),ds=pe[0].replace('.',''),n=parseInt(pe[1],10);
+  var D=n>=0?ds+'0'.repeat(Math.max(0,n+1-ds.length)):'0'.repeat(-n)+ds,p0=n>=0?n+1:1,ps=n>=0?1:1-n,Ld=D.length;
+  if(Ld>20)return {err:'That number has too many digits to draw as tiles (more than 20). Try a smaller or less extreme number.'};
+  var fi=n>=0?0:-n,li=Ld-1;while(li>fi&&D.charAt(li)==='0')li--;
+  var c=li-fi+1,off=neg?1:0,gp=narrow?6:10,slots=Ld+off,w=Math.max(14,Math.min(48,Math.floor((W-80)/slots)-gp)),h=Math.min(40,w),dx=w+gp,xb=(W-(slots*dx-gp))/2,Y=96,pw=gp>=10?12:10;
+  var xf0=(W-((c+off)*dx-gp))/2,fs=Math.round(h*0.6);
+  function gx(pos){return xb+(pos+off)*dx-gp/2;}
+  var dirw=n>0?'LEFT':'RIGHT',seq=[p0],cur=p0,kk=Math.abs(n),stride=kk>8?Math.ceil(kk/8):1,stp;
+  while(cur!==ps){stp=Math.min(stride,Math.abs(ps-cur));cur+=ps>cur?stp:-stp;seq.push(cur);}
+  var fin=seq.length,nst=fin+1,tl=[],t,i,s;
+  function mid(pos){var ip=D.slice(0,pos).replace(/^0+(?=.)/,''),fp=D.slice(pos).replace(/0+$/,'');return ip+(fp?'.'+fp:'');}
+  function tenS(j){return '1'+'0'.repeat(j);}
+  var sgn=neg?MINUS:'',aStr=ds.charAt(0)+(ds.length>1?'.'+ds.slice(1):''),plain=mid(p0),xs=sgn+plain;
+  if(neg){t=TW(MINUS,COL.D,w,h,fs);for(s=0;s<nst;s++)at(t,s,s===fin?xf0:xb,Y,1,0);tl.push(t);}
+  for(i=0;i<Ld;i++){
+    var sig=i>=fi&&i<=li;t=TW(D.charAt(i),!sig?'#e9ecef':i===fi?COL.C:COL.A,w,h,fs);
+    for(s=0;s<fin;s++)at(t,s,xb+(i+off)*dx,Y,1,0);
+    if(sig)at(t,fin,xf0+(off+i-fi)*dx,Y,1,0);else at(t,fin,xb+(i+off)*dx,Y,0,1);
+    tl.push(t);
+  }
+  t=TW('','#fa5252',pw,pw,0,pw/2);
+  for(s=0;s<fin;s++)at(t,s,gx(seq[s])-pw/2,Y+h-pw-4,1,0);
+  if(c>1)at(t,fin,xf0+(off+1)*dx-gp/2-pw/2,Y+h-pw-4,1,0);else at(t,fin,gx(seq[fin-1])-pw/2,Y+h-pw-4,0,0);
+  tl.push(t);
+  var yT=Y-6,ann=[],eq=[],say=[];
+  function arrow(G,x1,x2,lab){var xm=(x1+x2)/2;
+    G.appendChild(el('path',{d:'M'+x1+','+yT+' Q'+xm+','+(yT-40)+' '+x2+','+yT,fill:'none',stroke:'#c0392b','stroke-width':3,'stroke-linecap':'round'}));
+    G.appendChild(el('path',{d:'M'+x2+','+yT+' l-6,-11 l12,0 z',fill:'#c0392b'}));
+    tx(G,xm,yT-48,lab,{s:18,f:'#c0392b'});}
+  function goal(G,lab){var gxx=gx(ps);G.appendChild(el('line',{x1:gxx,y1:Y-14,x2:gxx,y2:Y+h+8,stroke:'#2f9e55','stroke-width':3,'stroke-dasharray':'6 5'}));tx(G,gxx,Y+h+30,lab,{s:15,f:'#2f9e55'});}
+  for(s=0;s<fin;s++)(function(s){
+    var pos=seq[s],j=Math.abs(pos-p0),dj=s>0?Math.abs(pos-seq[s-1]):0,atGoal=pos===ps;
+    ann[s]=function(G){
+      goal(G,atGoal?'in place ✓':'the point goes here');
+      if(s===0)tx(G,W/2,24,n===0?'1 ≤ a < 10 already':'Goal: 1 ≤ a < 10',{s:19,f:'#2f9e55'});
+      else{tx(G,W/2,24,atGoal?'The point is in place':'Slide the point '+dirw,{s:19,f:'#c0392b'});arrow(G,gx(p0),gx(pos),'moved '+j+(j===1?' place ':' places ')+dirw);}
+    };
+    eq[s]=s===0?xs:xs+' = '+sgn+mid(pos)+' × '+pwH(10,p0-pos);
+    say[s]=s===0?(n===0?'<b>Step 1.</b> '+xs+' as digit tiles (the green tile is the first non-zero digit). The red dot, the decimal point, is already just after it, so 1 ≤ a < 10 already. Nothing has to move and n = 0.'
+        :'<b>Step 1.</b> '+xs+' as digit tiles. The red dot is the decimal point. Standard form needs 1 ≤ a < 10, so the point must sit just after the first non-zero digit (the green tile, marked by the dashed line).')
+      :'<b>Step '+(s+1)+'.</b> Slide the point '+plural(dj,'place')+' '+dirw+'. '+(n>0?'The number now reads '+tenS(dj)+' times smaller, so we write × '+tenS(dj)+' to keep the value the same.':'The number now reads '+tenS(dj)+' times bigger, so we write ÷ '+tenS(dj)+' (that is × 10'+sup(-dj)+') to keep the value the same.')+' So far: '+xs+' = '+sgn+mid(pos)+' × 10'+sup(p0-pos)+'.'+(atGoal?' The point has reached the goal.':'');
+  })(s);
+  ann[fin]=function(G){
+    tx(G,W/2,24,(fi>0||li<Ld-1?'Drop the end zeros: ':'')+'1 ≤ a < 10',{s:19,f:'#2f9e55'});
+    tx(G,W/2,Y+h+66,sgn+aStr+' × 10'+sup(n),{s:36,f:'#2f9e55'});
+    if(n!==0)tx(G,W/2,Y+h+100,'moved '+plural(kk,'place')+' '+dirw+'  →  n = '+(n<0?MINUS+(-n):n),{s:18,f:'#52563e'});
+  };
+  eq[fin]=xs+' = '+sgn+aStr+' × '+pwH(10,n);
+  say[fin]='<b>Step '+(fin+1)+'.</b> '+(fi>0||li<Ld-1?'The zeros at the ends were only place-holders, so they are dropped. ':'')+'a = '+sgn+aStr+', which is between 1 and 10. '+(n===0?'The point did not move, so n = 0: '+xs+' = '+sgn+aStr+' × 10⁰.':'The point moved '+plural(kk,'place')+' '+dirw+' in all, so n = '+(n<0?MINUS+(-n):n)+': '+xs+' = '+sgn+aStr+' × 10'+sup(n)+'. <b>'+(n>0?'Big numbers (10 or more) have a positive n.':'Small numbers (less than 1) have a negative n.')+'</b>');
+  $('sVal').textContent='Check: '+sgn+aStr+' × 10'+sup(n)+' = '+sgn+aStr+(n>=0?' × '+tenS(n):' ÷ '+tenS(-n))+' = '+xs+' ✓';
+  var a10=ds.length>1?ds.slice(0,2)+(ds.length>2?'.'+ds.slice(2):''):ds+'0';
+  $('sBad').textContent='Common mistakes: a must be at least 1 and less than 10. '+sgn+a10+' × 10'+sup(n-1)+' is the same number but it is not standard form. '+(n>0?'The number is 10 or more, so n is positive.':n<0?'The number is less than 1, so n is negative.':'The number is already between 1 and 10, so n = 0.');
+  return {H:250,tiles:tl,nst:nst,ann:ann,eq:eq,say:say};
+}
+var stdS=mkStepper('s',bStd);
+function sReset(){$('sRes').textContent='';$('sRes').className='msg';}
+$('sN').oninput=function(){stdS.build(false);sReset();};
+$('sNew').onclick=function(){var n=ri(-5,7),a=ri(11,99)/10;var v=a*Math.pow(10,n);$('sN').value=parseFloat(v.toPrecision(6));$('sAns1').value='';$('sAns2').value='';stdS.build(false);sReset();};
+$('sChk').onclick=function(){
+  var x=parseFloat($('sN').value),r=$('sRes'),a1=$('sAns1').value,n1=$('sAns2').value;if(a1===''||n1===''){r.textContent='Fill both boxes.';r.className='msg warn';return;}
+  var ax=Math.abs(x),n=Math.floor(Math.log10(ax)+1e-12),a=Math.round(ax/Math.pow(10,n)*1e9)/1e9;if(a>=10){a/=10;n++;}
+  if(Math.abs(+a1-(x<0?-a:a))<1e-6&&+n1===n){r.textContent='Correct! '+x+' = '+(x<0?MINUS:'')+a+' × 10'+sup(n);r.className='msg ok';}
+  else if(Math.abs(+a1)>=10||Math.abs(+a1)<1){r.textContent='a must be at least 1 and less than 10.';r.className='msg warn';}
+  else{r.textContent='Not yet. Count how many places the decimal point moves.';r.className='msg warn';}
+};
+/* ---------- practice ---------- */
+var pq=null;
+function pNew(){
+  var t=ri(0,9),a=ri(2,5),m=ri(2,6),n=ri(1,4),q,ask,v,show,hint,lbl='Answer',frac=false,p;
+  var NUM='Type a whole number.';
+  if(t===0){q=pwH(a,m)+' × '+pwH(a,n)+' = '+a+'<sup>?</sup>';lbl='The missing index is';ask='Write the left side as a single power of '+a+'. What whole number goes in place of the "?" (the index)?';v=[m+n];show=pwS(a,m)+' × '+pwS(a,n)+' = '+pwS(a,m+n)+' (add the indices: '+m+' + '+n+')';hint='Not yet. The bases are the same and the powers are multiplied. What do you do to the indices?';}
+  else if(t===1){q=pwH(a,m+n)+' ÷ '+pwH(a,n)+' = '+a+'<sup>?</sup>';lbl='The missing index is';ask='Write the left side as a single power of '+a+'. What whole number goes in place of the "?" (the index)?';v=[m];show=FR(pwS(a,m+n),pwS(a,n))+' = '+pwS(a,m)+' (subtract the indices: '+(m+n)+' − '+n+')';hint='Not yet. The bases are the same and one power is divided by the other. What do you do to the indices?';}
+  else if(t===2){q='('+pwH(a,m)+')<sup>'+n+'</sup> = '+a+'<sup>?</sup>';lbl='The missing index is';ask='Write the left side as a single power of '+a+'. What whole number goes in place of the "?" (the index)?';v=[m*n];show='('+pwS(a,m)+')'+sup(n)+' = '+pwS(a,m*n)+' (multiply the indices: '+m+' × '+n+')';hint='Not yet. This is a power of a power. What do you do to the two indices?';}
+  else if(t===3){a=ri(2,9);q='Evaluate '+pwH(a,0);ask='Give your answer as a whole number.';v=[1];show=pwS(a,0)+' = 1 (any non-zero number to the power 0 is 1)';hint='Not yet. A zero index is a special case: what is the value of any non-zero number to the power 0?';}
+  else if(t===4){p=ri(1,3);q='Evaluate '+pwH(a,-p);ask='Give your answer as a fraction, like 1/10. (An exact decimal is also accepted.)';frac=true;v=[Math.pow(a,-p)];show=pwS(a,-p)+' = 1/'+pwS(a,p)+' = 1/'+Math.pow(a,p);hint='Not yet. A negative index means the reciprocal: 1 over the same power with a positive index. It is NOT a negative number.';}
+  else if(t===5){var r=[[4,2,1],[9,2,3],[8,3,2],[27,3,2],[16,2,3],[25,2,3],[64,3,2],[16,4,3],[81,4,3],[125,3,2],[32,5,2]][ri(0,10)],rt=r[1]===2?'√':r[1]===3?'∛':r[1]===4?'∜':'⁵√',R=Math.round(Math.pow(r[0],1/r[1])),V=Math.pow(R,r[2]);
+    q='Evaluate '+r[0]+'<sup>'+r[2]+'/'+r[1]+'</sup>';ask='Give your answer as a whole number.';v=[V];show=r[0]+'^('+r[2]+'/'+r[1]+') = ('+rt+r[0]+')'+sup(r[2])+' = '+R+sup(r[2])+' = '+V;hint='Not yet. Bottom number = the root, top number = the power. Take the '+(r[1]===2?'square':r[1]===3?'cube':r[1]===4?'fourth':'fifth')+' root of '+r[0]+' first, then raise it to the power '+r[2]+'.';}
+  else if(t===9||t===8||t===7||t===6){
+    var d=String(ri(11,99)).replace(/0+$/,''),A=parseFloat(d.charAt(0)+(d.length>1?'.'+d.slice(1):'')),big6=t!==7&&t!==9?ri(0,1)===0:t===9?ri(0,2)>0:false,k=big6?ri(2,7):-ri(2,6),num,numS;
+    if(t===7)k=-ri(2,6);
+    if(k>0){num=parseFloat(d)*Math.pow(10,k-(d.length-1));numS=fmt(num);}else{num=A*Math.pow(10,k);numS='0.'+'0'.repeat(-k-1)+d;}
+    if(t===9){q=A+' × 10<sup>'+(k<0?'−'+(-k):k)+'</sup>';ask='Write this as an ordinary number. Type the digits only (no commas or spaces).';v=[parseFloat((A*Math.pow(10,k)).toPrecision(10))];show=A+' × 10'+sup(k)+' = '+(k>0?fmt(num):numS)+(k<0?' (the point moves '+(-k)+' places left)':' (the point moves '+k+' places right)');hint=k>0?'Not yet. A positive n makes the number bigger: move the decimal point '+k+' places to the right (add zeros if you run out of digits).':'Not yet. A negative n makes the number smaller than 1: move the decimal point '+(-k)+' places to the left (fill the gap with zeros).';}
+    else if(t===8){q=numS+' = a × 10<sup>n</sup>';ask='This is in standard form, with 1 ≤ a < 10. What is a?';v=[A];show='a = '+A+' (the decimal point goes just after the first non-zero digit)';hint='Not yet. a is the number between 1 and 10 you get by placing the decimal point just after the first non-zero digit. Ignore the zeros at the ends.';}
+    else{q=numS+' = a × 10<sup>n</sup>';ask='This is in standard form, with 1 ≤ a < 10. What is n? Count the places the decimal point moves.';v=[k];show='n = '+(k<0?MINUS+(-k):k)+': '+numS+' = '+A+' × 10'+sup(k);hint=k>0?'Not yet. Count how many places the decimal point moves to sit after the first non-zero digit. The number is 10 or more, so n is positive.':'Not yet. Count how many places the decimal point moves to sit after the first non-zero digit. The number is less than 1, so n is negative.';}
+    lbl=t===8?'a =':t===7||t===6?'n =':'The number is';
+  }
+  pq={v:v,show:show,hint:hint,frac:frac};
+  $('pQ').innerHTML=q;$('pAsk').textContent=ask;$('pLbl').textContent=lbl;$('pAns').value='';$('pRes').textContent='';$('pRes').className='msg';
+}
+$('pNew').onclick=pNew;
+/* answers may be whole numbers, decimals or fractions like 1/8 */
+function parseAns(s){s=s.replace(/\s/g,'').replace(/[−–]/g,'-');var f=/^(-?\d+)\/(\d+)$/.exec(s);if(f)return +f[2]?(+f[1])/(+f[2]):NaN;return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN;}
+$('pChk').onclick=function(){
+  var r=$('pRes'),raw=$('pAns').value,x=parseAns(raw);
+  if(raw.replace(/\s/g,'')===''){r.textContent='Type your answer first.';r.className='msg warn';return;}
+  if(isNaN(x)){r.textContent='Type a number (digits only'+(pq.frac?', or a fraction like 1/8':'')+').';r.className='msg warn';return;}
+  var ok=pq.v.some(function(w){return Math.abs(x-w)<=Math.abs(w)*(pq.frac&&raw.indexOf('/')<0?2e-3:1e-9)+1e-12;});
+  if(ok){r.textContent='Correct! '+pq.show;r.className='msg ok';}else{r.textContent=pq.hint;r.className='msg warn';}
+};
+MT.onQ=function(q){
+  if(q.tab==='laws'){document.body.classList.add('mt-hidetext');law=q.L==='bdiv'?'brk':(BUILD[q.L]?q.L:'mul');if(q.L==='bdiv'||q.O==='div')$('lOp').value='div';if(q.A)$('lA').value=q.A;if(q.B)$('lB').value=q.B;if(q.M)$('lM').value=q.M;if(q.N)$('lN').value=q.N;if(q.diff)$('lDiff').checked=true;if(q.letters)$('lLet').checked=true;lBuild(false);if(q.S)go(+q.S);}
+  else if(q.tab==='std'){document.body.classList.add('mt-hidetext');$('sN').value=q.N;stdS.build(false);if(q.S)stdS.go(+q.S);}
+  else if(q.tab==='frac'){document.body.classList.add('mt-hidetext');$('fA').value=q.A;$('fN').value=q.n;$('fD').value=q.d;fracS.build(false);if(q.S)fracS.go(+q.S);}
+  else if(q.tab==='neg'){document.body.classList.add('mt-hidetext');if(q.A)$('nA').value=q.A;if(q.P!=null)$('nP').value=q.P;negS.build(false);if(q.S)negS.go(+q.S);}
+};
+lBuild(false);lQNew();negS.build(false);fracS.build(false);stdS.build(false);pNew();
+
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

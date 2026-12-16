@@ -1,0 +1,599 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Perimeter &amp; Area — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Perimeter &amp; Area</h1>
+  </header>
+  <p class="lead">Count squares, see where the area formulas come from, then work out area and perimeter step by step for rectangles, parallelograms, triangles, trapeziums, circles and composite shapes (L-shapes, borders, paths), find missing lengths, and convert units for tiles and carpets.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="rect" aria-selected="false">Rectangle</button>
+    <button class="tab" role="tab" data-tab="shape" aria-selected="false">Parallelogram, triangle, trapezium</button>
+    <button class="tab" role="tab" data-tab="circ" aria-selected="false">Circle</button>
+    <button class="tab" role="tab" data-tab="find" aria-selected="false">Area &amp; perimeter</button>
+    <button class="tab" role="tab" data-tab="back" aria-selected="false">Missing length</button>
+    <button class="tab" role="tab" data-tab="cir2" aria-selected="false">Circles &amp; semicircles</button>
+    <button class="tab" role="tab" data-tab="comp" aria-selected="false">Composite shapes</button>
+    <button class="tab" role="tab" data-tab="unit" aria-selected="false">Units, tiles &amp; cost</button>
+    <button class="tab" role="tab" data-tab="prac" aria-selected="false">Practice</button>
+  </div>
+
+  <!-- ===== Rectangle explorer ===== -->
+  <section class="panel" data-panel="rect" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Length</span><input type="range" id="rL" min="1" max="30" value="8" aria-label="Length"><b id="rLt"></b>
+        <span class="lbl">Width</span><input type="range" id="rW" min="1" max="20" value="5" aria-label="Width"><b id="rWt"></b>
+        <button class="btn pri" id="rNew">New question</button></div>
+      <svg class="fig" id="rSvg" viewBox="0 0 900 330" role="img" aria-label="Rectangle on a grid"></svg>
+      <div class="big" id="rEq"></div>
+      <p class="msg hint" id="rMsg"></p>
+      <div class="row"><select id="rK"><option value="a">Area</option><option value="p">Perimeter</option></select><input type="number" id="rAns"><button class="btn pri" id="rChk">Check</button><span class="msg" id="rRes" style="margin:0"></span></div>
+    </div>
+  </section>
+  <!-- ===== Parallelogram / triangle / trapezium explorer ===== -->
+  <section class="panel" data-panel="shape" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Shape</span><select id="sK"><option value="para">Parallelogram</option><option value="tri">Triangle</option><option value="trap">Trapezium</option></select>
+        <span class="lbl">Base</span><input type="range" id="sB" min="2" max="30" value="8" aria-label="Base"><b id="sBt"></b>
+        <span class="lbl">Height</span><input type="range" id="sH" min="2" max="20" value="5" aria-label="Height"><b id="sHt"></b>
+        <span class="lbl" id="sTopL">Slant</span><input type="range" id="sS" min="0" max="15" value="2" aria-label="Slant or top side"><b id="sSt"></b></div>
+      <svg class="fig" id="sSvg" viewBox="0 0 900 330" role="img" aria-label="Shape with its base and height"></svg>
+      <div class="big" id="sEq"></div>
+      <p class="msg hint" id="sMsg"></p>
+      <div class="row"><span class="lbl">Area</span><input type="number" id="sAns" step="any"><b>units²</b><button class="btn pri" id="sChk">Check</button><button class="btn" id="sNew">New question</button><span class="msg" id="sRes" style="margin:0"></span></div>
+    </div>
+  </section>
+  <!-- ===== Circle explorer ===== -->
+  <section class="panel" data-panel="circ" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Radius</span><input type="range" id="cR" min="1" max="25" value="5" aria-label="Radius"><b id="cRt"></b>
+        <button class="btn pri" id="cNew">New question</button></div>
+      <svg class="fig" id="cSvg" viewBox="0 0 900 330" role="img" aria-label="Circle and its circumference unrolled"></svg>
+      <div class="big" id="cEq"></div>
+      <p class="msg hint" id="cMsg"></p>
+      <div class="row"><select id="cK"><option value="c">Circumference</option><option value="a">Area</option></select><input type="number" id="cAns" step="any"><span class="lbl">(use π = 3.142)</span><button class="btn pri" id="cChk">Check</button><span class="msg" id="cRes" style="margin:0"></span></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Practise circles</b> <small>(use the π key; give answers to 3 significant figures)</small></div>
+      <div class="row"><span class="lbl">Problem</span><select id="cqT" aria-label="Circle problem"><option value="mix">Mixed</option><option value="circ">Find the circumference</option><option value="area">Find the area</option><option value="rC">Find the radius from the circumference</option><option value="rA">Find the radius from the area</option><option value="CA">Circumference to area</option><option value="AC">Area to circumference</option></select><button class="btn pri" id="cqNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="cqQ"></div>
+      <svg class="fig" id="cqSvg" viewBox="0 0 900 300" role="img" aria-label="Circle with its measurements"></svg>
+      <div class="msg hint mt-facts" id="cqMsg"></div>
+      <div class="msg hint mt-coach" id="cqCoach"></div>
+      <div class="mt-steps" id="cqSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="cqChk">Check</button><button class="btn" id="cqHint">Hint</button><button class="btn" id="cqShow">Show the working</button></div>
+      <p class="msg" id="cqRes"></p><div class="mt-wk" id="cqWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Area & perimeter (guided) ===== -->
+  <section class="panel" data-panel="find" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Shape</span><select id="fT" aria-label="Shape"><option value="mix">Mixed</option><option value="rect">Rectangle</option><option value="sq">Square</option><option value="para">Parallelogram</option><option value="tri">Triangle</option><option value="trap">Trapezium</option></select><button class="btn pri" id="fNew">New shape</button></div>
+      <div class="mt-qtext mt-hide" id="fQ"></div>
+      <svg class="fig" id="fSvg" viewBox="0 0 900 300" role="img" aria-label="Shape with its measurements"></svg>
+      <div class="msg hint mt-facts" id="fMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="fCoach"></div>
+      <div class="mt-steps" id="fSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="fChk">Check</button><button class="btn" id="fHint">Hint</button><button class="btn" id="fShow">Show the working</button></div>
+      <p class="msg" id="fRes"></p><div class="mt-wk" id="fWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Missing length ===== -->
+  <section class="panel" data-panel="back" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Find</span><select id="bT" aria-label="Missing length"><option value="mix">Mixed</option><option value="rect">Side of a rectangle</option><option value="sq">Side of a square</option><option value="para">Height of a parallelogram</option><option value="tri">Height of a triangle</option><option value="trapb">Parallel side of a trapezium</option><option value="traph">Height of a trapezium</option></select><button class="btn pri" id="bNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="bQ"></div>
+      <svg class="fig" id="bSvg" viewBox="0 0 900 300" role="img" aria-label="Shape with a missing length"></svg>
+      <div class="msg hint mt-facts" id="bMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="bCoach"></div>
+      <div class="mt-steps" id="bSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="bChk">Check</button><button class="btn" id="bHint">Hint</button><button class="btn" id="bShow">Show the working</button></div>
+      <p class="msg" id="bRes"></p><div class="mt-wk" id="bWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Circles and semicircles ===== -->
+  <section class="panel" data-panel="cir2" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Find</span><select id="kT" aria-label="Circle problem"><option value="mix">Mixed</option><option value="circ">Circumference</option><option value="area">Area</option><option value="semi">Semicircle: area and perimeter</option><option value="wheel">Wheel: distance in turns</option></select><button class="btn pri" id="kNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="kQ"></div>
+      <svg class="fig" id="kSvg" viewBox="0 0 900 300" role="img" aria-label="Circle with its measurements"></svg>
+      <div class="msg hint mt-facts" id="kMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b> <small>(use the π key; give answers to 3 significant figures)</small></div>
+      <div class="msg hint mt-coach" id="kCoach"></div>
+      <div class="mt-steps" id="kSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="kChk">Check</button><button class="btn" id="kHint">Hint</button><button class="btn" id="kShow">Show the working</button></div>
+      <p class="msg" id="kRes"></p><div class="mt-wk" id="kWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Composite shapes ===== -->
+  <section class="panel" data-panel="comp" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Shape</span><select id="oT" aria-label="Composite shape"><option value="mix">Mixed</option><option value="lsh">L-shape (rectangle with a corner cut out)</option><option value="out">Path or border round the outside</option><option value="in">Path round the inside edge</option><option value="cor">Squares cut from the corners</option><option value="tri">Rectangle with a triangle on top</option><option value="qc">Rectangle with a quarter circle cut out</option><option value="two">L-shape made of two rectangles</option><option value="semi">Rectangle with a semicircle on top</option><option value="cross">Two paths crossing a lawn</option></select><button class="btn pri" id="oNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="oQ"></div>
+      <svg class="fig" id="oSvg" viewBox="0 0 900 300" role="img" aria-label="Composite shape"></svg>
+      <div class="msg hint mt-facts" id="oMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="oCoach"></div>
+      <div class="mt-steps" id="oSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="oChk">Check</button><button class="btn" id="oHint">Hint</button><button class="btn" id="oShow">Show the working</button></div>
+      <p class="msg" id="oRes"></p><div class="mt-wk" id="oWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Units, tiles and cost ===== -->
+  <section class="panel" data-panel="unit" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="uT" aria-label="Units problem"><option value="mix">Mixed</option><option value="conv">Convert an area</option><option value="rc">Rectangle in mixed units</option><option value="tile">Tiles to cover a floor</option><option value="cost">Cost of carpet</option><option value="ha">Hectares</option></select><button class="btn pri" id="uNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="uQ"></div>
+      <svg class="fig" id="uSvg" viewBox="0 0 900 260" role="img" aria-label="Units picture"></svg>
+      <div class="msg hint mt-facts" id="uMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="uCoach"></div>
+      <div class="mt-steps" id="uSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="uChk">Check</button><button class="btn" id="uHint">Hint</button><button class="btn" id="uShow">Show the working</button></div>
+      <p class="msg" id="uRes"></p><div class="mt-wk" id="uWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Practice ===== -->
+  <section class="panel" data-panel="prac" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Topic</span><select id="pT" aria-label="Topic"><option value="mix">Mixed</option><option value="find">Area and perimeter</option><option value="back">Missing length</option><option value="cir2">Circles</option><option value="comp">Composite shapes</option><option value="unit">Units and tiles</option></select><button class="btn pri" id="pNew">New question</button></div>
+      <div class="mt-qtext" id="pQ"></div>
+      <svg class="fig" id="pSvg" viewBox="0 0 900 300" role="img" aria-label="Figure"></svg>
+      <p class="mt-ask" id="pAsk"></p>
+      <div class="row" style="justify-content:center"><input type="number" id="pAns" step="any" style="width:150px" aria-label="Your answer"><button class="btn pri" id="pChk">Check</button><button class="btn" id="pHint">Hint</button><button class="btn" id="pShow">Show working</button></div>
+      <p class="msg" id="pRes"></p><div class="mt-wk" id="pWork" hidden></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS,pick=MT.pick;
+function r2(x){return MT.round(x,2);}
+function nn(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):String(MT.round(x,4));}
+function s3(v){return parseFloat(Math.abs(v)<1e-12?0:v.toPrecision(3));}
+function t3(v){return Math.pow(10,Math.floor(Math.log10(Math.abs(v)))-2)*1.001;}
+function tx(svg,x,y,s,o){o=o||{};svg.appendChild(el('text',{x:x,y:y,'text-anchor':o.a||'middle','font-size':o.s||15,'font-weight':900,fill:o.f||'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3},s));}
+var TGT=null;function tg(id){return TGT||$(id);}
+var TRIP=[[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15],[12,5,13],[4,3,5],[12,9,15],[7,24,25],[10,24,26]];
+
+/* ---------- rectangle explorer ---------- */
+function rDraw(){
+  var L=+$('rL').value,W=+$('rW').value,svg=$('rSvg'),sa=MT.showAns();MT.clear(svg);$('rLt').textContent=L;$('rWt').textContent=W;
+  var c=Math.min(36,740/L,230/W),x0=60,y0=30;
+  for(var i=0;i<W;i++)for(var j=0;j<L;j++)svg.appendChild(el('rect',{x:x0+j*c,y:y0+i*c,width:c,height:c,fill:'#b8ecd3',stroke:'#2f9e55','stroke-width':1}));
+  svg.appendChild(el('rect',{x:x0,y:y0,width:L*c,height:W*c,fill:'none',stroke:'#d6336c','stroke-width':4}));
+  svg.appendChild(el('text',{x:x0+L*c/2,y:y0+W*c+26,'text-anchor':'middle','font-size':18,'font-weight':900},L+' units'));
+  svg.appendChild(el('text',{x:x0+L*c+16,y:y0+W*c/2+6,'font-size':18,'font-weight':900},W+' units'));
+  $('rEq').textContent=sa?'Area = '+L+' × '+W+' = '+(L*W)+'   Perimeter = 2 × ('+L+' + '+W+') = '+(2*(L+W)):'Area = length × width    Perimeter = 2 × (length + width)';
+  $('rMsg').textContent=sa?'Area counts the squares inside: '+W+' rows of '+L+' = '+(L*W)+' squares. Perimeter is the distance around the edge: '+L+' + '+W+' + '+L+' + '+W+' = '+(2*(L+W))+'.':'Area counts the squares inside. Perimeter is the distance around the edge.';
+  $('rRes').textContent='';$('rRes').className='msg';
+}
+['rL','rW'].forEach(function(i){$(i).oninput=rDraw;});MT.reveal.push(rDraw);
+$('rNew').onclick=function(){$('rL').value=ri(3,13);$('rW').value=ri(2,8);$('rK').value=Math.random()<.5?'a':'p';$('rAns').value='';rDraw();$('rEq').textContent='';$('rMsg').textContent='Find the '+($('rK').value==='a'?'area':'perimeter')+'.';};
+MT.checker('rAns','rChk','rRes',function(){var L=+$('rL').value,W=+$('rW').value,k=$('rK').value,v=k==='a'?L*W:2*(L+W);return {v:v,show:v+(k==='a'?' square units':' units'),hint:k==='a'?'Not yet. Area = length × width.':'Not yet. Perimeter = 2 × (length + width).'};});
+/* ---------- parallelogram / triangle / trapezium explorer ---------- */
+function sDraw(){
+  var k=$('sK').value,b=+$('sB').value,h=+$('sH').value,s=+$('sS').value,svg=$('sSvg'),sa=MT.showAns();MT.clear(svg);
+  $('sTopL').textContent=k==='trap'?'Top side':'Slant';
+  if(k==='trap'){$('sS').min=1;$('sS').max=30;}else{$('sS').min=0;$('sS').max=15;}
+  s=+$('sS').value;
+  $('sBt').textContent=b;$('sHt').textContent=h;$('sSt').textContent=s;
+  var c=Math.min(30,640/(b+s+2),230/h),x0=100,y0=40,base=y0+h*c;
+  var pts;
+  if(k==='para')pts=[[x0+s*c,y0],[x0+(s+b)*c,y0],[x0+b*c,base],[x0,base]];
+  else if(k==='tri')pts=[[x0+s*c,y0],[x0+b*c,base],[x0,base]];
+  else pts=[[x0+((b-s)/2>0?(b-s)/2:0)*c,y0],[x0+(((b-s)/2>0?(b-s)/2:0)+s)*c,y0],[x0+b*c,base],[x0,base]];
+  svg.appendChild(el('polygon',{points:pts.join(' '),fill:'#cfe8ff',stroke:'#1c6fb8','stroke-width':3}));
+  var hx=pts[0][0];
+  svg.appendChild(el('line',{x1:hx,y1:y0,x2:hx,y2:base,stroke:'#d6336c','stroke-width':3,'stroke-dasharray':'6 4'}));
+  svg.appendChild(el('rect',{x:hx,y:base-12,width:12,height:12,fill:'none',stroke:'#d6336c','stroke-width':2}));
+  svg.appendChild(el('text',{x:hx-8,y:(y0+base)/2,'text-anchor':'end','font-size':16,'font-weight':900,fill:'#d6336c'},'h = '+h));
+  svg.appendChild(el('text',{x:x0+b*c/2,y:base+26,'text-anchor':'middle','font-size':16,'font-weight':900},'base = '+b));
+  if(k==='trap')svg.appendChild(el('text',{x:(pts[0][0]+pts[1][0])/2,y:y0-8,'text-anchor':'middle','font-size':16,'font-weight':900},'top = '+s));
+  var area=k==='para'?b*h:k==='tri'?b*h/2:(b+s)*h/2;
+  $('sEq').textContent=sa?'Area = '+(k==='para'?b+' × '+h:k==='tri'?'½ × '+b+' × '+h:'½ × ('+b+' + '+s+') × '+h)+' = '+MT.round(area,2):(k==='para'?'Area = base × height':k==='tri'?'Area = ½ × base × height':'Area = ½ × (a + b) × height');
+  $('sMsg').textContent=k==='para'?'A parallelogram can be cut and moved to make a rectangle: area = base × perpendicular height (not the slanted side).':k==='tri'?'Two identical triangles make a parallelogram, so a triangle is half of base × height. The height is perpendicular to the base.':'Two identical trapeziums make a parallelogram with base (a + b), so area = ½ × (a + b) × h.';
+  $('sRes').textContent='';$('sRes').className='msg';
+}
+['sK','sB','sH','sS'].forEach(function(i){$(i).oninput=sDraw;});MT.reveal.push(sDraw);
+$('sNew').onclick=function(){$('sK').value=['para','tri','trap'][ri(0,2)];$('sB').value=ri(4,12);$('sH').value=ri(3,8);$('sS').value=$('sK').value==='trap'?ri(3,10):ri(0,5);$('sAns').value='';sDraw();$('sEq').textContent='';$('sMsg').textContent='Find the area. Which formula do you need?';};
+MT.checker('sAns','sChk','sRes',function(){var k=$('sK').value,b=+$('sB').value,h=+$('sH').value,s=+$('sS').value,a=k==='para'?b*h:k==='tri'?b*h/2:(b+s)*h/2;return {v:a,tol:0.01,show:MT.round(a,2)+' square units',hint:'Not yet. Use the perpendicular height, not a slanted side.'};});
+/* ---------- circle explorer ---------- */
+function cDraw(){
+  var r=+$('cR').value,svg=$('cSvg'),sa=MT.showAns();MT.clear(svg);$('cRt').textContent=r;
+  var pr=Math.min(140,r*14),cx=170,cy=165,C=2*3.142*r,A=3.142*r*r;
+  svg.appendChild(el('circle',{cx:cx,cy:cy,r:pr,fill:'#b8ecd3',stroke:'#2f9e55','stroke-width':3}));
+  svg.appendChild(el('line',{x1:cx,y1:cy,x2:cx+pr,y2:cy,stroke:'#d6336c','stroke-width':3}));
+  svg.appendChild(el('text',{x:cx+pr/2,y:cy-8,'text-anchor':'middle','font-size':16,'font-weight':900,fill:'#d6336c'},'r = '+r));
+  var lw=Math.min(520,C*14),lx=330;
+  svg.appendChild(el('line',{x1:lx,y1:150,x2:lx+lw,y2:150,stroke:'#1c6fb8','stroke-width':6,'stroke-linecap':'round'}));
+  svg.appendChild(el('text',{x:lx+lw/2,y:130,'text-anchor':'middle','font-size':16,'font-weight':900,fill:'#1c6fb8'},sa?'circumference unrolled = '+MT.round(C,2):'circumference unrolled = ?'));
+  for(var i=0;i<3.1416*2;i++)svg.appendChild(el('rect',{x:lx+i*(lw/(2*3.1416)),y:165,width:lw/(2*3.1416)-3,height:20,fill:'#ffd8a8',stroke:'#e67700'}));
+  svg.appendChild(el('text',{x:lx+lw/2,y:210,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#52563e'},'the circumference is a little more than 3 diameters (about 6.28 radii)'));
+  $('cEq').textContent=sa?'C = 2πr = '+MT.round(C,2)+'    A = πr² = '+MT.round(A,2):'C = 2πr    A = πr²';
+  $('cMsg').textContent=sa?'Circumference C = 2 × 3.142 × '+r+' = '+MT.round(C,2)+'. Area A = 3.142 × '+r+' × '+r+' = '+MT.round(A,2)+'.':'Circumference: 2 × π × radius. Area: π × radius × radius.';
+  $('cRes').textContent='';$('cRes').className='msg';
+}
+$('cR').oninput=cDraw;MT.reveal.push(cDraw);
+$('cNew').onclick=function(){$('cR').value=ri(2,10);$('cK').value=Math.random()<.5?'c':'a';$('cAns').value='';cDraw();$('cEq').textContent='';$('cMsg').textContent='Find the '+($('cK').value==='c'?'circumference':'area')+' (give 2 decimal places).';};
+MT.checker('cAns','cChk','cRes',function(){var r=+$('cR').value,k=$('cK').value,v=k==='c'?2*3.142*r:3.142*r*r;return {v:v,tol:0.02,show:MT.round(v,2),hint:k==='c'?'Not yet. C = 2πr.':'Not yet. A = πr²: square the radius first.'};});
+
+/* ================= drawing helpers for the guided tabs ================= */
+function bx(svg,w,h,x0,y0,fill,stroke){return svg.appendChild(el('rect',{x:x0,y:y0,width:w,height:h,fill:fill||'#cfe8ff',stroke:stroke||'#1c6fb8','stroke-width':3}));}
+function dRect(svg,L,W,lL,lW,u0){MT.clear(svg);var u=Math.min(430/L,200/W),x0=(900-L*u)/2,y0=30;bx(svg,L*u,W*u,x0,y0);tx(svg,x0+L*u/2,y0+W*u+24,lL);tx(svg,x0+L*u+12,y0+W*u/2+5,lW,{a:'start'});}
+function dSq(svg,s,l){MT.clear(svg);var u=Math.min(190/s,190),x0=(900-s*u)/2,y0=30;bx(svg,s*u,s*u,x0,y0);tx(svg,x0+s*u/2,y0+s*u+24,l);tx(svg,x0+s*u+12,y0+s*u/2+5,l,{a:'start'});}
+function dPara(svg,b,h,s,lb,lh,ls){MT.clear(svg);var d=Math.sqrt(Math.max(1,s*s-h*h)),u=Math.min(420/(b+d),200/h),x0=(900-(b+d)*u)/2,y0=30,y1=y0+h*u;
+  svg.appendChild(el('polygon',{points:[[x0+d*u,y0],[x0+(b+d)*u,y0],[x0+b*u,y1],[x0,y1]].join(' '),fill:'#cfe8ff',stroke:'#1c6fb8','stroke-width':3}));
+  svg.appendChild(el('line',{x1:x0+d*u,y1:y0,x2:x0+d*u,y2:y1,stroke:'#d6336c','stroke-width':3,'stroke-dasharray':'6 4'}));svg.appendChild(el('rect',{x:x0+d*u,y:y1-11,width:11,height:11,fill:'none',stroke:'#d6336c','stroke-width':2}));
+  tx(svg,x0+b*u/2,y1+24,lb);tx(svg,x0+d*u+8,(y0+y1)/2,lh,{a:'start',f:'#d6336c'});tx(svg,x0+d*u/2-12,(y0+y1)/2,ls,{a:'end'});}
+function dTri(svg,b,h,s,lb,lh,ls){MT.clear(svg);var u=Math.min(520/b,200/h),x0=(900-b*u)/2,y0=30,y1=y0+h*u;
+  svg.appendChild(el('polygon',{points:[[x0+b*u/2,y0],[x0+b*u,y1],[x0,y1]].join(' '),fill:'#cfe8ff',stroke:'#1c6fb8','stroke-width':3}));
+  svg.appendChild(el('line',{x1:x0+b*u/2,y1:y0,x2:x0+b*u/2,y2:y1,stroke:'#d6336c','stroke-width':3,'stroke-dasharray':'6 4'}));svg.appendChild(el('rect',{x:x0+b*u/2,y:y1-11,width:11,height:11,fill:'none',stroke:'#d6336c','stroke-width':2}));
+  tx(svg,x0+b*u/2,y1+24,lb);tx(svg,x0+b*u/2+8,(y0+y1)/2+10,lh,{a:'start',f:'#d6336c'});if(ls){tx(svg,x0+b*u*0.25-12,(y0+y1)/2-6,ls,{a:'end'});tx(svg,x0+b*u*0.75+12,(y0+y1)/2-6,ls,{a:'start'});}}
+function dTrap(svg,a,b,h,s,la,lb,lh,ls){MT.clear(svg);var u=Math.min(520/b,200/h),x0=(900-b*u)/2,y0=30,y1=y0+h*u,o=(b-a)/2*u;
+  svg.appendChild(el('polygon',{points:[[x0+o,y0],[x0+o+a*u,y0],[x0+b*u,y1],[x0,y1]].join(' '),fill:'#cfe8ff',stroke:'#1c6fb8','stroke-width':3}));
+  svg.appendChild(el('line',{x1:x0+o,y1:y0,x2:x0+o,y2:y1,stroke:'#d6336c','stroke-width':3,'stroke-dasharray':'6 4'}));svg.appendChild(el('rect',{x:x0+o,y:y1-11,width:11,height:11,fill:'none',stroke:'#d6336c','stroke-width':2}));
+  tx(svg,x0+o+a*u/2,y0-8,la);tx(svg,x0+b*u/2,y1+24,lb);tx(svg,x0+o+8,(y0+y1)/2+10,lh,{a:'start',f:'#d6336c'});if(ls){tx(svg,x0+o/2-10,(y0+y1)/2,ls,{a:'end'});tx(svg,x0+b*u-o/2+10,(y0+y1)/2,ls,{a:'start'});}}
+function dCirc(svg,r,lr,semi,dia){MT.clear(svg);var pr=100,cx=450,cy=semi?190:150;
+  if(semi){svg.appendChild(el('path',{d:'M '+(cx-pr)+' '+cy+' A '+pr+' '+pr+' 0 0 1 '+(cx+pr)+' '+cy+' Z',fill:'#b8ecd3',stroke:'#2f9e55','stroke-width':3}));}
+  else svg.appendChild(el('circle',{cx:cx,cy:cy,r:pr,fill:'#b8ecd3',stroke:'#2f9e55','stroke-width':3}));
+  if(dia){svg.appendChild(el('line',{x1:cx-pr,y1:cy,x2:cx+pr,y2:cy,stroke:'#d6336c','stroke-width':3}));tx(svg,cx,cy-8,lr,{f:'#d6336c'});}
+  else{svg.appendChild(el('line',{x1:cx,y1:cy,x2:cx+pr,y2:cy,stroke:'#d6336c','stroke-width':3}));tx(svg,cx+pr/2,cy-8,lr,{f:'#d6336c'});}}
+
+/* ================= Area & perimeter (guided) ================= */
+var FQ=null,FM='area';
+function fGen(sel){
+  sel=sel||$('fT').value;var t=sel==='mix'?pick(['rect','sq','para','tri','trap']):sel,q={t:t},tr=pick(TRIP),k=tr[0],hh=tr[1],ss=tr[2];
+  if(t==='rect'){q.l=ri(6,20);q.w=ri(3,q.l-1);}
+  else if(t==='sq'){q.s=ri(3,15);}
+  else if(t==='para'){q.b=ri(8,20);q.h=ri(4,10);q.s=q.h+ri(2,6);}
+  else if(t==='tri'){q.b=2*k;q.h=hh;q.s=ss;}
+  else{q.a=ri(5,10);q.b=q.a+2*k;q.h=hh;q.s=ss;}
+  return q;
+}
+function fBuild(){var G=fMake(FQ);$('fQ').textContent=G.text;return G;}
+function fMake(Q){
+  var t=Q.t,G={},u='cm',A,P,F2={'½ × base × height':1,'base × perpendicular height':1,'½ × (a + b) × height':1};
+  if(t==='rect'){A=Q.l*Q.w;P=2*(Q.l+Q.w);G.text='A rectangle is '+Q.l+' cm long and '+Q.w+' cm wide. Find its area and its perimeter.';
+    G.steps=[{label:'Area (cm²)',sub:'length × width',ans:A,tol:1e-9,hint:'Area = '+Q.l+' × '+Q.w+'.'},{label:'Length + width (cm)',sub:'half the way round',ans:Q.l+Q.w,tol:1e-9,hint:Q.l+' + '+Q.w+'.'},{label:'Perimeter (cm)',sub:'2 × (length + width)',ans:P,tol:1e-9,hint:'Double the half-perimeter: 2 × '+(Q.l+Q.w)+'.'}];
+    G.work='<div>Area = '+Q.l+' × '+Q.w+' = <b>'+A+' cm²</b>.</div><div>Perimeter = 2 × ('+Q.l+' + '+Q.w+') = 2 × '+(Q.l+Q.w)+' = <b>'+P+' cm</b>.</div>';G.draw=function(){dRect(tg('fSvg'),Q.l,Q.w,Q.l+' cm',Q.w+' cm');};G.pr={ask:'Find the area of this rectangle (cm²).',idx:0};}
+  else if(t==='sq'){A=Q.s*Q.s;P=4*Q.s;G.text='A square has sides of '+Q.s+' cm. Find its area and its perimeter.';
+    G.steps=[{label:'Area (cm²)',sub:'side × side',ans:A,tol:1e-9,hint:Q.s+' × '+Q.s+'.'},{label:'Perimeter (cm)',sub:'4 × side',ans:P,tol:1e-9,hint:'A square has 4 equal sides: 4 × '+Q.s+'.'}];
+    G.work='<div>Area = '+Q.s+' × '+Q.s+' = <b>'+A+' cm²</b>.</div><div>Perimeter = 4 × '+Q.s+' = <b>'+P+' cm</b>.</div>';G.draw=function(){dSq(tg('fSvg'),Q.s,Q.s+' cm');};G.pr={ask:'Find the perimeter of this square (cm).',idx:1};}
+  else if(t==='para'){A=Q.b*Q.h;P=2*(Q.b+Q.s);G.text='A parallelogram has a base of '+Q.b+' cm, a perpendicular height of '+Q.h+' cm and slanted sides of '+Q.s+' cm. Find its area and its perimeter.';
+    G.steps=[{label:'Which area formula?',sub:'the height must be perpendicular',choice:['base × perpendicular height','½ × base × height','base × slanted side'],ans:'base × perpendicular height',hint:'A parallelogram cuts and moves into a rectangle: base × perpendicular height (not the slanted side).'},{label:'Area (cm²)',sub:'base × height',ans:A,tol:1e-9,hint:Q.b+' × '+Q.h+'.'},{label:'Perimeter (cm)',sub:'2 × (base + slanted side)',ans:P,tol:1e-9,hint:'Opposite sides are equal: 2 × ('+Q.b+' + '+Q.s+'). The perpendicular height is NOT a side.'}];
+    G.work='<div>Area = base × height = '+Q.b+' × '+Q.h+' = <b>'+A+' cm²</b>.</div><div>Perimeter = 2 × ('+Q.b+' + '+Q.s+') = <b>'+P+' cm</b>. (The dashed height is not part of the edge.)</div>';G.draw=function(){dPara(tg('fSvg'),Q.b,Q.h,Q.s,Q.b+' cm','h = '+Q.h+' cm',Q.s+' cm');};G.pr={ask:'Find the area of this parallelogram (cm²).',idx:1};}
+  else if(t==='tri'){A=Q.b*Q.h/2;P=Q.b+2*Q.s;G.text='A triangle has a base of '+Q.b+' cm and a perpendicular height of '+Q.h+' cm. Its two slanted sides are each '+Q.s+' cm. Find its area and the length of tape needed to go all the way round its edge.';
+    G.steps=[{label:'Which area formula?',sub:'a triangle is half a parallelogram',choice:['base × perpendicular height','½ × base × height','½ × (a + b) × height'],ans:'½ × base × height',hint:'Two identical triangles make a parallelogram, so a triangle is HALF of base × height.'},{label:'Area (cm²)',sub:'½ × base × height',ans:A,tol:1e-9,hint:'½ × '+Q.b+' × '+Q.h+'.'},{label:'Perimeter (cm)',sub:'base + the two slanted sides',ans:P,tol:1e-9,hint:Q.b+' + '+Q.s+' + '+Q.s+'. The height is not an edge.'}];
+    G.work='<div>Area = ½ × '+Q.b+' × '+Q.h+' = <b>'+A+' cm²</b>.</div><div>Perimeter = '+Q.b+' + '+Q.s+' + '+Q.s+' = <b>'+P+' cm</b>.</div>';G.draw=function(){dTri(tg('fSvg'),Q.b,Q.h,Q.s,Q.b+' cm','h = '+Q.h+' cm',Q.s+' cm');};G.pr={ask:'Find the area of this triangle (cm²).',idx:1};}
+  else{A=(Q.a+Q.b)*Q.h/2;P=Q.a+Q.b+2*Q.s;G.text='A trapezium has parallel sides of '+Q.a+' cm and '+Q.b+' cm, and a perpendicular height of '+Q.h+' cm. Its two slanted sides are each '+Q.s+' cm. Find its area and its perimeter.';
+    G.steps=[{label:'Which area formula?',sub:'only the parallel sides go in the bracket',choice:['base × perpendicular height','½ × base × height','½ × (a + b) × height'],ans:'½ × (a + b) × height',hint:'Two identical trapeziums make a parallelogram with base (a + b): area = ½ × (a + b) × h.'},{label:'a + b (cm)',sub:'add the parallel sides',ans:Q.a+Q.b,tol:1e-9,hint:Q.a+' + '+Q.b+'.'},{label:'Area (cm²)',sub:'½ × (a + b) × h',ans:A,tol:1e-9,hint:'½ × '+(Q.a+Q.b)+' × '+Q.h+'.'},{label:'Perimeter (cm)',sub:'all four sides',ans:P,tol:1e-9,hint:Q.a+' + '+Q.b+' + '+Q.s+' + '+Q.s+'. The height is not an edge.'}];
+    G.work='<div>a + b = '+Q.a+' + '+Q.b+' = '+(Q.a+Q.b)+'. Area = ½ × '+(Q.a+Q.b)+' × '+Q.h+' = <b>'+A+' cm²</b>.</div><div>Perimeter = '+Q.a+' + '+Q.b+' + '+Q.s+' + '+Q.s+' = <b>'+P+' cm</b>.</div>';G.draw=function(){dTrap(tg('fSvg'),Q.a,Q.b,Q.h,Q.s,Q.a+' cm',Q.b+' cm','h = '+Q.h+' cm',Q.s+' cm');};G.pr={ask:'Find the area of this trapezium (cm²).',idx:2};}
+  G.final='Area = '+nn(A)+' cm², perimeter = '+nn(P)+' cm.';
+  G.facts='<b>Area</b> counts the space inside (square units); <b>perimeter</b> is the distance around the edge. The height of a parallelogram, triangle or trapezium is <b>perpendicular</b> to the base, and it is <b>not</b> part of the perimeter.';
+  return G;
+}
+var FS=MT.Stepper('f',fBuild);$('fNew').onclick=function(){FQ=fGen();FS.go(false);};$('fT').onchange=function(){FQ=fGen();FS.go(false);};
+
+/* ================= Missing length ================= */
+var BQ=null;
+function bGen(sel){
+  sel=sel||$('bT').value;var t=sel==='mix'?pick(['rect','sq','para','tri','trapb','traph']):sel,q={t:t};
+  if(t==='rect'){q.l=ri(6,15);q.w=ri(3,q.l-1);}
+  else if(t==='sq'){q.s=ri(3,14);}
+  else if(t==='para'){q.b=ri(6,16);q.h=ri(3,12);}
+  else if(t==='tri'){q.b=ri(3,15)*2;q.h=ri(3,12);}
+  else if(t==='trapb'){q.a=ri(4,10);q.b=q.a+ri(2,8);q.h=ri(2,6)*2;}
+  else{q.a=ri(4,10);q.b=q.a+ri(2,8);q.h=ri(3,10);}
+  return q;
+}
+function bBuild(){var G=bMake(BQ);$('bQ').textContent=G.text;return G;}
+function bMake(Q){
+  var t=Q.t,G={},A;
+  if(t==='rect'){A=Q.l*Q.w;G.text='A rectangle has an area of '+A+' cm² and a length of '+Q.l+' cm. Find its width, and then its perimeter.';
+    G.steps=[{label:'Rearrange the formula',sub:'area = length × width',choice:['width = area ÷ length','width = area × length','width = length ÷ area'],ans:'width = area ÷ length',hint:'Area = length × width, so divide the area by the length.'},{label:'Width (cm)',sub:FR(A,Q.l),ans:Q.w,tol:1e-9,hint:FR(A,Q.l)+'.'},{label:'Perimeter (cm)',sub:'2 × (length + width)',ans:2*(Q.l+Q.w),tol:1e-9,hint:'2 × ('+Q.l+' + '+Q.w+').'}];
+    G.work='<div>Width = '+FR(A,Q.l)+' = <b>'+Q.w+' cm</b>.</div><div>Perimeter = 2 × ('+Q.l+' + '+Q.w+') = <b>'+2*(Q.l+Q.w)+' cm</b>.</div>';G.final='Width = '+Q.w+' cm, perimeter = '+2*(Q.l+Q.w)+' cm.';G.draw=function(sa){dRect(tg('bSvg'),Q.l,Q.w,Q.l+' cm',sa?Q.w+' cm':'? cm');tx(tg('bSvg'),450,150,'Area = '+A+' cm²',{s:17});};G.pr={ask:'Find the width of the rectangle (cm).',idx:1};}
+  else if(t==='sq'){A=Q.s*Q.s;G.text='A square has an area of '+A+' cm². Find the length of one side, and then its perimeter.';
+    G.steps=[{label:'Side length (cm)',sub:'the number that multiplies itself to make '+A,ans:Q.s,tol:1e-9,hint:'Square root: √'+A+'.'},{label:'Perimeter (cm)',sub:'4 × side',ans:4*Q.s,tol:1e-9,hint:'4 × '+Q.s+'.'}];
+    G.work='<div>Side = √'+A+' = <b>'+Q.s+' cm</b>.</div><div>Perimeter = 4 × '+Q.s+' = <b>'+4*Q.s+' cm</b>.</div>';G.final='Side = '+Q.s+' cm, perimeter = '+4*Q.s+' cm.';G.draw=function(sa){dSq(tg('bSvg'),Q.s,sa?Q.s+' cm':'? cm');tx(tg('bSvg'),450,150,'Area = '+A+' cm²',{s:17});};G.pr={ask:'Find the side of the square (cm).',idx:0};}
+  else if(t==='para'){A=Q.b*Q.h;G.text='A parallelogram has an area of '+A+' cm² and a base of '+Q.b+' cm. Find its perpendicular height.';
+    G.steps=[{label:'Rearrange the formula',sub:'area = base × height',choice:['height = area ÷ base','height = area × base','height = ½ × area ÷ base'],ans:'height = area ÷ base',hint:'Area = base × height, so divide the area by the base.'},{label:'Height (cm)',sub:FR(A,Q.b),ans:Q.h,tol:1e-9,hint:FR(A,Q.b)+'.'}];
+    G.work='<div>Height = '+FR(A,Q.b)+' = <b>'+Q.h+' cm</b>.</div>';G.final='Height = '+Q.h+' cm.';G.draw=function(sa){dPara(tg('bSvg'),Q.b,Q.h,Q.h+3,Q.b+' cm',sa?'h = '+Q.h+' cm':'h = ?','');tx(tg('bSvg'),450,150,'Area = '+A+' cm²',{s:17});};G.pr={ask:'Find the perpendicular height (cm).',idx:1};}
+  else if(t==='tri'){A=Q.b*Q.h/2;G.text='A triangle has an area of '+A+' cm² and a base of '+Q.b+' cm. Find its perpendicular height.';
+    G.steps=[{label:'Rearrange the formula',sub:'area = ½ × base × height',choice:['height = area ÷ base','height = 2 × area ÷ base','height = area ÷ (2 × base)'],ans:'height = 2 × area ÷ base',hint:'Double both sides: 2 × area = base × height. So height = '+FR('2 × area','base')+'.'},{label:'2 × area (cm²)',sub:'double the area',ans:2*A,tol:1e-9,hint:'2 × '+A+'.'},{label:'Height (cm)',sub:FR('2A','base'),ans:Q.h,tol:1e-9,hint:FR((2*A),Q.b)+'.'}];
+    G.work='<div>½ × '+Q.b+' × h = '+A+', so '+Q.b+' × h = '+2*A+'.</div><div>h = '+FR(2*A,Q.b)+' = <b>'+Q.h+' cm</b>.</div>';G.final='Height = '+Q.h+' cm.';G.draw=function(sa){dTri(tg('bSvg'),Q.b,Q.h,0,Q.b+' cm',sa?'h = '+Q.h+' cm':'h = ?','');tx(tg('bSvg'),450,150,'Area = '+A+' cm²',{s:17});};G.pr={ask:'Find the perpendicular height (cm).',idx:2};}
+  else if(t==='trapb'){A=(Q.a+Q.b)*Q.h/2;G.text='A trapezium has an area of '+A+' cm². One parallel side is '+Q.a+' cm and the perpendicular height is '+Q.h+' cm. Find the other parallel side.';
+    G.steps=[{label:FR('2 × area','height')+' (cm)',sub:'this equals a + b',ans:Q.a+Q.b,tol:1e-9,hint:'½ × (a + b) × h = A, so a + b = '+FR('2A','h')+' = '+FR(2*A,Q.h)+'.'},{label:'The other parallel side (cm)',sub:'(a + b) − the known side',ans:Q.b,tol:1e-9,hint:'Subtract the known side: '+(Q.a+Q.b)+' − '+Q.a+'.'}];
+    G.work='<div>a + b = '+FR('2 × '+A,Q.h)+' = '+(Q.a+Q.b)+'.</div><div>Other side = '+(Q.a+Q.b)+' − '+Q.a+' = <b>'+Q.b+' cm</b>.</div>';G.final='The other parallel side is '+Q.b+' cm.';G.draw=function(sa){dTrap(tg('bSvg'),Q.a,Q.b,Q.h,0,Q.a+' cm',sa?Q.b+' cm':'? cm',Q.h+' cm','');tx(tg('bSvg'),450,150,'Area = '+A+' cm²',{s:17});};G.pr={ask:'Find the other parallel side (cm).',idx:1};}
+  else{A=(Q.a+Q.b)*Q.h/2;G.text='A trapezium has parallel sides of '+Q.a+' cm and '+Q.b+' cm and an area of '+nn(A)+' cm². Find the distance between the parallel sides.';
+    G.steps=[{label:'a + b (cm)',sub:'add the parallel sides',ans:Q.a+Q.b,tol:1e-9,hint:Q.a+' + '+Q.b+'.'},{label:'2 × area (cm²)',sub:'double the area',ans:2*A,tol:1e-9,hint:'2 × '+nn(A)+'.'},{label:'Height (cm)',sub:FR('2A','a + b'),ans:Q.h,tol:1e-9,hint:FR(nn(2*A),(Q.a+Q.b))+'.'}];
+    G.work='<div>a + b = '+(Q.a+Q.b)+'; 2 × area = '+nn(2*A)+'.</div><div>h = '+FR(nn(2*A),(Q.a+Q.b))+' = <b>'+Q.h+' cm</b>.</div>';G.final='The height is '+Q.h+' cm.';G.draw=function(sa){dTrap(tg('bSvg'),Q.a,Q.b,Q.h,0,Q.a+' cm',Q.b+' cm',sa?'h = '+Q.h+' cm':'h = ?','');tx(tg('bSvg'),450,150,'Area = '+nn(A)+' cm²',{s:17});};G.pr={ask:'Find the distance between the parallel sides (cm).',idx:2};}
+  G.facts='<b>Working backwards:</b> start from the area formula, then rearrange it to make the missing length the subject. Triangles and trapeziums have a ½, so double the area first.';
+  return G;
+}
+var BS=MT.Stepper('b',bBuild);$('bNew').onclick=function(){BQ=bGen();BS.go(false);};$('bT').onchange=function(){BQ=bGen();BS.go(false);};
+
+/* ================= Circles and semicircles ================= */
+var KQ=null;
+function kGen(sel){
+  sel=sel||$('kT').value;var t=sel==='mix'?pick(['circ','area','semi','wheel']):sel,q={t:t};
+  q.r=ri(3,15);q.dia=Math.random()<0.45;
+  if(t==='wheel'){q.d=ri(4,15)*10;q.n=ri(2,12);q.dia=true;}
+  return q;
+}
+function kBuild(){var G=kMake(KQ);$('kQ').textContent=G.text;return G;}
+function kMake(Q){
+  var t=Q.t,G={},r=Q.r,PI=Math.PI,steps=[],given,rv,wk='';
+  if(t==='wheel'){var d=Q.d,C=PI*d;G.text='A bicycle wheel has a diameter of '+d+' cm. Find how far the bicycle moves forward in '+(Q.n===1?'one complete turn':Q.n+' complete turns')+' of the wheel. Give your answer in metres to 3 significant figures.';
+    G.steps=[{label:'Circumference of the wheel (cm)',sub:'π × diameter',ans:s3(C),tol:t3(C),hint:'In one turn the wheel moves one circumference: C = π × '+d+'.'},{label:Q.n===1?'Distance in one turn (cm)':'Distance in '+Q.n+' turns (cm)',sub:Q.n===1?'one turn = one circumference':Q.n+' × circumference',ans:C*Q.n,tol:Math.max(t3(C*Q.n),Q.n*t3(C)),hint:'Multiply the circumference by '+Q.n+' (use the unrounded value if you can).'},{label:'Distance (m, 3 s.f.)',sub:'divide by 100',ans:C*Q.n/100,tol:t3(C*Q.n/100),hint:'1 m = 100 cm: divide by 100.'}];
+    G.final=s3(C*Q.n/100)+' m.';G.work='<div>C = π × '+d+' = '+s3(C)+' cm.</div><div>'+Q.n+' turns: '+Q.n+' × '+nn(C)+' = '+s3(C*Q.n)+' cm = <b>'+s3(C*Q.n/100)+' m</b> (3 s.f.).</div>';
+    G.draw=function(){dCirc(tg('kSvg'),0,'d = '+d+' cm',false,true);};G.pr={ask:'Find the distance in metres (3 s.f.).',idx:2};}
+  else{
+    var rr=Q.dia?'diameter of '+2*r+' cm':'radius of '+r+' cm',stp=[];
+    if(Q.dia)stp.push({label:'Radius (cm)',sub:FR('diameter',2),ans:r,tol:1e-9,hint:'The radius is half the diameter: '+FR(2*r,2)+'.'});
+    if(t==='circ'){var C2=2*PI*r;G.text='A circle has a '+rr+'. Find its circumference, correct to 3 significant figures.';
+      stp.push({label:'Which formula?',sub:'distance round the circle',choice:['C = 2πr','C = πr²','C = ½πr²'],ans:'C = 2πr',hint:'Circumference (distance round) is 2 × π × radius.'});
+      stp.push({label:'Circumference (cm, 3 s.f.)',sub:'2 × π × '+r,ans:s3(C2),tol:t3(C2),hint:'2 × π × '+r+' = '+nn(MT.round(C2,3))+'.'});
+      G.pr={ask:'Find the circumference (cm, 3 s.f.).',idx:stp.length-1};G.final='C = '+s3(C2)+' cm.';wk='<div>C = 2πr = 2 × π × '+r+' = <b>'+s3(C2)+' cm</b> (3 s.f.).</div>';}
+    else if(t==='area'){var A2=PI*r*r;G.text='A circle has a '+rr+'. Find its area, correct to 3 significant figures.';
+      stp.push({label:'Which formula?',sub:'space inside the circle',choice:['A = 2πr','A = πr²','A = 2πr²'],ans:'A = πr²',hint:'Area is π × radius × radius (square the radius first).'});
+      stp.push({label:'r² (cm²)',sub:'radius × radius',ans:r*r,tol:1e-9,hint:r+' × '+r+'.'});
+      stp.push({label:'Area (cm², 3 s.f.)',sub:'π × r²',ans:s3(A2),tol:t3(A2),hint:'π × '+(r*r)+' = '+nn(MT.round(A2,3))+'.'});
+      G.pr={ask:'Find the area (cm², 3 s.f.).',idx:stp.length-1};G.final='A = '+s3(A2)+' cm².';wk='<div>A = πr² = π × '+r+'² = π × '+(r*r)+' = <b>'+s3(A2)+' cm²</b> (3 s.f.).</div>';}
+    else{var Ar=PI*r*r/2,Pm=PI*r+2*r;G.text='A semicircular stage has a '+rr+'. Give both answers to 3 significant figures: find its area and its perimeter.';
+      stp.push({label:'Area of the full circle (cm²)',sub:'π × r²',ans:PI*r*r,tol:Math.max(0.011,t3(PI*r*r)),hint:'π × '+r+'² = '+nn(MT.round(PI*r*r,3))+'.'});
+      stp.push({label:'Area of the semicircle (cm², 3 s.f.)',sub:'half of the circle',ans:s3(Ar),tol:t3(Ar),hint:'Half of the full-circle area.'});
+      stp.push({label:'Curved edge (cm)',sub:'half of the circumference: π × r',ans:PI*r,tol:Math.max(0.011,t3(PI*r)),hint:'Half of 2πr is πr = π × '+r+'.'});
+      stp.push({label:'Perimeter (cm, 3 s.f.)',sub:'curved edge + straight edge (2r)',ans:s3(Pm),tol:t3(Pm),hint:'Add the straight edge (the diameter, '+2*r+' cm) to the curved edge.'});
+      G.pr={ask:'Find the perimeter of the semicircle (cm, 3 s.f.).',idx:stp.length-1};G.final='Area = '+s3(Ar)+' cm², perimeter = '+s3(Pm)+' cm.';wk='<div>Area = ½ × π × '+r+'² = <b>'+s3(Ar)+' cm²</b>.</div><div>Perimeter = π × '+r+' + '+2*r+' = '+nn(MT.round(PI*r,3))+' + '+2*r+' = <b>'+s3(Pm)+' cm</b>.</div>';}
+    G.steps=stp;G.work=wk;G.draw=function(){dCirc(tg('kSvg'),r,Q.dia?'d = '+2*r+' cm':'r = '+r+' cm',t==='semi',Q.dia);};
+  }
+  G.facts='<b>Circles:</b> circumference C = 2πr (or πd); area A = πr². For a semicircle, halve the area, and for the perimeter add the straight edge (the diameter) to half of the circumference. Use the π key and round only at the end.';
+  return G;
+}
+var KS=MT.Stepper('k',kBuild);$('kNew').onclick=function(){KQ=kGen();KS.go(false);};$('kT').onchange=function(){KQ=kGen();KS.go(false);};
+
+/* ================= Composite shapes ================= */
+var OQ=null;
+function oGen(sel){
+  sel=sel||$('oT').value;var t=sel==='mix'?pick(['lsh','out','in','cor','tri','qc','cross','two','semi']):sel,q={t:t},tr=pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17]]);
+  if(t==='lsh'){q.W=ri(10,18);q.H=ri(8,14);q.w=ri(3,q.W-4);q.h=ri(3,q.H-3);}
+  else if(t==='out'){q.l=ri(10,25);q.w=ri(6,q.l-2);q.p=pick([1,1.5,2,3]);}
+  else if(t==='in'){q.l=ri(12,24);q.w=ri(8,q.l-2);q.p=pick([1,1.5,2]);}
+  else if(t==='cor'){q.W=ri(20,40);q.H=ri(14,q.W-2);q.s=ri(2,6);}
+  else if(t==='tri'){q.l=tr[0]*2;q.w=ri(6,12);q.h=tr[1];q.sl=tr[2];}
+  else if(t==='qc'){q.l=ri(10,20);q.w=ri(8,q.l-1);q.r=ri(3,Math.min(q.w,8));}
+  else if(t==='two'){q.a=ri(4,12);q.b=ri(3,10);q.c=ri(3,12);q.d=ri(3,10);}
+  else if(t==='semi'){q.w=pick([4,6,8,10,12,14]);q.h=ri(4,14);q.pi=3.142;}
+  else{q.L=ri(12,25);q.W=ri(8,q.L-2);q.p=pick([1,2]);}
+  return q;
+}
+function oBuild(){var G=oMake(OQ);$('oQ').textContent=G.text;return G;}
+function oMake(Q){
+  var t=Q.t,G={},svg;
+  function box(x,y,w,h,f,s){svg.appendChild(el('rect',{x:x,y:y,width:w,height:h,fill:f,stroke:s||'#302e20','stroke-width':3}));}
+  if(t==='lsh'){var big=Q.W*Q.H,cut=Q.w*Q.h,A=big-cut;G.text='An L-shaped board is made by cutting a rectangle '+Q.w+' cm by '+Q.h+' cm from one corner of a rectangle '+Q.W+' cm by '+Q.H+' cm. Find the area and the perimeter of the L-shape.';
+    G.steps=[{label:'Area of the big rectangle (cm²)',sub:Q.W+' × '+Q.H,ans:big,tol:1e-9,hint:'Treat it as a full rectangle first.'},{label:'Area of the cut-out (cm²)',sub:Q.w+' × '+Q.h,ans:cut,tol:1e-9,hint:'The piece that was removed.'},{label:'Area of the L-shape (cm²)',sub:'big − cut-out',ans:A,tol:1e-9,hint:'Subtract: '+big+' − '+cut+'.'},{label:'Perimeter of the L-shape (cm)',sub:'same as the big rectangle',ans:2*(Q.W+Q.H),tol:1e-9,hint:'Cutting out a corner does not change the distance round: the new edges add up to what was removed. 2 × ('+Q.W+' + '+Q.H+').'}];
+    G.final='Area = '+A+' cm², perimeter = '+2*(Q.W+Q.H)+' cm.';G.work='<div>Area = '+Q.W+' × '+Q.H+' − '+Q.w+' × '+Q.h+' = '+big+' − '+cut+' = <b>'+A+' cm²</b>.</div><div>Perimeter = 2 × ('+Q.W+' + '+Q.H+') = <b>'+2*(Q.W+Q.H)+' cm</b>.</div>';
+    G.draw=function(sa){svg=tg('oSvg');MT.clear(svg);var u=Math.min(420/Q.W,230/Q.H),x0=(900-Q.W*u)/2,y0=20;box(x0,y0,Q.W*u,Q.H*u,'#cfe8ff');box(x0+(Q.W-Q.w)*u,y0,Q.w*u,Q.h*u,'#fff','#d6336c');tx(svg,x0+Q.W*u/2,y0+Q.H*u+22,Q.W+' cm');tx(svg,x0-8,y0+Q.H*u/2,Q.H+' cm',{a:'end'});tx(svg,x0+(Q.W-Q.w/2)*u,y0+Q.h*u/2+5,Q.w+' × '+Q.h,{f:'#d6336c',s:13});};G.pr={ask:'Find the area of the L-shape (cm²).',idx:2};}
+  else if(t==='out'){var t2=Q.p,oL=Q.l+2*t2,oW=Q.w+2*t2,oA=oL*oW,iA=Q.l*Q.w,pa=oA-iA;G.text='A rectangular lawn measures '+Q.l+' m by '+Q.w+' m. A path of uniform width '+t2+' m runs all the way round the outside. Find the area of the path.';
+    G.steps=[{label:'Outer length (m)',sub:'lawn + a path on each end',ans:oL,tol:1e-9,hint:'Add the path width twice (both ends): '+Q.l+' + 2 × '+t2+'.'},{label:'Outer width (m)',sub:'lawn + a path on each side',ans:oW,tol:1e-9,hint:Q.w+' + 2 × '+t2+'.'},{label:'Outer area (m²)',sub:'lawn and path together',ans:oA,tol:1e-9,hint:nn(oL)+' × '+nn(oW)+'.'},{label:'Area of the path (m²)',sub:'outer − lawn ('+iA+')',ans:pa,tol:1e-9,hint:nn(oA)+' − '+iA+'.'}];
+    G.final='Path area = '+nn(pa)+' m².';G.work='<div>Outer rectangle: ('+Q.l+' + 2 × '+t2+') by ('+Q.w+' + 2 × '+t2+') = '+nn(oL)+' by '+nn(oW)+' = '+nn(oA)+' m².</div><div>Path = '+nn(oA)+' − '+Q.l+' × '+Q.w+' = <b>'+nn(pa)+' m²</b>.</div>';
+    G.draw=function(){svg=tg('oSvg');MT.clear(svg);var u=Math.min(420/oL,230/oW),x0=(900-oL*u)/2,y0=20;box(x0,y0,oL*u,oW*u,'#ffd8a8');box(x0+t2*u,y0+t2*u,Q.l*u,Q.w*u,'#b8ecd3');tx(svg,x0+oL*u/2,y0+oW*u/2+5,Q.l+' m by '+Q.w+' m');tx(svg,x0+oL*u/2,y0-3+oW*u+22,'path width '+t2+' m');};G.pr={ask:'Find the area of the path (m²).',idx:3};}
+  else if(t==='in'){var t3_=Q.p,iL=Q.l-2*t3_,iW=Q.w-2*t3_,iA2=iL*iW,tot=Q.l*Q.w,pa2=tot-iA2;G.text='A rectangular garden measures '+Q.l+' m by '+Q.w+' m. A path of uniform width '+t3_+' m runs all the way round the inside edge of the garden. Find the area of the path.';
+    G.steps=[{label:'Inner length (m)',sub:'garden − a path at each end',ans:iL,tol:1e-9,hint:Q.l+' − 2 × '+t3_+'.'},{label:'Inner width (m)',sub:'garden − a path at each side',ans:iW,tol:1e-9,hint:Q.w+' − 2 × '+t3_+'.'},{label:'Inner area (m²)',sub:'the part inside the path',ans:iA2,tol:1e-9,hint:nn(iL)+' × '+nn(iW)+'.'},{label:'Area of the path (m²)',sub:'garden ('+tot+') − inner',ans:pa2,tol:1e-9,hint:tot+' − '+nn(iA2)+'.'}];
+    G.final='Path area = '+nn(pa2)+' m².';G.work='<div>Inner rectangle: ('+Q.l+' − 2 × '+t3_+') by ('+Q.w+' − 2 × '+t3_+') = '+nn(iL)+' by '+nn(iW)+' = '+nn(iA2)+' m².</div><div>Path = '+tot+' − '+nn(iA2)+' = <b>'+nn(pa2)+' m²</b>.</div>';
+    G.draw=function(){svg=tg('oSvg');MT.clear(svg);var u=Math.min(420/Q.l,230/Q.w),x0=(900-Q.l*u)/2,y0=20;box(x0,y0,Q.l*u,Q.w*u,'#ffd8a8');box(x0+t3_*u,y0+t3_*u,iL*u,iW*u,'#b8ecd3');tx(svg,x0+Q.l*u/2,y0+Q.w*u+22,'garden '+Q.l+' m by '+Q.w+' m');};G.pr={ask:'Find the area of the path (m²).',idx:3};}
+  else if(t==='cor'){var bg=Q.W*Q.H,sq=4*Q.s*Q.s,left=bg-sq;G.text='A rectangular sheet of card measures '+Q.W+' cm by '+Q.H+' cm. A square of side '+Q.s+' cm is cut away from each of the four corners. Find the area of the card that is left, and its perimeter.';
+    G.steps=[{label:'Area of the whole sheet (cm²)',sub:Q.W+' × '+Q.H,ans:bg,tol:1e-9,hint:'Treat it as a full rectangle first.'},{label:'Area of the 4 squares (cm²)',sub:'4 × '+Q.s+' × '+Q.s,ans:sq,tol:1e-9,hint:'One square is '+Q.s+' × '+Q.s+'; there are 4 of them.'},{label:'Area left (cm²)',sub:'sheet − 4 squares',ans:left,tol:1e-9,hint:bg+' − '+sq+'.'},{label:'Perimeter of the card left (cm)',sub:'unchanged from the rectangle',ans:2*(Q.W+Q.H),tol:1e-9,hint:'Cutting a square from a corner replaces two edges with two edges of the same total length. 2 × ('+Q.W+' + '+Q.H+').'}];
+    G.final='Area left = '+left+' cm², perimeter = '+2*(Q.W+Q.H)+' cm.';G.work='<div>Area left = '+Q.W+' × '+Q.H+' − 4 × '+Q.s+'² = '+bg+' − '+sq+' = <b>'+left+' cm²</b>.</div><div>Perimeter = 2 × ('+Q.W+' + '+Q.H+') = <b>'+2*(Q.W+Q.H)+' cm</b>.</div>';
+    G.draw=function(){svg=tg('oSvg');MT.clear(svg);var u=Math.min(430/Q.W,230/Q.H),x0=(900-Q.W*u)/2,y0=20,s=Q.s*u;box(x0,y0,Q.W*u,Q.H*u,'#cfe8ff');[[0,0],[Q.W*u-s,0],[0,Q.H*u-s],[Q.W*u-s,Q.H*u-s]].forEach(function(p){box(x0+p[0],y0+p[1],s,s,'#fff','#d6336c');});tx(svg,x0+Q.W*u/2,y0+Q.H*u+22,Q.W+' cm by '+Q.H+' cm; corner squares '+Q.s+' cm');};G.pr={ask:'Find the area of card that is left (cm²).',idx:2};}
+  else if(t==='tri'){var ra=Q.l*Q.w,ta=Q.l*Q.h/2,tot2=ra+ta,per=Q.l+2*Q.w+2*Q.sl;G.text='A pendant is made from a rectangle '+Q.l+' cm by '+Q.w+' cm with an isosceles triangle joined along the top '+Q.l+' cm edge. The two equal sloping edges of the triangle are '+Q.sl+' cm and its perpendicular height is '+Q.h+' cm. Find the area and the perimeter of the pendant.';
+    G.steps=[{label:'Area of the rectangle (cm²)',sub:Q.l+' × '+Q.w,ans:ra,tol:1e-9,hint:'Length × width.'},{label:'Area of the triangle (cm²)',sub:'½ × '+Q.l+' × '+Q.h,ans:ta,tol:1e-9,hint:'Half of base × perpendicular height.'},{label:'Total area (cm²)',sub:'rectangle + triangle',ans:tot2,tol:1e-9,hint:ra+' + '+nn(ta)+'.'},{label:'Perimeter (cm)',sub:'outside edges only',ans:per,tol:1e-9,hint:'Bottom '+Q.l+' + two vertical sides '+Q.w+' + two sloping edges '+Q.sl+'. The joining edge is inside, so leave it out.'}];
+    G.final='Area = '+nn(tot2)+' cm², perimeter = '+per+' cm.';G.work='<div>Area = '+ra+' + ½ × '+Q.l+' × '+Q.h+' = '+ra+' + '+nn(ta)+' = <b>'+nn(tot2)+' cm²</b>.</div><div>Perimeter = '+Q.l+' + 2 × '+Q.w+' + 2 × '+Q.sl+' = <b>'+per+' cm</b>.</div>';
+    G.draw=function(){svg=tg('oSvg');MT.clear(svg);var u=Math.min(300/Q.l,230/(Q.w+Q.h)),x0=(900-Q.l*u)/2,y0=20;svg.appendChild(el('polygon',{points:[[x0,y0+Q.h*u],[x0+Q.l*u/2,y0],[x0+Q.l*u,y0+Q.h*u]].join(' '),fill:'#ffd8a8',stroke:'#302e20','stroke-width':3}));box(x0,y0+Q.h*u,Q.l*u,Q.w*u,'#cfe8ff');tx(svg,x0+Q.l*u/2,y0+(Q.h+Q.w)*u+22,Q.l+' cm');tx(svg,x0-8,y0+(Q.h+Q.w/2)*u,Q.w+' cm',{a:'end'});tx(svg,x0+Q.l*u*0.75+10,y0+Q.h*u/2,Q.sl+' cm',{a:'start'});tx(svg,x0+Q.l*u/2+6,y0+Q.h*u*0.7,'h = '+Q.h,{a:'start',f:'#d6336c'});};G.pr={ask:'Find the total area (cm²).',idx:2};}
+  else if(t==='qc'){var rA=Q.l*Q.w,qA=Math.PI*Q.r*Q.r/4,rem=rA-qA;G.text='A metal plate started as a rectangle '+Q.l+' cm by '+Q.w+' cm. A quarter circle of radius '+Q.r+' cm was cut from one corner. Find the area of the plate that is left, correct to 3 significant figures.';
+    G.steps=[{label:'Area of the rectangle (cm²)',sub:Q.l+' × '+Q.w,ans:rA,tol:1e-9,hint:'Length × width.'},{label:'Area of the quarter circle (cm²)',sub:'¼ × π × '+Q.r+'²',ans:qA,tol:Math.max(0.011,t3(qA)),hint:'A quarter of πr²: '+FR('π × '+Q.r*Q.r,4)+'.'},{label:'Area left (cm², 3 s.f.)',sub:'rectangle − quarter circle',ans:s3(rem),tol:t3(rem),hint:rA+' − '+nn(MT.round(qA,3))+'.'}];
+    G.final='Area left = '+s3(rem)+' cm².';G.work='<div>Quarter circle = ¼ × π × '+Q.r+'² = '+nn(MT.round(qA,3))+' cm².</div><div>Area left = '+rA+' − '+nn(MT.round(qA,3))+' = <b>'+s3(rem)+' cm²</b> (3 s.f.).</div>';
+    G.draw=function(){svg=tg('oSvg');MT.clear(svg);var u=Math.min(430/Q.l,230/Q.w),x0=(900-Q.l*u)/2,y0=20,r=Q.r*u;box(x0,y0,Q.l*u,Q.w*u,'#cfe8ff');svg.appendChild(el('path',{d:'M '+(x0+Q.l*u-r)+' '+y0+' L '+(x0+Q.l*u)+' '+y0+' L '+(x0+Q.l*u)+' '+(y0+r)+' A '+r+' '+r+' 0 0 1 '+(x0+Q.l*u-r)+' '+y0+' Z',fill:'#fff',stroke:'#d6336c','stroke-width':3}));tx(svg,x0+Q.l*u/2,y0+Q.w*u+22,Q.l+' cm by '+Q.w+' cm; quarter circle r = '+Q.r+' cm');};G.pr={ask:'Find the area left (cm², 3 s.f.).',idx:2};}
+  else if(t==='two'){var A1=Q.a*Q.b,A2=Q.c*Q.d,AT=A1+A2;G.text='An L-shape consists of two non-overlapping rectangles, '+Q.a+' cm by '+Q.b+' cm and '+Q.c+' cm by '+Q.d+' cm. Find the total area.';
+    G.steps=[{label:'Area of the first rectangle (cm²)',sub:Q.a+' × '+Q.b,ans:A1,tol:1e-9,hint:'Length × width.'},{label:'Area of the second rectangle (cm²)',sub:Q.c+' × '+Q.d,ans:A2,tol:1e-9,hint:'Length × width.'},{label:'Total area (cm²)',sub:'add the two areas',ans:AT,tol:1e-9,hint:'The rectangles do not overlap, so just add: '+A1+' + '+A2+'.'}];
+    G.final='Total area = '+AT+' cm².';G.work='<div>First rectangle = '+Q.a+' × '+Q.b+' = '+A1+' cm².</div><div>Second rectangle = '+Q.c+' × '+Q.d+' = '+A2+' cm².</div><div>Total = '+A1+' + '+A2+' = <b>'+AT+' cm²</b>.</div>';
+    G.draw=function(){svg=tg('oSvg');MT.clear(svg);var tw=Q.a+Q.c,th=Math.max(Q.b,Q.d),u=Math.min(430/tw,230/th),x0=(900-tw*u)/2,y0=20+(th*u>0?0:0),base=y0+th*u;box(x0,base-Q.b*u,Q.a*u,Q.b*u,'#cfe8ff');box(x0+Q.a*u,base-Q.d*u,Q.c*u,Q.d*u,'#ffd8a8');tx(svg,x0+Q.a*u/2,base-Q.b*u/2+5,Q.a+' × '+Q.b,{s:14});tx(svg,x0+Q.a*u+Q.c*u/2,base-Q.d*u/2+5,Q.c+' × '+Q.d,{s:14});tx(svg,x0+tw*u/2,base+22,'two rectangles side by side');};G.pr={ask:'Find the total area (cm²).',idx:2};}
+  else if(t==='semi'){var pi=Q.pi||3.142,sr=Q.w/2,rA2=Q.w*Q.h,sA=pi*sr*sr/2,aT=rA2+sA,arc=pi*Q.w/2,pm=Q.w+2*Q.h+arc;G.text='A shape is a rectangle '+Q.w+' cm by '+Q.h+' cm with a semicircle of diameter '+Q.w+' cm on top. Use π = '+pi+'. Find the total area and the perimeter, each correct to 3 significant figures.';
+    G.steps=[{label:'Area of the rectangle (cm²)',sub:Q.w+' × '+Q.h,ans:rA2,tol:1e-9,hint:'Length × width.'},{label:'Area of the semicircle (cm²)',sub:'½ × π × '+nn(sr)+'²',ans:sA,tol:Math.max(0.011,t3(sA)),hint:'The radius is half the diameter: '+nn(sr)+' cm. Half of πr².'},{label:'Total area (cm², 3 s.f.)',sub:'rectangle + semicircle',ans:s3(aT),tol:t3(aT),hint:rA2+' + '+nn(MT.round(sA,3))+'.'},{label:'Length of the curved edge (cm)',sub:'½ × π × '+Q.w,ans:arc,tol:Math.max(0.011,t3(arc)),hint:'Half of the circumference πd.'},{label:'Perimeter (cm, 3 s.f.)',sub:'bottom + two sides + curve',ans:s3(pm),tol:t3(pm),hint:'Bottom '+Q.w+' + two sides '+Q.h+' + the curve '+nn(MT.round(arc,3))+'. The diameter on top is inside the shape, so leave it out.'}];
+    G.final='Area = '+s3(aT)+' cm², perimeter = '+s3(pm)+' cm.';G.work='<div>Area = '+Q.w+' × '+Q.h+' + ½ × π × '+nn(sr)+'² = '+rA2+' + '+nn(MT.round(sA,3))+' = <b>'+s3(aT)+' cm²</b> (3 s.f.).</div><div>Perimeter = '+Q.w+' + 2 × '+Q.h+' + ½ × π × '+Q.w+' = <b>'+s3(pm)+' cm</b> (3 s.f.).</div>';
+    G.draw=function(){svg=tg('oSvg');MT.clear(svg);var u=Math.min(300/Q.w,200/(Q.h+sr)),x0=(900-Q.w*u)/2,y0=20+sr*u;box(x0,y0,Q.w*u,Q.h*u,'#cfe8ff');svg.appendChild(el('path',{d:'M '+x0+' '+y0+' A '+(sr*u)+' '+(sr*u)+' 0 0 1 '+(x0+Q.w*u)+' '+y0+' Z',fill:'#ffd8a8',stroke:'#302e20','stroke-width':3}));tx(svg,x0+Q.w*u/2,y0+Q.h*u+22,Q.w+' cm');tx(svg,x0-8,y0+Q.h*u/2,Q.h+' cm',{a:'end'});tx(svg,x0+Q.w*u/2,y0-sr*u*0.35,'d = '+Q.w+' cm',{s:13});};G.pr={ask:'Find the total area (cm², 3 s.f.).',idx:2};}
+  else{var pl=Q.L*Q.p,pw=Q.W*Q.p,ov=Q.p*Q.p,pt=pl+pw-ov,gr=Q.L*Q.W-pt;G.text='A rectangular lawn measures '+Q.L+' m by '+Q.W+' m. Two straight paths, each '+Q.p+' m wide, cross the lawn: one runs the full length and the other the full breadth, meeting at right angles. Find the area of grass left.';
+    G.steps=[{label:'Path along the length (m²)',sub:Q.L+' × '+Q.p,ans:pl,tol:1e-9,hint:'Length of the lawn × width of the path.'},{label:'Path along the breadth (m²)',sub:Q.W+' × '+Q.p,ans:pw,tol:1e-9,hint:'Breadth of the lawn × width of the path.'},{label:'Overlap (m²)',sub:'the square where they cross',ans:ov,tol:1e-9,hint:'The crossing is a square of side '+Q.p+': it has been counted twice.'},{label:'Total area of path (m²)',sub:'add the two, subtract the overlap once',ans:pt,tol:1e-9,hint:pl+' + '+pw+' − '+ov+'.'},{label:'Area of grass (m²)',sub:'lawn − paths',ans:gr,tol:1e-9,hint:Q.L*Q.W+' − '+pt+'.'}];
+    G.final='Grass area = '+gr+' m².';G.work='<div>Paths: '+Q.L+' × '+Q.p+' + '+Q.W+' × '+Q.p+' − '+Q.p+' × '+Q.p+' = '+pt+' m².</div><div>Grass = '+Q.L+' × '+Q.W+' − '+pt+' = <b>'+gr+' m²</b>.</div>';
+    G.draw=function(){svg=tg('oSvg');MT.clear(svg);var u=Math.min(430/Q.L,230/Q.W),x0=(900-Q.L*u)/2,y0=20;box(x0,y0,Q.L*u,Q.W*u,'#b8ecd3');box(x0+(Q.L*u-Q.p*u)/2,y0,Q.p*u,Q.W*u,'#ffd8a8');box(x0,y0+(Q.W*u-Q.p*u)/2,Q.L*u,Q.p*u,'#ffd8a8');tx(svg,x0+Q.L*u/2,y0+Q.W*u+22,'lawn '+Q.L+' m by '+Q.W+' m; paths '+Q.p+' m wide');};G.pr={ask:'Find the area of grass left (m²).',idx:4};}
+  G.facts='<b>Composite shapes:</b> split the shape into rectangles, triangles and circle parts, or take a piece away from a bigger rectangle. Only the <b>outside edges</b> count towards the perimeter.';
+  return G;
+}
+var OS=MT.Stepper('o',oBuild);$('oNew').onclick=function(){OQ=oGen();OS.go(false);};$('oT').onchange=function(){OQ=oGen();OS.go(false);};
+
+/* ================= Units, tiles and cost ================= */
+var UQ=null;
+function uGen(sel){
+  sel=sel||$('uT').value;var t=sel==='mix'?pick(['conv','rc','tile','cost','ha']):sel,q={t:t};
+  if(t==='conv'){q.k=pick(['m2cm2','cm2m2','cm2mm2','mm2cm2','m2cm2','cm2m2']);q.v=pick([2,3.5,4,6.4,7,8,2.5,1.2,5]);if(q.k==='cm2m2')q.v=pick([8500,12500,50000,24000,3600,7500]);if(q.k==='mm2cm2')q.v=pick([2400,4500,1200,800,3600,950]);}
+  else if(t==='rc'){q.m=pick([1.2,1.5,2,2.5,0.8,1.8]);q.cm=pick([60,75,80,50,40,90]);}
+  else if(t==='tile'){q.tile=pick([20,25,40,50]);var ok={20:[3,4,5,6,2.4,3.2,4.2],25:[3,4,5,6,2.5,3.5,4.5],40:[2,2.4,3.2,4,4.8,3.6],50:[2,2.5,3,3.5,4,4.5,5]}[q.tile];q.a=pick(ok);do{q.b=pick(ok);}while(q.b===q.a);}
+  else if(t==='cost'){q.l=ri(3,9);q.w=pick([2.5,3,3.5,4,4.5,5]);q.p=pick([12,15,18,20,24]);}
+  else{q.l=pick([120,250,180,300,400]);q.w=pick([85,60,45,100,150]);}
+  return q;
+}
+function uBuild(){var G=uMake(UQ);$('uQ').textContent=G.text;return G;}
+function uMake(Q){
+  var t=Q.t,G={},svg;
+  function ruler(label){svg=tg('uSvg');MT.clear(svg);tx(svg,450,120,label,{s:20});}
+  if(t==='conv'){var K={m2cm2:['m²','cm²',10000,'×'],cm2m2:['cm²','m²',10000,'÷'],cm2mm2:['cm²','mm²',100,'×'],mm2cm2:['mm²','cm²',100,'÷']}[Q.k],mul=K[3]==='×',ans=mul?Q.v*K[2]:Q.v/K[2];
+    G.text='Convert '+nn(Q.v)+' '+K[0]+' to '+K[1]+'.';
+    G.steps=[{label:'Linear conversion factor',sub:K[0]==='m²'||K[1]==='m²'?'how many cm are in 1 m?':'how many mm are in 1 cm?',ans:K[0]==='m²'||K[1]==='m²'?100:10,tol:1e-9,hint:K[0]==='m²'||K[1]==='m²'?'1 m = 100 cm.':'1 cm = 10 mm.'},{label:'Area conversion factor',sub:'square the linear factor',ans:K[2],tol:1e-9,hint:'For areas, square it: '+(K[2]===10000?'100 × 100':'10 × 10')+'.'},{label:'Multiply or divide?',sub:'going from '+K[0]+' to '+K[1],choice:['multiply','divide'],ans:mul?'multiply':'divide',hint:'The '+K[1]+' unit is '+(mul?'smaller':'bigger')+', so the number gets '+(mul?'bigger: multiply.':'smaller: divide.')},{label:'Answer ('+K[1]+')',sub:(mul?nn(Q.v)+' × '+K[2]:FR(nn(Q.v),K[2])),ans:ans,tol:Math.max(1e-6,Math.abs(ans)*1e-6),hint:(mul?nn(Q.v)+' × '+K[2]:FR(nn(Q.v),K[2]))+'.'}];
+    G.final=nn(Q.v)+' '+K[0]+' = '+nn(ans)+' '+K[1]+'.';G.work='<div>1 '+(K[0]==='m²'||K[1]==='m²'?'m = 100 cm':'cm = 10 mm')+', so 1 '+K[0].replace('²','')+'² = '+K[2]+' '+K[1]+'.</div><div>'+(mul?nn(Q.v)+' × '+K[2]:FR(nn(Q.v),K[2]))+' = <b>'+nn(ans)+' '+K[1]+'</b>.</div>';
+    G.draw=function(sa){ruler('1 '+K[0]+' = '+(mul?K[2]+' '+K[1]:'1/'+K[2]+' of a '+K[1]+'… so divide by '+K[2]));};G.pr={ask:'Give the answer in '+K[1]+'.',idx:3};}
+  else if(t==='rc'){var cmv=Q.m*100,aC=cmv*Q.cm,aM=aC/10000;G.text='A rectangular tabletop measures '+nn(Q.m)+' m by '+Q.cm+' cm. Find its area in cm², and then in m².';
+    G.steps=[{label:'Length in cm',sub:nn(Q.m)+' m → cm',ans:cmv,tol:1e-9,hint:'Put both lengths in the same unit first: × 100.'},{label:'Area (cm²)',sub:nn(cmv)+' × '+Q.cm,ans:aC,tol:1e-9,hint:nn(cmv)+' × '+Q.cm+'.'},{label:'Area (m²)',sub:'divide by 10 000',ans:aM,tol:1e-9,hint:'1 m² = 10 000 cm², so divide by 10 000.'}];
+    G.final=nn(aC)+' cm² = '+nn(aM)+' m².';G.work='<div>'+nn(Q.m)+' m = '+nn(cmv)+' cm. Area = '+nn(cmv)+' × '+Q.cm+' = '+nn(aC)+' cm².</div><div>'+FR(nn(aC),'10 000')+' = <b>'+nn(aM)+' m²</b>.</div>';G.draw=function(){svg=tg('uSvg');dRect(svg,Q.m*100,Q.cm,nn(Q.m)+' m',Q.cm+' cm');};G.pr={ask:'Find the area in cm².',idx:1};}
+  else if(t==='tile'){var aL=Q.a*100/Q.tile,bL=Q.b*100/Q.tile,num=aL*bL;G.text='A rectangular floor measures '+nn(Q.a)+' m by '+nn(Q.b)+' m. It is covered exactly by square tiles of side '+Q.tile+' cm, with no tile cut. Find the number of tiles needed.';
+    G.steps=[{label:'Tiles along the '+nn(Q.a)+' m side',sub:FR(nn(Q.a*100)+' cm',Q.tile+' cm'),ans:aL,tol:1e-9,hint:'Change '+nn(Q.a)+' m to '+nn(Q.a*100)+' cm, then divide by the tile side '+Q.tile+'.'},{label:'Tiles along the '+nn(Q.b)+' m side',sub:FR(nn(Q.b*100)+' cm',Q.tile+' cm'),ans:bL,tol:1e-9,hint:'Change '+nn(Q.b)+' m to '+nn(Q.b*100)+' cm, then divide by '+Q.tile+'.'},{label:'Number of tiles',sub:'along × across',ans:num,tol:1e-9,hint:nn(aL)+' × '+nn(bL)+'.'}];
+    G.final=nn(num)+' tiles.';G.work='<div>'+FR(nn(Q.a*100),Q.tile)+' = '+nn(aL)+' tiles one way; '+FR(nn(Q.b*100),Q.tile)+' = '+nn(bL)+' tiles the other way.</div><div>'+nn(aL)+' × '+nn(bL)+' = <b>'+nn(num)+' tiles</b>. (Check: '+FR('floor area','tile area')+'.)</div>';G.draw=function(){svg=tg('uSvg');dRect(svg,Q.a,Q.b,nn(Q.a)+' m',nn(Q.b)+' m');};G.pr={ask:'Find the number of tiles.',idx:2};}
+  else if(t==='cost'){var ar=Q.l*Q.w,cs=ar*Q.p;G.text='A room measures '+Q.l+' m by '+nn(Q.w)+' m. Carpet costs $'+Q.p+' per square metre. Find the cost of carpeting the room.';
+    G.steps=[{label:'Area of the room (m²)',sub:Q.l+' × '+nn(Q.w),ans:ar,tol:1e-9,hint:'Length × width.'},{label:'Cost ($)',sub:'area × price per m²',ans:cs,tol:0.006,hint:nn(ar)+' × '+Q.p+'.'}];
+    G.final='$'+nn(cs)+'.';G.work='<div>Area = '+Q.l+' × '+nn(Q.w)+' = '+nn(ar)+' m².</div><div>Cost = '+nn(ar)+' × $'+Q.p+' = <b>$'+nn(cs)+'</b>.</div>';G.draw=function(){svg=tg('uSvg');dRect(svg,Q.l,Q.w,Q.l+' m',nn(Q.w)+' m');};G.pr={ask:'Find the cost in dollars.',idx:1};}
+  else{var am=Q.l*Q.w,hh=am/10000;G.text='A rectangular field measures '+Q.l+' m by '+Q.w+' m. Find its area in hectares, given that 1 ha = 10 000 m².';
+    G.steps=[{label:'Area (m²)',sub:Q.l+' × '+Q.w,ans:am,tol:1e-9,hint:'Length × width.'},{label:'Area (hectares)',sub:'divide by 10 000',ans:hh,tol:1e-9,hint:'1 ha = 10 000 m², so divide by 10 000.'}];
+    G.final=nn(hh)+' ha.';G.work='<div>'+Q.l+' × '+Q.w+' = '+nn(am)+' m².</div><div>'+FR(nn(am),'10 000')+' = <b>'+nn(hh)+' ha</b>.</div>';G.draw=function(){svg=tg('uSvg');dRect(svg,Q.l,Q.w,Q.l+' m',Q.w+' m');};G.pr={ask:'Find the area in hectares.',idx:1};}
+  G.facts='<b>Area units:</b> 1 m = 100 cm, so 1 m² = 100 × 100 = 10 000 cm². Likewise 1 cm² = 100 mm². Change lengths to the same unit before multiplying; to count tiles, work out how many fit along each side.';
+  return G;
+}
+var US=MT.Stepper('u',uBuild);$('uNew').onclick=function(){UQ=uGen();US.go(false);};$('uT').onchange=function(){UQ=uGen();US.go(false);};
+
+/* ================= practice on the circle tab ================= */
+var CQQ=null;
+function cqGen(sel){
+  sel=sel||$('cqT').value;var t=sel==='mix'?pick(['circ','area','rC','rA','CA','AC']):sel,q={t:t};
+  q.r=ri(3,15);q.dia=(t==='circ'||t==='area')&&Math.random()<0.45;q.u=pick(['cm','cm','m']);
+  q.C=MT.round(2*Math.PI*q.r,1);q.A=MT.round(Math.PI*q.r*q.r,1);
+  return q;
+}
+function cqBuild(){var G=cqMake(CQQ);$('cqQ').textContent=G.text;return G;}
+function cqMake(Q){
+  var t=Q.t,r=Q.r,u=Q.u,u2=u+'²',PI=Math.PI,G={},stp=[],wk='',svgid='cqSvg';
+  function rel(v){return Math.max(t3(v),0.003*Math.abs(v));}
+  function fig(lab,given){G.draw=function(sa){var s=tg(svgid);dCirc(s,0,sa?lab[1]:lab[0],false,false);if(given)tx(s,450,40,given,{f:'#1c6fb8',s:20});};};
+  if(t==='circ'){
+    var C=Q.dia?PI*2*r:2*PI*r,dd=2*r,rr=Q.dia?'diameter of '+dd+' '+u:'radius of '+r+' '+u;
+    G.text='A circle has a '+rr+'. Find its circumference, correct to 3 significant figures.';
+    if(Q.dia){stp.push({label:'Which formula?',sub:'the diameter is given',choice:['C = πd','C = πd²','C = 2πd'],ans:'C = πd',hint:'Circumference is π × diameter (the same as 2 × π × radius).'});
+      stp.push({label:'Circumference ('+u+', 3 s.f.)',sub:'π × '+dd,ans:s3(C),tol:t3(C),hint:'π × '+dd+' = '+nn(MT.round(C,3))+'.'});
+      wk='<div>C = πd = π × '+dd+' = <b>'+s3(C)+' '+u+'</b> (3 s.f.).</div>';}
+    else{stp.push({label:'Which formula?',sub:'distance round the circle',choice:['C = 2πr','C = πr²','C = ½πr²'],ans:'C = 2πr',hint:'Circumference (distance round) is 2 × π × radius.'});
+      stp.push({label:'Circumference ('+u+', 3 s.f.)',sub:'2 × π × '+r,ans:s3(C),tol:t3(C),hint:'2 × π × '+r+' = '+nn(MT.round(C,3))+'.'});
+      wk='<div>C = 2πr = 2 × π × '+r+' = <b>'+s3(C)+' '+u+'</b> (3 s.f.).</div>';}
+    G.pr={ask:'Find the circumference ('+u+', 3 s.f.).',idx:1};G.final='C = '+s3(C)+' '+u+'.';
+    var l0=Q.dia?'d = '+dd+' '+u:'r = '+r+' '+u;G.draw=function(){dCirc(tg(svgid),r,l0,false,Q.dia);};
+  }
+  else if(t==='area'){
+    var A=PI*r*r,dd2=2*r,rr2=Q.dia?'diameter of '+dd2+' '+u:'radius of '+r+' '+u;
+    G.text='A circle has a '+rr2+'. Find its area, correct to 3 significant figures.';
+    if(Q.dia)stp.push({label:'Radius ('+u+')',sub:FR('diameter',2),ans:r,tol:1e-9,hint:'The radius is half the diameter: '+FR(dd2,2)+'.'});
+    stp.push({label:'Which formula?',sub:'space inside the circle',choice:['A = 2πr','A = πr²','A = 2πr²'],ans:'A = πr²',hint:'Area is π × radius × radius (square the radius first).'});
+    stp.push({label:'r² ('+u2+')',sub:'radius × radius',ans:r*r,tol:1e-9,hint:r+' × '+r+'.'});
+    stp.push({label:'Area ('+u2+', 3 s.f.)',sub:'π × r²',ans:s3(A),tol:t3(A),hint:'π × '+(r*r)+' = '+nn(MT.round(A,3))+'.'});
+    G.pr={ask:'Find the area ('+u2+', 3 s.f.).',idx:stp.length-1};G.final='A = '+s3(A)+' '+u2+'.';
+    wk=(Q.dia?'<div>r = '+FR(dd2,2)+' = '+r+' '+u+'.</div>':'')+'<div>A = πr² = π × '+r+'² = π × '+(r*r)+' = <b>'+s3(A)+' '+u2+'</b> (3 s.f.).</div>';
+    var l1=Q.dia?'d = '+dd2+' '+u:'r = '+r+' '+u;G.draw=function(){dCirc(tg(svgid),r,l1,false,Q.dia);};
+  }
+  else if(t==='rC'){
+    var Cg=Q.C,rv=Cg/(2*PI);
+    G.text='The circumference of a circle is '+Cg+' '+u+'. Find its radius, correct to 3 significant figures.';
+    stp.push({label:'Which rearrangement gives r?',sub:'C = 2πr',choice:['r = C × 2π','r = C ÷ 2π','r = 2π ÷ C'],ans:'r = C ÷ 2π',hint:'C = 2 × π × r, so divide both sides by 2π.'});
+    stp.push({label:'Radius ('+u+', 3 s.f.)',sub:FR('C','2π'),ans:s3(rv),tol:t3(rv),hint:'Work out '+FR(Cg,'2π')+'. On the calculator put the bottom line in brackets: (2 × π).'});
+    G.pr={ask:'Find the radius ('+u+', 3 s.f.).',idx:1};G.final='r = '+s3(rv)+' '+u+'.';
+    wk='<div>C = 2πr, so r = '+FR('C','2π')+' = '+FR(Cg,'2π')+' = <b>'+s3(rv)+' '+u+'</b> (3 s.f.).</div>';
+    fig(['r = ?','r = '+s3(rv)+' '+u],'C = '+Cg+' '+u);
+  }
+  else if(t==='rA'){
+    var Ag=Q.A,r2v=Ag/PI,rv2=Math.sqrt(r2v);
+    G.text='The area of a circle is '+Ag+' '+u2+'. Find its radius, correct to 3 significant figures.';
+    stp.push({label:'Which rearrangement?',sub:'A = πr²',choice:['r² = A ÷ π','r = A ÷ π','r² = A × π'],ans:'r² = A ÷ π',hint:'A = π × r², so divide both sides by π to get r².'});
+    stp.push({label:'r² ('+u2+')',sub:FR('A','π'),ans:r2v,tol:Math.max(0.011,0.003*r2v),hint:'Divide '+Ag+' by π.'});
+    stp.push({label:'Radius ('+u+', 3 s.f.)',sub:'square root of r²',ans:s3(rv2),tol:t3(rv2),hint:'Take the square root of r² (use the unrounded value if you can).'});
+    G.pr={ask:'Find the radius ('+u+', 3 s.f.).',idx:2};G.final='r = '+s3(rv2)+' '+u+'.';
+    wk='<div>A = πr², so r² = '+FR('A','π')+' = '+FR(Ag,'π')+' = '+nn(MT.round(r2v,3))+'.</div><div>r = √'+nn(MT.round(r2v,3))+' = <b>'+s3(rv2)+' '+u+'</b> (3 s.f.).</div>';
+    fig(['r = ?','r = '+s3(rv2)+' '+u],'A = '+Ag+' '+u2);
+  }
+  else if(t==='CA'){
+    var Cg2=Q.C,rv3=Cg2/(2*PI),A3=PI*rv3*rv3;
+    G.text='The circumference of a circle is '+Cg2+' '+u+'. Find its area, correct to 3 significant figures.';
+    stp.push({label:'Radius ('+u+')',sub:FR('C','2π'),ans:rv3,tol:0.011,hint:'C = 2πr, so r = '+FR('C','2π')+'. Keep the unrounded value for the next step.'});
+    stp.push({label:'Area ('+u2+', 3 s.f.)',sub:'π × r²',ans:s3(A3),tol:rel(A3),hint:'Now A = π × r² with r = '+nn(MT.round(rv3,3))+'.'});
+    G.pr={ask:'Find the area ('+u2+', 3 s.f.).',idx:1};G.final='A = '+s3(A3)+' '+u2+'.';
+    wk='<div>r = '+FR('C','2π')+' = '+FR(Cg2,'2π')+' = '+nn(MT.round(rv3,3))+' '+u+'.</div><div>A = πr² = π × '+nn(MT.round(rv3,3))+'² = <b>'+s3(A3)+' '+u2+'</b> (3 s.f.).</div>';
+    fig(['r = ?','r = '+s3(rv3)+' '+u],'C = '+Cg2+' '+u);
+  }
+  else{
+    var Ag2=Q.A,r2b=Ag2/PI,rb=Math.sqrt(r2b),C4=2*PI*rb;
+    G.text='The area of a circle is '+Ag2+' '+u2+'. Find its circumference, correct to 3 significant figures.';
+    stp.push({label:'r² ('+u2+')',sub:FR('A','π'),ans:r2b,tol:Math.max(0.011,0.003*r2b),hint:'A = π × r², so r² = '+FR('A','π')+'.'});
+    stp.push({label:'Radius ('+u+')',sub:'square root of r²',ans:rb,tol:0.011,hint:'Take the square root of r². Keep the unrounded value for the next step.'});
+    stp.push({label:'Circumference ('+u+', 3 s.f.)',sub:'2 × π × r',ans:s3(C4),tol:rel(C4),hint:'Now C = 2 × π × r with r = '+nn(MT.round(rb,3))+'.'});
+    G.pr={ask:'Find the circumference ('+u+', 3 s.f.).',idx:2};G.final='C = '+s3(C4)+' '+u+'.';
+    wk='<div>r² = '+FR('A','π')+' = '+FR(Ag2,'π')+' = '+nn(MT.round(r2b,3))+', so r = √'+nn(MT.round(r2b,3))+' = '+nn(MT.round(rb,3))+' '+u+'.</div><div>C = 2πr = 2 × π × '+nn(MT.round(rb,3))+' = <b>'+s3(C4)+' '+u+'</b> (3 s.f.).</div>';
+    fig(['r = ?','r = '+s3(rb)+' '+u],'A = '+Ag2+' '+u2);
+  }
+  G.steps=stp;G.work=wk;
+  G.facts='<b>Circles:</b> C = 2πr (or πd) and A = πr². To find the radius from C, divide by 2π; from A, divide by π and then take the square root. Use the π key and round only at the end.';
+  return G;
+}
+var CQS=MT.Stepper('cq',cqBuild);$('cqNew').onclick=function(){CQQ=cqGen();CQS.go(false);};$('cqT').onchange=function(){CQQ=cqGen();CQS.go(false);};
+
+/* ================= Practice ================= */
+var PQ=null,hn=0;
+function pNew(){
+  var sel=$('pT').value,g=sel==='mix'?pick(['find','back','cir2','comp','unit']):sel,G;
+  if(g==='find')G=fMake(fGen('mix'));else if(g==='back')G=bMake(bGen('mix'));else if(g==='cir2')G=Math.random()<0.45?cqMake(cqGen('mix')):kMake(kGen('mix'));else if(g==='comp')G=oMake(oGen('mix'));else G=uMake(uGen('mix'));
+  TGT=$('pSvg');MT.clear(TGT);if(G.draw)G.draw(false);TGT=null;
+  PQ={G:G,st:G.steps[G.pr.idx]};hn=0;$('pQ').textContent=G.text;$('pAsk').textContent=G.pr.ask;$('pAns').value='';MT.msg('pRes','');$('pWork').hidden=true;
+}
+$('pNew').onclick=pNew;$('pT').onchange=pNew;
+$('pChk').onclick=function(){var x=MT.parse($('pAns').value);if($('pAns').value.trim()===''){MT.msg('pRes','Type your answer first.','warn');return;}if(x===null){MT.msg('pRes','Type a number.','warn');return;}
+  if(Math.abs(x-PQ.st.ans)<=PQ.st.tol+1e-9){MT.msg('pRes','','ok');$('pRes').className='msg ok';$('pRes').textContent='Correct! '+PQ.G.final;}else MT.msg('pRes','Not yet. '+PQ.st.hint,'warn');};
+$('pHint').onclick=function(){var s=PQ.G.steps,i=Math.min(hn,s.length-1);hn++;MT.msg('pRes','Hint '+hn+': '+s[i].hint,'warn');};
+$('pShow').onclick=function(){$('pWork').innerHTML=PQ.G.work;$('pWork').hidden=false;};
+
+/* ================= questions that open this tool ================= */
+MT.onQ=function(q){
+  if(q.tab==='rect'){$('rL').value=q.L;$('rW').value=q.W;rDraw();}
+  else if(q.tab==='shape'){$('sK').value=q.K;$('sB').value=q.B;$('sH').value=q.H;$('sS').value=q.S;sDraw();}
+  else if(q.tab==='circ'){$('cR').value=q.R;cDraw();}
+  else if(q.tab==='find'){FQ=q.q;FS.go(false);}
+  else if(q.tab==='back'){BQ=q.q;BS.go(false);}
+  else if(q.tab==='cir2'){KQ=q.q;KS.go(false);}
+  else if(q.tab==='comp'){OQ=q.q;OS.go(false);}
+  else if(q.tab==='unit'){UQ=q.q;US.go(false);}
+};
+rDraw();sDraw();cDraw();FQ=fGen();FS.go(false);BQ=bGen();BS.go(false);KQ=kGen();KS.go(false);CQQ=cqGen();CQS.go(false);OQ=oGen();OS.go(false);UQ=uGen();US.go(false);pNew();
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

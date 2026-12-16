@@ -9,6 +9,7 @@ import {runQuiz, rich, esc, shuffle} from './quiz.js';
 import {makeStations} from './manips.js';
 import {filterChat, REASONS} from './chatfilter.js';
 import {HOME, HOME_PAD, CELL as HCELL, CATALOG, BY_ID, CATS, WALLS, ROOFS, MAX_ITEMS, makeHomeIsland, cleanLayout} from './home.js';
+import {TOOLS, TOOL_GROUPS, TOOL_BY_ID, toolsForTown} from './tools.js';
 import {A, loadAssets, instanceProp, propMesh, fitWidth, fitHeight, modelCharacter, hasStudents} from './assets.js';
 
 const WORLD = window.GQ_WORLD, BANKS = window.GQ_BANKS || {}, AV = window.GQAvatar, PER = window.GQPersona, BE = window.GQBackend;
@@ -250,6 +251,7 @@ function buildWorld() {
   trees.forEach(t => colliders.push({x: t.x, z: t.z, r: 0.5 * t.s}));
 
   buildHomeIsland();
+  buildToolLibrary();
   addPad(-6, 15, true, 'Hub');
   buildPads();
 
@@ -298,7 +300,7 @@ function buildTown(t, tx, tz, L, pav) {
     interact.push({kind: 'gym', gv, x: ex, z: ez, r: 2.6});
     gv.pad = addPad(tx + Math.cos(a) * 3, tz + Math.sin(a) * 3, false, '', gv);
   });
-  townViews.push(tv);
+  buildTownTools(tv); townViews.push(tv);
   refreshTown(tv);
 }
 function refreshTown(tv) {
@@ -343,7 +345,7 @@ let busy = false;   // a panel is open: no walking
 
 addEventListener('keydown', e => {
   if (e.target && /input|select|textarea/i.test(e.target.tagName)) return;
-  if (e.key === 'Escape') { if (build) exitBuild(); else closeAll(); return; }
+  if (e.key === 'Escape') { if (toolOpen) closeTool(); else if (build) exitBuild(); else closeAll(); return; }
   if (build) { if (e.code === 'KeyR') { build.rot = (build.rot + 1) % 4; ghostAt(); } if (e.code === 'KeyB') exitBuild(); return; }
   if (e.key === 'Enter' && !activeQuiz && $('#hud') && !$('#hud').hidden) { e.preventDefault(); openChat(); return; }
   if (busy) return;
@@ -455,6 +457,8 @@ function findNear() {
     if (near && near.kind === 'gym') { const g = near.gv.g; html += '<span><kbd>E</kbd> ' + (near.gv.hasBank ? 'Challenge ' + esc(near.gv.info.name) + ': ' : 'Coming soon: ') + esc(g.name) + '</span>'; }
     if (near && near.kind === 'station') html += '<span><kbd>E</kbd> Use the ' + esc(near.st.name) + '</span>';
     if (near && near.kind === 'warp') html += '<span><kbd>E</kbd> ✨ Warp to any gym</span>';
+    if (near && near.kind === 'tool') html += '<span><kbd>E</kbd> ' + near.tool.icon + ' Use ' + esc(near.tool.name) + '</span>';
+    if (near && near.kind === 'library') html += '<span><kbd>E</kbd> 🧰 Open the Maths Tool Library</span>';
     if (near && near.kind === 'home') html += '<span><kbd>E</kbd> 🏡 Go to my island</span>';
     if (nearPlayer) html += '<span><kbd>F</kbd> Duel ' + esc(nearPlayer.name) + '</span><span><kbd>V</kbd> Visit ' + esc(nearPlayer.name) + '\'s island</span>';
     else if (homeOwner === 'me' && home && onHome() && !near) html += '<span><kbd>B</kbd> 🔨 Build on your island</span>';
@@ -464,7 +468,7 @@ function findNear() {
 }
 function doAction(k) {
   if (busy) return;
-  if (k === 'E' && near) { if (near.kind === 'gym') openGym(near.gv); else if (near.kind === 'warp') openWarp(); else if (near.kind === 'home') goHome(); else openStation(near.st); }
+  if (k === 'E' && near) { if (near.kind === 'gym') openGym(near.gv); else if (near.kind === 'warp') openWarp(); else if (near.kind === 'home') goHome(); else if (near.kind === 'tool') openTool(near.tool); else if (near.kind === 'library') openLibrary(); else openStation(near.st); }
   if (k === 'F' && nearPlayer) challenge(nearPlayer);
 }
 const panel = $('#panel');
@@ -841,6 +845,7 @@ function frame() {
   floaters.forEach(s => { s.position.y += Math.sin(t + s.userData.bob) * dt * 0.6; });
   if (clouds) clouds.rotation.y += dt * 0.004;
   if (home && onHome(camera.position.x, camera.position.z)) home.update(dt, t);
+  for (const k of toolKiosks) if (k.ic.parent && k.ic.parent.visible !== false) k.ic.position.y = k.y0 + Math.sin(t * 2 + k.ph) * 0.15;
   if (homePortal) homePortal.userData.film.material.opacity = 0.45 + Math.sin(t * 2.5) * 0.15;
   if ((cullT -= dt) <= 0) { cullT = 0.5; cullTowns(); islandBtn(); }
   if ((nearT -= dt) <= 0) { nearT = 0.1; findNear(); }
@@ -883,7 +888,7 @@ function openWarp() {
   panel.innerHTML = '<div class="phead"><h2>✨ Warp</h2><button class="x" aria-label="Close">✕</button></div><div class="pbody">' +
     '<p class="lead">Pick a gym to jump straight into its challenge.</p>' +
     '<input class="winp" id="wq" type="search" placeholder="Search a topic, gym or chapter…" autocomplete="off">' +
-    '<div class="wquick"><button class="btn" data-hub="1">🏝️ Hub</button><button class="btn" data-myhome="1">🏡 My island</button>' + islands.filter(i => i.L <= profile.level).map(i => '<button class="btn" data-isl="' + i.L + '">' + esc(LEVELS[i.L]) + '</button>').join('') + '</div>' +
+    '<div class="wquick"><button class="btn" data-hub="1">🏝️ Hub</button><button class="btn" data-lib="1">🧰 Tool Library</button><button class="btn" data-myhome="1">🏡 My island</button>' + islands.filter(i => i.L <= profile.level).map(i => '<button class="btn" data-isl="' + i.L + '">' + esc(LEVELS[i.L]) + '</button>').join('') + '</div>' +
     '<div id="wlist"></div></div>';
   panel.querySelector('.x').onclick = closeAll;
   const list = panel.querySelector('#wlist'), q = panel.querySelector('#wq');
@@ -912,6 +917,7 @@ function openWarp() {
     if (g && !g.disabled) warpTo(gymIndex[g.dataset.g]);
     else if (hub) warpSpot(pads.find(p => p.label === 'Hub'));
     else if (e.target.closest('[data-myhome]')) goHome();
+    else if (e.target.closest('[data-lib]')) { panel.hidden = true; setBusy(false); jumpTo(20.5, -20.5, Math.atan2(2.8, -2.8)); }
     else if (isl) warpSpot(pads.find(p => p.label === LEVELS[+isl.dataset.isl]));
   });
   if (matchMedia('(pointer:fine)').matches) setTimeout(() => q.focus(), 50);
@@ -1082,6 +1088,94 @@ function buildClick() {
 }
 $('#bIsland').onclick = () => { if (homeOwner === 'me' && onHome()) (build ? exitBuild() : openBuild()); else goHome(); };
 
+/* ---------------- maths tools from the main app (manips/), in towns and in the Hub's Tool Library ---------------- */
+const toolKiosks = [];   // {x, z, spin}
+function kiosk(parent, x, z, icon, big, name) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); parent.add(g);
+  const s = big ? 1.6 : 1;
+  const base = part(new THREE.CylinderGeometry(0.9 * s, 1.05 * s, 0.5, 6), '#e7ecff', 0.04); base.position.y = 0.25; g.add(base);
+  const post = part(new THREE.CylinderGeometry(0.16 * s, 0.16 * s, 1.4 * s, 8), '#5b7cff', 0.05); post.position.y = 0.5 + 0.7 * s; g.add(post);
+  const box = part(new THREE.BoxGeometry(1.5 * s, 1.1 * s, 0.25 * s), '#ffc83a', 0.05); box.position.y = 0.5 + 1.4 * s + 0.5 * s; g.add(box);
+  const ic = textSprite(name ? [{text: icon, size: 70}, {text: '🧰 ' + name, size: 34}] : [{text: icon, size: 90}], name ? {height: 1.15} : {bg: false, height: 0.9 * s});
+  ic.position.y = 0.5 + 1.9 * s + (name ? 1.25 : 1.0) * s; g.add(ic);
+  toolKiosks.push({ic, y0: ic.position.y, ph: x * 0.3 + z});
+  return g;
+}
+function buildToolLibrary() {
+  const x = 23.3, z = -23.3;
+  kiosk(scene, x, z, '🧰', true);
+  const lab = textSprite([{text: '🧰 Maths Tool Library', size: 46}, {text: TOOLS.length + ' tools from the main app', size: 28, color: '#ffe08a', bold: false}], {height: 1.2});
+  lab.position.set(x, 6.4, z); scene.add(lab);
+  colliders.push({x, z, r: 1.6});
+  interact.push({kind: 'library', x, z, r: 3.4});
+}
+function buildTownTools(tv) {
+  const list = toolsForTown(tv.t); if (!list.length) return;
+  const k = tv.t.gyms.length, base = Math.PI / Math.max(2, k) + Math.PI / Math.max(1, k);   // between the first two gyms (opposite a lone gym)
+  list.forEach((tool, i) => {
+    const a = base + (i - (list.length - 1) / 2) * 0.42, x = tv.x + Math.cos(a) * 11.3, z = tv.z + Math.sin(a) * 11.3;
+    kiosk(tv.detail, x, z, tool.icon, false, tool.name);
+    colliders.push({x, z, r: 1.0});
+    interact.push({kind: 'tool', tool, x, z, r: 2.4});
+  });
+}
+let toolOpen = null;
+function openLibrary(filter) {
+  setBusy(true); cam.focus = null;
+  panel.hidden = false; panel.className = 'panel warp';
+  panel.innerHTML = '<div class="phead"><h2>🧰 Maths Tool Library</h2><button class="x" aria-label="Close">✕</button></div><div class="pbody">' +
+    '<p class="lead">The hands-on tools from Math Reinforcement. Each one also stands in the towns it belongs to. Every correct answer in a tool earns a ⭐.</p>' +
+    '<input class="winp" id="tq" type="search" placeholder="Search a tool…" autocomplete="off" value="' + esc(filter || '') + '"><div id="tlist"></div></div>';
+  panel.querySelector('.x').onclick = closeAll;
+  const q = panel.querySelector('#tq'), list = panel.querySelector('#tlist');
+  const draw = () => {
+    const term = q.value.trim().toLowerCase(); let html = '';
+    for (const grp of TOOL_GROUPS) {
+      const ts = TOOLS.filter(t => t.group === grp && (!term || (t.name + ' ' + grp).toLowerCase().includes(term))); if (!ts.length) continue;
+      html += '<h3>' + grp + '</h3><div class="wgyms">' + ts.map(t => '<button class="wg" data-tool="' + t.id + '">' + t.icon + ' ' + esc(t.name) + '</button>').join('') + '</div>';
+    }
+    list.innerHTML = html || '<p class="muted">No tool matches that.</p>';
+  };
+  q.addEventListener('input', draw); draw();
+  panel.onclick = e => { const b = e.target.closest('[data-tool]'); if (b) openTool(TOOL_BY_ID[b.dataset.tool]); };
+}
+function openTool(tool) {
+  if (!tool) return;
+  panel.hidden = true; panel.innerHTML = ''; panel.onclick = null; setBusy(true);
+  const w = $('#toolwin'); w.hidden = false;
+  w.querySelector('.tname').textContent = tool.icon + ' ' + tool.name;
+  const fr = w.querySelector('iframe'); fr.src = 'manips/' + tool.id + '.html';
+  toolOpen = {tool, seen: new Set(), stars: 0, obs: null};
+  w.querySelector('.tstars').textContent = '';
+  fr.onload = () => watchTool(fr);
+}
+/* a correct check in a tool shows a ".msg.ok" box starting "Correct": each new one earns a star (at most 10 each time a tool is opened) */
+function watchTool(fr) {
+  const to = toolOpen; if (!to) return;
+  let doc; try { doc = fr.contentDocument; } catch (e) { return; }
+  if (!doc || !doc.body) return;
+  const check = () => {
+    doc.querySelectorAll('.msg.ok, .msg.good, .feedback.ok').forEach(el => {
+      const txt = (el.textContent || '').trim(); if (!/^(correct|well done|yes|right)/i.test(txt)) return;
+      const key = txt.slice(0, 160) + '|' + (el.closest('[data-mpq]')?.dataset.mpq || ''); if (to.seen.has(key)) return;
+      to.seen.add(key); if (to.stars >= 10) return;
+      to.stars++; stats.stars++; save('gq.w3d.stats.v1', stats); hud();
+      $('#toolwin .tstars').textContent = '⭐ +' + to.stars;
+    });
+  };
+  to.obs = new MutationObserver(() => { clearTimeout(to.t); to.t = setTimeout(check, 120); });
+  to.obs.observe(doc.body, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class']});
+}
+function closeTool() {
+  if (!toolOpen) return;
+  if (toolOpen.obs) toolOpen.obs.disconnect();
+  const n = toolOpen.stars, name = toolOpen.tool.name; toolOpen = null;
+  const w = $('#toolwin'); w.hidden = true; w.querySelector('iframe').src = 'about:blank';
+  setBusy(false); if (n) toast('⭐ +' + n + ' stars from ' + name);
+}
+$('#toolwin .x').onclick = closeTool;
+addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.gqTool === 'close') closeTool(); });
+
 /* ---------------- chat ---------------- */
 const muted = new Set(); let lastChat = 0, lastChatText = '', chatFade = 0;
 function openChat() {
@@ -1130,6 +1224,6 @@ $('#chatin').addEventListener('keydown', e => { if (e.key === 'Escape') { e.prev
   if (!load('gq.w3d.seenhelp', false)) { $('#help').hidden = false; save('gq.w3d.seenhelp', true); }
   $('#helpBtn').onclick = () => { $('#help').hidden = !$('#help').hidden; };
   $('#help').onclick = () => { $('#help').hidden = true; };
-  window.__gq3d = {player, remotes, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }, pads, warpTo, openWarp, sendChat, toggleMap, mapV, gymIndex, home: () => home, goHome, openBuild, exitBuild, visit, build: () => build};
+  window.__gq3d = {player, remotes, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }, pads, warpTo, openWarp, sendChat, toggleMap, mapV, gymIndex, home: () => home, goHome, openBuild, exitBuild, visit, build: () => build, openTool, openLibrary, closeTool, toolOpen: () => toolOpen};
   frame();
 })();

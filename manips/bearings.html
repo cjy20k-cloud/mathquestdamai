@@ -1,0 +1,589 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Bearings — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<style>
+.coach{margin-top:10px;line-height:1.55}
+.dots{margin-bottom:6px}
+.dot{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;margin-right:5px;font-weight:800;font-size:.82rem;background:#fff;border:1px solid var(--line);color:#8a8d78}
+.dot.done{background:#2b8a3e;color:#fff;border-color:#2b8a3e}
+.dot.now{background:#a76b00;color:#fff;border-color:#a76b00}
+.tog{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.88rem;cursor:pointer}
+.tog input{width:17px;height:17px;accent-color:var(--worked)}
+.facts{font-weight:700;line-height:1.7;text-align:left}
+.facts b{color:#8a4b00}
+.steps{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;margin-top:10px}
+.steps .nm{font-weight:800;font-size:.92rem}
+.steps .nm small{display:block;font-weight:600;color:var(--muted);font-size:.78rem}
+.steps input{width:120px;text-align:right}
+.steps input.ok,.eqrow input.ok{background:#d3f9d8;border-color:#2b8a3e;color:#1b5e20}
+.steps input.bad,.eqrow input.bad{background:#ffe3e3;border-color:#c92a2a}
+.steps .mk{font-weight:900;width:1.2em}
+.eqrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.wk{font-size:1rem;text-align:left;font-weight:700;line-height:1.85}
+.wk div{padding:1px 10px;border-left:4px solid var(--line);margin:2px 0}
+.qtext{font-size:1.15rem;font-weight:800;text-align:center;margin:6px 0}
+.qtype{font-weight:800;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;text-align:center}
+.ask{text-align:center;font-weight:800;color:#8a4b00;background:#fff7d9;border-radius:10px;padding:6px 12px;margin:6px auto 10px;max-width:640px}
+.ask:empty{display:none}
+body.mt-q .emb-hide{display:none!important}
+body.mt-q:not(.mt-reveal) :is(.rv){display:none!important}
+.rwv{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:10px;align-items:start;transition:grid-template-columns .3s ease}
+.rwv.min{grid-template-columns:minmax(0,1fr) 44px}
+.rwv.nort{display:block}.rwv.nort .rwr,.rwv.nort .rwstrip{display:none}
+.rwr{border:2px solid #302e20;border-radius:14px;overflow:hidden;background:#1f3a2a}
+.rwr svg.fig{border:0;border-radius:0;background:#14566f}
+.rwh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 8px;background:#1f3a2a;color:#fff;font-size:.85rem}
+.rwh .sp{flex:1}
+.rwh .btn{padding:2px 9px;font-size:.78rem;background:transparent;color:#fff;border-color:#fff}
+.rwn{margin:0;padding:3px 8px;font-size:.7rem;color:#cfe3d6;text-align:right}
+.rwstrip{display:none;writing-mode:vertical-rl;align-items:center;justify-content:center;gap:8px;background:#1f3a2a;color:#fff;font:inherit;font-weight:900;cursor:pointer;border:2px solid #302e20;border-radius:14px;padding:10px 0;min-height:180px}
+.rwv.min .rwr{display:none}
+.rwv.min .rwstrip{display:flex}
+.rwv.nort.min .rwstrip{display:none}
+@media(max-width:760px){.rwv,.rwv.min{grid-template-columns:1fr}.rwv.min .rwstrip{writing-mode:horizontal-tb;min-height:0;padding:8px}}
+</style>
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Bearings</h1>
+  </header>
+  <p class="lead">Set a bearing on a compass, see why the back bearing adds or subtracts 180°, follow a journey leg by leg, use two bearings from one point, and solve two-observer problems.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="exp" aria-selected="false">Compass bearing</button>
+    <button class="tab" role="tab" data-tab="back" aria-selected="false">Back bearing</button>
+    <button class="tab" role="tab" data-tab="two" aria-selected="false">A journey (A → B → C)</button>
+    <button class="tab" role="tab" data-tab="fan" aria-selected="false">Two bearings from one point</button>
+    <button class="tab" role="tab" data-tab="obs" aria-selected="false">Two observers</button>
+    <button class="tab" role="tab" data-tab="prac" aria-selected="false">Practice</button>
+  </div>
+
+  <!-- ===== Compass bearing ===== -->
+  <section class="panel" data-panel="exp" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Bearing of B from A</span><input type="range" id="eB" min="0" max="359" value="65" aria-label="Bearing"><b id="eBt"></b>
+        <span class="lbl">Distance</span><input type="range" id="eD" min="2" max="8" value="5" aria-label="Distance"><b id="eDt"></b></div>
+      <div class="row" style="margin-top:8px"><label class="tog qans"><input type="checkbox" id="eBack" checked> Show the bearing of A from B (the back bearing)</label></div>
+      <svg class="fig" id="eSvg" viewBox="0 0 900 420" role="img" aria-label="Compass with a bearing from A to B"></svg>
+      <div class="big" id="eEq"></div>
+      <div class="msg hint facts" id="eMsg"></div>
+    </div>
+  </section>
+
+  <!-- ===== Back bearing ===== -->
+  <section class="panel" data-panel="back" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Bearing of B from A</span><input type="range" id="bB" min="0" max="359" value="128" aria-label="Bearing"><b id="bBt"></b>
+        <button class="btn pri" id="bNew">New bearing</button></div>
+      <svg class="fig" id="bSvg" viewBox="0 0 900 420" role="img" aria-label="Back bearing with two parallel north lines"></svg>
+      <div class="msg hint facts" id="bMsg"></div>
+    </div>
+    <div class="card ans emb-hide">
+      <div class="eqrow"><span class="lbl">The bearing of A from B is</span><input type="text" id="bAns" style="width:100px" autocomplete="off" aria-label="Back bearing"><b>°</b><button class="btn pri" id="bChk">Check</button><button class="btn" id="bHint">Hint</button></div>
+      <p class="msg" id="bRes"></p>
+    </div>
+  </section>
+
+  <!-- ===== Journey ===== -->
+  <section class="panel" data-panel="two" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">A to B: bearing</span><input type="number" id="tB1" min="0" max="359" value="64" style="width:80px"><span class="lbl">distance</span><input type="number" id="tD1" min="1" max="60" step="any" value="15" style="width:80px">
+        <span class="lbl">B to C: bearing</span><input type="number" id="tB2" min="0" max="359" value="110" style="width:80px"><span class="lbl">distance</span><input type="number" id="tD2" min="1" max="60" step="any" value="20" style="width:80px">
+        <button class="btn pri" id="tNew">New journey</button></div>
+      <svg class="fig" id="tSvg" viewBox="0 0 900 420" role="img" aria-label="A journey from A to B to C"></svg>
+      <div class="msg hint facts" id="tMsg"></div>
+    </div>
+    <div class="card ans emb-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint coach" id="tCoach"></div>
+      <div class="steps" id="tSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="tChk">Check my working</button><button class="btn" id="tHint">Hint</button><button class="btn" id="tShow">Show the working</button></div>
+      <p class="msg" id="tRes"></p>
+      <div class="wk" id="tWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Two bearings from one point ===== -->
+  <section class="panel" data-panel="fan" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">A to B: bearing</span><input type="number" id="fB1" min="0" max="359" value="70" style="width:80px"><span class="lbl">distance</span><input type="number" id="fD1" min="1" max="60" step="any" value="26" style="width:80px">
+        <span class="lbl">A to C: bearing</span><input type="number" id="fB2" min="0" max="359" value="130" style="width:80px"><span class="lbl">distance</span><input type="number" id="fD2" min="1" max="60" step="any" value="19" style="width:80px">
+        <button class="btn pri" id="fNew">New question</button></div>
+      <svg class="fig" id="fSvg" viewBox="0 0 900 420" role="img" aria-label="Two journeys from the same point A"></svg>
+      <div class="msg hint facts" id="fMsg"></div>
+    </div>
+    <div class="card ans emb-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint coach" id="fCoach"></div>
+      <div class="steps" id="fSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="fChk">Check my working</button><button class="btn" id="fHint">Hint</button><button class="btn" id="fShow">Show the working</button></div>
+      <p class="msg" id="fRes"></p>
+      <div class="wk" id="fWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Two observers ===== -->
+  <section class="panel" data-panel="obs" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">S is due east of T by</span><input type="number" id="oD" min="1" max="60" step="any" value="6" style="width:80px"><span class="lbl">km</span>
+        <span class="lbl">From T, F is on bearing</span><input type="number" id="oB1" min="0" max="359" value="118" style="width:80px">
+        <span class="lbl">From S, F is on bearing</span><input type="number" id="oB2" min="0" max="359" value="196" style="width:80px">
+        <button class="btn pri" id="oNew">New question</button></div>
+      <svg class="fig" id="oSvg" viewBox="0 0 900 420" role="img" aria-label="Two observers T and S looking at F"></svg>
+      <div class="msg hint facts" id="oMsg"></div>
+    </div>
+    <div class="card ans emb-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint coach" id="oCoach"></div>
+      <div class="steps" id="oSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="oChk">Check my working</button><button class="btn" id="oHint">Hint</button><button class="btn" id="oShow">Show the working</button></div>
+      <p class="msg" id="oRes"></p>
+      <div class="wk" id="oWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Practice ===== -->
+  <section class="panel" data-panel="prac" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Question</span>
+        <select id="pT" aria-label="Kind of question">
+          <option value="mix">Mixed</option><option value="dir">Compass direction to bearing</option><option value="back">Back bearing</option><option value="ang">Angle at B in a journey</option><option value="dist">Distance AC (two legs)</option><option value="fin">Bearing of the finish from the start</option><option value="obs">Two observers (sine rule)</option>
+        </select>
+        <button class="btn pri" id="pNew">New question</button></div>
+      <div class="qtype" id="pType"></div>
+      <svg class="fig" id="pSvg" viewBox="0 0 900 420" role="img" aria-label="Diagram for the question"></svg>
+      <div class="qtext" id="pQ"></div>
+      <p class="ask" id="pAsk"></p>
+      <div class="row" style="justify-content:center"><input type="number" id="pAns" step="any" style="width:140px" aria-label="Your answer"><b id="pUnit">°</b><button class="btn pri" id="pChk">Check</button><button class="btn" id="pHint">Hint</button><button class="btn" id="pShow">Show working</button></div>
+      <p class="msg" id="pRes"></p>
+      <div class="wk" id="pWork" hidden></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,MINUS=MT.MINUS;
+var D=Math.PI/180;
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function pad(n){n=((Math.round(n)%360)+360)%360;return ('00'+n).slice(-3);}
+function norm(b){return ((b%360)+360)%360;}
+function r1(x){return Math.round(x*10)/10;}
+function sf3(x){return +(+x).toPrecision(3);}
+function msg(id,t,c){var e=$(id);MT.setH(e,t);e.className='msg'+(c?' '+c:'');}
+function parse(raw){var s=String(raw).replace(/[\s°]/g,'').replace(/[−–]/g,'-');return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):null;}
+function inQ(){return !!MT.qp();}
+function showAns(){return !inQ()||document.body.classList.contains('mt-reveal');}
+var NOD=false;
+var reveal=[];document.addEventListener('mt-reveal',function(){reveal.forEach(function(f){f();});});
+/* the angle between two directions, up to 180 */
+function between(a,b){var d=Math.abs(norm(a)-norm(b));return d>180?360-d:d;}
+function dirText(b){b=norm(b);var q=b<=90?['N',b,'E']:b<=180?['S',180-b,'E']:b<=270?['S',b-180,'W']:['N',360-b,'W'];if(b===0)return 'due North';if(b===90)return 'due East';if(b===180)return 'due South';if(b===270)return 'due West';return q[0]+' '+q[1]+'° '+q[2];}
+
+/* ---- drawing helpers ---- */
+function compass(svg,cx,cy,r){
+  svg.appendChild(el('circle',{cx:cx,cy:cy,r:r,fill:'#fffdf7',stroke:'#d8dac5','stroke-width':2}));
+  for(var a=0;a<360;a+=30){var rr=a%90?r-10:r-18,x1=cx+rr*Math.sin(a*D),y1=cy-rr*Math.cos(a*D),x2=cx+r*Math.sin(a*D),y2=cy-r*Math.cos(a*D);svg.appendChild(el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:'#302e20','stroke-width':a%90?1.5:3}));
+    svg.appendChild(el('text',{x:cx+(r+18)*Math.sin(a*D),y:cy-(r+18)*Math.cos(a*D)+5,'text-anchor':'middle','font-size':a%90?12:17,'font-weight':a%90?700:900,fill:a%90?'#52563e':'#302e20'},a===0?'N (000°)':a===90?'E':a===180?'S':a===270?'W':pad(a)));}
+}
+/* a clockwise arc from bearing b0 to b1 at (cx,cy) */
+function arc(svg,cx,cy,r,b0,b1,col,label,lr){
+  var d=norm(b1-b0);if(d<0.5)return;
+  var p0=[cx+r*Math.sin(b0*D),cy-r*Math.cos(b0*D)],p1=[cx+r*Math.sin(b1*D),cy-r*Math.cos(b1*D)];
+  svg.appendChild(el('path',{d:'M'+p0[0]+' '+p0[1]+' A'+r+' '+r+' 0 '+(d>180?1:0)+' 1 '+p1[0]+' '+p1[1],fill:'none',stroke:col,'stroke-width':2.5}));
+  if(label){var m=b0+d/2,rr=lr||r+16;svg.appendChild(el('text',{x:cx+rr*Math.sin(m*D),y:cy-rr*Math.cos(m*D)+4,'text-anchor':'middle','font-size':12.5,'font-weight':800,fill:col,'paint-order':'stroke',stroke:'#fff','stroke-width':3.5},label));}
+}
+function dot(svg,x,y,col,name,dx,dy){svg.appendChild(el('circle',{cx:x,cy:y,r:7,fill:col,stroke:'#fff','stroke-width':2}));svg.appendChild(el('text',{x:x+(dx==null?10:dx),y:y+(dy==null?-9:dy),'font-size':18,'font-weight':900,'paint-order':'stroke',stroke:'#fff','stroke-width':4},name));}
+function north(svg,x,y,len,name){svg.appendChild(el('line',{x1:x,y1:y,x2:x,y2:y-len,stroke:'#2f9e55','stroke-width':1.8,'stroke-dasharray':'6 4'}));svg.appendChild(el('text',{x:x+6,y:y-len+10,'font-size':14,'font-weight':900,fill:'#2f9e55'},name||'N'));}
+function seg(svg,a,b,col,w,dash){svg.appendChild(el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:col,'stroke-width':w||3,'stroke-dasharray':dash||'','stroke-linecap':'round'}));}
+/* map world points (x east, y north, km) onto the 900 x 420 picture */
+function fit(pts,pad){
+  var xs=pts.map(function(p){return p[0];}),ys=pts.map(function(p){return p[1];}),x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+  var w=Math.max(1e-6,x1-x0),h=Math.max(1e-6,y1-y0),pd=pad||70,s=Math.min((900-2*pd-60)/w,(420-2*pd-30)/h),ox=(900-w*s)/2-x0*s,oy=(420-h*s)/2+y1*s;
+  return function(p){return [ox+p[0]*s,oy-p[1]*s];};
+}
+function pt(a,b,d){return [a[0]+d*Math.sin(b*D),a[1]+d*Math.cos(b*D)];}
+function bearingOf(a,b){return norm(Math.atan2(b[0]-a[0],b[1]-a[1])/D);}
+function dist(a,b){return Math.hypot(b[0]-a[0],b[1]-a[1]);}
+
+/* ================= Compass bearing ================= */
+function eDraw(){
+  var b=+$('eB').value,d=+$('eD').value,svg=$('eSvg'),sa=showAns();MT.clear(svg);$('eBt').textContent=pad(b)+'°';$('eDt').textContent=d+' km';
+  var cx=450,cy=210,u=26,r=180;compass(svg,cx,cy,r);
+  var bx=cx+d*u*Math.sin(b*D),by=cy-d*u*Math.cos(b*D);
+  north(svg,cx,cy,r-20,'');
+  seg(svg,[cx,cy],[bx,by],'#d6336c',3);
+  arc(svg,cx,cy,60,0,b,'#d6336c',sa?pad(b)+'°':'',78);
+  if($('eBack').checked&&sa){
+    north(svg,bx,by,60,'N');
+    var back=norm(b+180);arc(svg,bx,by,38,0,back,'#4c9aff',pad(back)+'°',58);
+  }
+  dot(svg,cx,cy,'#4c9aff','A',-22,22);dot(svg,bx,by,'#ff922b','B');
+  var back2=norm(b+180);
+  $('eEq').textContent='Bearing of B from A = '+pad(b)+'°';
+  $('eMsg').innerHTML='<b>Bearings are measured clockwise from North and written with 3 figures.</b><br>As a compass direction this is <b>'+dirText(b)+'</b>.<br>The bearing of A from B (the back bearing) is '+b+(b<180?' + 180':' − 180')+' = <b>'+pad(back2)+'°</b>.';
+}
+['eB','eD'].forEach(function(i){$(i).oninput=eDraw;});$('eBack').onchange=eDraw;reveal.push(eDraw);
+
+/* ================= Back bearing ================= */
+function bDraw(){
+  var b=+$('bB').value,svg=$('bSvg'),sa=showAns();MT.clear(svg);$('bBt').textContent=pad(b)+'°';
+  var d=6,A0=[0,0],B0=pt(A0,b,d),T=fit([A0,B0,[0,-2.2],[0,d*0.9]],60),A=T(A0),B=T(B0);
+  north(svg,A[0],A[1],Math.min(160,Math.abs(A[1]-30)),'N');
+  north(svg,B[0],B[1],Math.min(120,Math.abs(B[1]-20)),'N');
+  svg.appendChild(el('line',{x1:B[0],y1:B[1],x2:B[0],y2:Math.min(405,B[1]+70),stroke:'#2f9e55','stroke-width':1.4,'stroke-dasharray':'3 4'}));
+  svg.appendChild(el('text',{x:B[0]+6,y:Math.min(405,B[1]+70),'font-size':13,'font-weight':800,fill:'#2f9e55'},'S'));
+  seg(svg,A,B,'#d6336c',3);
+  arc(svg,A[0],A[1],50,0,b,'#d6336c',pad(b)+'°',68);
+  if(sa){
+    var back=norm(b+180);
+    arc(svg,B[0],B[1],40,180,back,'#4c9aff',b<180?b+'° (alternate angles)':(b-180)+'°',72);
+    arc(svg,B[0],B[1],62,0,back,'#7048e8',pad(back)+'°',84);
+  }
+  dot(svg,A[0],A[1],'#4c9aff','A',-22,22);dot(svg,B[0],B[1],'#ff922b','B');
+  var back2=norm(b+180);
+  $('bMsg').innerHTML=(b<180?
+    'The two North lines are <b>parallel</b>. The angle between AB and North at A is '+b+'°, so by <b>alternate angles</b> the angle at B between BA and the South line is also '+b+'°.<br>The bearing of A from B is measured clockwise from North all the way round: <b>180° + '+b+'° = '+pad(back2)+'°</b>.':
+    'The two North lines are <b>parallel</b>. B is south-west of A. The bearing of A from B is 180° less: <b>'+b+'° − 180° = '+pad(back2)+'°</b> (by alternate angles at the two North lines).')+'<br><b>Rule:</b> back bearing = bearing ± 180° (add 180° if the bearing is under 180°, subtract 180° if it is over).';
+}
+$('bB').oninput=bDraw;reveal.push(bDraw);
+var bHn=0;
+$('bNew').onclick=function(){$('bB').value=ri(1,35)*10+(Math.random()<0.3?ri(1,9):0);$('bAns').value='';$('bAns').className='';msg('bRes','');bDraw();};
+$('bChk').onclick=function(){
+  var b=+$('bB').value,exp=norm(b+180),x=parse($('bAns').value);
+  if(x===null){msg('bRes','Type a bearing in degrees.','warn');return;}
+  if(Math.abs(x-exp)<0.5){$('bAns').className='ok';msg('bRes','','ok');$('bRes').className='msg ok';$('bRes').textContent='Correct! '+b+(b<180?' + 180 = ':' − 180 = ')+pad(exp)+'°. Write it with 3 figures: '+pad(exp)+'°.';}
+  else{$('bAns').className='bad';msg('bRes',Math.abs(x-(b<180?b-180:b+180))<0.5||Math.abs(x-b)<0.5?'Not yet. A back bearing points the opposite way: it is 180° different, not '+(x===b?'the same.':'the wrong way round.'):'Not yet. Back bearing = bearing ± 180°: add 180° if the bearing is under 180°, subtract 180° if it is over.','warn');}
+};
+$('bHint').onclick=function(){var b=+$('bB').value;msg('bRes','Hint: '+(b<180?b+'° is under 180°, so add 180°.':b+'° is over 180°, so subtract 180°.'),'warn');};
+
+/* ================= Stepper for the journey tabs ================= */
+function Stepper(pre,build){
+  var S={G:null,pre:pre,rv:false};
+  S.go=function(keep){
+    var G=S.G=build();
+    if(!keep)S.rv=false;
+    if(!keep){
+      var h='';G.steps.forEach(function(s,i){h+='<div class="nm">'+(i+1)+'. '+s.label+'<small>'+s.sub+'</small></div><input type="text" id="'+pre+'s'+i+'" autocomplete="off" aria-label="'+s.label+'"><span class="mk" id="'+pre+'m'+i+'"></span>';});
+      $(pre+'Steps').innerHTML=h;msg(pre+'Res','');$(pre+'Work').hidden=true;
+    }
+    G.draw(inQ()?showAns():S.rv);$(pre+'Msg').innerHTML=NOD?'The distances are not given in this question: the angles and bearings do not depend on them.':G.facts;S.coach();
+  };
+  S.done=function(){return S.G.steps.map(function(s,i){var x=parse($(pre+'s'+i).value);return x!==null&&Math.abs(x-s.ans)<=s.tol;});};
+  S.coach=function(){
+    var d=S.done(),cur=d.indexOf(false);if(cur<0)cur=S.G.steps.length;
+    var dots='';S.G.steps.forEach(function(s,i){dots+='<span class="dot'+(i<cur?' done':i===cur?' now':'')+'">'+(i<cur?'✓':i+1)+'</span>';});
+    $(pre+'Coach').innerHTML='<div class="dots">'+dots+'</div>'+(cur>=S.G.steps.length?'<b>All steps done.</b>':'<b>Step '+(cur+1)+'.</b> '+S.G.steps[cur].label+': '+S.G.steps[cur].sub+'.');
+  };
+  $(pre+'Chk').onclick=function(){
+    var bad=null,any=false,all=true;
+    S.G.steps.forEach(function(s,i){var inp=$(pre+'s'+i),raw=inp.value;
+      if(raw.trim()===''){inp.className='';$(pre+'m'+i).textContent='';all=false;return;}
+      any=true;var x=parse(raw),ok=x!==null&&Math.abs(x-s.ans)<=s.tol;inp.className=ok?'ok':'bad';$(pre+'m'+i).textContent=ok?'✓':'✗';$(pre+'m'+i).style.color=ok?'#2b8a3e':'#c92a2a';if(!ok){all=false;if(!bad)bad=s.hint;}});
+    if(!any){msg(pre+'Res','Fill in step 1 first.','warn');S.coach();return;}
+    if(bad)msg(pre+'Res','Not yet. '+bad,'warn');
+    else if(all){msg(pre+'Res','','ok');$(pre+'Res').className='msg ok';$(pre+'Res').textContent='Correct! '+S.G.final;S.rv=true;S.go(true);}
+    else msg(pre+'Res','So far so good. Keep going with the empty steps.','ok');
+    S.coach();
+  };
+  $(pre+'Hint').onclick=function(){var d=S.done(),cur=d.indexOf(false);if(cur<0){msg(pre+'Res','All steps are right.','ok');return;}msg(pre+'Res','Hint: '+S.G.steps[cur].hint,'warn');};
+  $(pre+'Show').onclick=function(){S.rv=true;S.go(true);$(pre+'Work').innerHTML=S.G.work;$(pre+'Work').hidden=false;};
+  return S;
+}
+function angTol(){return 0.15;}
+function distTol(v){return Math.max(0.011,Math.abs(v)*0.0055);}
+
+/* ================= A journey A -> B -> C ================= */
+function tBuild(){
+  var b1=Math.round(MT.num('tB1',0,359,64)),d1=MT.num('tD1',1,60,15),b2=Math.round(MT.num('tB2',0,359,110)),d2=MT.num('tD2',1,60,20);
+  var A=[0,0],B=pt(A,b1,d1),C=pt(B,b2,d2),back=norm(b1+180),ang=between(back,b2),AC=Math.sqrt(d1*d1+d2*d2-2*d1*d2*Math.cos(ang*D));
+  var cosA=(d1*d1+AC*AC-d2*d2)/(2*d1*AC),angA=Math.acos(Math.max(-1,Math.min(1,cosA)))/D,brC=bearingOf(A,C);
+  var G={b1:b1,d1:d1,b2:b2,d2:d2,back:back,ang:ang,AC:AC,angA:angA,brC:brC};
+  G.steps=[
+    {label:'Bearing of A from B',sub:'back bearing of '+pad(b1)+'°',ans:back,tol:0.5,hint:'Back bearing = '+b1+(b1<180?' + 180':' − 180')+'.'},
+    {label:'Angle ABC (°)',sub:'between BA and BC',ans:ang,tol:angTol(),hint:'At B, BA points on '+pad(back)+'° and BC on '+pad(b2)+'°. The angle between them is the difference: '+Math.max(back,b2)+' − '+Math.min(back,b2)+(Math.abs(back-b2)>180?', then 360 minus that (an angle inside the triangle is under 180°).':'.')},
+    {label:'Distance AC (km)',sub:'cosine rule, 3 s.f.',ans:sf3(AC),tol:distTol(AC),hint:'AC² = '+d1+'² + '+d2+'² − 2 × '+d1+' × '+d2+' × cos '+r1(ang)+'°. Then take the square root.'},
+    {label:'Angle BAC (°)',sub:'sine or cosine rule',ans:angA,tol:0.25,hint:'cos A = '+FR('AB² + AC² − BC²','2 × AB × AC')+' = '+FR(d1+'² + '+r1(AC)+'² − '+d2+'²','2 × '+d1+' × '+r1(AC))+', or use '+FR('sin A','BC')+' = '+FR('sin B','AC')+'.'},
+    {label:'Bearing of C from A (°)',sub:'bearing of B, then turn by angle BAC',ans:brC,tol:0.3,hint:'Start from the bearing of B from A ('+pad(b1)+'°) and turn by '+r1(angA)+'° towards C: add it if C is to the right of AB, subtract it if C is to the left. Check with a sketch.'}
+  ];
+  G.final='AC = '+sf3(AC)+' km and the bearing of C from A is '+pad(brC)+'°.';
+  G.facts='A to B is '+d1+' km on '+pad(b1)+'°, then B to C is '+d2+' km on '+pad(b2)+'°. Mark the North line at B: it is parallel to the one at A.';
+  G.work='<div><b>Step 1.</b> Bearing of A from B = '+b1+(b1<180?' + 180':' − 180')+' = <b>'+pad(back)+'°</b>.</div>'
+   +'<div><b>Step 2.</b> At B: BA is on '+pad(back)+'° and BC is on '+pad(b2)+'°, so ∠ABC = <b>'+r1(ang)+'°</b>.</div>'
+   +'<div><b>Step 3.</b> AC² = '+d1+'² + '+d2+'² − 2 × '+d1+' × '+d2+' × cos '+r1(ang)+'° = '+r1(AC*AC)+', so AC = <b>'+sf3(AC)+' km</b>.</div>'
+   +'<div><b>Step 4.</b> cos ∠BAC = '+FR(d1+'² + '+r1(AC)+'² − '+d2+'²','2 × '+d1+' × '+r1(AC))+' = '+(Math.round(cosA*1e4)/1e4)+', so ∠BAC = <b>'+r1(angA)+'°</b>.</div>'
+   +'<div><b>Step 5.</b> Bearing of C from A = '+pad(brC)+'° (the bearing of B, '+pad(b1)+'°, turned by '+r1(angA)+'°). Check with a sketch: C is '+(norm(brC-b1)<180?'to the right of':'to the left of')+' AB.</div>';
+  G.draw=function(sa){
+    var svg=$('tSvg');MT.clear(svg);var T=fit([A,B,C],70),a=T(A),b=T(B),c=T(C);
+    north(svg,a[0],a[1],60,'N');north(svg,b[0],b[1],60,'N');
+    seg(svg,a,b,'#d6336c',3);seg(svg,b,c,'#1c7ed6',3);
+    arc(svg,a[0],a[1],38,0,b1,'#d6336c',pad(b1)+'°',58);arc(svg,b[0],b[1],38,0,b2,'#1c7ed6',pad(b2)+'°',58);
+    if(sa){seg(svg,a,c,'#7048e8',2.5,'7 5');var from=norm(b2-back)<180?back:b2,to=norm(b2-back)<180?b2:back;arc(svg,b[0],b[1],26,from,to,'#e8590c',r1(ang)+'°',44);
+      var tx=(a[0]+c[0])/2,ty=(a[1]+c[1])/2;svg.appendChild(el('text',{x:tx,y:ty+16,'text-anchor':'middle','font-size':13,'font-weight':800,fill:'#7048e8','paint-order':'stroke',stroke:'#fff','stroke-width':3.5},'AC = '+sf3(AC)+' km'));}
+    if(!NOD){svg.appendChild(el('text',{x:(a[0]+b[0])/2,y:(a[1]+b[1])/2-8,'text-anchor':'middle','font-size':13,'font-weight':800,fill:'#d6336c','paint-order':'stroke',stroke:'#fff','stroke-width':3.5},d1+' km'));
+    svg.appendChild(el('text',{x:(b[0]+c[0])/2,y:(b[1]+c[1])/2-8,'text-anchor':'middle','font-size':13,'font-weight':800,fill:'#1c7ed6','paint-order':'stroke',stroke:'#fff','stroke-width':3.5},d2+' km'));}
+    dot(svg,a[0],a[1],'#4c9aff','A',-22,22);dot(svg,b[0],b[1],'#ff922b','B');dot(svg,c[0],c[1],'#2f9e55','C');
+  };
+  return G;
+}
+var TS=Stepper('t',tBuild);
+['tB1','tD1','tB2','tD2'].forEach(function(i){$(i).oninput=function(){TS.go(false);};});reveal.push(function(){TS.go(true);});
+$('tNew').onclick=function(){var b1=ri(1,35)*10,b2=ri(1,35)*10;$('tB1').value=b1;$('tD1').value=ri(5,25);$('tB2').value=b2;$('tD2').value=ri(5,25);TS.go(false);};
+
+/* ================= Two bearings from one point ================= */
+function fBuild(){
+  var b1=Math.round(MT.num('fB1',0,359,70)),d1=MT.num('fD1',1,60,26),b2=Math.round(MT.num('fB2',0,359,130)),d2=MT.num('fD2',1,60,19);
+  var A=[0,0],B=pt(A,b1,d1),C=pt(A,b2,d2),angA=between(b1,b2),BC=Math.sqrt(d1*d1+d2*d2-2*d1*d2*Math.cos(angA*D));
+  var cosB=(d1*d1+BC*BC-d2*d2)/(2*d1*BC),angB=Math.acos(Math.max(-1,Math.min(1,cosB)))/D,backAB=norm(b1+180),brCB=bearingOf(B,C);
+  var G={};
+  G.steps=[
+    {label:'Angle BAC (°)',sub:'between the two bearings',ans:angA,tol:angTol(),hint:'Both bearings are measured from the same North line at A, so ∠BAC is just the difference: '+Math.max(b1,b2)+' − '+Math.min(b1,b2)+(Math.abs(b1-b2)>180?', then 360 minus that.':'.')},
+    {label:'Distance BC (km)',sub:'cosine rule, 3 s.f.',ans:sf3(BC),tol:distTol(BC),hint:'BC² = '+d1+'² + '+d2+'² − 2 × '+d1+' × '+d2+' × cos '+r1(angA)+'°.'},
+    {label:'Angle ABC (°)',sub:'sine or cosine rule',ans:angB,tol:0.25,hint:FR('sin B',d2)+' = '+FR('sin A',r1(BC))+' (the side opposite B is AC = '+d2+').'},
+    {label:'Bearing of A from B',sub:'back bearing of '+pad(b1)+'°',ans:backAB,tol:0.5,hint:'Back bearing = '+b1+(b1<180?' + 180':' − 180')+'.'},
+    {label:'Bearing of C from B (°)',sub:'from the bearing of A, turn by angle ABC',ans:brCB,tol:0.35,hint:'At B, line BA is on '+pad(backAB)+'°. C is '+(norm(b2-b1)<180?'clockwise (to the right of AB when looking from A)':'anticlockwise')+' of A, so from B, turn '+(norm(b2-b1)<180?'ANTI':'')+'clockwise from BA by '+r1(angB)+'°.'}
+  ];
+  G.final='BC = '+sf3(BC)+' km and the bearing of C from B is '+pad(brCB)+'°.';
+  G.facts='B is '+d1+' km from A on '+pad(b1)+'°, and C is '+d2+' km from A on '+pad(b2)+'°. Both bearings use the same North line at A.';
+  G.work='<div><b>Step 1.</b> ∠BAC = |'+pad(b2)+' − '+pad(b1)+'| = <b>'+r1(angA)+'°</b>.</div>'
+   +'<div><b>Step 2.</b> BC² = '+d1+'² + '+d2+'² − 2 × '+d1+' × '+d2+' × cos '+r1(angA)+'° = '+r1(BC*BC)+', so BC = <b>'+sf3(BC)+' km</b>.</div>'
+   +'<div><b>Step 3.</b> cos ∠ABC = '+FR(d1+'² + '+r1(BC)+'² − '+d2+'²','2 × '+d1+' × '+r1(BC))+', so ∠ABC = <b>'+r1(angB)+'°</b>.</div>'
+   +'<div><b>Step 4.</b> Bearing of A from B = '+b1+(b1<180?' + 180':' − 180')+' = <b>'+pad(backAB)+'°</b>.</div>'
+   +'<div><b>Step 5.</b> From B, BA is on '+pad(backAB)+'° and BC is '+r1(angB)+'° away from it, so the bearing of C from B = <b>'+pad(brCB)+'°</b>.</div>';
+  G.draw=function(sa){
+    var svg=$('fSvg');MT.clear(svg);var T=fit([A,B,C],70),a=T(A),b=T(B),c=T(C);
+    north(svg,a[0],a[1],70,'N');
+    seg(svg,a,b,'#d6336c',3);seg(svg,a,c,'#1c7ed6',3);
+    arc(svg,a[0],a[1],40,0,b1,'#d6336c',pad(b1)+'°',60);arc(svg,a[0],a[1],54,0,b2,'#1c7ed6',pad(b2)+'°',76);
+    if(sa){seg(svg,b,c,'#7048e8',2.5,'7 5');var from=norm(b2-b1)<180?b1:b2,to=norm(b2-b1)<180?b2:b1;arc(svg,a[0],a[1],26,from,to,'#e8590c',r1(angA)+'°',40);
+      svg.appendChild(el('text',{x:(b[0]+c[0])/2,y:(b[1]+c[1])/2+16,'text-anchor':'middle','font-size':13,'font-weight':800,fill:'#7048e8','paint-order':'stroke',stroke:'#fff','stroke-width':3.5},'BC = '+sf3(BC)+' km'));}
+    if(!NOD){svg.appendChild(el('text',{x:(a[0]+b[0])/2,y:(a[1]+b[1])/2-8,'text-anchor':'middle','font-size':13,'font-weight':800,fill:'#d6336c','paint-order':'stroke',stroke:'#fff','stroke-width':3.5},d1+' km'));
+    svg.appendChild(el('text',{x:(a[0]+c[0])/2,y:(a[1]+c[1])/2-8,'text-anchor':'middle','font-size':13,'font-weight':800,fill:'#1c7ed6','paint-order':'stroke',stroke:'#fff','stroke-width':3.5},d2+' km'));}
+    dot(svg,a[0],a[1],'#4c9aff','A',-22,22);dot(svg,b[0],b[1],'#ff922b','B');dot(svg,c[0],c[1],'#2f9e55','C');
+  };
+  return G;
+}
+var FS=Stepper('f',fBuild);
+['fB1','fD1','fB2','fD2'].forEach(function(i){$(i).oninput=function(){FS.go(false);};});reveal.push(function(){FS.go(true);});
+$('fNew').onclick=function(){var b1=ri(1,17)*10,b2=b1+ri(3,12)*10;$('fB1').value=b1;$('fD1').value=ri(8,30);$('fB2').value=b2%360;$('fD2').value=ri(8,30);FS.go(false);};
+
+/* ================= Two observers ================= */
+function oGeom(d,bT,bS){
+  var sT=Math.sin(bT*D),cT=Math.cos(bT*D),sS=Math.sin(bS*D),cS=Math.cos(bS*D),det=-sT*cS+sS*cT;
+  if(Math.abs(det)<1e-6)return null;
+  var t=-d*cS/det,u=-d*cT/det;if(t<=0||u<=0)return null;
+  return {t:t,u:u,F:[t*sT,t*cT]};
+}
+function oBuild(){
+  var d=MT.num('oD',1,60,6),bT=Math.round(MT.num('oB1',0,359,118)),bS=Math.round(MT.num('oB2',0,359,196)),g=oGeom(d,bT,bS);
+  var G={};
+  if(!g){G.steps=[{label:'These bearings never meet',sub:'choose bearings that point towards each other',ans:0,tol:1e9,hint:'From T the bearing should lean towards S (east), and from S towards T (west).'}];G.final='';G.facts='These two bearings do not meet in front of the observers. Change one of them.';G.work='';G.draw=function(){MT.clear($('oSvg'));};return G;}
+  var angT=between(bT,90),angS=between(bS,270),angF=180-angT-angS,SF=d*Math.sin(angT*D)/Math.sin(angF*D),TF=d*Math.sin(angS*D)/Math.sin(angF*D);
+  G.steps=[
+    {label:'Angle FTS (°)',sub:'between TF and the line TS (due east, 090°)',ans:angT,tol:angTol(),hint:'TS points due east (090°) and TF is on '+pad(bT)+'°. The angle between is '+Math.max(bT,90)+' − '+Math.min(bT,90)+'.'},
+    {label:'Angle FST (°)',sub:'between SF and the line ST (due west, 270°)',ans:angS,tol:angTol(),hint:'ST points due west (270°) and SF is on '+pad(bS)+'°. The angle between is '+Math.max(bS,270)+' − '+Math.min(bS,270)+'.'},
+    {label:'Angle TFS (°)',sub:'angles of a triangle add to 180°',ans:angF,tol:angTol(),hint:'180° − '+r1(angT)+'° − '+r1(angS)+'°.'},
+    {label:'Distance SF (km)',sub:'sine rule, 3 s.f.',ans:sf3(SF),tol:distTol(SF),hint:FR('SF','sin '+r1(angT)+'°')+' = '+FR('TS','sin '+r1(angF)+'°')+', so SF = '+FR(d+' × sin '+r1(angT)+'°','sin '+r1(angF)+'°')+'. SF is opposite the angle at T.'},
+    {label:'Distance TF (km)',sub:'sine rule, 3 s.f.',ans:sf3(TF),tol:distTol(TF),hint:'TF is opposite the angle at S: TF = '+FR(d+' × sin '+r1(angS)+'°','sin '+r1(angF)+'°')+'.'}
+  ];
+  G.final='SF = '+sf3(SF)+' km and TF = '+sf3(TF)+' km.';
+  G.facts='S is '+d+' km due east of T. From T the fire F is on '+pad(bT)+'°, from S it is on '+pad(bS)+'°. The line TS runs east–west, so use 090° and 270° to find the angles of the triangle TSF.';
+  G.work='<div><b>Step 1.</b> TS is due east (090°) and TF is on '+pad(bT)+'°, so ∠FTS = |'+bT+' − 90| = <b>'+r1(angT)+'°</b>.</div>'
+   +'<div><b>Step 2.</b> ST is due west (270°) and SF is on '+pad(bS)+'°, so ∠FST = |'+bS+' − 270| = <b>'+r1(angS)+'°</b>.</div>'
+   +'<div><b>Step 3.</b> ∠TFS = 180° − '+r1(angT)+'° − '+r1(angS)+'° = <b>'+r1(angF)+'°</b>.</div>'
+   +'<div><b>Step 4.</b> Sine rule: '+FR('SF','sin '+r1(angT)+'°')+' = '+FR(d,'sin '+r1(angF)+'°')+', so SF = <b>'+sf3(SF)+' km</b>.</div>'
+   +'<div><b>Step 5.</b> '+FR('TF','sin '+r1(angS)+'°')+' = '+FR(d,'sin '+r1(angF)+'°')+', so TF = <b>'+sf3(TF)+' km</b>.</div>';
+  G.draw=function(sa){
+    var svg=$('oSvg');MT.clear(svg);var Tp=[0,0],Sp=[d,0],T=fit([Tp,Sp,g.F],70),t=T(Tp),s=T(Sp),f=T(g.F);
+    north(svg,t[0],t[1],60,'N');north(svg,s[0],s[1],60,'N');
+    seg(svg,t,s,'#52563e',2.5,'6 4');seg(svg,t,f,'#d6336c',3);seg(svg,s,f,'#1c7ed6',3);
+    arc(svg,t[0],t[1],38,0,bT,'#d6336c',pad(bT)+'°',58);arc(svg,s[0],s[1],38,0,bS,'#1c7ed6',pad(bS)+'°',58);
+    svg.appendChild(el('text',{x:(t[0]+s[0])/2,y:(t[1]+s[1])/2+(f[1]>t[1]?-8:18),'text-anchor':'middle','font-size':13,'font-weight':800,fill:'#52563e','paint-order':'stroke',stroke:'#fff','stroke-width':3.5},d+' km'));
+    if(sa){svg.appendChild(el('text',{x:(s[0]+f[0])/2+8,y:(s[1]+f[1])/2,'font-size':13,'font-weight':800,fill:'#1c7ed6','paint-order':'stroke',stroke:'#fff','stroke-width':3.5},'SF = '+sf3(SF)+' km'));
+      svg.appendChild(el('text',{x:(t[0]+f[0])/2-8,y:(t[1]+f[1])/2,'text-anchor':'end','font-size':13,'font-weight':800,fill:'#d6336c','paint-order':'stroke',stroke:'#fff','stroke-width':3.5},'TF = '+sf3(TF)+' km'));}
+    dot(svg,t[0],t[1],'#4c9aff','T',-22,22);dot(svg,s[0],s[1],'#ff922b','S',10,22);dot(svg,f[0],f[1],'#2f9e55','F');
+  };
+  return G;
+}
+var OS=Stepper('o',oBuild);
+['oD','oB1','oB2'].forEach(function(i){$(i).oninput=function(){OS.go(false);};});reveal.push(function(){OS.go(true);});
+$('oNew').onclick=function(){
+  for(var t=0;t<200;t++){var north=Math.random()<0.4,bT=north?ri(10,80):ri(100,170),bS=north?ri(280,350):ri(190,260),a=between(bT,90),b=between(bS,270);if(a+b<165&&a+b>25){$('oD').value=ri(4,12);$('oB1').value=bT;$('oB2').value=bS;break;}}
+  OS.go(false);};
+
+/* ================= Practice ================= */
+var Q=null,hn=0;
+function genQ(sel){
+  var t=sel==='mix'?pick(['dir','back','ang','dist','fin','obs']):sel,q={type:t};
+  if(t==='dir'){var b=pick([20,25,35,40,50,60,65,70,75]),cases=[['N',b,'E',b],['S',b,'E',180-b],['S',b,'W',180+b],['N',b,'W',360-b]],c=pick(cases);q.text='A ship is on a bearing described as '+c[0]+' '+c[1]+'° '+c[2]+'.';q.ask='Write its bearing as a 3-figure bearing (the number only).';q.ans=c[3];q.hints=['A compass direction like N '+c[1]+'° '+c[2]+' starts at '+(c[0]==='N'?'North':'South')+' and turns '+c[1]+'° towards '+(c[2]==='E'?'East':'West')+'.','Bearings go clockwise from North: East is 090°, South is 180°, West is 270°.'];q.work='<div>'+c[0]+' '+c[1]+'° '+c[2]+' → '+(c[0]==='N'&&c[2]==='E'?'the angle is already measured from North: <b>'+pad(c[3])+'°</b>.':c[0]==='S'&&c[2]==='E'?'South is 180°, so go back '+c[1]+'°: 180 − '+c[1]+' = <b>'+pad(c[3])+'°</b>.':c[0]==='S'&&c[2]==='W'?'South is 180°, go on '+c[1]+'° past it: 180 + '+c[1]+' = <b>'+pad(c[3])+'°</b>.':'North-west side: 360 − '+c[1]+' = <b>'+pad(c[3])+'°</b>.')+'</div>';q.unit='°';
+    q.draw=function(svg){compass(svg,450,210,170);var a=c[3];seg(svg,[450,210],[450+150*Math.sin(a*D),210-150*Math.cos(a*D)],'#d6336c',3);dot(svg,450,210,'#4c9aff','',0,0);};}
+  else if(t==='back'){var b2=ri(1,35)*10+(Math.random()<0.4?ri(1,9):0),n=pick([['A','B'],['P','Q'],['L','M'],['K','T']]);q.text='The bearing of '+n[1]+' from '+n[0]+' is '+pad(b2)+'°.';q.ask='Find the bearing of '+n[0]+' from '+n[1]+'.';q.ans=norm(b2+180);q.hints=['The two North lines are parallel, so alternate angles are equal.','Back bearing = bearing '+(b2<180?'+ 180° (it is under 180°).':'− 180° (it is over 180°).')];q.work='<div>'+b2+(b2<180?' + 180':' − 180')+' = <b>'+pad(q.ans)+'°</b>.</div>';q.unit='°';
+    q.draw=function(svg){var A0=[0,0],B0=pt(A0,b2,6),T=fit([A0,B0],80),a=T(A0),b=T(B0);north(svg,a[0],a[1],70,'N');north(svg,b[0],b[1],70,'N');seg(svg,a,b,'#d6336c',3);arc(svg,a[0],a[1],40,0,b2,'#d6336c',pad(b2)+'°',58);dot(svg,a[0],a[1],'#4c9aff',n[0],-22,22);dot(svg,b[0],b[1],'#ff922b',n[1]);};}
+  else if(t==='ang'){var b1=ri(2,34)*10,b2b=b1+pick([-1,1])*ri(3,12)*10;b2b=norm(b2b);var back=norm(b1+180),ang=between(back,b2b);if(ang<20||ang>160){return genQ(sel);}q.text='A boat sails from A to B on a bearing of '+pad(b1)+'°, then from B to C on a bearing of '+pad(b2b)+'°.';q.ask='Find angle ABC.';q.ans=ang;q.hints=['First find the bearing of A from B (the back bearing): '+b1+(b1<180?' + 180':' − 180')+' = '+pad(back)+'°.','Angle ABC is the difference between the bearing of A from B ('+pad(back)+'°) and the bearing of C from B ('+pad(b2b)+'°).'];q.work='<div>Bearing of A from B = '+pad(back)+'°. ∠ABC = |'+pad(back)+' − '+pad(b2b)+'| = <b>'+ang+'°</b>.</div>';q.unit='°';
+    q.draw=function(svg){var A0=[0,0],B0=pt(A0,b1,8),C0=pt(B0,b2b,8),T=fit([A0,B0,C0],80),a=T(A0),b=T(B0),c=T(C0);north(svg,a[0],a[1],60,'N');north(svg,b[0],b[1],60,'N');seg(svg,a,b,'#d6336c',3);seg(svg,b,c,'#1c7ed6',3);arc(svg,a[0],a[1],36,0,b1,'#d6336c',pad(b1)+'°',54);arc(svg,b[0],b[1],36,0,b2b,'#1c7ed6',pad(b2b)+'°',54);dot(svg,a[0],a[1],'#4c9aff','A',-22,22);dot(svg,b[0],b[1],'#ff922b','B');dot(svg,c[0],c[1],'#2f9e55','C');};}
+  else if(t==='dist'){var p1=ri(2,15)*10,p2=p1+pick([1,-1])*ri(5,10)*10;p2=norm(p2);var d1=ri(6,20),d2=ri(6,20),back2=norm(p1+180),an=between(back2,p2);if(an<25||an>155)return genQ(sel);var AC=Math.sqrt(d1*d1+d2*d2-2*d1*d2*Math.cos(an*D));q.text='A ship sails '+d1+' km on a bearing of '+pad(p1)+'° to B, then '+d2+' km on a bearing of '+pad(p2)+'° to C.';q.ask='Find the distance AC, correct to 3 significant figures.';q.ans=sf3(AC);q.unit='km';q.tol=distTol(AC);q.hints=['Find angle ABC first: back bearing '+pad(back2)+'°, so ∠ABC = '+r1(an)+'°.','Cosine rule: AC² = '+d1+'² + '+d2+'² − 2 × '+d1+' × '+d2+' × cos '+r1(an)+'°.'];q.work='<div>Back bearing = '+pad(back2)+'°, so ∠ABC = <b>'+r1(an)+'°</b>.</div><div>AC² = '+d1+'² + '+d2+'² − 2 × '+d1+' × '+d2+' × cos '+r1(an)+'° = '+r1(AC*AC)+'.</div><div>AC = <b>'+sf3(AC)+' km</b>.</div>';
+    q.draw=function(svg){var A0=[0,0],B0=pt(A0,p1,d1),C0=pt(B0,p2,d2),T=fit([A0,B0,C0],80),a=T(A0),b=T(B0),c=T(C0);north(svg,a[0],a[1],60,'N');north(svg,b[0],b[1],60,'N');seg(svg,a,b,'#d6336c',3);seg(svg,b,c,'#1c7ed6',3);arc(svg,a[0],a[1],36,0,p1,'#d6336c',pad(p1)+'°',54);arc(svg,b[0],b[1],36,0,p2,'#1c7ed6',pad(p2)+'°',54);dot(svg,a[0],a[1],'#4c9aff','A',-22,22);dot(svg,b[0],b[1],'#ff922b','B');dot(svg,c[0],c[1],'#2f9e55','C');};}
+  else if(t==='fin'){var e=ri(3,12)*2,s=ri(2,10)*2,dirs=pick([['east','south',90,180],['north','east',0,90]]),x,y;
+    if(dirs[2]===90){x=e;y=-s;}else{x=e;y=s;}var brg=bearingOf([0,0],[x,y]);
+    q.text='A boat sails '+(dirs[2]===90?e:s)+' km due '+dirs[0]+', then '+(dirs[2]===90?s:e)+' km due '+dirs[1]+'.';q.ask='Find the bearing of the finishing point from the start, correct to 1 decimal place.';q.ans=r1(brg);q.tol=0.06;q.unit='°';
+    q.hints=['The two legs make a right angle, so use tan: tan θ = '+FR('opposite','adjacent')+'.','Draw it: the bearing is measured clockwise from North, so check whether you need to add to 090° or 180° (or use 360° minus an angle).'];
+    var a1=Math.atan(Math.abs(dirs[2]===90?y/x:x/y))/D;
+    q.work='<div>The legs are at right angles. '+(dirs[2]===90?'The finish is '+e+' km east and '+s+' km south. The angle below East is tan⁻¹('+FR(s,e)+') = '+r1(Math.atan(s/e)/D)+'°, so the bearing = 090° + '+r1(Math.atan(s/e)/D)+'° = <b>'+r1(brg).toFixed(1)+'°</b>.':'The finish is '+e+' km east and '+s+' km north. The angle east of North is tan⁻¹('+FR(e,s)+') = <b>'+r1(brg).toFixed(1)+'°</b>.')+'</div>';
+    q.draw=function(svg){var A0=[0,0],B0=dirs[2]===90?[x,0]:[0,y],C0=[x,y],T=fit([A0,B0,C0],80),a=T(A0),b=T(B0),c=T(C0);north(svg,a[0],a[1],60,'N');seg(svg,a,b,'#d6336c',3);seg(svg,b,c,'#1c7ed6',3);dot(svg,a[0],a[1],'#4c9aff','A',-22,22);dot(svg,b[0],b[1],'#ff922b','B');dot(svg,c[0],c[1],'#2f9e55','C');};}
+  else{var dd=ri(4,12);var north2=Math.random()<0.4,bT=north2?ri(10,80):ri(100,170),bS=north2?ri(280,350):ri(190,260),aT=between(bT,90),aS=between(bS,270);if(aT+aS>160||aT+aS<25)return genQ(sel);var aF=180-aT-aS,SF=dd*Math.sin(aT*D)/Math.sin(aF*D);
+    q.text='Tower S is '+dd+' km due east of tower T. From T, a fire F is on a bearing of '+pad(bT)+'°. From S, the fire is on a bearing of '+pad(bS)+'°.';q.ask='Find the distance SF, correct to 3 significant figures.';q.ans=sf3(SF);q.unit='km';q.tol=distTol(SF);
+    q.hints=['Find the angles of triangle TSF: ∠FTS = |'+bT+' − 90| and ∠FST = |'+bS+' − 270|.','Use the sine rule: '+FR('SF','sin T')+' = '+FR('TS','sin F')+'.'];q.work='<div>∠FTS = |'+bT+' − 90| = '+aT+'°, ∠FST = |'+bS+' − 270| = '+aS+'°, so ∠TFS = '+r1(aF)+'°.</div><div>'+FR('SF','sin '+aT+'°')+' = '+FR(dd,'sin '+r1(aF)+'°')+', so SF = <b>'+sf3(SF)+' km</b>.</div>';
+    q.draw=function(svg){var g=oGeom(dd,bT,bS);var T=fit([[0,0],[dd,0],g.F],80),t0=T([0,0]),s0=T([dd,0]),f0=T(g.F);north(svg,t0[0],t0[1],60,'N');north(svg,s0[0],s0[1],60,'N');seg(svg,t0,s0,'#52563e',2.5,'6 4');seg(svg,t0,f0,'#d6336c',3);seg(svg,s0,f0,'#1c7ed6',3);arc(svg,t0[0],t0[1],36,0,bT,'#d6336c',pad(bT)+'°',54);arc(svg,s0[0],s0[1],36,0,bS,'#1c7ed6',pad(bS)+'°',54);dot(svg,t0[0],t0[1],'#4c9aff','T',-22,22);dot(svg,s0[0],s0[1],'#ff922b','S',10,22);dot(svg,f0[0],f0[1],'#2f9e55','F');};}
+  return q;
+}
+function pNew(){
+  Q=genQ($('pT').value);hn=0;
+  $('pType').textContent=({dir:'Compass direction',back:'Back bearing',ang:'Angle in a journey',dist:'Distance (cosine rule)',fin:'Bearing of the finish',obs:'Two observers (sine rule)'})[Q.type]||'';
+  $('pQ').textContent=Q.text;$('pAsk').textContent=Q.ask+(Q.type==='dir'||Q.type==='back'?'':'');$('pUnit').textContent=Q.unit;
+  var svg=$('pSvg');MT.clear(svg);Q.draw(svg);
+  $('pAns').value='';msg('pRes','');$('pWork').hidden=true;
+}
+$('pNew').onclick=pNew;$('pT').onchange=pNew;
+$('pChk').onclick=function(){
+  var x=parse($('pAns').value);if($('pAns').value.trim()===''){msg('pRes','Type your answer first.','warn');return;}
+  if(x===null){msg('pRes','Type a number.','warn');return;}
+  var tol=Q.tol||0.5;
+  if(Math.abs(x-Q.ans)<=tol+1e-9){msg('pRes','','ok');$('pRes').className='msg ok';$('pRes').textContent='Correct! '+(Q.type==='dir'||Q.type==='back'?pad(Q.ans)+'°':Q.ans+' '+Q.unit);}
+  else msg('pRes','Not yet. '+Q.hints[0],'warn');
+};
+$('pHint').onclick=function(){var h=Q.hints[Math.min(hn,Q.hints.length-1)];hn++;msg('pRes','Hint '+hn+': '+h,'warn');};
+$('pShow').onclick=function(){$('pWork').innerHTML=Q.work;$('pWork').hidden=false;};
+
+/* questions that open this tool */
+MT.onQ=function(q){
+  if(q.tab==='exp'){$('eB').value=q.b;$('eD').value=q.d||5;eDraw();}
+  else if(q.tab==='back'){$('bB').value=q.b;bDraw();}
+  else if(q.tab==='two'){NOD=!!q.nod;$('tB1').value=q.b1;$('tD1').value=q.d1||10;$('tB2').value=q.b2;$('tD2').value=q.d2||10;TS.go(false);}
+  else if(q.tab==='fan'){NOD=!!q.nod;$('fB1').value=q.b1;$('fD1').value=q.d1||10;$('fB2').value=q.b2;$('fD2').value=q.d2||10;FS.go(false);}
+  else if(q.tab==='obs'){$('oD').value=q.d;$('oB1').value=q.bT;$('oB2').value=q.bS;OS.go(false);}
+};
+/* ================= Real world view: an aerial-style picture of the same journey, beside the diagram ================= */
+(function(){
+var VB='0 0 900 420',views=[];
+function rng(seed){var s=seed>>>0;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function mid(a,b){return [(a[0]+b[0])/2,(a[1]+b[1])/2];}
+function blob(cx,cy,r,R){var n=14,p=[],i;for(i=0;i<n;i++){var a=i/n*6.2832,rr=r*(0.82+R()*0.36);p.push([cx+Math.cos(a)*rr*1.15,cy+Math.sin(a)*rr*0.85]);}
+  var d='M'+mid(p[n-1],p[0]).join(' ');for(i=0;i<n;i++){var m=mid(p[i],p[(i+1)%n]);d+=' Q'+p[i].join(' ')+' '+m.join(' ');}return d+'z';}
+function segDist(px,py,l){var dx=l.x2-l.x1,dy=l.y2-l.y1,L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((px-l.x1)*dx+(py-l.y1)*dy)/L));return Math.hypot(px-(l.x1+t*dx),py-(l.y1+t*dy));}
+function scan(svg){
+  var pts=[],legs=[];
+  [].forEach.call(svg.childNodes,function(n){
+    if(n.tagName==='circle'&&n.getAttribute('r')==='7'){var t=n.nextSibling;pts.push({x:+n.getAttribute('cx'),y:+n.getAttribute('cy'),name:t&&t.tagName==='text'?t.textContent:''});}
+    else if(n.tagName==='line'&&n.getAttribute('stroke-linecap')==='round'){legs.push({x1:+n.getAttribute('x1'),y1:+n.getAttribute('y1'),x2:+n.getAttribute('x2'),y2:+n.getAttribute('y2'),col:n.getAttribute('stroke'),dash:!!n.getAttribute('stroke-dasharray')});}
+  });
+  return {pts:pts,legs:legs};
+}
+function buildBase(svg){
+  var R=rng(4242),i,defs=el('defs',{});
+  defs.innerHTML=
+   '<linearGradient id="rwSea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c6e8c"/><stop offset=".5" stop-color="#14566f"/><stop offset="1" stop-color="#0e4560"/></linearGradient>'+
+   '<filter id="rwWater" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.022" numOctaves="3" seed="11" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.75  0 0 0 0 0.85  0 0 0 0.85 -0.15"/></filter>'+
+   '<filter id="rwGrain"><feTurbulence type="fractalNoise" baseFrequency="0.45" numOctaves="2" seed="5"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0.14"/></feComponentTransfer></filter>'+
+   '<filter id="rwSoft"><feGaussianBlur stdDeviation="2.2"/></filter>'+
+   '<radialGradient id="rwFire" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3bf"/><stop offset=".35" stop-color="#ffa94d"/><stop offset="1" stop-color="#e03131" stop-opacity="0"/></radialGradient>'+
+   '<radialGradient id="rwVig" cx="50%" cy="50%" r="75%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient>';
+  svg.appendChild(defs);
+  svg.appendChild(el('rect',{x:0,y:0,width:900,height:420,fill:'url(#rwSea)'}));
+  svg.appendChild(el('rect',{x:0,y:0,width:900,height:420,filter:'url(#rwWater)',opacity:.55}));
+  for(i=0;i<70;i++){var wx=R()*880,wy=R()*410;svg.appendChild(el('path',{d:'M'+wx+' '+wy+' q9 -5 18 0 t18 0',fill:'none',stroke:'rgba(255,255,255,.22)','stroke-width':1.6}));}
+  svg.appendChild(el('rect',{x:0,y:0,width:900,height:420,filter:'url(#rwGrain)',opacity:.8}));
+  svg.appendChild(el('rect',{x:0,y:0,width:900,height:420,fill:'url(#rwVig)'}));
+  var g=el('g',{});g.appendChild(el('circle',{cx:846,cy:62,r:36,fill:'rgba(0,0,0,.4)',stroke:'#fff','stroke-width':2.5}));
+  g.appendChild(el('path',{d:'M846 30 L858 66 L846 58 L834 66z',fill:'#fff'}));
+  var nt=el('text',{x:846,y:86,'text-anchor':'middle','font-size':20,'font-weight':900,fill:'#fff'},'N');g.appendChild(nt);svg.appendChild(g);
+  svg.appendChild(el('g',{id:'rwDyn'}));
+}
+function islet(g,cx,cy,r,seed){
+  var R=rng(seed);
+  g.appendChild(el('path',{d:blob(cx,cy,r*1.5,R),fill:'rgba(200,240,240,.35)',filter:'url(#rwSoft)'}));
+  g.appendChild(el('path',{d:blob(cx,cy,r*1.12,R),fill:'#e6d9a8',stroke:'rgba(255,255,255,.7)','stroke-width':2}));
+  g.appendChild(el('path',{d:blob(cx,cy,r*0.8,R),fill:'#6c9a4a'}));
+  for(var i=0;i<7;i++){var a=R()*6.28,d=R()*r*0.55,tx=cx+Math.cos(a)*d,ty=cy+Math.sin(a)*d*0.8,tr=3.5+R()*3.5;
+    g.appendChild(el('circle',{cx:tx+2,cy:ty+2.5,r:tr,fill:'rgba(0,30,0,.35)'}));g.appendChild(el('circle',{cx:tx,cy:ty,r:tr,fill:R()<.5?'#3d6b35':'#2f5a2b'}));}
+}
+function ship(g,x,y,deg,k){
+  var s=el('g',{transform:'translate('+x+' '+y+') rotate('+deg+') scale('+k+')'});
+  s.appendChild(el('path',{d:'M0 21 L-5 46 L5 46z',fill:'rgba(255,255,255,.5)',filter:'url(#rwSoft)'}));
+  s.appendChild(el('path',{d:'M2.5 -19 C9.5 -11 10.5 5 8.5 19 L-3.5 19 C-5.5 5 -4.5 -11 2.5 -19z',fill:'rgba(0,25,40,.45)'}));
+  s.appendChild(el('path',{d:'M0 -20 C7 -12 8 4 6 18 L-6 18 C-8 4 -7 -12 0 -20z',fill:'#f1f3f5',stroke:'#495057','stroke-width':.8}));
+  [['#e8590c',-9],['#1c7ed6',-1],['#fab005',7]].forEach(function(c){s.appendChild(el('rect',{x:-4.2,y:c[1],width:8.4,height:6.6,fill:c[0],stroke:'rgba(0,0,0,.3)','stroke-width':.5}));});
+  s.appendChild(el('rect',{x:-4.5,y:13,width:9,height:4,fill:'#fff',stroke:'#495057','stroke-width':.5}));
+  g.appendChild(s);
+}
+function tower(g,x,y){g.appendChild(el('circle',{cx:x+4,cy:y+5,r:17,fill:'rgba(0,0,0,.35)'}));g.appendChild(el('circle',{cx:x,cy:y,r:17,fill:'#dee2e6',stroke:'#495057','stroke-width':1.5}));g.appendChild(el('circle',{cx:x,cy:y,r:9,fill:'#c92a2a'}));g.appendChild(el('circle',{cx:x,cy:y,r:4,fill:'#fff'}));}
+function fire(g,x,y){g.appendChild(el('circle',{cx:x,cy:y,r:40,fill:'url(#rwFire)'}));g.appendChild(el('circle',{cx:x,cy:y,r:10,fill:'#ff922b',stroke:'#fff3bf','stroke-width':2}));g.appendChild(el('path',{d:'M'+x+' '+(y-24)+' q9 12 0 21 q-9 -9 0 -21z',fill:'#ffd43b'}));}
+function label(g,x,y,s){var t=el('text',{x:x,y:y,'font-size':38,'font-weight':900,fill:'#fff'},s);t.setAttribute('paint-order','stroke');t.setAttribute('stroke','rgba(0,0,0,.7)');t.setAttribute('stroke-width','5');g.appendChild(t);}
+function render(v){
+  var d=scan(v.src),dyn=v.rsvg.querySelector('#rwDyn');MT.clear(dyn);
+  var has=d.pts.length>0;v.wrap.classList.toggle('nort',!has);if(!has)return;
+  var obs=d.pts.some(function(p){return p.name==='T';})&&d.pts.some(function(p){return p.name==='S';}),pts=d.pts,legs=d.legs,i;
+  /* spare islands */
+  [[90,80,42],[810,350,52],[780,170,30],[70,340,36],[470,392,28],[300,36,26],[640,380,30]].forEach(function(c,ci){
+    var ok=pts.every(function(p){return Math.hypot(p.x-c[0],p.y-c[1])>c[2]*1.6+70;})&&legs.every(function(l){return segDist(c[0],c[1],l)>c[2]*1.6+40;});
+    if(ok)islet(dyn,c[0],c[1],c[2],100+ci*7);});
+  if(obs)pts.forEach(function(p){islet(dyn,p.x,p.y,46,300+p.x%97);});
+  legs.forEach(function(l){
+    dyn.appendChild(el('line',{x1:l.x1,y1:l.y1,x2:l.x2,y2:l.y2,stroke:'rgba(255,255,255,.55)','stroke-width':l.dash?5:8,'stroke-linecap':'round'}));
+    dyn.appendChild(el('line',{x1:l.x1,y1:l.y1,x2:l.x2,y2:l.y2,stroke:l.col,'stroke-width':l.dash?2.2:3.4,'stroke-dasharray':l.dash?'8 6':'','stroke-linecap':'round'}));});
+  pts.forEach(function(p){
+    if(obs){if(p.name==='F')fire(dyn,p.x,p.y);else tower(dyn,p.x,p.y);}
+    else{
+      var deg=0,found=false;
+      for(i=0;i<legs.length&&!found;i++){var l=legs[i];if(l.dash)continue;
+        if(Math.hypot(l.x1-p.x,l.y1-p.y)<2||Math.hypot(l.x2-p.x,l.y2-p.y)<2){deg=Math.atan2(l.x2-l.x1,-(l.y2-l.y1))*180/Math.PI;found=true;}}
+      ship(dyn,p.x,p.y,deg,2.1);
+    }
+    if(p.name)label(dyn,p.x+30,p.y-30,p.name);
+  });
+}
+function setMin(on){
+  views.forEach(function(v){v.wrap.classList.toggle('min',on);v.min.setAttribute('aria-expanded',String(!on));v.strip.setAttribute('aria-expanded',String(!on));});
+  try{localStorage.setItem('br_rmin',on?'1':'0');}catch(e){}
+}
+function attach(id){
+  var src=$(id),host=src.parentNode,wrap=document.createElement('div');wrap.className='rwv';host.insertBefore(wrap,src);wrap.appendChild(src);
+  var pane=document.createElement('div');pane.className='rwr';
+  pane.innerHTML='<div class="rwh"><b>🛰️ Real world view</b><span class="sp"></span><button class="btn" type="button" aria-expanded="true" aria-label="Minimise the real world view">– Minimise</button></div>';
+  var rsvg=el('svg',{'class':'fig',viewBox:VB,role:'img','aria-label':'Aerial view of the same journey'});pane.appendChild(rsvg);
+  var note=document.createElement('p');note.className='rwn';note.textContent='A drawn imitation of an aerial photo, not a real photograph.';pane.appendChild(note);
+  var strip=document.createElement('button');strip.type='button';strip.className='rwstrip';strip.setAttribute('aria-label','Show the real world view');strip.setAttribute('aria-expanded','false');strip.textContent='🛰️ Real world view ▸';
+  wrap.appendChild(pane);wrap.appendChild(strip);
+  var v={src:src,wrap:wrap,rsvg:rsvg,min:pane.querySelector('button'),strip:strip,pend:false};views.push(v);
+  buildBase(rsvg);
+  v.min.onclick=function(){setMin(true);};strip.onclick=function(){setMin(false);v.min.focus();};
+  new MutationObserver(function(){render(v);}).observe(src,{childList:true});
+  render(v);
+}
+['eSvg','bSvg','tSvg','fSvg','oSvg','pSvg'].forEach(attach);
+var st=null;try{st=localStorage.getItem('br_rmin');}catch(e){}
+var dflt=document.body.classList.contains('mt-q')||/[?&]embed=1/.test(location.search)||(window.innerWidth>0&&window.innerWidth<760);
+var mn=st===null?dflt:st==='1';
+views.forEach(function(v){v.wrap.classList.toggle('min',mn);v.min.setAttribute('aria-expanded',String(!mn));v.strip.setAttribute('aria-expanded',String(!mn));});
+window.__RW={views:views,scan:function(id){return scan($(id));}};
+})();
+eDraw();bDraw();TS.go(false);FS.go(false);OS.go(false);pNew();
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

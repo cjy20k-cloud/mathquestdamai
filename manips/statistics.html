@@ -1,0 +1,1019 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Statistics — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Statistics</h1>
+  </header>
+  <p class="lead">Draw a dot plot and see the mean, median, mode and range, turn frequencies into bar charts, pie charts, pictograms and histograms, read and draw line graphs, then work step by step (including bar graph, line graph, pictogram and histogram problems): averages from a list, averages from a frequency table, missing values and changing the mean, and pie chart angles.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="avg" aria-selected="false">Dot plot &amp; averages</button>
+    <button class="tab" role="tab" data-tab="freq" aria-selected="false">Bar chart &amp; pie chart</button>
+    <button class="tab" role="tab" data-tab="pict" aria-selected="false">Pictograms</button>
+    <button class="tab" role="tab" data-tab="hist" aria-selected="false">Histograms</button>
+    <button class="tab" role="tab" data-tab="line" aria-selected="false">Line graphs</button>
+    <button class="tab" role="tab" data-tab="list" aria-selected="false">Averages from a list</button>
+    <button class="tab" role="tab" data-tab="ftab" aria-selected="false">Frequency table</button>
+    <button class="tab" role="tab" data-tab="mean2" aria-selected="false">Missing value &amp; changing the mean</button>
+    <button class="tab" role="tab" data-tab="pie" aria-selected="false">Pie chart angles</button>
+    <button class="tab" role="tab" data-tab="pk" aria-selected="false">Pictogram problems</button>
+    <button class="tab" role="tab" data-tab="hs" aria-selected="false">Histogram problems</button>
+    <button class="tab" role="tab" data-tab="bg" aria-selected="false">Bar graph problems</button>
+    <button class="tab" role="tab" data-tab="lg" aria-selected="false">Line graph problems</button>
+    <button class="tab" role="tab" data-tab="ch" aria-selected="false">Challenge problems</button>
+    <button class="tab" role="tab" data-tab="prac" aria-selected="false">Practice</button>
+  </div>
+
+  <!-- ===== explorers ===== -->
+  <section class="panel" data-panel="avg" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Data</span><input type="text" id="aD" value="3, 5, 5, 6, 8, 9, 5" style="width:260px" aria-label="Data values separated by commas"><button class="btn pri" id="aGo">Draw</button><button class="btn" id="aNew">New data set</button></div>
+      <svg class="fig" id="aSvg" viewBox="0 0 900 240" role="img" aria-label="Dot plot of the data"></svg>
+      <table class="cmp" id="aTab" style="margin-top:10px"></table>
+      <p class="msg hint" id="aMsg"></p>
+      <div class="row"><select id="aK"><option value="mean">Mean</option><option value="median">Median</option><option value="mode">Mode</option><option value="range">Range</option></select><input type="number" id="aAns" step="any"><button class="btn pri" id="aChk">Check</button><span class="msg" id="aRes" style="margin:0"></span></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="freq" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Categories and counts</span><span class="lbl" style="margin-left:14px">Vertical axis starts at</span><input type="number" id="fBase" value="0" min="0" step="1" style="width:80px" aria-label="Where the vertical axis starts"></div>
+      <div class="row" id="fIn" style="margin-top:6px"></div>
+      <div class="row" style="align-items:flex-start;gap:14px;margin-top:10px">
+        <svg class="fig" id="fBar" viewBox="0 0 440 300" style="flex:1;min-width:280px" role="img" aria-label="Bar chart"></svg>
+        <svg class="fig" id="fPie" viewBox="0 0 300 300" style="flex:1;min-width:240px;max-width:320px" role="img" aria-label="Pie chart"></svg>
+      </div>
+      <table class="cmp" id="fTab" style="margin-top:10px"></table>
+      <p class="msg hint" id="fMsg"></p>
+      <div class="row"><button class="btn pri" id="fNew">New question</button><span class="big" id="fQ" style="margin:0 8px;font-size:1.1rem"></span><input type="number" id="fAns" step="any"><b>°</b><button class="btn pri" id="fChk">Check</button><span class="msg" id="fRes" style="margin:0"></span></div>
+    </div>
+  </section>
+
+  <!-- ===== Averages from a list ===== -->
+  <section class="panel" data-panel="list" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Find the</span><select id="lT" aria-label="Which average"><option value="mix">Mixed</option><option value="mean">Mean</option><option value="median">Median</option><option value="mode">Mode</option><option value="range">Range</option></select><button class="btn pri" id="lNew">New data</button></div>
+      <div class="mt-qtext mt-hide" id="lQ"></div>
+      <svg class="fig" id="lSvg" viewBox="0 0 900 240" role="img" aria-label="Dot plot of the data"></svg>
+      <div class="msg hint mt-facts" id="lMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="lCoach"></div>
+      <div class="mt-steps" id="lSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="lChk">Check</button><button class="btn" id="lHint">Hint</button><button class="btn" id="lShow">Show the working</button></div>
+      <p class="msg" id="lRes"></p><div class="mt-wk" id="lWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Frequency table ===== -->
+  <section class="panel" data-panel="ftab" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Find the</span><select id="tT" aria-label="Which average"><option value="mix">Mixed</option><option value="mean">Mean</option><option value="median">Median</option><option value="mode">Mode</option></select><button class="btn pri" id="tNew">New table</button></div>
+      <div class="mt-qtext mt-hide" id="tQ"></div>
+      <svg class="fig" id="tSvg" viewBox="0 0 900 250" role="img" aria-label="Frequency table as a bar chart"></svg>
+      <div class="msg hint mt-facts" id="tMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="tCoach"></div>
+      <div class="mt-steps" id="tSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="tChk">Check</button><button class="btn" id="tHint">Hint</button><button class="btn" id="tShow">Show the working</button></div>
+      <p class="msg" id="tRes"></p><div class="mt-wk" id="tWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Missing value and changing the mean ===== -->
+  <section class="panel" data-panel="mean2" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="mT" aria-label="Mean problem"><option value="mix">Mixed</option><option value="add">New mean after adding a value</option><option value="find">Find the value that was added</option><option value="miss">Missing value in a list</option></select><button class="btn pri" id="mNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="mQ"></div>
+      <svg class="fig" id="mSvg" viewBox="0 0 900 200" role="img" aria-label="Totals"></svg>
+      <div class="msg hint mt-facts" id="mMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="mCoach"></div>
+      <div class="mt-steps" id="mSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="mChk">Check</button><button class="btn" id="mHint">Hint</button><button class="btn" id="mShow">Show the working</button></div>
+      <p class="msg" id="mRes"></p><div class="mt-wk" id="mWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Pie chart angles ===== -->
+  <section class="panel" data-panel="pie" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="pcT" aria-label="Pie problem"><option value="mix">Mixed</option><option value="ang">Counts to angles</option><option value="rev">Angle to a count</option><option value="miss">Missing frequency, fraction and percentage</option></select><button class="btn pri" id="pcNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="pcQ"></div>
+      <svg class="fig" id="pcSvg" viewBox="0 0 900 280" role="img" aria-label="Pie chart"></svg>
+      <div class="msg hint mt-facts" id="pcMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="pcCoach"></div>
+      <div class="mt-steps" id="pcSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="pcChk">Check</button><button class="btn" id="pcHint">Hint</button><button class="btn" id="pcShow">Show the working</button></div>
+      <p class="msg" id="pcRes"></p><div class="mt-wk" id="pcWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Pictogram explorer ===== -->
+  <section class="panel" data-panel="pict" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">One symbol stands for</span><select id="peKey" aria-label="Items one symbol stands for"><option>1</option><option>2</option><option selected>4</option><option>5</option><option>10</option><option>20</option><option>50</option></select><span class="lbl" id="peUnit"></span><button class="btn" id="peNew">New data</button></div>
+      <div class="row" id="peIn" style="margin-top:6px"></div>
+      <svg class="fig" id="peSvg" viewBox="0 0 900 300" role="img" aria-label="Pictogram"></svg>
+      <table class="cmp" id="peTab" style="margin-top:10px"></table>
+      <p class="msg hint" id="peMsg"></p>
+    </div>
+  </section>
+
+  <!-- ===== Histogram explorer ===== -->
+  <section class="panel" data-panel="hist" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Class boundaries</span><input type="text" id="heB" value="0, 10, 20, 40, 60" style="width:230px" aria-label="Class boundaries separated by commas">
+        <span class="lbl">Frequencies</span><input type="text" id="heF" value="20, 30, 40, 20" style="width:190px" aria-label="Frequencies separated by commas">
+        <button class="btn pri" id="heGo">Draw</button><button class="btn" id="heNew">New data</button></div>
+      <div class="row" style="margin-top:8px"><span class="lbl">Height of a bar shows</span><select id="heM" aria-label="What the height shows"><option value="fd">Frequency density (correct)</option><option value="f">Frequency (misleading if widths differ)</option></select><span class="lbl">Vertical axis starts at</span><input type="number" id="heBase" value="0" min="0" step="1" style="width:80px" aria-label="Where the vertical axis starts"></div>
+      <svg class="fig" id="heSvg" viewBox="0 0 900 300" role="img" aria-label="Histogram"></svg>
+      <table class="cmp" id="heTab" style="margin-top:10px"></table>
+      <p class="msg hint" id="heMsg"></p>
+    </div>
+  </section>
+
+  <!-- ===== Pictogram problems ===== -->
+  <section class="panel" data-panel="pk" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="pkT" aria-label="Pictogram problem"><option value="mix">Mixed</option><option value="read">Read a row: symbols to items</option><option value="draw">Items to symbols</option><option value="key">Find what one symbol stands for</option><option value="cmp">Compare two rows</option><option value="tot">Total of all the rows</option></select><button class="btn pri" id="pkNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="pkQ"></div>
+      <svg class="fig" id="pkSvg" viewBox="0 0 900 280" role="img" aria-label="Pictogram"></svg>
+      <div class="msg hint mt-facts" id="pkMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="pkCoach"></div>
+      <div class="mt-steps" id="pkSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="pkChk">Check</button><button class="btn" id="pkHint">Hint</button><button class="btn" id="pkShow">Show the working</button></div>
+      <p class="msg" id="pkRes"></p><div class="mt-wk" id="pkWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Histogram problems ===== -->
+  <section class="panel" data-panel="hs" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="hsT" aria-label="Histogram problem"><option value="mix">Mixed</option><option value="fd">Frequency density from a frequency</option><option value="freq">Frequency from a frequency density</option><option value="tot">Total frequency from the bars</option><option value="bar">Equal widths: read a bar</option><option value="mis">Is the histogram misleading?</option></select><button class="btn pri" id="hsNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="hsQ"></div>
+      <svg class="fig" id="hsSvg" viewBox="0 0 900 300" role="img" aria-label="Histogram"></svg>
+      <div class="msg hint mt-facts" id="hsMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="hsCoach"></div>
+      <div class="mt-steps" id="hsSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="hsChk">Check</button><button class="btn" id="hsHint">Hint</button><button class="btn" id="hsShow">Show the working</button></div>
+      <p class="msg" id="hsRes"></p><div class="mt-wk" id="hsWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Line graph explorer ===== -->
+  <section class="panel" data-panel="line" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">x values</span><input type="text" id="leX" value="0, 1, 2, 3, 4, 5" style="width:170px" aria-label="x values separated by commas"><span class="lbl">y values</span><input type="text" id="leY" value="12, 15, 14, 20, 26, 23" style="width:210px" aria-label="y values separated by commas"><button class="btn pri" id="leGo">Draw</button><button class="btn" id="leNew">New data</button></div>
+      <div class="row" style="margin-top:8px"><span class="lbl">Horizontal axis</span><input type="text" id="leXn" value="Time (hours)" style="width:140px" aria-label="Horizontal axis title"><span class="lbl">Vertical axis</span><input type="text" id="leYn" value="Temperature (°C)" style="width:160px" aria-label="Vertical axis title"><span class="lbl">Read the graph at x =</span><input type="number" id="leAt" value="2.5" step="0.5" style="width:90px" aria-label="Read the graph at this x value"></div>
+      <svg class="fig" id="leSvg" viewBox="0 0 900 300" role="img" aria-label="Line graph"></svg>
+      <table class="cmp" id="leTab" style="margin-top:10px"></table>
+      <p class="msg hint" id="leMsg"></p>
+    </div>
+  </section>
+
+  <!-- ===== Bar graph problems ===== -->
+  <section class="panel" data-panel="bg" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="bgT" aria-label="Bar graph problem"><option value="mix">Mixed</option><option value="max">Tallest bar</option><option value="sum">Total of the bars</option><option value="diff">How many more</option><option value="ratio">Ratio from two bars</option><option value="axis">Axis that does not start at 0</option><option value="pie">Bar graph to pie chart angle</option><option value="which">Which diagram?</option><option value="mis">Is the graph misleading?</option></select><button class="btn pri" id="bgNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="bgQ"></div>
+      <svg class="fig" id="bgSvg" viewBox="0 0 900 300" role="img" aria-label="Bar graph"></svg>
+      <div class="msg hint mt-facts" id="bgMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="bgCoach"></div>
+      <div class="mt-steps" id="bgSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="bgChk">Check</button><button class="btn" id="bgHint">Hint</button><button class="btn" id="bgShow">Show the working</button></div>
+      <p class="msg" id="bgRes"></p><div class="mt-wk" id="bgWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Line graph problems ===== -->
+  <section class="panel" data-panel="lg" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="lgT" aria-label="Line graph problem"><option value="mix">Mixed</option><option value="read">Read a value, and when it happens</option><option value="chg">Change between two times</option><option value="rate">Change per hour (rate)</option><option value="steady">Steady rise or fall</option><option value="speed">Distance&ndash;time graph: speed</option><option value="days">Build the line from changes</option></select><button class="btn pri" id="lgNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="lgQ"></div>
+      <svg class="fig" id="lgSvg" viewBox="0 0 900 300" role="img" aria-label="Line graph"></svg>
+      <div class="msg hint mt-facts" id="lgMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="lgCoach"></div>
+      <div class="mt-steps" id="lgSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="lgChk">Check</button><button class="btn" id="lgHint">Hint</button><button class="btn" id="lgShow">Show the working</button></div>
+      <p class="msg" id="lgRes"></p><div class="mt-wk" id="lgWork" hidden></div>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="ch" hidden></section>
+  <!-- ===== Practice ===== --><!-- ===== Practice ===== -->
+  <section class="panel" data-panel="prac" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Topic</span><select id="pT" aria-label="Topic"><option value="mix">Mixed</option><option value="list">Averages from a list</option><option value="ftab">Frequency table</option><option value="mean2">Missing value and changing the mean</option><option value="pie">Pie chart angles</option><option value="pk">Pictograms</option><option value="hs">Histograms</option><option value="bg">Bar graphs</option><option value="lg">Line graphs</option></select><button class="btn pri" id="pNew">New question</button></div>
+      <div class="mt-qtext" id="pQ"></div>
+      <svg class="fig" id="pSvg" viewBox="0 0 900 250" role="img" aria-label="Figure"></svg>
+      <p class="mt-ask" id="pAsk"></p>
+      <div class="row" style="justify-content:center"><input type="number" id="pAns" step="any" style="width:150px" aria-label="Your answer"><button class="btn pri" id="pChk">Check</button><button class="btn" id="pHint">Hint</button><button class="btn" id="pShow">Show working</button></div>
+      <p class="msg" id="pRes"></p><div class="mt-wk" id="pWork" hidden></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script src="challenge.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS,pick=MT.pick;
+function nn(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):String(MT.round(x,4));}
+function tx(svg,x,y,s,o){o=o||{};svg.appendChild(el('text',{x:x,y:y,'text-anchor':o.a||'middle','font-size':o.s||16,'font-weight':900,fill:o.f||'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3},s));}
+var TGT=null;function tg(id){return TGT||$(id);}
+var COL=['#4c9aff','#ff922b','#3ec28f','#f06595','#9775fa','#ffd43b'];
+
+function parse(){return $('aD').value.split(/[,\s]+/).map(Number).filter(function(x){return !isNaN(x)&&isFinite(x);}).slice(0,40);}
+function stats(d){
+  var s=d.slice().sort(function(a,b){return a-b;}),n=s.length,sum=s.reduce(function(a,b){return a+b;},0),mean=sum/n;
+  var med=n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2,cnt={},best=0;s.forEach(function(x){cnt[x]=(cnt[x]||0)+1;best=Math.max(best,cnt[x]);});
+  var modes=Object.keys(cnt).filter(function(k){return cnt[k]===best;}).map(Number).sort(function(a,b){return a-b;});
+  return {s:s,n:n,sum:sum,mean:mean,median:med,modes:best===1&&n>1?[]:modes,range:s[n-1]-s[0],cnt:cnt,best:best};
+}
+/* dot plot shared by the explorer and the guided tab */
+function dotplot(svg,d,sa,hideAll){
+  MT.clear(svg);var st=stats(d),lo=Math.floor(st.s[0])-1,hi=Math.ceil(st.s[st.n-1])+1,m=40,W=900;
+  function X(v){return m+(v-lo)/(hi-lo)*(W-2*m);}
+  svg.appendChild(el('line',{x1:m-10,y1:190,x2:W-m+10,y2:190,stroke:'#302e20','stroke-width':3}));
+  var step=Math.max(1,Math.ceil((hi-lo)/20));
+  for(var v=lo;v<=hi;v+=step){svg.appendChild(el('line',{x1:X(v),y1:184,x2:X(v),y2:196,stroke:'#302e20','stroke-width':2}));svg.appendChild(el('text',{x:X(v),y:216,'text-anchor':'middle','font-size':14,'font-weight':700},sg(v)));}
+  var seen={};st.s.forEach(function(x){seen[x]=(seen[x]||0);var cy=176-seen[x]*20;svg.appendChild(el('circle',{cx:X(x),cy:cy,r:9,fill:(sa&&st.modes.indexOf(x)>=0)?'#ff922b':'#4c9aff',stroke:'#fff','stroke-width':2}));seen[x]++;});
+  if(sa){var mx=X(st.mean);
+    svg.appendChild(el('polygon',{points:mx+',194 '+(mx-9)+',214 '+(mx+9)+',214',fill:'#d6336c'}));
+    tx(svg,mx,232,'mean '+MT.round(st.mean,2),{s:13,f:'#d6336c'});
+    svg.appendChild(el('line',{x1:X(st.median),y1:20,x2:X(st.median),y2:184,stroke:'#2f9e55','stroke-width':2.5,'stroke-dasharray':'6 4'}));
+    tx(svg,X(st.median),16,'median '+st.median,{s:13,f:'#2f9e55'});}
+  return st;
+}
+function aDraw(){
+  var d=parse(),svg=$('aSvg');MT.clear(svg);
+  if(d.length<2){$('aMsg').textContent='Enter at least two numbers, separated by commas.';return;}
+  var sa=MT.showAns(),st=dotplot(svg,d,sa);
+  $('aTab').innerHTML=sa?'<tr><th>Sorted data</th><td colspan="3">'+st.s.join(', ')+'</td></tr><tr><th>Mean</th><td>'+FR(st.sum,st.n)+' = '+MT.round(st.mean,2)+'</td><th>Median</th><td>'+st.median+'</td></tr><tr><th>Mode</th><td>'+(st.modes.length?st.modes.join(', ')+' (orange)':'none')+'</td><th>Range</th><td>'+st.s[st.n-1]+' '+MINUS+' '+st.s[0]+' = '+st.range+'</td></tr>':'';
+  $('aMsg').textContent='The mean is the balance point of the dots (red triangle). The median is the middle value of the sorted data. The mode is the most common value. The range is largest '+MINUS+' smallest.';
+  $('aRes').textContent='';$('aRes').className='msg';
+}
+$('aGo').onclick=aDraw;$('aD').onkeydown=function(e){if(e.key==='Enter')aDraw();};MT.reveal.push(aDraw);
+$('aNew').onclick=function(){var n=ri(5,9),a=[];for(var i=0;i<n;i++)a.push(ri(2,12));a.push(a[ri(0,n-1)]);$('aD').value=a.join(', ');$('aAns').value='';$('aK').value=['mean','median','mode','range'][ri(0,3)];aDraw();$('aTab').innerHTML='';$('aMsg').textContent='Find the '+$('aK').value+' of the data.';};
+$('aK').onchange=function(){$('aRes').textContent='';};
+$('aChk').onclick=function(){
+  var d=parse();if(d.length<2)return;var st=stats(d),k=$('aK').value,r=$('aRes'),x=$('aAns').value;
+  if(x===''){r.textContent='Type your answer.';r.className='msg warn';return;}
+  var ok=k==='mean'?Math.abs(+x-st.mean)<0.01:k==='median'?+x===st.median:k==='range'?+x===st.range:st.modes.indexOf(+x)>=0;
+  if(ok){r.textContent='Correct!';r.className='msg ok';aDraw();$('aRes').textContent='Correct!';$('aRes').className='msg ok';}
+  else{r.textContent=k==='mean'?'Not yet. Add all values, then divide by how many there are.':k==='median'?'Not yet. Sort the data and find the middle value.':k==='mode'?'Not yet. Which value appears most often?':'Not yet. Largest minus smallest.';r.className='msg warn';}
+};
+/* ---------- bar and pie explorer ---------- */
+var cats=[['Football',12],['Swimming',8],['Basketball',6],['Badminton',4]];
+function fBuild(){
+  var box=$('fIn');box.innerHTML='';
+  cats.forEach(function(c,i){
+    var t=document.createElement('input');t.type='text';t.value=c[0];t.style.width='110px';t.setAttribute('aria-label','Category '+(i+1));t.oninput=function(){cats[i][0]=t.value;fDraw();};
+    var n=document.createElement('input');n.type='number';n.min=0;n.max=60;n.value=c[1];n.setAttribute('aria-label','Count '+(i+1));n.oninput=function(){cats[i][1]=Math.max(0,Math.min(60,+n.value||0));fDraw();};
+    box.appendChild(t);box.appendChild(n);
+  });
+}
+function fDraw(){
+  var tot=cats.reduce(function(a,c){return a+c[1];},0),b=$('fBar'),p=$('fPie'),sa=MT.showAns();MT.clear(b);MT.clear(p);
+  if(!tot){$('fMsg').textContent='Enter some counts.';return;}
+  var mx=Math.max.apply(null,cats.map(function(c){return c[1];})),mn=Math.min.apply(null,cats.map(function(c){return c[1];})),base=Math.max(0,+$('fBase').value||0);if(base>=mn)base=Math.max(0,mn-1);if(base>=mx)base=0;
+  b.appendChild(el('line',{x1:40,y1:20,x2:40,y2:250,stroke:'#302e20','stroke-width':2}));b.appendChild(el('line',{x1:40,y1:250,x2:430,y2:250,stroke:'#302e20','stroke-width':2}));
+  var bw=Math.min(70,320/cats.length);
+  cats.forEach(function(c,i){var h=(c[1]-base)/(mx-base)*210,x=60+i*(bw+14);b.appendChild(el('rect',{x:x,y:250-h,width:bw,height:h,fill:COL[i%6],stroke:'#302e20'}));
+    b.appendChild(el('text',{x:x+bw/2,y:244-h,'text-anchor':'middle','font-size':14,'font-weight':900},c[1]));b.appendChild(el('text',{x:x+bw/2,y:270,'text-anchor':'middle','font-size':12,'font-weight':700},c[0].slice(0,9)));});
+  if(base>0)b.appendChild(el('text',{x:36,y:292,'text-anchor':'start','font-size':11,'font-weight':900,fill:'#d6336c'},'axis starts at '+base));
+  var a0=-Math.PI/2,rows='<tr><th>Category</th><th>Count</th><th>Fraction</th><th>Angle</th></tr>';
+  cats.forEach(function(c,i){
+    var f=c[1]/tot,a1=a0+f*2*Math.PI;
+    if(f>0){var big=f>0.5?1:0;
+      if(f>=0.9999)p.appendChild(el('circle',{cx:150,cy:150,r:120,fill:COL[i%6],stroke:'#fff'}));
+      else p.appendChild(el('path',{d:'M150 150 L'+(150+120*Math.cos(a0))+' '+(150+120*Math.sin(a0))+' A120 120 0 '+big+' 1 '+(150+120*Math.cos(a1))+' '+(150+120*Math.sin(a1))+' Z',fill:COL[i%6],stroke:'#fff','stroke-width':2}));
+      var m=(a0+a1)/2;if(sa)p.appendChild(el('text',{x:150+78*Math.cos(m),y:150+78*Math.sin(m)+5,'text-anchor':'middle','font-size':14,'font-weight':900,fill:'#302e20'},Math.round(f*100)+'%'));}
+    rows+='<tr><td>'+c[0]+'</td><td>'+c[1]+'</td><td>'+(sa?c[1]+'/'+tot:'')+'</td><td>'+(sa?MT.round(f*360,1)+'°':'')+'</td></tr>';a0=a1;
+  });
+  $('fTab').innerHTML=rows;
+  $('fMsg').innerHTML='Total = '+tot+'. Angle for a category = '+FR('count',tot)+' × 360°. The angles add up to 360°.'+(base>0?' <b>Misleading:</b> the vertical axis starts at '+base+', not 0, so the small differences look big.':'');
+}
+MT.reveal.push(fDraw);
+var fq=null;
+$('fNew').onclick=function(){
+  var n=ri(3,5),names=['Cats','Dogs','Fish','Birds','Hamsters'];cats=[];for(var i=0;i<n;i++)cats.push([names[i],ri(2,15)]);
+  fBuild();fDraw();fq=ri(0,n-1);$('fQ').textContent='Angle for '+cats[fq][0]+':';$('fAns').value='';$('fRes').textContent='';$('fRes').className='msg';
+};
+$('fChk').onclick=function(){
+  var r=$('fRes'),x=$('fAns').value;if(fq===null){r.textContent='Press New question first.';r.className='msg warn';return;}
+  if(x===''){r.textContent='Type your answer.';r.className='msg warn';return;}
+  var tot=cats.reduce(function(a,c){return a+c[1];},0),a=cats[fq][1]/tot*360;
+  if(Math.abs(+x-a)<0.6){r.textContent='Correct! '+MT.round(a,1)+'°';r.className='msg ok';}else{MT.setH(r,'Not yet. '+FR('Count','total')+' × 360°.');r.className='msg warn';}
+};
+
+/* ================= Averages from a list ================= */
+var LQ=null;
+function lGen(sel){
+  sel=sel||$('lT').value;var k=sel==='mix'?pick(['mean','median','mode','range']):sel,n=ri(6,9),d,i,st;
+  do{var m=ri(3,15),md=pick([m,m+1,m+2]);d=[];
+    for(i=0;i<n;i++){var v=ri(2,20);if(v===md)v=md+1;d.push(v);}
+    d[0]=md;d[1]=md;d[2]=md;
+    if(k==='mean'&&Math.random()<0.5){var s=d.reduce(function(a,b){return a+b;},0),adj=(n-(s%n))%n;if(d[n-1]+adj!==md)d[n-1]+=adj;}
+    st=stats(d);}while(st.modes.length!==1);
+  d=d.sort(function(){return Math.random()-0.5;});
+  return {k:k,d:d};
+}
+function lMake(Q){
+  var d=Q.d,k=Q.k,st=stats(d),n=st.n,G={},steps=[],wk,txt=d.join(', ');
+  var mode=st.modes[0],cnt=st.best;
+  if(k==='mean'){G.text='The data are: '+txt+'. Find the mean'+(Number.isInteger(st.mean)?'':', correct to 1 decimal place')+'.';
+    steps.push({label:'Sum of all the values',sub:'add them all',ans:st.sum,tol:1e-9,hint:'Add: '+txt.replace(/, /g,' + ')+'.'});steps.push({label:'Number of values',sub:'count them',ans:n,tol:1e-9,hint:'Count the values in the list.'});steps.push({label:'Mean',sub:FR('sum','number of values'),ans:st.mean,tol:Number.isInteger(st.mean)?1e-9:0.0501,hint:'Mean = '+FR(st.sum,n)+'.'});
+    G.final='Mean = '+nn(MT.round(st.mean,1))+'.';wk='<div>Sum = '+st.sum+'; n = '+n+'.</div><div>Mean = '+FR(st.sum,n)+' = <b>'+nn(MT.round(st.mean,2))+'</b>.</div>';G.pr={ask:'Find the mean (1 d.p. if needed).',idx:2};}
+  else if(k==='median'){G.text='The data are: '+txt+'. Find the median.';
+    steps.push({label:'Number of values',sub:'count them',ans:n,tol:1e-9,hint:'Count the values.'});steps.push({label:'Position of the middle value',sub:FR('n + 1',2),ans:(n+1)/2,tol:1e-9,hint:'Put the data in order. The median is at position '+FR('n + 1',2)+' = '+FR(n+' + 1',2)+'. If this ends in .5 the median is halfway between two values.'});steps.push({label:'Median',sub:'value in that position of the SORTED list',ans:st.median,tol:1e-9,hint:'Sorted: '+st.s.join(', ')+'.'});
+    G.final='Median = '+nn(st.median)+'.';wk='<div>Sorted: '+st.s.join(', ')+'.</div><div>Position '+(n+1)/2+(n%2?'':' (between the '+n/2+'th and '+(n/2+1)+'th values)')+', so median = <b>'+nn(st.median)+'</b>.</div>';G.pr={ask:'Find the median.',idx:2};}
+  else if(k==='mode'){G.text='The data are: '+txt+'. Find the mode.';
+    steps.push({label:'How many times does the most common value appear?',sub:'count each value',ans:cnt,tol:1e-9,hint:'Tally each value. The biggest tally is the answer to this step.'});steps.push({label:'Mode',sub:'the most common value',ans:mode,tol:1e-9,hint:'Sorted: '+st.s.join(', ')+'.'});
+    G.final='Mode = '+mode+'.';wk='<div>Sorted: '+st.s.join(', ')+'.</div><div>'+mode+' appears '+cnt+' times, more than any other value, so the mode is <b>'+mode+'</b>.</div>';G.pr={ask:'Find the mode.',idx:1};}
+  else{G.text='The data are: '+txt+'. Find the range.';
+    steps.push({label:'Largest value',sub:'',ans:st.s[n-1],tol:1e-9,hint:'Look for the biggest number.'});steps.push({label:'Smallest value',sub:'',ans:st.s[0],tol:1e-9,hint:'Look for the smallest number.'});steps.push({label:'Range',sub:'largest − smallest',ans:st.range,tol:1e-9,hint:st.s[n-1]+' − '+st.s[0]+'.'});
+    G.final='Range = '+st.range+'.';wk='<div>Range = '+st.s[n-1]+' − '+st.s[0]+' = <b>'+st.range+'</b>.</div>';G.pr={ask:'Find the range.',idx:2};}
+  G.steps=steps;G.work=wk;
+  G.facts='<b>Mean</b> = '+FR('sum','number of values')+'. <b>Median</b> = middle value of the sorted data. <b>Mode</b> = most common value. <b>Range</b> = largest − smallest.';
+  G.draw=function(sa){dotplot(tg('lSvg'),d,sa);};
+  return G;
+}
+function lBuild(){var G=lMake(LQ);$('lQ').textContent=G.text;return G;}
+var LS=MT.Stepper('l',lBuild);$('lNew').onclick=function(){LQ=lGen();LS.go(false);};$('lT').onchange=function(){LQ=lGen();LS.go(false);};
+
+/* ================= Frequency table ================= */
+var TQ=null;
+function tGen(sel){
+  sel=sel||$('tT').value;var k=sel==='mix'?pick(['mean','median','mode']):sel,m=ri(4,6),f=[],i,best=ri(0,m-1);
+  for(i=0;i<m;i++)f.push(ri(2,8));f[best]=Math.max.apply(null,f)+1;
+  var tot=f.reduce(function(a,b){return a+b;},0);
+  return {k:k,f:f};
+}
+function tMake(Q){
+  var f=Q.f,k=Q.k,xo=Q.x0||0,m=f.length,n=f.reduce(function(a,b){return a+b;},0),G={},steps=[],wk,fx=f.reduce(function(a,v,i){return a+v*(i+xo);},0),mean=fx/n;
+  var best=0;f.forEach(function(v,i){if(v>f[best])best=i;});
+  var cum=[],c=0;f.forEach(function(v){c+=v;cum.push(c);});
+  var pos=(n+1)/2,arr=[];f.forEach(function(v,i){for(var j=0;j<v;j++)arr.push(i+xo);});var medv=n%2?arr[(n-1)/2]:(arr[n/2-1]+arr[n/2])/2;
+  var table='x: '+f.map(function(v,i){return i;}).join(', ')+'   frequency: '+f.join(', ');
+  G.text='The table shows the number of goals, x, scored by a team in each of '+n+' matches ('+f.map(function(v,i){return (i+xo)+' goals: '+v;}).join('; ')+'). '+(k==='mean'?'Find the mean number of goals, correct to 1 decimal place if needed.':k==='median'?'Find the median number of goals.':'Find the mode.');
+  if(k==='mean'){steps.push({label:'Total frequency n',sub:'add the frequencies',ans:n,tol:1e-9,hint:'Add up the frequency column: '+f.join(' + ')+'.'});steps.push({label:'Total of x × frequency',sub:'Σ f x',ans:fx,tol:1e-9,hint:'Multiply each x by its frequency, then add: '+f.map(function(v,i){return (i+xo)+'×'+v;}).join(' + ')+'.'});steps.push({label:'Mean',sub:FR('Σ f x','n'),ans:mean,tol:0.0501,hint:'Mean = '+FR(fx,n)+'.'});G.final='Mean = '+nn(MT.round(mean,1))+'.';wk='<div>n = '+f.join(' + ')+' = '+n+'. Σfx = '+f.map(function(v,i){return (i+xo)+'×'+v;}).join(' + ')+' = '+fx+'.</div><div>Mean = '+FR(fx,n)+' = <b>'+nn(MT.round(mean,2))+'</b>.</div>';G.pr={ask:'Find the mean (1 d.p.).',idx:2};}
+  else if(k==='median'){steps.push({label:'Total frequency n',sub:'add the frequencies',ans:n,tol:1e-9,hint:'Add up the frequency column.'});steps.push({label:'Position of the middle value',sub:FR('n + 1',2),ans:pos,tol:1e-9,hint:FR('n + 1',2)+' = '+FR(n+' + 1',2)+'.'});steps.push({label:'Median',sub:'where does the running total reach that position?',ans:medv,tol:1e-9,hint:'Running totals: '+cum.join(', ')+'. The median is the x where the running total first reaches '+pos+'.'});G.final='Median = '+nn(medv)+'.';wk='<div>n = '+n+', position '+pos+'.</div><div>Running totals: '+cum.map(function(v,i){return 'x='+(i+xo)+': '+v;}).join(', ')+'. So the median is <b>'+nn(medv)+'</b>.</div>';G.pr={ask:'Find the median.',idx:2};}
+  else{steps.push({label:'Highest frequency',sub:'the tallest bar',ans:f[best],tol:1e-9,hint:'Look down the frequency column for the biggest number.'});steps.push({label:'Mode',sub:'the x with that frequency',ans:best+xo,tol:1e-9,hint:'The mode is the VALUE x, not the frequency.'});G.final='Mode = '+(best+xo)+'.';wk='<div>The highest frequency is '+f[best]+', at x = <b>'+(best+xo)+'</b>. The mode is '+(best+xo)+' (not '+f[best]+').</div>';G.pr={ask:'Find the mode.',idx:1};}
+  G.steps=steps;G.work=wk;
+  G.facts='<b>Frequency tables:</b> n = total of the frequencies. Mean = '+FR('Σ(f × x)','n')+'. The median is at position '+FR('n + 1',2)+': use running totals. The mode is the x with the highest frequency.';
+  G.draw=function(sa){var svg=tg('tSvg');MT.clear(svg);var mx=Math.max.apply(null,f),bw=Math.min(90,700/m),x0=(900-m*(bw+14))/2;svg.appendChild(el('line',{x1:x0-10,y1:200,x2:x0+m*(bw+14),y2:200,stroke:'#302e20','stroke-width':2}));
+    f.forEach(function(v,i){var h=v/mx*150,x=x0+i*(bw+14);svg.appendChild(el('rect',{x:x,y:200-h,width:bw,height:h,fill:(sa&&k==='mode'&&i===best)?'#ff922b':COL[i%6],stroke:'#302e20'}));tx(svg,x+bw/2,194-h,v,{s:15});tx(svg,x+bw/2,222,'x = '+(i+xo),{s:14});});
+    tx(svg,450,246,'frequency above each bar; n = '+(sa?n:'?'),{s:13,f:'#52563e'});};
+  return G;
+}
+function tBuild(){var G=tMake(TQ);$('tQ').textContent=G.text;return G;}
+var TS=MT.Stepper('t',tBuild);$('tNew').onclick=function(){TQ=tGen();TS.go(false);};$('tT').onchange=function(){TQ=tGen();TS.go(false);};
+
+/* ================= Missing value and changing the mean ================= */
+var MQ=null;
+function mGen(sel){
+  sel=sel||$('mT').value;var k=sel==='mix'?pick(['add','find','miss']):sel,q={k:k};
+  if(k==='add'){q.n=ri(4,9);q.m=pick([2,3,4,5,6,8,10,12,15,20,24,30,50]);q.v=Math.max(1,Math.round(ri(1,3)*pick([1,2,3,4])*q.m/2+ri(-2,2)));}
+  else if(k==='find'){do{q.n=ri(4,9);q.m=pick([10,12,15,20,24,25,30]);q.delta=pick([-1,1,2,3]);q.v=q.m+(q.n+1)*q.delta;}while(q.v<1);}
+  else{var n=ri(4,7),m=ri(6,12),x=ri(2,16),known=m*(n+1)-x,base=Math.floor(known/n),rem=known-base*n,d=[],i;
+    for(i=0;i<n;i++)d.push(base+(i<rem?1:0));
+    for(i=0;i<4;i++){var a=ri(0,n-1),b=ri(0,n-1),dl=ri(1,3);if(a!==b&&d[a]-dl>=1){d[a]-=dl;d[b]+=dl;}}
+    d=d.sort(function(){return Math.random()-0.5;});q.d=d;q.n=n;q.m=m;q.x=x;}
+  return q;
+}
+function mMake(Q){
+  var k=Q.k,G={},steps=[],wk,svg;
+  if(k==='add'){var t1=Q.n*Q.m,t2=t1+Q.v,nm=t2/(Q.n+1);G.text='The mean of '+Q.n+' numbers is '+Q.m+'. A new number, '+Q.v+', is added to the list. Find the new mean'+(Number.isInteger(nm)?'.':', correct to 2 decimal places.');
+    steps.push({label:'Total of the first '+Q.n+' numbers',sub:'mean × '+Q.n,ans:t1,tol:1e-9,hint:'Total = mean × number of values = '+Q.m+' × '+Q.n+'.'});steps.push({label:'New total',sub:'add the new number',ans:t2,tol:1e-9,hint:t1+' + '+Q.v+'.'});steps.push({label:'New mean',sub:FR('new total',Q.n+1),ans:nm,tol:0.0051,hint:'There are now '+(Q.n+1)+' numbers: '+FR(t2,(Q.n+1))+'.'});
+    G.final='New mean = '+nn(MT.round(nm,2))+'.';wk='<div>Old total = '+Q.m+' × '+Q.n+' = '+t1+'. New total = '+t1+' + '+Q.v+' = '+t2+'.</div><div>New mean = '+FR(t2,(Q.n+1))+' = <b>'+nn(MT.round(nm,2))+'</b>.</div>';G.pr={ask:'Find the new mean.',idx:2};
+    G.draw=function(sa){svg=tg('mSvg');MT.clear(svg);tx(svg,450,50,Q.n+' numbers, mean '+Q.m+'  →  total '+(sa?t1:'?'),{s:19});tx(svg,450,100,'add '+Q.v+'  →  '+(Q.n+1)+' numbers, total '+(sa?t2:'?'),{s:19});tx(svg,450,150,'new mean = '+(sa?nn(MT.round(nm,2)):'?'),{s:19,f:'#256536'});};}
+  else if(k==='find'){var m2=Q.m+Q.delta,t1b=Q.n*Q.m,t2b=(Q.n+1)*m2,v=t2b-t1b;G.text='The mean mass of '+Q.n+' parcels is '+Q.m+' kg. A new parcel is added and the mean of all '+(Q.n+1)+' parcels is '+m2+' kg. Find the mass of the new parcel.';
+    steps.push({label:'Total of the first '+Q.n+' parcels (kg)',sub:'mean × '+Q.n,ans:t1b,tol:1e-9,hint:Q.m+' × '+Q.n+'.'});steps.push({label:'Total of all '+(Q.n+1)+' parcels (kg)',sub:'new mean × '+(Q.n+1),ans:t2b,tol:1e-9,hint:m2+' × '+(Q.n+1)+'.'});steps.push({label:'Mass of the new parcel (kg)',sub:'new total − old total',ans:v,tol:1e-9,hint:t2b+' − '+t1b+'.'});
+    G.final='The new parcel has mass '+v+' kg.';wk='<div>Old total = '+Q.m+' × '+Q.n+' = '+t1b+'. New total = '+m2+' × '+(Q.n+1)+' = '+t2b+'.</div><div>New parcel = '+t2b+' − '+t1b+' = <b>'+v+' kg</b>.</div>';G.pr={ask:'Find the mass of the new parcel (kg).',idx:2};
+    G.draw=function(sa){svg=tg('mSvg');MT.clear(svg);tx(svg,450,50,Q.n+' parcels, mean '+Q.m+' kg  →  total '+(sa?t1b:'?'),{s:19});tx(svg,450,100,(Q.n+1)+' parcels, mean '+m2+' kg  →  total '+(sa?t2b:'?'),{s:19});tx(svg,450,150,'new parcel = '+(sa?v+' kg':'?'),{s:19,f:'#256536'});};}
+  else{var tot=Q.m*Q.n,kn=Q.d.reduce(function(a,b){return a+b;},0),list=Q.d.concat(['x']).join(', ');G.text='The mean of the '+(Q.n+1)+' numbers '+list+' is '+Q.m+'. Find the value of x.';
+    var tot2=Q.m*(Q.n+1),x=tot2-kn;
+    steps.push({label:'Total of all '+(Q.n+1)+' numbers',sub:'mean × '+(Q.n+1),ans:tot2,tol:1e-9,hint:Q.m+' × '+(Q.n+1)+'.'});steps.push({label:'Total of the known numbers',sub:Q.d.join(' + '),ans:kn,tol:1e-9,hint:'Add the numbers that are not x.'});steps.push({label:'x',sub:'total − known total',ans:x,tol:1e-9,hint:tot2+' − '+kn+'.'});
+    G.final='x = '+x+'.';wk='<div>Total = '+Q.m+' × '+(Q.n+1)+' = '+tot2+'. Known numbers add to '+kn+'.</div><div>x = '+tot2+' − '+kn+' = <b>'+x+'</b>.</div>';G.pr={ask:'Find x.',idx:2};
+    G.draw=function(sa){svg=tg('mSvg');MT.clear(svg);tx(svg,450,50,list,{s:21});tx(svg,450,100,'mean = '+Q.m+'  →  total = '+(sa?tot2:'?'),{s:19});tx(svg,450,150,'x = '+(sa?x:'?'),{s:19,f:'#256536'});};}
+  G.steps=steps;G.work=wk;
+  G.facts='<b>Mean problems:</b> total = mean × number of values. To change a mean, work with the totals: new total − old total gives the value added or missing.';
+  return G;
+}
+function mBuild(){var G=mMake(MQ);$('mQ').textContent=G.text;return G;}
+var MS=MT.Stepper('m',mBuild);$('mNew').onclick=function(){MQ=mGen();MS.go(false);};$('mT').onchange=function(){MQ=mGen();MS.go(false);};
+
+/* ================= Pie chart angles ================= */
+var PCQ=null,NAMES=[{noun:'activity',n:['sport','art','music','drama','chess']},{noun:'snack',n:['bread','biscuits','fruit','cake','tea']},{noun:'pet',n:['cats','dogs','fish','birds','rabbits']}];
+function pcGen(sel){
+  sel=sel||$('pcT').value;var k=sel==='mix'?pick(['ang','rev','miss']):sel,T=pick([36,40,45,60,72,90,120,180]),q={k:k,T:T},NM=pick(NAMES);q.names=NM.n;q.noun=NM.noun;
+  if(k==='ang'){var n=ri(3,4),left=T,c=[];for(var i=0;i<n-1;i++){var v=ri(1,Math.max(1,Math.floor((left-(n-1-i))/1.8)));c.push(v);left-=v;}c.push(left);q.c=c;}
+  else if(k==='rev'){q.cnt=ri(2,Math.floor(T/3));q.name=q.names[0];}
+  else{var n2=3,a=ri(2,Math.floor(T/4)),b=ri(2,Math.floor(T/4)),cc=ri(2,Math.floor(T/4));q.c=[a,b,cc];q.miss=T-a-b-cc;if(q.miss<2){q.c=[a,b,2];q.miss=T-a-b-2;}}
+  return q;
+}
+function pcMake(Q){
+  var k=Q.k,T=Q.T,G={},steps=[],wk,per=360/T;
+  function pie(sa,vals,labels,mark){var svg=tg('pcSvg');MT.clear(svg);var tot=vals.reduce(function(a,b){return a+b;},0),a0=-Math.PI/2,cx=240,cy=140,r=105;
+    vals.forEach(function(v,i){var f=v/tot,a1=a0+f*2*Math.PI,big=f>0.5?1:0;if(f>=0.9999)svg.appendChild(el('circle',{cx:cx,cy:cy,r:r,fill:COL[i%6],stroke:'#fff'}));else svg.appendChild(el('path',{d:'M'+cx+' '+cy+' L'+(cx+r*Math.cos(a0))+' '+(cy+r*Math.sin(a0))+' A'+r+' '+r+' 0 '+big+' 1 '+(cx+r*Math.cos(a1))+' '+(cy+r*Math.sin(a1))+' Z',fill:COL[i%6],stroke:'#fff','stroke-width':2}));
+      a0=a1;svg.appendChild(el('rect',{x:520,y:34+i*40,width:22,height:22,fill:COL[i%6],stroke:'#fff'}));tx(svg,552,52+i*40,labels[i],{s:17,a:'start'});});
+    return svg;}
+  if(k==='ang'){var c=Q.c,nm=Q.names;G.text=T+' people each chose one '+Q.noun+': '+c.map(function(v,i){return nm[i]+' '+v;}).join(', ')+'. Find the angle of each sector in a pie chart.';
+    steps.push({label:'Total number of people',sub:c.join(' + '),ans:T,tol:1e-9,hint:'Add the counts.'});steps.push({label:'Angle for 1 person (°)',sub:FR(360,T),ans:per,tol:0.0051,hint:'The whole circle is 360°, shared by '+T+' people.'});
+    c.forEach(function(v,i){steps.push({label:'Angle for '+nm[i]+' (°)',sub:v+' × angle for 1 person',ans:v*per,tol:0.0501,hint:v+' × '+nn(per)+'.'});});
+    G.final=c.map(function(v,i){return nm[i]+' '+nn(v*per)+'°';}).join(', ')+'.';wk='<div>1 person = '+FR(360,T)+' = '+nn(per)+'°.</div><div>'+c.map(function(v,i){return nm[i]+': '+v+' × '+nn(per)+' = <b>'+nn(v*per)+'°</b>';}).join('; ')+'. (Check: they add up to 360°.)</div>';
+    var mxI=c.indexOf(Math.max.apply(null,c));G.pr={ask:'Find the angle for '+nm[mxI]+' (°).',idx:2+mxI};
+    G.draw=function(sa){pie(sa,c,c.map(function(v,i){return nm[i]+' '+v+(sa?' → '+nn(v*per)+'°':'');}));};}
+  else if(k==='rev'){var ang=Q.cnt*per;G.text='A pie chart shows the favourite '+Q.noun+' of '+T+' pupils. The sector for '+Q.name+' has an angle of '+nn(ang)+'°. How many pupils chose '+Q.name+'?';
+    steps.push({label:'Fraction of the circle',sub:FR(nn(ang),360)+' (as a decimal)',ans:ang/360,tol:0.0006,hint:'The sector is '+nn(ang)+'° out of 360°.'});steps.push({label:'Number of pupils who chose '+Q.name,sub:'fraction × '+T,ans:Q.cnt,tol:0.0501,hint:'Multiply the fraction by the total number of pupils: '+nn(MT.round(ang/360,4))+' × '+T+'.'});
+    G.final=Q.cnt+' pupils.';wk='<div>Fraction = '+FR(nn(ang),360)+' = '+nn(MT.round(ang/360,4))+'.</div><div>Number = '+nn(MT.round(ang/360,4))+' × '+T+' = <b>'+Q.cnt+'</b>.</div>';G.pr={ask:'How many pupils chose '+Q.name+'?',idx:1};
+    G.draw=function(sa){pie(sa,[Q.cnt,T-Q.cnt],[Q.name+' '+nn(ang)+'°',sa?'others':'others'],0);};}
+  else{var c2=Q.c,nm2=Q.names,m=Q.miss,fr=m/T;G.text=T+' pupils each named one favourite '+Q.noun+'. The frequencies were '+nm2[0]+' '+c2[0]+', '+nm2[1]+' '+c2[1]+', '+nm2[2]+' '+c2[2]+' and '+nm2[3]+' ?. Find the missing frequency, then the percentage of pupils who chose '+nm2[3]+' (1 d.p. if needed).';
+    steps.push({label:'Total of the known frequencies',sub:c2.join(' + '),ans:c2[0]+c2[1]+c2[2],tol:1e-9,hint:'Add the three known frequencies.'});steps.push({label:'Missing frequency',sub:T+' − the known total',ans:m,tol:1e-9,hint:'The frequencies add up to '+T+'.'});steps.push({label:'Percentage who chose '+nm2[3]+' (%)',sub:FR('missing',T)+' × 100',ans:fr*100,tol:0.0501,hint:'('+FR(m,T)+') × 100.'});
+    G.final='Missing = '+m+'; '+nn(MT.round(fr*100,1))+'%.';wk='<div>Known total = '+(c2[0]+c2[1]+c2[2])+'. Missing = '+T+' − '+(c2[0]+c2[1]+c2[2])+' = <b>'+m+'</b>.</div><div>Percentage = '+FR(m,T)+' × 100 = <b>'+nn(MT.round(fr*100,1))+'%</b>.</div>';G.pr={ask:'Find the missing frequency.',idx:1};
+    G.draw=function(sa){pie(sa,c2.concat([m]),c2.map(function(v,i){return nm2[i]+' '+v;}).concat([nm2[3]+' '+(sa?m:'?')]));};}
+  G.steps=steps;G.work=wk;
+  G.facts='<b>Pie charts:</b> the whole circle is 360° and stands for the total. Angle = '+FR('count','total')+' × 360°. Fraction of a sector = '+FR('angle','360°')+'. The angles add up to 360°.';
+  return G;
+}
+function pcBuild(){var G=pcMake(PCQ);$('pcQ').textContent=G.text;return G;}
+var PCS=MT.Stepper('pc',pcBuild);$('pcNew').onclick=function(){PCQ=pcGen();PCS.go(false);};$('pcT').onchange=function(){PCQ=pcGen();PCS.go(false);};
+
+/* ================= Pictograms ================= */
+var PSETS=[
+  {noun:'books',title:'Books read this term',rows:['Amy','Ben','Cara','Dev','Eli']},
+  {noun:'cars',title:'Cars sold each day',rows:['Mon','Tue','Wed','Thu','Fri']},
+  {noun:'cups of coffee',title:'Cups of coffee sold each day',rows:['Mon','Tue','Wed','Thu','Fri']},
+  {noun:'trees',title:'Trees planted by each class',rows:['Class A','Class B','Class C','Class D','Class E']},
+  {noun:'medals',title:'Medals won by each school',rows:['North','East','South','West','Central']}
+];
+/* rows: [{name, s}] with s symbols (a half symbol is .5); r.blank = the row to draw (shown dashed until the answer is revealed); r.hide = hide its total */
+function pictogram(svg,rows,key,noun,sa,o){
+  o=o||{};MT.clear(svg);
+  var n=rows.length,maxS=Math.max.apply(null,rows.map(function(r){return r.s||0;}).concat([1])),H=(o.title?54:34)+n*42+56,sp=Math.min(36,560/Math.ceil(maxS+1)),x0=170,y00=(o.title?64:44);
+  svg.setAttribute('viewBox','0 0 900 '+H);
+  if(o.title)tx(svg,450,24,o.title,{s:17});
+  rows.forEach(function(r,i){
+    var y=y00+i*42,s=r.s,full=Math.floor(s+1e-9),half=(s-full)>0.25;
+    tx(svg,20,y+5,r.name,{a:'start',s:16});
+    svg.appendChild(el('line',{x1:x0-12,y1:y+22,x2:880,y2:y+22,stroke:'#e4e6d3'}));
+    if(r.blank&&!sa){var bw=Math.max(170,sp*7);svg.appendChild(el('rect',{x:x0,y:y-15,width:bw,height:30,rx:8,fill:'none',stroke:'#d6336c','stroke-width':2,'stroke-dasharray':'6 4'}));tx(svg,x0+bw/2,y+5,'draw the symbols here',{s:13,f:'#d6336c'});}
+    else{
+      for(var k=0;k<full;k++)svg.appendChild(el('circle',{cx:x0+k*sp+14,cy:y,r:13,fill:COL[i%6],stroke:'#302e20','stroke-width':1.5}));
+      if(half){var cx=x0+full*sp+14;svg.appendChild(el('path',{d:'M '+cx+' '+(y-13)+' A 13 13 0 0 0 '+cx+' '+(y+13)+' Z',fill:COL[i%6],stroke:'#302e20','stroke-width':1.5}));svg.appendChild(el('path',{d:'M '+cx+' '+(y-13)+' A 13 13 0 0 1 '+cx+' '+(y+13)+' Z',fill:'none',stroke:'#302e20','stroke-width':1.5,'stroke-dasharray':'3 3'}));}
+    }
+    var lab=(r.hide&&!sa)?'= ?':(r.blank&&!sa?'':'= '+nn(s*key)+' '+(o.short||''));
+    if(lab)tx(svg,884,y+5,lab,{a:'end',s:15,f:(r.hide&&!sa)?'#d6336c':'#52563e'});
+  });
+  var ky=H-28;
+  svg.appendChild(el('rect',{x:14,y:ky-22,width:340,height:44,rx:10,fill:'#fffdf7',stroke:'#b9bba8'}));
+  svg.appendChild(el('circle',{cx:40,cy:ky,r:13,fill:'#9aa38a',stroke:'#302e20','stroke-width':1.5}));
+  tx(svg,62,ky+5,'= '+((o.keyHide&&!sa)?'?':nn(key))+' '+noun,{a:'start',s:15});
+  if(!(o.keyHide&&!sa)&&key%2===0){svg.appendChild(el('path',{d:'M 240 '+(ky-13)+' A 13 13 0 0 0 240 '+(ky+13)+' Z',fill:'#9aa38a',stroke:'#302e20','stroke-width':1.5}));tx(svg,262,ky+5,'= '+nn(key/2),{a:'start',s:15});}
+  tx(svg,420,ky+5,'Key',{a:'start',s:13,f:'#52563e'});
+}
+/* explorer */
+var peRows=[['Mon',12],['Tue',20],['Wed',8],['Thu',16]],peSet=0;
+function peBuild(){
+  var box=$('peIn');box.innerHTML='';
+  peRows.forEach(function(c,i){
+    var t=document.createElement('input');t.type='text';t.value=c[0];t.style.width='90px';t.setAttribute('aria-label','Category '+(i+1));t.oninput=function(){peRows[i][0]=t.value;peDraw();};
+    var n=document.createElement('input');n.type='number';n.min=0;n.max=600;n.step=1;n.value=c[1];n.setAttribute('aria-label','Number of items '+(i+1));n.oninput=function(){peRows[i][1]=Math.max(0,Math.min(600,+n.value||0));peDraw();};
+    box.appendChild(t);box.appendChild(n);
+  });
+}
+function peDraw(){
+  var key=+$('peKey').value,noun=PSETS[peSet].noun,rows=[],bad=false,tab='<tr><th>Category</th><th>Items</th><th>Items ÷ '+key+'</th><th>Symbols to draw</th></tr>';
+  $('peUnit').textContent=noun;
+  peRows.forEach(function(c){
+    var s=c[1]/key,ok=Math.abs(s*2-Math.round(s*2))<1e-9;if(!ok)bad=true;
+    var sh=ok?s:Math.round(s*2)/2,full=Math.floor(sh+1e-9),half=sh-full>0.25;
+    rows.push({name:c[0],s:sh});
+    tab+='<tr><td>'+c[0]+'</td><td>'+c[1]+'</td><td>'+nn(MT.round(s,2))+'</td><td>'+(ok?full+' whole'+(half?' + 1 half':''):'not exact')+'</td></tr>';
+  });
+  if(rows.length)pictogram($('peSvg'),rows,key,noun,true,{title:PSETS[peSet].title,short:noun});
+  $('peTab').innerHTML=tab;
+  $('peMsg').innerHTML=bad?'<b>Some counts cannot be drawn exactly.</b> With a key of '+key+', every count must be a multiple of '+nn(key/2)+' (a half symbol). Choose a smaller key or change the counts.':'Number of symbols = '+FR('items','key')+'. A whole symbol stands for '+key+' '+noun+(key%2===0?' and a half symbol for '+nn(key/2)+'.':'.');
+}
+$('peKey').onchange=peDraw;
+$('peNew').onclick=function(){peSet=ri(0,PSETS.length-1);var S=PSETS[peSet],key=pick([2,4,5,10,20]);$('peKey').value=String(key);peRows=S.rows.slice(0,4).map(function(nm){return [nm,key*ri(2,10)+(key%2===0&&Math.random()<0.3?key/2:0)];});peBuild();peDraw();};
+
+/* guided problems */
+var PKQ=null;
+function pkGen(sel){
+  sel=sel||$('pkT').value;var k=sel==='mix'?pick(['read','draw','key','cmp','tot']):sel,S=pick(PSETS),key=pick([2,4,5,10,20,50]),n=(k==='read'||k==='key')?ri(3,4):ri(3,5),q={k:k,key:key,noun:S.noun,title:S.title},rows=[],i;
+  for(i=0;i<n;i++){var s=ri(2,12);if(key%2===0&&Math.random()<0.3)s+=0.5;rows.push({name:S.rows[i],s:s});}
+  q.rows=rows;q.ask=ri(0,n-1);do{q.ask2=ri(0,n-1);}while(q.ask2===q.ask);
+  if(k==='cmp'&&rows[q.ask].s<rows[q.ask2].s){var t=q.ask;q.ask=q.ask2;q.ask2=t;}
+  if(k==='cmp'&&rows[q.ask].s===rows[q.ask2].s)rows[q.ask].s+=1;
+  return q;
+}
+function pkMake(Q){
+  var k=Q.k,key=Q.key,noun=Q.noun,rows=Q.rows,a=rows[Q.ask],G={},steps=[],wk,fn=Q.title?Q.title.toLowerCase():'',intro=Q.title?'The pictogram shows '+fn+'. ':'In a pictogram, ';
+  function items(r){return r.s*key;}
+  function sym(r){return nn(r.s);}
+  if(k==='read'){
+    G.text=(Q.title?'The pictogram shows '+fn+'. The key says one symbol stands for '+key+' '+noun+'. How many '+noun+' does '+a.name+' show?':'In a pictogram, each symbol represents '+key+' '+noun+'. The row shows '+sym(a)+' symbols. How many '+noun+' does it represent?');
+    steps.push({label:'Number of symbols in the row'+(Q.title?' for '+a.name:''),sub:'count them; a half symbol counts as ½',ans:a.s,tol:1e-9,hint:'Count the symbols in the row. A half symbol is worth ½.'});
+    steps.push({label:'Items one symbol stands for',sub:'read the key',ans:key,tol:1e-9,hint:'The key says one symbol = '+key+' '+noun+'.'});
+    steps.push({label:'Total '+noun,sub:'symbols × items per symbol',ans:items(a),tol:1e-9,hint:sym(a)+' × '+key+'.'});
+    G.final=a.name+' shows '+nn(items(a))+' '+noun+'.';wk='<div>'+sym(a)+' symbols × '+key+' = <b>'+nn(items(a))+' '+noun+'</b>.</div>';G.pr={ask:'How many '+noun+' does the row show?',idx:2};
+    G.draw=function(sa){var rv=rows.map(function(r,i){return {name:r.name,s:r.s,hide:i===Q.ask};});pictogram(tg('pkSvg'),rv,key,noun,sa,{title:Q.title,short:noun});};}
+  else if(k==='draw'){
+    var I=items(a),full=Math.floor(a.s+1e-9),half=(a.s-full)>0.25;
+    G.text=(Q.title?'The pictogram shows '+fn+'. ':'')+'One symbol stands for '+key+' '+noun+'. '+a.name+' has '+nn(I)+' '+noun+'. How many symbols must be drawn in this row'+(key%2===0?' (a half symbol stands for '+nn(key/2)+')':'')+'?';
+    steps.push({label:'Number of symbols needed',sub:FR('items','items per symbol'),ans:a.s,tol:1e-9,hint:'Divide: '+nn(I)+' ÷ '+key+' = '+nn(a.s)+'.'});
+    steps.push({label:'Number of whole symbols',sub:'the whole-number part',ans:full,tol:1e-9,hint:nn(a.s)+' has '+full+' whole symbols'+(half?' and a half left over.':'.')});
+    steps.push({label:'Is a half symbol needed?',sub:'is there a ½ left over?',choice:['Yes','No'],ans:half?'Yes':'No',hint:half?'The ½ left over is one half symbol ('+nn(key/2)+' '+noun+').':'The count is a whole number, so no half symbol.'});
+    G.final='Draw '+nn(a.s)+' symbols ('+full+' whole'+(half?' and 1 half':'')+').';wk='<div>'+nn(I)+' ÷ '+key+' = <b>'+nn(a.s)+'</b> symbols = '+full+' whole'+(half?' + 1 half':'')+'.</div>';G.pr={ask:'How many symbols must be drawn?',idx:0};
+    G.draw=function(sa){var rv=rows.map(function(r,i){return {name:r.name,s:r.s,blank:i===Q.ask};});pictogram(tg('pkSvg'),rv,key,noun,sa,{title:Q.title,short:noun});};}
+  else if(k==='key'){
+    var Ik=items(a);
+    G.text='In a pictogram, '+a.name+' has '+sym(a)+' symbols and shows '+nn(Ik)+' '+noun+'. How many '+noun+' does one symbol stand for?';
+    steps.push({label:'Number of symbols in the row',sub:'count them; a half symbol counts as ½',ans:a.s,tol:1e-9,hint:'Count the symbols in the row of '+a.name+'.'});
+    steps.push({label:'Items one symbol stands for',sub:FR('items','symbols'),ans:key,tol:1e-9,hint:nn(Ik)+' ÷ '+sym(a)+' = '+key+'.'});
+    G.final='One symbol stands for '+key+' '+noun+'.';wk='<div>'+nn(Ik)+' ÷ '+sym(a)+' = <b>'+key+'</b>.</div>';G.pr={ask:'How many '+noun+' does one symbol stand for?',idx:1};
+    G.draw=function(sa){pictogram(tg('pkSvg'),rows.map(function(r,i){return {name:r.name,s:r.s,hide:i!==Q.ask};}),key,noun,sa,{title:Q.title,short:noun,keyHide:true});};}
+  else if(k==='cmp'){
+    var b=rows[Q.ask2],ia=items(a),ib=items(b);
+    G.text=(Q.title?'The pictogram shows '+fn+'. ':'')+'One symbol stands for '+key+' '+noun+'. How many more '+noun+' does '+a.name+' show than '+b.name+'?';
+    steps.push({label:'Items for '+a.name,sub:sym(a)+' symbols × '+key,ans:ia,tol:1e-9,hint:sym(a)+' × '+key+'.'});
+    steps.push({label:'Items for '+b.name,sub:sym(b)+' symbols × '+key,ans:ib,tol:1e-9,hint:sym(b)+' × '+key+'.'});
+    steps.push({label:'How many more',sub:'subtract',ans:ia-ib,tol:1e-9,hint:nn(ia)+' − '+nn(ib)+'.'});
+    G.final=a.name+' shows '+nn(ia-ib)+' more '+noun+'.';wk='<div>'+a.name+': '+sym(a)+' × '+key+' = '+nn(ia)+'. '+b.name+': '+sym(b)+' × '+key+' = '+nn(ib)+'.</div><div>Difference = '+nn(ia)+' − '+nn(ib)+' = <b>'+nn(ia-ib)+'</b>.</div>';G.pr={ask:'How many more '+noun+'?',idx:2};
+    G.draw=function(sa){pictogram(tg('pkSvg'),rows.map(function(r){return {name:r.name,s:r.s,hide:true};}),key,noun,sa,{title:Q.title,short:noun});};}
+  else{
+    var ts=rows.reduce(function(s,r){return s+r.s;},0),tt=ts*key;
+    G.text=(Q.title?'The pictogram shows '+fn+'. ':'')+'One symbol stands for '+key+' '+noun+'. Find the total number of '+noun+' for all the rows together.';
+    steps.push({label:'Total number of symbols',sub:rows.map(function(r){return sym(r);}).join(' + '),ans:ts,tol:1e-9,hint:'Add the symbols in every row: '+rows.map(function(r){return sym(r);}).join(' + ')+'. Half symbols count ½.'});
+    steps.push({label:'Items one symbol stands for',sub:'read the key',ans:key,tol:1e-9,hint:'The key says one symbol = '+key+' '+noun+'.'});
+    steps.push({label:'Total '+noun,sub:'total symbols × '+key,ans:tt,tol:1e-9,hint:nn(ts)+' × '+key+'.'});
+    G.final='Total = '+nn(tt)+' '+noun+'.';wk='<div>Symbols: '+rows.map(function(r){return sym(r);}).join(' + ')+' = '+nn(ts)+'.</div><div>'+nn(ts)+' × '+key+' = <b>'+nn(tt)+' '+noun+'</b>.</div>';G.pr={ask:'Find the total number of '+noun+'.',idx:2};
+    G.draw=function(sa){pictogram(tg('pkSvg'),rows.map(function(r){return {name:r.name,s:r.s,hide:true};}),key,noun,sa,{title:Q.title,short:noun});};}
+  G.steps=steps;G.work=wk;
+  G.facts='<b>Pictograms:</b> number of items = number of symbols × the value of one symbol (the key). A half symbol is worth half as much. To draw a row, divide the number of items by the key.';
+  return G;
+}
+function pkBuild(){var G=pkMake(PKQ);$('pkQ').textContent=G.text;return G;}
+var PKS=MT.Stepper('pk',pkBuild);$('pkNew').onclick=function(){PKQ=pkGen();PKS.go(false);};$('pkT').onchange=function(){PKQ=pkGen();PKS.go(false);};
+
+/* ================= Histograms ================= */
+function niceStep(range){var s=[1,2,5,10,20,50,100,200,500,1000],i=0;while(i<s.length-1&&range/s[i]>6)i++;return s[i];}
+/* cl: [{lo,hi,f}]; mode 'fd' (height = frequency density) or 'f' (height = frequency); o.base = where the vertical axis starts; o.ask = bar whose height is hidden */
+function histogram(svg,cl,mode,sa,o){
+  o=o||{};MT.clear(svg);svg.setAttribute('viewBox','0 0 900 300');
+  var val=cl.map(function(c){return mode==='f'?c.f:c.f/(c.hi-c.lo);}),base=o.base||0,mx=Math.max.apply(null,val),st=niceStep(mx-base),top=base+Math.ceil((mx-base)/st-1e-9)*st;if(top<=base)top=base+st;
+  var x0=100,x1=860,y0=246,y1=34,lo=cl[0].lo,hi=cl[cl.length-1].hi;
+  function X(v){return x0+(v-lo)/(hi-lo)*(x1-x0);}function Y(v){return y0-(v-base)/(top-base)*(y0-y1);}
+  svg.appendChild(el('line',{x1:x0,y1:y1-6,x2:x0,y2:y0,stroke:'#302e20','stroke-width':2}));svg.appendChild(el('line',{x1:x0,y1:y0,x2:x1+6,y2:y0,stroke:'#302e20','stroke-width':2}));
+  for(var t=base;t<=top+1e-9;t+=st){svg.appendChild(el('line',{x1:x0-5,y1:Y(t),x2:x1,y2:Y(t),stroke:'#e4e6d3','stroke-width':1}));tx(svg,x0-9,Y(t)+5,nn(MT.round(t,2)),{a:'end',s:13});}
+  cl.forEach(function(c,i){
+    var xa=X(c.lo),xb=X(c.hi),h=y0-Y(val[i]);
+    svg.appendChild(el('rect',{x:xa,y:Y(val[i]),width:xb-xa,height:h,fill:COL[i%6],'fill-opacity':0.85,stroke:'#302e20','stroke-width':1.6}));
+    var hidden=(o.ask===i&&!sa),lab=hidden?'?':nn(MT.round(val[i],2));
+    if(!o.noLabels||hidden)tx(svg,(xa+xb)/2,Y(val[i])-6,lab,{s:14,f:hidden?'#d6336c':'#302e20'});
+  });
+  var b=[cl[0].lo].concat(cl.map(function(c){return c.hi;}));b.forEach(function(v){svg.appendChild(el('line',{x1:X(v),y1:y0,x2:X(v),y2:y0+5,stroke:'#302e20','stroke-width':2}));tx(svg,X(v),y0+22,nn(v),{s:13});});
+  tx(svg,x0,18,mode==='f'?'Frequency':'Frequency density',{a:'start',s:13,f:'#52563e'});tx(svg,x1,y0+42,o.xlab||'x',{a:'end',s:13,f:'#52563e'});
+  if(base>0)tx(svg,x0-9,y0+22,'axis starts at '+nn(base),{a:'end',s:11,f:'#d6336c'});
+}
+function heParse(){
+  var b=$('heB').value.split(/[,\s]+/).filter(Boolean).map(Number),f=$('heF').value.split(/[,\s]+/).filter(Boolean).map(Number);
+  if(b.length<3||b.length>9||f.length!==b.length-1||b.some(isNaN)||f.some(function(v){return isNaN(v)||v<0;}))return null;
+  for(var i=1;i<b.length;i++)if(!(b[i]>b[i-1]))return null;
+  return b.slice(1).map(function(hi,i){return {lo:b[i],hi:hi,f:f[i]};});
+}
+function heDraw(){
+  var cl=heParse(),m=$('heM').value,base=Math.max(0,+$('heBase').value||0);
+  if(!cl){MT.clear($('heSvg'));$('heTab').innerHTML='';$('heMsg').textContent='Enter the class boundaries (one more than the frequencies, increasing) and the frequencies, separated by commas.';return;}
+  var mn=Math.min.apply(null,cl.map(function(c){return m==='f'?c.f:c.f/(c.hi-c.lo);}));if(base>=mn)base=Math.max(0,Math.floor(mn)-1);
+  histogram($('heSvg'),cl,m,true,{base:base});
+  var eq=cl.every(function(c){return c.hi-c.lo===cl[0].hi-cl[0].lo;}),tot=cl.reduce(function(s,c){return s+c.f;},0),rows='<tr><th>Class</th><th>Width</th><th>Frequency</th><th>Frequency density</th></tr>';
+  cl.forEach(function(c){rows+='<tr><td>'+nn(c.lo)+' ≤ x &lt; '+nn(c.hi)+'</td><td>'+nn(c.hi-c.lo)+'</td><td>'+nn(c.f)+'</td><td>'+FR('f','width')+' = '+nn(MT.round(c.f/(c.hi-c.lo),3))+'</td></tr>';});
+  $('heTab').innerHTML=rows;
+  $('heMsg').innerHTML=(eq?'The class widths are all equal, so the heights can show the frequency directly.':'<b>The class widths are not equal.</b> In a histogram the <b>area</b> of a bar shows the frequency, so the height must be the frequency density = '+FR('frequency','class width')+'.')+' Total frequency = '+nn(tot)+'.'+(m==='f'&&!eq?' <b>Misleading:</b> wide bars look bigger than they should.':'')+(base>0?' <b>Misleading:</b> the vertical axis does not start at 0, so the differences look exaggerated.':'');
+}
+$('heGo').onclick=heDraw;$('heM').onchange=heDraw;$('heBase').oninput=heDraw;$('heB').onkeydown=$('heF').onkeydown=function(e){if(e.key==='Enter')heDraw();};
+var HEB=[[0,10,20,40,60],[0,5,10,20,40],[10,20,30,50,70],[0,20,30,40,60],[0,10,30,40,50],[0,5,15,25,45]];
+$('heNew').onclick=function(){var b=pick(HEB),f=b.slice(1).map(function(hi,i){return ri(1,8)*(hi-b[i]);});$('heB').value=b.join(', ');$('heF').value=f.join(', ');$('heM').value='fd';$('heBase').value=0;heDraw();};
+
+/* guided problems */
+var HSQ=null;
+function hsGen(sel){
+  sel=sel||$('hsT').value;var k=sel==='mix'?pick(['fd','freq','tot','bar','mis']):sel,q={k:k},b,i,n;
+  if(k==='bar'||k==='mis'){b=[0,10,20,30,40,50].slice(0,ri(4,6));q.base=k==='mis'?pick([0,0,10,20]):0;n=b.length-1;
+    q.cl=b.slice(1).map(function(hi,i){return {lo:b[i],hi:hi,f:ri(q.base+4,q.base+24)};});}
+  else{b=pick(HEB);n=b.length-1;q.cl=b.slice(1).map(function(hi,i){return {lo:b[i],hi:hi,f:ri(1,8)*(hi-b[i])};});}
+  q.ask=ri(0,n-1);return q;
+}
+function hsMake(Q){
+  var k=Q.k,cl=Q.cl,c=cl[Q.ask],G={},steps=[],wk,w=c.hi-c.lo,cls=function(x){return nn(x.lo)+' ≤ x < '+nn(x.hi);};
+  if(k==='fd'){
+    G.text='A histogram has unequal class widths. The class '+cls(c)+' has frequency '+nn(c.f)+'. Find the frequency density of this class.';
+    steps.push({label:'Class width',sub:'upper boundary − lower boundary',ans:w,tol:1e-9,hint:nn(c.hi)+' − '+nn(c.lo)+'.'});
+    steps.push({label:'Frequency density',sub:FR('frequency','class width'),ans:c.f/w,tol:0.0051,hint:nn(c.f)+' ÷ '+nn(w)+'.'});
+    G.final='Frequency density = '+nn(MT.round(c.f/w,3))+'.';wk='<div>Width = '+nn(c.hi)+' − '+nn(c.lo)+' = '+nn(w)+'.</div><div>Frequency density = '+FR(nn(c.f),nn(w))+' = <b>'+nn(MT.round(c.f/w,3))+'</b>.</div>';G.pr={ask:'Find the frequency density.',idx:1};
+    G.draw=function(sa){histogram(tg('hsSvg'),cl,'fd',sa,{ask:Q.ask});};}
+  else if(k==='freq'){var d=c.f/w;
+    G.text='In a histogram the bar for the class '+cls(c)+' has height (frequency density) '+nn(d)+'. Find the frequency of this class.';
+    steps.push({label:'Class width',sub:'upper boundary − lower boundary',ans:w,tol:1e-9,hint:nn(c.hi)+' − '+nn(c.lo)+'.'});
+    steps.push({label:'Frequency',sub:'frequency density × class width',ans:c.f,tol:1e-9,hint:nn(d)+' × '+nn(w)+'.'});
+    G.final='Frequency = '+nn(c.f)+'.';wk='<div>Width = '+nn(w)+'.</div><div>Frequency = '+nn(d)+' × '+nn(w)+' = <b>'+nn(c.f)+'</b>.</div>';G.pr={ask:'Find the frequency.',idx:1};
+    G.draw=function(sa){histogram(tg('hsSvg'),cl,'fd',sa,{});};}
+  else if(k==='tot'){var tot=cl.reduce(function(s,x){return s+x.f;},0);
+    G.text='A histogram has the classes '+cl.map(cls).join(', ')+' with frequency densities '+cl.map(function(x){return nn(x.f/(x.hi-x.lo));}).join(', ')+'. Find the total frequency.';
+    cl.forEach(function(x){var ww=x.hi-x.lo;steps.push({label:'Frequency of '+cls(x),sub:nn(x.f/ww)+' × '+nn(ww),ans:x.f,tol:1e-9,hint:'Frequency = frequency density × class width = '+nn(x.f/ww)+' × '+nn(ww)+'.'});});
+    steps.push({label:'Total frequency',sub:'add them',ans:tot,tol:1e-9,hint:cl.map(function(x){return nn(x.f);}).join(' + ')+'.'});
+    G.final='Total frequency = '+nn(tot)+'.';wk='<div>'+cl.map(function(x){return cls(x)+': '+nn(x.f/(x.hi-x.lo))+' × '+nn(x.hi-x.lo)+' = '+nn(x.f);}).join('; ')+'.</div><div>Total = '+cl.map(function(x){return nn(x.f);}).join(' + ')+' = <b>'+nn(tot)+'</b>.</div>';G.pr={ask:'Find the total frequency.',idx:steps.length-1};
+    G.draw=function(sa){histogram(tg('hsSvg'),cl,'fd',sa,{});};}
+  else if(k==='bar'){var tb=cl.reduce(function(s,x){return s+x.f;},0),nb=Q.ask+1;
+    G.text='A histogram has equal class widths, so the height of a bar is its frequency. The bars have frequencies '+cl.map(function(x){return nn(x.f);}).join(', ')+'. Find the frequency of bar number '+nb+', and then the total frequency.';
+    steps.push({label:'Frequency of bar number '+nb,sub:'bars are counted from the left',ans:c.f,tol:1e-9,hint:'Bar number '+nb+' is the '+nb+(nb===1?'st':nb===2?'nd':nb===3?'rd':'th')+' bar from the left.'});
+    steps.push({label:'Total frequency',sub:'add all the bars',ans:tb,tol:1e-9,hint:cl.map(function(x){return nn(x.f);}).join(' + ')+'.'});
+    G.final='Bar '+nb+' = '+nn(c.f)+'; total = '+nn(tb)+'.';wk='<div>Bar '+nb+' has frequency <b>'+nn(c.f)+'</b>.</div><div>Total = '+cl.map(function(x){return nn(x.f);}).join(' + ')+' = <b>'+nn(tb)+'</b>.</div>';G.pr={ask:'Find the frequency of bar number '+nb+'.',idx:0};
+    G.draw=function(sa){histogram(tg('hsSvg'),cl,'f',sa,{ask:Q.ask,xlab:'class'});};}
+  else{var bs=Q.base||0,mis=bs>0;
+    G.text='A histogram has equal class widths and frequencies '+cl.map(function(x){return nn(x.f);}).join(', ')+'. '+(bs?'Its vertical axis starts at '+bs+' instead of 0.':'Its vertical axis starts at 0 (a zero baseline).')+' Is it misleading?';
+    steps.push({label:'Are all the class widths equal?',sub:'look at the bottom axis',choice:['Yes','No'],ans:'Yes',hint:'Every class has the same width, so the heights can show the frequencies.'});
+    steps.push({label:'Does the vertical axis start at 0?',sub:'look at the left axis',choice:['Yes','No'],ans:bs?'No':'Yes',hint:bs?'It starts at '+bs+', not 0.':'The axis starts at 0.'});
+    steps.push({label:'Is the histogram misleading?',sub:'unequal widths or a cut-off axis',choice:['Yes','No'],ans:mis?'Yes':'No',hint:mis?'A vertical axis that does not start at 0 exaggerates the differences between bars.':'Equal widths and a zero baseline: the bars give a fair picture.'});
+    G.final=mis?'Yes, it is misleading: the axis starts at '+bs+'.':'No, it is not misleading.';wk='<div>Equal widths: yes. Axis starts at '+(bs||0)+'.</div><div><b>'+(mis?'Misleading: a cut-off axis exaggerates differences.':'Not misleading.')+'</b></div>';G.pr={ask:'Is it misleading?',idx:2};
+    G.draw=function(sa){histogram(tg('hsSvg'),cl,'f',true,{base:bs,xlab:'class'});};}
+  G.steps=steps;G.work=wk;
+  G.facts='<b>Histograms:</b> the <b>area</b> of a bar shows the frequency. Frequency density = '+FR('frequency','class width')+', so frequency = frequency density × class width. With equal class widths the height can be the frequency itself. A vertical axis that does not start at 0 is misleading.';
+  return G;
+}
+function hsBuild(){var G=hsMake(HSQ);$('hsQ').textContent=G.text;return G;}
+var HSS=MT.Stepper('hs',hsBuild);$('hsNew').onclick=function(){HSQ=hsGen();HSS.go(false);};$('hsT').onchange=function(){HSQ=hsGen();HSS.go(false);};
+
+/* ================= Bar graphs and line graphs ================= */
+function sfTol(v,n){if(!v)return 0.5;var e=Math.floor(Math.log10(Math.abs(v)))-n+1;return 0.5*Math.pow(10,e)+1e-9;}
+function gcd(a,b){return b?gcd(b,a%b):a;}
+function cap1(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function lerp(pts,x){for(var i=0;i<pts.length-1;i++){var a=pts[i],b=pts[i+1];if(x>=a.x-1e-9&&x<=b.x+1e-9)return b.x===a.x?a.y:a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x);}return null;}
+/* bars: [{name,v}]. o: base (where the vertical axis starts), hide (bar whose value label is hidden), nolab (value labels only once the answer is shown),
+   mark (bar outlined once the answer is shown), pie ({ask,dp}: also draw the bars as a pie chart), ylab */
+function bargraph(svg,bars,o,sa){
+  o=o||{};MT.clear(svg);svg.setAttribute('viewBox','0 0 900 300');
+  var base=o.base||0,vs=bars.map(function(b){return b.v;}),mx=Math.max.apply(null,vs),st=niceStep(mx-base),top=base+Math.ceil((mx-base)/st-1e-9)*st;if(top<=base)top=base+st;
+  var x0=100,x1=o.pie?470:860,y0=246,y1=38,n=bars.length,slot=(x1-x0)/n,bw=Math.min(90,slot*0.62);
+  function Y(v){return y0-(v-base)/(top-base)*(y0-y1);}
+  svg.appendChild(el('line',{x1:x0,y1:y1-8,x2:x0,y2:y0,stroke:'#302e20','stroke-width':2}));svg.appendChild(el('line',{x1:x0,y1:y0,x2:x1+6,y2:y0,stroke:'#302e20','stroke-width':2}));
+  for(var t=base;t<=top+1e-9;t+=st){svg.appendChild(el('line',{x1:x0-5,y1:Y(t),x2:x1,y2:Y(t),stroke:'#e4e6d3','stroke-width':1}));tx(svg,x0-9,Y(t)+5,nn(MT.round(t,2)),{a:'end',s:13});}
+  bars.forEach(function(b,i){
+    var xc=x0+slot*(i+0.5),h=y0-Y(b.v),mk=(o.mark===i&&sa);
+    svg.appendChild(el('rect',{x:xc-bw/2,y:Y(b.v),width:bw,height:h,fill:COL[i%6],'fill-opacity':0.88,stroke:mk?'#d6336c':'#302e20','stroke-width':mk?4:1.6}));
+    var hid=(o.hide===i&&!sa),show=!o.nolab||sa;
+    if(hid)tx(svg,xc,Y(b.v)-7,'?',{s:15,f:'#d6336c'});else if(show)tx(svg,xc,Y(b.v)-7,nn(b.v),{s:14});
+    tx(svg,xc,y0+22,String(b.name).slice(0,13),{s:14});
+  });
+  tx(svg,x0,22,o.ylab||'Frequency',{a:'start',s:13,f:'#52563e'});
+  if(base>0)tx(svg,x0-9,y0+22,'axis starts at '+nn(base),{a:'end',s:11,f:'#d6336c'});
+  if(o.pie){
+    var tot=vs.reduce(function(a,b){return a+b;},0),a0=-Math.PI/2,cx=690,cy=150,r=100,dp=o.pie.dp||0;
+    bars.forEach(function(b,i){
+      var f=b.v/tot,a1=a0+f*2*Math.PI,big=f>0.5?1:0,ask=(i===o.pie.ask);
+      svg.appendChild(el('path',{d:'M'+cx+' '+cy+' L'+(cx+r*Math.cos(a0))+' '+(cy+r*Math.sin(a0))+' A'+r+' '+r+' 0 '+big+' 1 '+(cx+r*Math.cos(a1))+' '+(cy+r*Math.sin(a1))+' Z',fill:COL[i%6],stroke:ask?'#d6336c':'#fff','stroke-width':ask?4:2}));
+      var m=(a0+a1)/2;if(ask)tx(svg,cx+0.6*r*Math.cos(m),cy+0.6*r*Math.sin(m)+5,sa?nn(MT.round(f*360,dp))+'°':'?°',{s:15,f:'#d6336c'});
+      a0=a1;});
+    tx(svg,cx,y0+22,'pie chart of the same data',{s:13,f:'#52563e'});
+  }
+}
+/* pts: [{x,y}]. o: xn, yn (axis titles), ylo, hide ([points whose y label shows as ?]), omit ([points not drawn until the answer is shown]),
+   lab ('all' | 'none' | 'sa'), seg (segment drawn in orange), at (read the graph at this x: dashed guides) with atLab, aty (read the x where y is this) with atyLab */
+function linegraph(svg,pts,o,sa){
+  o=o||{};MT.clear(svg);svg.setAttribute('viewBox','0 0 900 300');
+  var xs=pts.map(function(p){return p.x;}),ys=pts.map(function(p){return p.y;}),xlo=Math.min.apply(null,xs.concat([0])),xhi=Math.max.apply(null,xs),ylo=o.ylo||0,ymx=Math.max.apply(null,ys),
+    sx=niceStep(xhi-xlo),sy=niceStep(ymx-ylo),top=ylo+Math.ceil((ymx-ylo)/sy-1e-9)*sy;if(top<=ylo)top=ylo+sy;
+  var x0=100,x1=840,y0=244,y1=36,omit=o.omit||[],hide=o.hide||[],lab=o.lab||'all';
+  function X(v){return x0+(v-xlo)/((xhi-xlo)||1)*(x1-x0);}function Y(v){return y0-(v-ylo)/(top-ylo)*(y0-y1);}
+  svg.appendChild(el('line',{x1:x0,y1:y1-8,x2:x0,y2:y0,stroke:'#302e20','stroke-width':2}));svg.appendChild(el('line',{x1:x0,y1:y0,x2:x1+6,y2:y0,stroke:'#302e20','stroke-width':2}));
+  for(var t=ylo;t<=top+1e-9;t+=sy){svg.appendChild(el('line',{x1:x0-5,y1:Y(t),x2:x1,y2:Y(t),stroke:'#e4e6d3','stroke-width':1}));tx(svg,x0-9,Y(t)+5,nn(MT.round(t,2)),{a:'end',s:13});}
+  for(var u=Math.ceil(xlo/sx-1e-9)*sx;u<=xhi+1e-9;u+=sx){svg.appendChild(el('line',{x1:X(u),y1:y0,x2:X(u),y2:y0+5,stroke:'#302e20','stroke-width':2}));svg.appendChild(el('line',{x1:X(u),y1:y1,x2:X(u),y2:y0,stroke:'#f0f1e4','stroke-width':1}));tx(svg,X(u),y0+22,(o.xlabs&&o.xlabs[u]!=null)?String(o.xlabs[u]).slice(0,3):nn(MT.round(u,2)),{s:13});}
+  var vis=[];pts.forEach(function(p,i){if(!(omit.indexOf(i)>=0&&!sa))vis.push(i);});
+  function path(ix){return ix.map(function(i,k){return (k?'L':'M')+X(pts[i].x)+' '+Y(pts[i].y);}).join(' ');}
+  if(o.seg!=null&&vis.indexOf(o.seg)>=0&&vis.indexOf(o.seg+1)>=0)svg.appendChild(el('path',{d:path([o.seg,o.seg+1]),fill:'none',stroke:'#ff922b','stroke-width':9,'stroke-opacity':0.55,'stroke-linecap':'round'}));
+  if(vis.length>1)svg.appendChild(el('path',{d:path(vis),fill:'none',stroke:'#2b6cb0','stroke-width':3,'stroke-linejoin':'round'}));
+  if(o.at!=null){var ya=lerp(pts,o.at);if(ya!=null){
+    svg.appendChild(el('line',{x1:X(o.at),y1:y0,x2:X(o.at),y2:Y(ya),stroke:'#d6336c','stroke-width':2,'stroke-dasharray':'6 4'}));svg.appendChild(el('line',{x1:x0,y1:Y(ya),x2:X(o.at),y2:Y(ya),stroke:'#d6336c','stroke-width':2,'stroke-dasharray':'6 4'}));
+    svg.appendChild(el('circle',{cx:X(o.at),cy:Y(ya),r:6,fill:'#d6336c',stroke:'#fff','stroke-width':2}));
+    tx(svg,X(o.at),y0+38,nn(MT.round(o.at,2)),{s:13,f:'#d6336c'});tx(svg,x0+8,Y(ya)+19,o.atLab!=null?o.atLab:nn(MT.round(ya,2)),{a:'start',s:14,f:'#d6336c'});}}
+  if(o.aty!=null){var xa=null;for(var i=0;i<pts.length-1&&xa===null;i++){var a=pts[i],b=pts[i+1];if((o.aty-a.y)*(o.aty-b.y)<=0&&a.y!==b.y)xa=a.x+(b.x-a.x)*(o.aty-a.y)/(b.y-a.y);}
+    if(xa!==null){svg.appendChild(el('line',{x1:x0,y1:Y(o.aty),x2:X(xa),y2:Y(o.aty),stroke:'#2f9e55','stroke-width':2,'stroke-dasharray':'6 4'}));svg.appendChild(el('line',{x1:X(xa),y1:Y(o.aty),x2:X(xa),y2:y0,stroke:'#2f9e55','stroke-width':2,'stroke-dasharray':'6 4'}));
+      svg.appendChild(el('circle',{cx:X(xa),cy:Y(o.aty),r:6,fill:'#2f9e55',stroke:'#fff','stroke-width':2}));tx(svg,X(xa),y0+38,o.atyLab!=null?o.atyLab:nn(MT.round(xa,2)),{s:13,f:'#2f9e55'});}}
+  vis.forEach(function(i){var p=pts[i],hd=(hide.indexOf(i)>=0&&!sa);
+    svg.appendChild(el('circle',{cx:X(p.x),cy:Y(p.y),r:6,fill:hd?'#d6336c':'#fff',stroke:hd?'#fff':'#2b6cb0','stroke-width':3}));
+    if(hd)tx(svg,X(p.x),Y(p.y)-12,'?',{s:15,f:'#d6336c'});else if(lab==='all'||(lab==='sa'&&sa)){var first=(p.x===xlo);tx(svg,X(p.x)+(first?11:0),Y(p.y)-12,(o.fmt?o.fmt(p.y):nn(p.y)),{s:13,a:first?'start':'middle'});}});
+  tx(svg,x0,22,o.yn||'',{a:'start',s:13,f:'#52563e'});tx(svg,x1,y0+50,o.xn||'',{a:'end',s:13,f:'#52563e'});
+}
+/* four small diagrams for the "which diagram?" problems: 1 pie chart, 2 line graph, 3 bar graph, 4 pictogram */
+function miniDiag(svg,k,cx,cy){
+  function g(n,a){svg.appendChild(el(n,a));}
+  if(k===1){var r=50,a0=-Math.PI/2;[0.45,0.3,0.25].forEach(function(v,i){var a1=a0+v*2*Math.PI;g('path',{d:'M'+cx+' '+cy+' L'+(cx+r*Math.cos(a0))+' '+(cy+r*Math.sin(a0))+' A'+r+' '+r+' 0 '+(v>0.5?1:0)+' 1 '+(cx+r*Math.cos(a1))+' '+(cy+r*Math.sin(a1))+' Z',fill:COL[i],stroke:'#fff','stroke-width':2});a0=a1;});}
+  else if(k===2){g('line',{x1:cx-66,y1:cy-48,x2:cx-66,y2:cy+48,stroke:'#302e20','stroke-width':2});g('line',{x1:cx-66,y1:cy+48,x2:cx+66,y2:cy+48,stroke:'#302e20','stroke-width':2});
+    var yy=[30,12,22,-18,-32],d='';yy.forEach(function(y,i){d+=(i?'L':'M')+(cx-60+i*30)+' '+(cy+y)+' ';});g('path',{d:d,fill:'none',stroke:'#2b6cb0','stroke-width':3});yy.forEach(function(y,i){g('circle',{cx:cx-60+i*30,cy:cy+y,r:4,fill:'#fff',stroke:'#2b6cb0','stroke-width':2});});}
+  else if(k===3){g('line',{x1:cx-66,y1:cy-48,x2:cx-66,y2:cy+48,stroke:'#302e20','stroke-width':2});g('line',{x1:cx-66,y1:cy+48,x2:cx+66,y2:cy+48,stroke:'#302e20','stroke-width':2});
+    [30,60,22,44].forEach(function(h,i){g('rect',{x:cx-56+i*31,y:cy+48-h,width:24,height:h,fill:COL[i],stroke:'#302e20','stroke-width':1.4});});}
+  else{[3,5,2].forEach(function(c,i){for(var j=0;j<c;j++)g('circle',{cx:cx-52+j*21,cy:cy-30+i*30,r:9,fill:COL[i],stroke:'#302e20','stroke-width':1.2});});}
+}
+var WHICH={trend:{num:2,name:'line graph',why:'shows how something changes over time',opt:'A trend over time'},whole:{num:1,name:'pie chart',why:'shows parts of a whole',opt:'Parts of a whole'},compare:{num:3,name:'bar graph',why:'compares separate categories',opt:'Comparing categories'},symbols:{num:4,name:'pictogram',why:'shows counts with symbols',opt:'Counts shown with symbols'}};
+var WSCENE={trend:['the temperature of cooling water','a city’s population over ten years','a savings balance over months','the height of a plant each week'],whole:['how pocket money is divided','the make-up of a box of chocolates','the composition of a coin collection','a student’s daily expenses','the share of seats won by parties','monthly household spending'],compare:['the medals won by different schools','the number of cars of each colour in a car park','the attendance at different clubs'],symbols:['the trees planted, using tree symbols','the books read, using book symbols']};
+
+/* ---------- "is this graph misleading?": the graph as described beside a fair version ---------- */
+var MISS=[
+  {chart:'pie',defect:'fair',desc:'a pie chart with sector angles proportional to the data'},
+  {chart:'line',defect:'axis',desc:'a line graph with a broken vertical scale'},
+  {chart:'line',defect:'fair',desc:'a clearly labelled line graph with an even time scale'},
+  {chart:'bar',defect:'fair',desc:'a bar chart starting at 0 with equal spacing'},
+  {chart:'pie',defect:'3d',desc:'a 3-D pie chart with an enlarged front slice'},
+  {chart:'bar',defect:'fair',desc:'a bar chart with equal bar widths and a zero baseline'},
+  {chart:'line',defect:'uneven',desc:'a graph with unequal gaps between the years'},
+  {chart:'bar',defect:'axis',desc:'a bar chart whose vertical axis starts at 50 instead of 0'},
+  {chart:'bar',defect:'nolabels',desc:'a graph with no axis labels'},
+  {chart:'pict',defect:'width',desc:'a chart using pictures of different widths for equal values'},
+  {chart:'dots',defect:'uneven',desc:'a dot diagram drawn with an unevenly spaced number line'},
+  {chart:'dots',defect:'size',desc:'a dot diagram drawn with dots of different sizes for equal values'},
+  {chart:'dots',defect:'hidden',desc:'a dot diagram drawn with some dots hidden behind a picture'},
+  {chart:'dots',defect:'fair',desc:'a dot diagram drawn with one same-sized dot per value'}];
+var MISOPT=['The scale or where the axis starts','The spacing or the size of the parts','The axis labels','Nothing: it is drawn fairly'];
+var MISWHY={axis:'a cut-off or broken vertical scale exaggerates the differences',uneven:'uneven spacing distorts the pattern, so the gaps cannot be compared fairly',nolabels:'without axis labels nobody can tell what the numbers mean',width:'wider pictures look bigger than the equal values they stand for',
+  '3d':'the enlarged, tilted front slice looks bigger than its angle really is',hidden:'hidden dots hide some of the values',size:'bigger dots look like larger counts although the values are equal',fair:'the scale starts at 0 (or is even), the spacing is equal and the parts are in proportion'};
+function misOpt(d){return d==='axis'?0:(d==='uneven'||d==='width'||d==='3d'||d==='hidden'||d==='size')?1:d==='nolabels'?2:3;}
+function misPanel(svg,ox,w,chart,defect,title){
+  var oy=44,h=170,x0=ox+38,x1=ox+w-6,y0=oy+h,y1=oy+8,i;
+  function ln(a,b,c,d,col,wd){svg.appendChild(el('line',{x1:a,y1:b,x2:c,y2:d,stroke:col||'#302e20','stroke-width':wd||2}));}
+  tx(svg,ox+w/2,24,title,{s:15,f:defect==='fair'?'#2f9e55':'#d6336c'});
+  var vals=[30,34,38,36],nm=['2019','2020','2021','2022'],lab=defect!=='nolabels';
+  if(chart==='bar'||chart==='line'){
+    var base=defect==='axis'?25:0,top=40;function Y(v){return y0-(v-base)/(top-base)*(y0-y1);}
+    ln(x0,y1-4,x0,y0);ln(x0,y0,x1,y0);
+    if(lab){tx(svg,x0-6,y0+5,String(base),{a:'end',s:12});tx(svg,x0-6,Y(top)+5,String(top),{a:'end',s:12});if(defect==='axis')tx(svg,ox+4,y0+34,'axis starts at '+base,{a:'start',s:11,f:'#d6336c'});}
+    var slot=(x1-x0)/4,xs=nm.map(function(_,k){return x0+slot*(k+0.5);}),wf=[1,1,1,1];
+    if(chart==='bar'){vals.forEach(function(v,k){var bw=slot*0.5*wf[k];svg.appendChild(el('rect',{x:xs[k]-bw/2,y:Y(v),width:bw,height:y0-Y(v),fill:COL[k%6],stroke:'#302e20','stroke-width':1.4}));});}
+    else{var d='';vals.forEach(function(v,k){d+=(k?'L':'M')+xs[k]+' '+Y(v)+' ';});svg.appendChild(el('path',{d:d,fill:'none',stroke:'#2b6cb0','stroke-width':3}));vals.forEach(function(v,k){svg.appendChild(el('circle',{cx:xs[k],cy:Y(v),r:5,fill:'#fff',stroke:'#2b6cb0','stroke-width':2.5}));});}
+    if(lab)nm.forEach(function(s,k){tx(svg,xs[k],y0+17,(defect==='uneven'&&chart==='line')?['2015','2016','2019','2022'][k]:s,{s:12});});
+    if(defect==='uneven'&&chart==='line')tx(svg,(x0+x1)/2,y0+36,'the gaps between the years are not equal',{s:11,f:'#d6336c'});
+  }
+  else if(chart==='pie'){
+    var cx=ox+w/2,cy=oy+h/2+6,r=62,ry=defect==='3d'?r*0.62:r,a0=-Math.PI/2,fr=[0.35,0.25,0.25,0.15];
+    fr.forEach(function(f,k){var a1=a0+f*2*Math.PI,rr=(defect==='3d'&&k===1)?1.35:1,ox2=0,oy2=(defect==='3d'&&k===1)?12:0,big=f>0.5?1:0;
+      svg.appendChild(el('path',{d:'M'+(cx+ox2)+' '+(cy+oy2)+' L'+(cx+ox2+r*rr*Math.cos(a0))+' '+(cy+oy2+ry*rr*Math.sin(a0))+' A'+(r*rr)+' '+(ry*rr)+' 0 '+big+' 1 '+(cx+ox2+r*rr*Math.cos(a1))+' '+(cy+oy2+ry*rr*Math.sin(a1))+' Z',fill:COL[k%6],stroke:'#fff','stroke-width':2}));a0=a1;});
+  }
+  else if(chart==='pict'){
+    ['Mon','Tue','Wed','Thu'].forEach(function(s,k){var y=y1+16+k*38;tx(svg,x0-4,y+5,s,{a:'end',s:12});for(var j=0;j<4;j++){var r=defect==='width'?[7,11,15,9][k]:10;svg.appendChild(el('ellipse',{cx:x0+14+j*40,cy:y,rx:r,ry:10,fill:COL[k%6],stroke:'#302e20','stroke-width':1.2}));}});
+  }
+  else{
+    var cnt=[1,2,3,2,1,2],pos=function(k){return defect==='uneven'?x0+[0,22,70,90,175,215][k]*1.5:x0+10+k*((x1-x0-20)/5);};
+    ln(x0-6,y0-20,x1,y0-20);cnt.forEach(function(c,k){svg.appendChild(el('line',{x1:pos(k),y1:y0-26,x2:pos(k),y2:y0-14,stroke:'#302e20','stroke-width':2}));tx(svg,pos(k),y0,String(k+1),{s:12});
+      for(var j=0;j<c;j++){var r=defect==='size'?[6,9,13][(k+j)%3]:7;svg.appendChild(el('circle',{cx:pos(k),cy:y0-34-j*(2*r+3)-r+7,r:r,fill:COL[0],stroke:'#fff','stroke-width':1.5}));}});
+    if(defect==='hidden'){svg.appendChild(el('rect',{x:pos(2)-22,y:y0-92,width:46,height:70,rx:6,fill:'#adb5bd','fill-opacity':0.95,stroke:'#495057'}));svg.appendChild(el('text',{x:pos(2)+1,y:y0-52,'text-anchor':'middle','font-size':11,'font-weight':900,fill:'#fff'},'picture'));}
+  }
+}
+function misFig(svg,Q,sa){
+  MT.clear(svg);svg.setAttribute('viewBox','0 0 900 300');
+  misPanel(svg,20,420,Q.chart,Q.defect,'As described'+(sa?(Q.defect==='fair'?': fair':': misleading'):''));
+  if(sa)misPanel(svg,460,420,Q.chart,'fair','A fair version');
+  else{svg.appendChild(el('rect',{x:470,y:44,width:400,height:176,rx:12,fill:'none',stroke:'#b9bba8','stroke-dasharray':'6 5'}));tx(svg,670,138,'a fair version appears with the working',{s:13,f:'#868e96'});}
+}
+/* ---------- bar graph problems ---------- */
+var BQ=null,BNAMES=[['Cats','Dogs','Fish','Birds'],['Mon','Tue','Wed','Thu'],['Maths','Art','Music','PE'],['Red','Blue','Green','Pink'],['A','B','C','D']];
+function bgGen(sel){
+  sel=sel||$('bgT').value;var k=sel==='mix'?pick(['max','sum','diff','ratio','axis','pie','which','mis']):sel,q={k:k},nm=pick(BNAMES),i,vs,mx,n;
+  if(k==='max'||k==='sum'||k==='diff'){
+    n=ri(3,4);do{vs=[];for(i=0;i<n;i++)vs.push(ri(3,20));mx=Math.max.apply(null,vs);}while(vs.filter(function(v){return v===mx;}).length>1);
+    q.bars=vs.map(function(v,j){return {name:nm[j],v:v};});
+    if(k==='sum')q.word=pick(['sum','total']);
+    if(k==='diff'){q.i=vs.indexOf(mx);var oth=[];vs.forEach(function(v,j){if(j!==q.i)oth.push(j);});q.j=pick(oth);}}
+  else if(k==='ratio'){var p,r,g;do{p=ri(1,7);r=ri(1,7);}while(p===r||gcd(p,r)!==1);g=ri(2,9);var nn2=pick([['Sport A','Sport B'],['Cats','Dogs'],['Boys','Girls'],['Tea','Coffee']]);q.a=p*g;q.b=r*g;q.na=nn2[0];q.nb=nn2[1];q.ask=ri(0,1);}
+  else if(k==='axis'){q.base=pick([10,20,30,40]);q.a=q.base+ri(5,20);q.b=q.a+ri(5,25);q.na='A';q.nb='B';}
+  else if(k==='pie'){var T=pick([8,9,10,12,15,18,20,24,30,13,14,16]);n=4;var f=[];var left=T;for(i=0;i<n-1;i++){var v=ri(1,Math.max(1,left-(n-1-i)-Math.floor(T/6)));f.push(v);left-=v;}f.push(left);q.f=f.sort(function(){return Math.random()-0.5;});q.ask=ri(0,n-1);q.names=nm;q.dp=360%T===0?0:pick([1,3]);}
+  else if(k==='mis'){var ms=pick(MISS);q.chart=ms.chart;q.defect=ms.defect;q.desc=ms.desc;}
+  else{var ty=pick(['trend','whole','compare','symbols']);q.type=ty;q.scene=pick(WSCENE[ty]);}
+  return q;
+}
+function bgMake(Q){
+  var k=Q.k,G={},steps=[],wk,bars=Q.bars,vs=bars?bars.map(function(b){return b.v;}):null;
+  function B(o,sa){bargraph(tg('bgSvg'),bars,o,sa);}
+  if(k==='max'){var mx=Math.max.apply(null,vs),ix=vs.indexOf(mx),ties=vs.filter(function(v){return v===mx;}).length>1;
+    G.text='A bar graph has '+vs.length+' bars of heights '+vs.join(', ')+'. Find the height of the tallest bar.';
+    if(!ties)steps.push({label:'Which bar is the tallest?',sub:'bar number, counting from the left',ans:ix+1,tol:1e-9,hint:'Compare the heights '+vs.join(', ')+'. The largest is '+mx+'.'});
+    steps.push({label:'Height of the tallest bar',sub:'read it off the vertical axis',ans:mx,tol:1e-9,hint:'The tallest bar reaches '+mx+' on the vertical axis.'});
+    G.final='The tallest bar has height '+mx+'.';wk='<div>Heights: '+vs.join(', ')+'.</div><div>The largest is <b>'+mx+'</b>'+(ties?'':' (bar number '+(ix+1)+')')+'.</div>';G.pr={ask:'Find the height of the tallest bar.',idx:steps.length-1};
+    G.draw=function(sa){B({nolab:true,mark:ties?-1:ix},sa);};}
+  else if(k==='sum'){var s=vs.reduce(function(a,b){return a+b;},0),w=Q.word==='total';
+    G.text='A bar graph has '+vs.length+' bars of heights '+vs.join(', ')+'. Find the '+(w?'total frequency':'sum of these bar heights')+'.';
+    steps.push({label:'Number of bars',sub:'count them',ans:vs.length,tol:1e-9,hint:'Count the bars: there are '+vs.length+'.'});
+    steps.push({label:(w?'Total frequency':'Sum of the bar heights'),sub:'add all the heights',ans:s,tol:1e-9,hint:vs.join(' + ')+'.'});
+    G.final=(w?'Total frequency':'Sum')+' = '+s+'.';wk='<div>'+vs.join(' + ')+' = <b>'+s+'</b>.</div>';G.pr={ask:'Find the '+(w?'total frequency':'sum of the bar heights')+'.',idx:1};
+    G.draw=function(sa){B({nolab:true},sa);};}
+  else if(k==='diff'){var a=bars[Q.i],b=bars[Q.j];
+    G.text='A bar graph has bars of heights '+vs.join(', ')+' for '+bars.map(function(x){return x.name;}).join(', ')+'. How many more is the bar for '+a.name+' than the bar for '+b.name+'?';
+    steps.push({label:'Height of '+a.name,sub:'read the bar',ans:a.v,tol:1e-9,hint:'Find the '+a.name+' bar and read across to the vertical axis.'});
+    steps.push({label:'Height of '+b.name,sub:'read the bar',ans:b.v,tol:1e-9,hint:'Find the '+b.name+' bar and read across to the vertical axis.'});
+    steps.push({label:'How many more',sub:'subtract',ans:a.v-b.v,tol:1e-9,hint:a.v+' − '+b.v+'.'});
+    G.final=a.name+' is '+(a.v-b.v)+' more than '+b.name+'.';wk='<div>'+a.name+' = '+a.v+', '+b.name+' = '+b.v+'.</div><div>Difference = '+a.v+' − '+b.v+' = <b>'+(a.v-b.v)+'</b>.</div>';G.pr={ask:'How many more?',idx:2};
+    G.draw=function(sa){B({nolab:true,hide:-1},sa);};}
+  else if(k==='ratio'){var g=gcd(Q.a,Q.b),p=Q.a/g,r=Q.b/g;bars=[{name:Q.na,v:Q.a},{name:Q.nb,v:Q.b}];
+    G.text='A bar graph shows '+Q.a+' for '+Q.na+' and '+Q.b+' for '+Q.nb+'. Write the ratio '+Q.na+' : '+Q.nb+' in simplest form.';
+    steps.push({label:'Highest common factor of '+Q.a+' and '+Q.b,sub:'the biggest number that divides both',ans:g,tol:1e-9,hint:'List the factors of '+Q.a+' and '+Q.b+' and pick the biggest one they share.'});
+    steps.push({label:'First number of the ratio',sub:Q.a+' ÷ '+g,ans:p,tol:1e-9,hint:'Divide '+Q.a+' by the highest common factor '+g+'.'});
+    steps.push({label:'Second number of the ratio',sub:Q.b+' ÷ '+g,ans:r,tol:1e-9,hint:'Divide '+Q.b+' by the highest common factor '+g+'.'});
+    G.final=Q.na+' : '+Q.nb+' = '+Q.a+' : '+Q.b+' = '+p+' : '+r+'.';wk='<div>HCF of '+Q.a+' and '+Q.b+' = '+g+'.</div><div>'+Q.a+' ÷ '+g+' = '+p+' and '+Q.b+' ÷ '+g+' = '+r+', so the ratio is <b>'+p+' : '+r+'</b>.</div>';G.pr={ask:'Enter the '+(Q.ask?'second':'first')+' number of the ratio.',idx:1+Q.ask};
+    G.draw=function(sa){B({},sa);};}
+  else if(k==='axis'){var inc=Q.b-Q.a,fr=inc/Q.a,pc=fr*100,hA=Q.a-Q.base,hB=Q.b-Q.base;bars=[{name:Q.na,v:Q.a},{name:Q.nb,v:Q.b}];
+    G.text='A bar chart’s vertical axis begins at '+Q.base+'. Category '+Q.na+' has actual value '+Q.a+' and category '+Q.nb+' has actual value '+Q.b+'. Find the actual increase from '+Q.na+' to '+Q.nb+' as a percentage of '+Q.na+', to 3 significant figures.';
+    steps.push({label:'Actual increase from '+Q.na+' to '+Q.nb,sub:'use the actual values, not the heights you see',ans:inc,tol:1e-9,hint:Q.b+' − '+Q.a+'.'});
+    steps.push({label:'Increase as a fraction of '+Q.na,sub:FR('increase',Q.a)+' (as a decimal)',ans:fr,tol:0.0006,hint:nn(inc)+' ÷ '+Q.a+'.'});
+    steps.push({label:'Percentage increase (3 s.f.)',sub:'fraction × 100',ans:pc,tol:sfTol(pc,3),hint:'Multiply the fraction by 100: '+nn(MT.round(fr,4))+' × 100.'});
+    G.final='The actual increase is '+nn(MT.round(pc,Math.max(0,2-Math.floor(Math.log10(Math.abs(pc)))))) +'% of '+Q.na+'.';
+    wk='<div>Actual increase = '+Q.b+' − '+Q.a+' = '+inc+'.</div><div>Percentage = '+FR(inc,Q.a)+' × 100 = <b>'+nn(MT.round(pc,Math.max(0,2-Math.floor(Math.log10(Math.abs(pc))))))+'%</b>.</div><div>The cut-off axis makes the bars look '+nn(MT.round(hB/hA,2))+' times as tall (heights '+hA+' and '+hB+' above the axis), but the real values are only '+nn(MT.round(Q.b/Q.a,2))+' times as big.</div>';
+    G.pr={ask:'Find the percentage increase (3 s.f.).',idx:2};
+    G.draw=function(sa){B({base:Q.base},sa);if(sa)tx(tg('bgSvg'),880,22,'looks '+nn(MT.round(hB/hA,2))+'× as tall, really '+nn(MT.round(Q.b/Q.a,2))+'×',{a:'end',s:13,f:'#d6336c'});};}
+  else if(k==='pie'){var f=Q.f,T=f.reduce(function(a,b){return a+b;},0),per=360/T,an=f[Q.ask]*per,dp=Q.dp||0,nm=Q.names||['A','B','C','D'],last=Q.ask===f.length-1;bars=f.map(function(v,i){return {name:nm[i],v:v};});
+    G.text='A bar chart for '+f.length+' categories has frequencies '+f.join(', ')+'. It is redrawn as a pie chart. Find the angle of the sector for '+(last?'the last category':nm[Q.ask])+', in degrees'+(dp?', to '+dp+' decimal place'+(dp>1?'s':''):'')+'.';
+    steps.push({label:'Total frequency',sub:f.join(' + '),ans:T,tol:1e-9,hint:'Add the heights of all the bars.'});
+    steps.push({label:'Angle for 1 unit of frequency (°)',sub:FR(360,T)+(dp?' (to 2 d.p. if needed)':''),ans:per,tol:Number.isInteger(per)?1e-9:0.0051,hint:'The whole circle is 360°, shared by '+T+' units: 360 ÷ '+T+'.'});
+    steps.push({label:'Angle for '+(last?'the last category':nm[Q.ask])+' (°)',sub:FR(f[Q.ask],T)+' × 360',ans:an,tol:Number.isInteger(an)?1e-9:0.5*Math.pow(10,-dp)+1e-9,hint:'Angle = '+FR('frequency','total')+' × 360 = '+FR(f[Q.ask],T)+' × 360.'});
+    G.final='The sector angle is '+nn(MT.round(an,dp))+'°.';wk='<div>Total = '+f.join(' + ')+' = '+T+'.</div><div>Angle = '+FR(f[Q.ask],T)+' × 360 = <b>'+nn(MT.round(an,dp))+'°</b>.</div>';G.pr={ask:'Find the sector angle (°).',idx:2};
+    G.draw=function(sa){B({pie:{ask:Q.ask,dp:dp}},sa);};}
+  else if(k==='mis'){var yes=Q.defect!=='fair';
+    G.text='A report uses '+Q.desc+'. Is this graph likely to be misleading? Enter 1 for yes, 0 for no.';
+    steps.push({label:'What should you check on this graph?',sub:'where the scale starts, the spacing and sizes, the labels',choice:MISOPT,ans:MISOPT[misOpt(Q.defect)],hint:'Look at where the scale starts, whether the spacing and the sizes are equal, and whether the axes are labelled.'});
+    steps.push({label:'Is it likely to be misleading?',sub:'1 for yes, 0 for no',ans:yes?1:0,tol:1e-9,hint:yes?'It has a problem: '+MISWHY[Q.defect]+'.':'Nothing is distorted: '+MISWHY.fair+'.'});
+    G.final=(yes?'Yes: ':'No: ')+MISWHY[Q.defect]+'.';wk='<div>Check the scale, the spacing and sizes, and the labels.</div><div>'+(yes?'<b>Misleading</b>: ':'<b>Not misleading</b>: ')+MISWHY[Q.defect]+'.</div>';G.pr={ask:'Enter 1 for yes, 0 for no.',idx:1};
+    G.draw=function(sa){misFig(tg('bgSvg'),Q,sa);};}
+  else{var W=WHICH[Q.type];
+    G.text='Which diagram best shows '+Q.scene+'?';
+    steps.push({label:'What does the situation show?',sub:Q.scene,choice:['A trend over time','Parts of a whole','Comparing categories','Counts shown with symbols'],ans:W.opt,hint:'Ask: is it a change over time, parts that make a whole, separate categories to compare, or counts drawn as symbols?'});
+    steps.push({label:'Diagram number',sub:'1 pie chart, 2 line graph, 3 bar graph, 4 pictogram',ans:W.num,tol:1e-9,hint:'A diagram that '+W.why+' is a '+W.name+'.'});
+    G.final='Use a '+W.name+' (number '+W.num+').';wk='<div>'+cap1(Q.scene)+' → '+W.opt.toLowerCase()+'.</div><div>A <b>'+W.name+'</b> '+W.why+', so the answer is <b>'+W.num+'</b>.</div>';G.pr={ask:'Enter 1 for pie chart, 2 for line graph, 3 for bar graph, 4 for pictogram.',idx:1};
+    G.draw=function(sa){var svg=tg('bgSvg');MT.clear(svg);svg.setAttribute('viewBox','0 0 900 300');
+      [1,2,3,4].forEach(function(n,i){var cx=120+i*220,cy=125,Wn=null;for(var t in WHICH)if(WHICH[t].num===n)Wn=WHICH[t];
+        svg.appendChild(el('rect',{x:cx-100,y:30,width:200,height:200,rx:14,fill:'#fffdf7',stroke:(sa&&n===W.num)?'#2f9e55':'#b9bba8','stroke-width':(sa&&n===W.num)?4:1.5}));
+        miniDiag(svg,n,cx,cy);tx(svg,cx,20,n+'',{s:20});tx(svg,cx,214,cap1(Wn.name),{s:16});if(sa)tx(svg,cx,252,Wn.why,{s:12,f:'#52563e'});});};}
+  G.steps=steps;G.work=wk;
+  G.facts='<b>Bar graphs:</b> read the height of a bar across to the vertical axis. A <b>pie chart</b> shows parts of a whole (angle = '+FR('frequency','total')+' × 360°), a <b>line graph</b> shows change over time, a <b>bar graph</b> compares categories, and a <b>pictogram</b> uses symbols. A vertical axis that does not start at 0 exaggerates differences.';
+  return G;
+}
+function bgBuild(){var G=bgMake(BQ);$('bgQ').textContent=G.text;return G;}
+var BGS=MT.Stepper('bg',bgBuild);$('bgNew').onclick=function(){BQ=bgGen();BGS.go(false);};$('bgT').onchange=function(){BQ=bgGen();BGS.go(false);};
+
+/* ---------- line graph problems ---------- */
+var LSC=[{xn:'Time (hours)',yn:'Temperature (°C)',noun:'temperature',pre:'',suf:'°C',xu:'hours',xw:'hour'},
+  {xn:'Week',yn:'Height of a plant (cm)',noun:'height',pre:'',suf:' cm',xu:'weeks',xw:'week'},
+  {xn:'Month',yn:'Savings ($)',noun:'savings',pre:'$',suf:'',xu:'months',xw:'month'},
+  {xn:'Time (minutes)',yn:'Water in a tank (litres)',noun:'amount of water',pre:'',suf:' litres',xu:'minutes',xw:'minute'}];
+function UV(sc,v){return sc.pre+nn(MT.round(v,2))+sc.suf;}
+var LQ2=null,LDAYS=['Monday','Tuesday','Wednesday','Thursday','Friday'];
+function lgGen(sel){
+  sel=sel||$('lgT').value;var k=sel==='mix'?pick(['read','chg','rate','steady','speed','days']):sel,q={k:k,s:ri(0,LSC.length-1)},i,j,y,ys;
+  if(k==='read'||k==='chg'||k==='rate'){
+    do{ys=[ri(5,20)];for(i=1;i<6;i++)ys.push(ys[i-1]+pick([-6,-4,-3,-2,2,3,4,5,6,8]));}while(ys.some(function(v){return v<1||v>45;})||ys.some(function(v,a){return ys.indexOf(v)!==a;}));
+    q.pts=ys.map(function(v,a){return {x:a,y:v};});
+    if(k==='read'){q.i=ri(1,4);var okj=[];ys.forEach(function(v,a){if(a===q.i)return;var cross=0;for(var b=0;b<5;b++)if(b!==a&&b+1!==a&&(v-ys[b])*(v-ys[b+1])<0)cross++;if(!cross)okj.push(a);});
+      if(!okj.length){q.j=ys.indexOf(Math.max.apply(null,ys));if(q.j===q.i)q.j=ys.indexOf(Math.min.apply(null,ys));}else q.j=pick(okj);}
+    else{q.i=ri(0,2);q.j=q.i+(k==='rate'?pick([2,3]):ri(1,3));if(q.j>5)q.j=5;}}
+  else if(k==='steady'){q.x0=0;q.x1=ri(3,6);var rt=pick([2,3,4,5,6]);q.y0=ri(4,20);q.y1=q.y0+rt*q.x1;if(Math.random()<0.25){q.y1=q.y0;q.y0=q.y1+rt*q.x1;}q.at=ri(1,q.x1-1);}
+  else if(k==='speed'){var sp1=pick([4,5,6,8,10,12,15]),sp2=pick([6,8,9,10,12,16,20]),t1=ri(1,3),t2=t1+ri(1,2),t3=t2+ri(1,3),d1=sp1*t1;q.pts=[{x:0,y:0},{x:t1,y:d1},{x:t2,y:d1},{x:t3,y:d1+sp2*(t3-t2)}];q.seg=pick([0,0,2,2,1]);q.u='km';q.s=0;}
+  else{q.n=pick([3,3,4]);q.v0=ri(20,60);q.d=[];var cur=q.v0;for(i=1;i<q.n;i++){var dl=pick([-12,-8,-6,-4,5,8,10,12,15]);if(cur+dl<5)dl=Math.abs(dl);q.d.push(dl);cur+=dl;}q.noun='visitors';}
+  return q;
+}
+function lgMake(Q){
+  var k=Q.k,sc=LSC[Q.s||0],G={steps:[]},steps=G.steps,wk,pts=Q.pts,U=function(v){return UV(sc,v);};
+  function xph(x){return x+' '+(x===1?sc.xw:sc.xu);}
+  function L(o,sa){linegraph(tg('lgSvg'),Q.pts||pts,Object.assign({xn:sc.xn,yn:sc.yn},o),sa);}
+  if(k==='read'){var a=pts[Q.i],b=pts[Q.j];
+    G.text='The line graph shows the '+sc.noun+' over time. What was the '+sc.noun+' after '+xph(a.x)+', and after how many '+sc.xu+' was it '+U(b.y)+'?';
+    steps.push({label:'The '+sc.noun+' after '+xph(a.x),sub:'go up from '+a.x+' on the horizontal axis to the line, then across',ans:a.y,tol:1e-9,hint:'Find '+a.x+' on the horizontal axis, go up to the line, then read across to the vertical axis.'});
+    steps.push({label:'The number of '+sc.xu+' when it was '+U(b.y),sub:'go across from '+nn(b.y)+' to the line, then down',ans:b.x,tol:1e-9,hint:'Find '+nn(b.y)+' on the vertical axis, go across to the line, then read down to the horizontal axis.'});
+    G.final='After '+xph(a.x)+' it was '+U(a.y)+'; it was '+U(b.y)+' after '+xph(b.x)+'.';wk='<div>Up from '+a.x+' to the line, across: <b>'+U(a.y)+'</b>.</div><div>Across from '+nn(b.y)+' to the line, down: <b>'+xph(b.x)+'</b>.</div>';G.pr={ask:'Find the '+sc.noun+' after '+xph(a.x)+'.',idx:0};
+    G.draw=function(sa){L(sa?{lab:'all',at:a.x,aty:b.y}:{lab:'none'},sa);};}
+  else if(k==='chg'||k==='rate'){var p=pts[Q.i],q2=pts[Q.j],ch=q2.y-p.y,dx=q2.x-p.x,rt=ch/dx;
+    G.text='The line graph shows the '+sc.noun+'. Find the change in the '+sc.noun+' between '+sc.xw+' '+p.x+' and '+sc.xw+' '+q2.x+(k==='rate'?', then the change per '+sc.xw:'')+(k==='rate'&&!Number.isInteger(rt)?' (1 d.p.)':'')+'.';
+    steps.push({label:'The '+sc.noun+' at '+sc.xw+' '+p.x,sub:'read the graph',ans:p.y,tol:1e-9,hint:'Find '+p.x+' on the horizontal axis, go up to the line, then across.'});
+    steps.push({label:'The '+sc.noun+' at '+sc.xw+' '+q2.x,sub:'read the graph',ans:q2.y,tol:1e-9,hint:'Find '+q2.x+' on the horizontal axis, go up to the line, then across.'});
+    steps.push({label:'Change in the '+sc.noun,sub:'later value − earlier value (negative if it falls)',ans:ch,tol:1e-9,hint:nn(q2.y)+' − '+nn(p.y)+'.'});
+    if(k==='rate')steps.push({label:'Change per '+sc.xw,sub:FR('change',nn(dx)+' '+sc.xu),ans:rt,tol:0.0501,hint:nn(ch)+' ÷ '+nn(dx)+'.'});
+    G.final='The change is '+(ch>0?'+':'')+nn(ch)+(sc.suf.trim()&&sc.pre===''?sc.suf:'')+(k==='rate'?', or '+nn(MT.round(rt,1))+' per '+sc.xw:'')+'.';
+    wk='<div>At '+p.x+': '+U(p.y)+'. At '+q2.x+': '+U(q2.y)+'.</div><div>Change = '+nn(q2.y)+' − '+nn(p.y)+' = <b>'+nn(ch)+'</b>'+(ch<0?' (a fall)':' (a rise)')+'.</div>'+(k==='rate'?'<div>Per '+sc.xw+': '+nn(ch)+' ÷ '+nn(dx)+' = <b>'+nn(MT.round(rt,1))+'</b>.</div>':'');
+    G.pr={ask:k==='rate'?'Find the change per '+sc.xw+' (1 d.p.).':'Find the change.',idx:steps.length-1};
+    G.draw=function(sa){L({lab:sa?'all':'none'},sa);};}
+  else if(k==='steady'){var tot=Q.y1-Q.y0,span=Q.x1-Q.x0,rr=tot/span,val=Q.y0+rr*(Q.at-Q.x0),up=tot>=0;pts=[{x:Q.x0,y:Q.y0},{x:Q.x1,y:Q.y1}];
+    G.text='A line graph shows the '+sc.noun+' '+(up?'rising':'falling')+' steadily from '+U(Q.y0)+' to '+U(Q.y1)+' over '+xph(span)+'. Find the '+sc.noun+' after '+xph(Q.at)+'.';
+    steps.push({label:'Total '+(up?'rise':'fall')+' in the '+sc.noun,sub:'end value − start value',ans:tot,tol:1e-9,hint:nn(Q.y1)+' − '+nn(Q.y0)+'.'});
+    steps.push({label:'Change per '+sc.xw,sub:FR('total change',nn(span)+' '+sc.xu),ans:rr,tol:0.0051,hint:'It changes by the same amount each '+sc.xw+': '+nn(tot)+' ÷ '+nn(span)+'.'});
+    steps.push({label:'The '+sc.noun+' after '+xph(Q.at),sub:'start value + (change per '+sc.xw+' × '+Q.at+')',ans:val,tol:0.0051,hint:nn(Q.y0)+' + '+nn(MT.round(rr,3))+' × '+Q.at+'.'});
+    G.final='After '+xph(Q.at)+' the '+sc.noun+' is '+U(val)+'.';wk='<div>Total change = '+nn(Q.y1)+' − '+nn(Q.y0)+' = '+nn(tot)+'.</div><div>Per '+sc.xw+' = '+nn(tot)+' ÷ '+nn(span)+' = '+nn(MT.round(rr,3))+'.</div><div>After '+xph(Q.at)+': '+nn(Q.y0)+' + '+nn(MT.round(rr,3))+' × '+Q.at+' = <b>'+U(val)+'</b>.</div>';G.pr={ask:'Find the '+sc.noun+' after '+xph(Q.at)+'.',idx:2};
+    G.draw=function(sa){L({lab:'all',at:Q.at,atLab:sa?U(val):'?'},sa);};}
+  else if(k==='speed'){var s0=pts[Q.seg],s1=pts[Q.seg+1],dd=s1.y-s0.y,dt=s1.x-s0.x,spd=dt?dd/dt:0,u=Q.u||'km';
+    G.text='A distance–time graph shows a journey. In the section from '+s0.x+' h to '+s1.x+' h the graph goes from '+nn(s0.y)+' '+u+' to '+nn(s1.y)+' '+u+'. Find the speed on this section, in '+u+'/h.';
+    steps.push({label:'Distance travelled in this section ('+u+')',sub:'distance at the end − distance at the start',ans:dd,tol:1e-9,hint:nn(s1.y)+' − '+nn(s0.y)+'. A flat section means no distance is covered.'});
+    steps.push({label:'Time taken (hours)',sub:'time at the end − time at the start',ans:dt,tol:1e-9,hint:nn(s1.x)+' − '+nn(s0.x)+'.'});
+    steps.push({label:'Speed ('+u+'/h)',sub:FR('distance','time')+(Number.isInteger(spd)?'':' (1 d.p.)'),ans:spd,tol:0.0501,hint:'Speed = distance ÷ time = '+nn(dd)+' ÷ '+nn(dt)+'.'+(dd===0?' The graph is flat, so the speed is 0: the cyclist is stationary.':'')});
+    G.final='Speed = '+nn(MT.round(spd,1))+' '+u+'/h.';wk='<div>Distance = '+nn(s1.y)+' − '+nn(s0.y)+' = '+nn(dd)+' '+u+'. Time = '+nn(s1.x)+' − '+nn(s0.x)+' = '+nn(dt)+' h.</div><div>Speed = '+nn(dd)+' ÷ '+nn(dt)+' = <b>'+nn(MT.round(spd,1))+' '+u+'/h</b>.'+(dd===0?' (A flat line: stationary.)':'')+'</div>';G.pr={ask:'Find the speed ('+u+'/h).',idx:2};
+    G.draw=function(sa){linegraph(tg('lgSvg'),pts,{xn:'Time (hours)',yn:'Distance ('+u+')',seg:Q.seg,lab:sa?'all':'none'},sa);};}
+  else{var vals=[Q.v0],names=LDAYS.slice(0,Q.n),i;Q.d.forEach(function(dl,ii){vals.push(vals[ii]+dl);});pts=vals.map(function(v,ii){return {x:ii,y:v};});var tot2=vals.reduce(function(a,b){return a+b;},0);
+    G.text='A line graph shows '+Q.v0+' '+Q.noun+' on '+names[0]+'. '+Q.d.map(function(dl,ii){return names[ii+1]+' has '+Math.abs(dl)+' '+(dl>0?'more':'fewer')+' than '+names[ii];}).join('; ')+'. Find the total number of '+Q.noun+' over the '+Q.n+' days.';
+    Q.d.forEach(function(dl,ii){steps.push({label:'Number of '+Q.noun+' on '+names[ii+1],sub:names[ii]+' ('+vals[ii]+') '+(dl>0?'+ ':'− ')+Math.abs(dl),ans:vals[ii+1],tol:1e-9,hint:vals[ii]+(dl>0?' + ':' − ')+Math.abs(dl)+'.'});});
+    steps.push({label:'Total over the '+Q.n+' days',sub:'add them all',ans:tot2,tol:1e-9,hint:vals.join(' + ')+'.'});
+    G.final='Total = '+tot2+' '+Q.noun+'.';wk='<div>'+vals.map(function(v,ii){return names[ii]+' '+v;}).join(', ')+'.</div><div>Total = '+vals.join(' + ')+' = <b>'+tot2+'</b>.</div>';G.pr={ask:'Find the total number of '+Q.noun+'.',idx:steps.length-1};
+    var om=[];for(i=1;i<vals.length;i++)om.push(i);
+    G.draw=function(sa){linegraph(tg('lgSvg'),pts,{xn:'Day',yn:'Number of '+Q.noun,omit:om,lab:'all',ylo:0,xlabs:names},sa);};}
+  G.work=wk;
+  G.facts='<b>Line graphs:</b> to read a value, go up from the horizontal axis to the line, then across to the vertical axis (and the other way round to find <i>when</i>). Change = later value − earlier value. A steady change is the same amount each step. On a distance–time graph, speed = '+FR('distance','time')+'; a flat line means the object is not moving.';
+  return G;
+}
+function lgBuild(){var G=lgMake(LQ2);$('lgQ').textContent=G.text;return G;}
+var LGS=MT.Stepper('lg',lgBuild);$('lgNew').onclick=function(){LQ2=lgGen();LGS.go(false);};$('lgT').onchange=function(){LQ2=lgGen();LGS.go(false);};
+
+/* ---------- line graph explorer ---------- */
+function leParse(){
+  var xs=$('leX').value.split(/[,\s]+/).filter(Boolean).map(Number),ys=$('leY').value.split(/[,\s]+/).filter(Boolean).map(Number);
+  if(xs.length<2||xs.length>12||xs.length!==ys.length||xs.concat(ys).some(function(v){return isNaN(v);})||ys.some(function(v){return v<0;})||xs.some(function(v){return v<0;}))return null;
+  for(var i=1;i<xs.length;i++)if(!(xs[i]>xs[i-1]))return null;
+  return xs.map(function(x,i){return {x:x,y:ys[i]};});
+}
+function leDraw(){
+  var pts=leParse(),svg=$('leSvg');
+  if(!pts){MT.clear(svg);$('leTab').innerHTML='';$('leMsg').textContent='Enter 2 to 12 increasing x values and the same number of y values (all 0 or more), separated by commas.';return;}
+  var at=+$('leAt').value;if(isNaN(at))at=pts[0].x;at=Math.max(pts[0].x,Math.min(pts[pts.length-1].x,at));
+  var ya=lerp(pts,at);linegraph(svg,pts,{xn:$('leXn').value,yn:$('leYn').value,at:at,atLab:nn(MT.round(ya,2))},true);
+  var rows='<tr><th>From x</th><th>To x</th><th>Change in y</th><th>Change per 1 x</th><th>The line</th></tr>';
+  for(var i=0;i<pts.length-1;i++){var ch=pts[i+1].y-pts[i].y,dx=pts[i+1].x-pts[i].x;rows+='<tr><td>'+nn(pts[i].x)+'</td><td>'+nn(pts[i+1].x)+'</td><td>'+(ch>0?'+':'')+nn(ch)+'</td><td>'+(ch>0?'+':'')+nn(MT.round(ch/dx,2))+'</td><td>'+(ch>0?'rises':ch<0?'falls':'is flat')+'</td></tr>';}
+  $('leTab').innerHTML=rows;
+  $('leMsg').innerHTML='Reading at x = '+nn(at)+' gives y = <b>'+nn(MT.round(ya,2))+'</b> (between two points we assume the line is straight). The steepest section is where the change per 1 x is biggest. A flat section means no change. Change = later − earlier.';
+}
+$('leGo').onclick=leDraw;$('leAt').oninput=leDraw;$('leXn').oninput=$('leYn').oninput=leDraw;$('leX').onkeydown=$('leY').onkeydown=function(e){if(e.key==='Enter')leDraw();};
+$('leNew').onclick=function(){var sc=pick(LSC),n=ri(5,7),ys=[ri(6,22)],i;for(i=1;i<n;i++)ys.push(Math.max(1,ys[i-1]+pick([-6,-4,-2,0,2,3,5,7])));$('leX').value=Array.apply(null,Array(n)).map(function(_,a){return a;}).join(', ');$('leY').value=ys.join(', ');$('leXn').value=sc.xn;$('leYn').value=sc.yn;$('leAt').value=String(ri(0,n-2)+0.5);leDraw();};
+
+/* ================= Practice ================= */
+var PQ=null,hn=0;
+function pNew(){
+  var sel=$('pT').value,g=sel==='mix'?pick(['list','ftab','mean2','pie','pk','hs','bg','lg']):sel,G;
+  if(g==='list')G=lMake(lGen('mix'));else if(g==='ftab')G=tMake(tGen('mix'));else if(g==='mean2')G=mMake(mGen('mix'));else if(g==='pk')G=pkMake(pkGen('mix'));else if(g==='hs')G=hsMake(hsGen(pick(['fd','freq','tot','bar'])));else if(g==='bg')G=bgMake(bgGen('mix'));else if(g==='lg')G=lgMake(lgGen('mix'));else G=pcMake(pcGen('mix'));
+  TGT=$('pSvg');MT.clear(TGT);TGT.setAttribute('viewBox','0 0 900 250');if(G.draw)G.draw(false);TGT=null;
+  PQ={G:G,st:G.steps[G.pr.idx]};hn=0;$('pQ').textContent=G.text;$('pAsk').textContent=G.pr.ask;$('pAns').value='';MT.msg('pRes','');$('pWork').hidden=true;
+}
+$('pNew').onclick=pNew;$('pT').onchange=pNew;
+$('pChk').onclick=function(){var x=MT.parse($('pAns').value);if($('pAns').value.trim()===''){MT.msg('pRes','Type your answer first.','warn');return;}if(x===null){MT.msg('pRes','Type a number.','warn');return;}
+  if(Math.abs(x-PQ.st.ans)<=PQ.st.tol+1e-9){MT.msg('pRes','','ok');$('pRes').className='msg ok';$('pRes').textContent='Correct! '+PQ.G.final;}else MT.msg('pRes','Not yet. '+PQ.st.hint,'warn');};
+$('pHint').onclick=function(){var s=PQ.G.steps,i=Math.min(hn,s.length-1);hn++;MT.msg('pRes','Hint '+hn+': '+s[i].hint,'warn');};
+$('pShow').onclick=function(){$('pWork').innerHTML=PQ.G.work;$('pWork').hidden=false;};
+
+MT.onQ=function(q){
+  var r0=document.querySelector('[data-panel="'+q.tab+'"] .row');if(r0&&r0.querySelector('select')&&r0.querySelector('.btn.pri'))r0.style.display='none';   /* the problem picker would swap the question for a random one */
+  if(q.tab==='avg'){$('aD').value=q.data;aDraw();}
+  else if(q.tab==='list'){LQ=q.q;LS.go(false);}
+  else if(q.tab==='ftab'){TQ=q.q;TS.go(false);}
+  else if(q.tab==='mean2'){MQ=q.q;MS.go(false);}
+  else if(q.tab==='pie'){PCQ=q.q;PCS.go(false);}
+  else if(q.tab==='pk'){PKQ=q.q;PKS.go(false);}
+  else if(q.tab==='hs'){HSQ=q.q;HSS.go(false);}
+  else if(q.tab==='bg'){BQ=q.q;BGS.go(false);}
+  else if(q.tab==='lg'){LQ2=q.q;LGS.go(false);}
+};
+fBuild();aDraw();fDraw();LQ=lGen();LS.go(false);TQ=tGen();TS.go(false);MQ=mGen();MS.go(false);PCQ=pcGen();PCS.go(false);PKQ=pkGen();PKS.go(false);HSQ=hsGen();HSS.go(false);BQ=bgGen();BGS.go(false);LQ2=lgGen();LGS.go(false);peBuild();peDraw();heDraw();leDraw();pNew();
+window.__STAT={pkGen:pkGen,pkMake:pkMake,hsGen:hsGen,hsMake:hsMake,PKS:PKS,HSS:HSS,bgGen:bgGen,bgMake:bgMake,lgGen:lgGen,lgMake:lgMake,BGS:BGS,LGS:LGS};   /* test hook */
+if(window.CH){var CHM=CH.mount(document.querySelector('[data-panel="ch"]'),'stat');CH.hook(CHM);window.__CH=CHM;}else{var chb=document.querySelector('[data-tab="ch"]');if(chb)chb.style.display='none';}
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

@@ -1,0 +1,2705 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Functions &amp; Graphs — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<style>
+.qtype{font-weight:800;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;text-align:center}
+.coach{margin-top:10px;line-height:1.55}
+.dots{margin-bottom:6px}
+.dot{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;margin-right:5px;font-weight:800;font-size:.82rem;background:#fff;border:1px solid var(--line);color:#8a8d78}
+.dot.done{background:#2b8a3e;color:#fff;border-color:#2b8a3e}
+.dot.now{background:#a76b00;color:#fff;border-color:#a76b00}
+.sech{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sech b{font-size:1.02rem}
+.tog{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.88rem;cursor:pointer}
+.tog input{width:17px;height:17px;accent-color:var(--worked)}
+.tblwrap{overflow-x:auto;padding-bottom:4px}
+table.vt{border-collapse:collapse;font-weight:700;margin:4px 0}
+table.vt th,table.vt td{border:1px solid var(--line);padding:4px 6px;text-align:center;min-width:50px;white-space:nowrap;height:34px}
+table.vt th.rl{background:var(--worked-bg);font-weight:800;text-align:right;padding:4px 10px}
+table.vt tr.rx td{background:#f4f6e8}
+table.vt tr.ry td{background:#fffbe8}
+table.vt tr.rs td{background:#eef6ff}
+table.vt input{width:58px;padding:3px 4px;text-align:center;border-radius:7px}
+table.vt input.ok{background:#d3f9d8;border-color:#2b8a3e;color:#1b5e20}
+table.vt input.bad{background:#ffe3e3;border-color:#c92a2a}
+.grid-ctl{gap:6px 10px;margin-bottom:8px}
+.grid-ctl input[type=number]{width:70px}
+.grid-ctl .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.status{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:700;font-size:.9rem;color:var(--muted);margin-top:8px}
+.status b{color:var(--ink)}
+svg.cv{cursor:crosshair;touch-action:manipulation}
+svg.cv.drag{touch-action:none;user-select:none;-webkit-user-select:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;font-weight:700;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.opts button.sel{background:var(--worked);color:#fff;border-color:var(--worked)}
+.nbtn{min-width:64px;font-size:1rem}
+.prop{width:100%;border-collapse:collapse;font-weight:700;margin-top:8px}
+.prop th,.prop td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.prop th{background:var(--worked-bg);width:34%;font-size:.88rem}
+.prop td{background:#fff}
+.prop td.k{background:#fffbe8}
+.chip{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;margin:2px 4px 2px 0;font-weight:800;font-size:.9rem;cursor:pointer;user-select:none}
+.chip.on{background:var(--worked);color:#fff;border-color:var(--worked)}
+.qrow{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:8px 0}
+.qrow>.q{font-weight:800;flex:1 1 260px}
+.qrow input[type=text],.qrow input[type=number]{width:120px}
+.qrow .r{font-weight:700;font-size:.9rem}
+.qrow .r.ok{color:var(--good)}.qrow .r.bad{color:var(--bad)}
+.mcq{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.mcq label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;cursor:pointer;font-weight:700}
+.mcq label.ok{background:var(--good-bg);border-color:#2b8a3e}
+.mcq label.bad{background:#ffe3e3;border-color:#c92a2a}
+.mcq input{margin-top:4px;accent-color:var(--worked)}
+sup{font-size:.72em;line-height:0}
+.ineq{font-weight:800;font-size:1.05rem}
+.tg-in{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.tg-in input[type=text]{width:84px;text-align:center}
+.tg-pts{font-weight:800;font-size:1.02rem;margin:2px 0 6px}
+.tg-eq{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px;font-weight:800}
+.tg-name{font-size:.95rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.tg-op{font-size:1.4rem;color:var(--muted)}
+.tg-eq .frac{display:inline-flex;flex-direction:column;align-items:center;gap:3px;font-size:1.05rem}
+.tg-eq .frac .bar{align-self:stretch;height:2px;background:var(--ink);border-radius:1px}
+.tg-eq .frac input[type=text]{width:72px;text-align:center}
+.tg-eq .f-formula,.tg-eq .f-sub{padding:0 2px;white-space:nowrap}
+.tg-eq .f-sub{color:#a14a00}
+.tg-eq input.tg-g{width:84px;text-align:center}
+.tg-note{font-size:.8rem;font-weight:700;color:var(--muted);margin-top:6px}
+.tg-card.off{opacity:.55}
+details.tg-own{margin-top:8px}
+details.tg-own summary{cursor:pointer;font-weight:800;font-size:.88rem;color:var(--muted)}
+.fp-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.fp-row .sw{width:14px;height:14px;border-radius:50%;flex:none}
+.fp-row input[type=text]{flex:1 1 240px;max-width:380px;width:auto;font-size:1rem}
+.fp-row .st{font-weight:700;font-size:.85rem;color:var(--bad)}
+.fp-row .x{padding:3px 9px}
+.fp-add{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:6px}
+.fp-add input[type=number]{width:76px}
+details.fp-help{margin-top:8px;font-size:.88rem;font-weight:600;color:var(--muted)}
+details.fp-help summary{cursor:pointer;font-weight:800}
+details.fp-help code{background:#f0f1e3;border-radius:5px;padding:1px 5px;font-weight:700;color:var(--ink)}
+.fp-tg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}
+#fp_marks{font-weight:700;font-size:.9rem}
+.sm-term{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.sm-term select{width:auto}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%}
+.bigeq{font-size:1.6rem;font-weight:800;text-align:center;margin:6px 0}
+/* Embedded in a question: hide what the question itself replaces, keep the coaching and warnings */
+body.mt-q .emb-hide{display:none!important}
+html body.mt-q .panel :is(.coach,.msg.warn,.msg.ok,.msg.hint){display:block!important}
+html body.mt-q .panel #sp_qText.emb-hide,html body.mt-q .panel #tg_qText.emb-hide,body.mt-q.mt-tan .mt-reveal-btn{display:none!important}
+</style>
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Functions &amp; Graphs</h1>
+  </header>
+  <p class="lead">Explore power and exponential functions, plot from a table to read values and solve equations, draw tangents to find gradients, combine power functions, identify a graph from its sketch, read distance–time and speed–time graphs, or freely plot any graph.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="pow" aria-selected="false">Explore y = axⁿ</button>
+    <button class="tab" role="tab" data-tab="exp" aria-selected="false">Explore y = k·aˣ</button>
+    <button class="tab" role="tab" data-tab="plot" aria-selected="false">Plot &amp; solve (Types 1–3)</button>
+    <button class="tab" role="tab" data-tab="tan" aria-selected="false">Tangent to a curve</button>
+    <button class="tab" role="tab" data-tab="grad" aria-selected="false">Gradient explorer</button>
+    <button class="tab" role="tab" data-tab="sum" aria-selected="false">Sums of power functions</button>
+    <button class="tab" role="tab" data-tab="match" aria-selected="false">Identify the graph</button>
+    <button class="tab" role="tab" data-tab="real" aria-selected="false">Graphs in real life</button>
+    <button class="tab" role="tab" data-tab="free" aria-selected="false">Free plot</button>
+  </div>
+  <!-- ============ 5.1 power functions ============ -->
+  <section class="panel" data-panel="pow" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Power n</span><span class="opts" id="pw_ns" style="margin-top:0"></span></div>
+      <div class="row" style="margin-top:8px"><span class="lbl">a</span><input type="range" id="pw_a" min="-5" max="5" step="0.5" value="2" aria-label="a"><b id="pw_at"></b>
+        <label class="tog"><input type="checkbox" id="pw_cmp"> Compare with y = xⁿ</label>
+        <label class="tog"><input type="checkbox" id="pw_tbl"> Table of values</label>
+        <label class="tog"><input type="checkbox" id="pw_hide"> Predict first (hide the graph)</label></div>
+      <div class="bigeq" id="pw_eq"></div>
+      <svg class="fig cv" id="pw_svg" viewBox="0 0 640 480" role="img" aria-label="Graph of a power function"></svg>
+      <div class="tblwrap" id="pw_tbh" hidden></div>
+      <p class="msg hint" id="pw_note"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Describe the graph</b><span class="lbl">the four things to look for: quadrants · axes · symmetry · behaviour</span></div>
+      <div id="pw_props"></div>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Test yourself</b><button class="btn pri" id="pw_qNew">New graph</button></div>
+      <div class="bigeq" id="pw_qEq"></div>
+      <div id="pw_qBox"></div>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="pw_qChk">Check</button><label class="tog"><input type="checkbox" id="pw_qShow"> Show the graph</label></div>
+      <svg class="fig cv" id="pw_qSvg" viewBox="0 0 640 480" role="img" aria-label="Graph to describe" hidden style="margin-top:8px"></svg>
+      <p class="msg" id="pw_qMsg"></p>
+    </div>
+  </section>
+
+  <!-- ============ 5.2 exponential functions ============ -->
+  <section class="panel" data-panel="exp" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Base a</span><span class="opts" id="ex_bs" style="margin-top:0"></span></div>
+      <div class="row" style="margin-top:8px"><span class="lbl">k</span><input type="range" id="ex_k" min="-6" max="6" step="0.5" value="1" aria-label="k"><b id="ex_kt"></b>
+        <span class="lbl">Compare with base</span><select id="ex_cmp" aria-label="Second base"><option value="">none</option><option>2</option><option>3</option><option>4</option><option>5</option><option>10</option></select>
+        <label class="tog"><input type="checkbox" id="ex_tbl"> Table of values</label></div>
+      <div class="bigeq" id="ex_eq"></div>
+      <svg class="fig cv" id="ex_svg" viewBox="0 0 640 480" role="img" aria-label="Graph of an exponential function"></svg>
+      <div class="tblwrap" id="ex_tbh" hidden></div>
+      <p class="msg hint" id="ex_note"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Describe the graph</b></div>
+      <div id="ex_props"></div>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Test yourself</b><button class="btn pri" id="ex_qNew">New question</button></div>
+      <div id="ex_qBox"></div>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="ex_qChk">Check</button></div>
+      <p class="msg" id="ex_qMsg"></p>
+    </div>
+  </section>
+
+  <!-- ============ plot from a table, then read values / solve ============ -->
+  <section class="panel" data-panel="plot" hidden>
+    <div class="card emb-hide">
+      <div class="row">
+        <span class="lbl">Graph</span>
+        <select id="sp_selFam" aria-label="Kind of function">
+          <option value="mix">Mixed</option>
+          <option value="recip">y = a/x</option>
+          <option value="recip2">y = a/x²</option>
+          <option value="cubic">y = ax³</option>
+          <option value="exp">y = k(aˣ)  and  y = aˣ + c</option>
+          <option value="sum">Sums of power functions</option>
+        </select>
+        <span class="lbl">Question type</span>
+        <select id="sp_selType" aria-label="Question type">
+          <option value="mix">Mixed (Types 1–3)</option>
+          <option value="1">Type 1 · read values and inequalities</option>
+          <option value="2">Type 2 · f(x) = k   (horizontal line)</option>
+          <option value="3">Type 3 · f(x) = mx + d   (straight line)</option>
+        </select>
+        <button class="btn pri" id="sp_bNew">New question</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="qtype emb-hide" id="sp_qType"></div>
+      <div class="big emb-hide" id="sp_qText" style="font-size:1.45rem"></div>
+      <div class="msg hint coach" id="sp_coach"></div>
+    </div>
+    <div class="card">
+      <div class="sech"><b id="sp_tTitle">Table of values</b>
+        <span class="row">
+          <label class="tog"><input type="checkbox" id="sp_oWork"> Show working rows</label>
+          <label class="tog"><input type="checkbox" id="sp_oCalc"> I will calculate the values</label>
+        </span>
+      </div>
+      <div class="tblwrap" id="sp_tHost"></div>
+      <p class="msg" id="sp_tMsg" style="margin-top:4px"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Grid and graph</b><span class="lbl">Click a grid point to plot it · click it again to remove it</span></div>
+      <div class="row grid-ctl">
+        <span class="lbl">x from</span><input type="number" id="sp_gX0" step="1" aria-label="x minimum">
+        <span class="lbl">to</span><input type="number" id="sp_gX1" step="1" aria-label="x maximum">
+        <span class="lbl">1 square =</span>
+        <select id="sp_gXs" aria-label="x scale"><option>0.5</option><option>1</option><option>2</option><option>5</option></select>
+        <span class="sep"></span>
+        <span class="lbl">y from</span><input type="number" id="sp_gY0" step="1" aria-label="y minimum">
+        <span class="lbl">to</span><input type="number" id="sp_gY1" step="1" aria-label="y maximum">
+        <span class="lbl">1 square =</span>
+        <select id="sp_gYs" aria-label="y scale"><option>0.5</option><option>1</option><option>2</option><option>5</option><option>10</option><option>20</option><option>50</option></select>
+        <button class="btn" id="sp_bSuggest">Suggested grid</button>
+      </div>
+      <svg class="fig cv" id="sp_gSvg" viewBox="0 0 640 480" role="img" aria-label="Graph grid. Click to plot points."></svg>
+      <div class="status">
+        <span>Pointer: <b id="sp_read">move over the grid</b></span>
+        <span id="sp_cnt"></span>
+      </div>
+      <div class="legend"><span><i style="background:#2b8a3e"></i>curve point (in table)</span><span id="sp_lgL" hidden><i style="background:#e8590c"></i>line point</span><span><i style="background:#e03131"></i>not in a table</span></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn pri" id="sp_bCurve">Draw the curve</button>
+        <button class="btn" id="sp_bClear">Clear plot</button>
+        <label class="tog"><input type="checkbox" id="sp_oLab" checked> Label points</label>
+      </div>
+      <p class="msg" id="sp_gMsg"></p>
+    </div>
+    <div class="card" id="sp_lCard" hidden>
+      <div class="sech"><b id="sp_lTitle">Table for the line</b></div>
+      <div class="tblwrap" id="sp_lHost"></div>
+      <div class="row" style="margin-top:6px"><button class="btn pri" id="sp_bLine">Draw the line</button></div>
+      <p class="msg" id="sp_lMsg"></p>
+    </div>
+    <div class="card answer emb-hide" id="sp_ans">
+      <div class="sech"><b id="sp_aTitle">Read the answers from your graph</b></div>
+      <div id="sp_parts"></div>
+      <div class="row" style="margin-top:6px"><button class="btn pri" id="sp_bChk">Check</button></div>
+      <p class="msg" id="sp_aMsg"></p>
+    </div>
+  </section>
+
+  <!-- ============ 5.3 tangent to a curve ============ -->
+  <section class="panel" data-panel="tan" hidden>
+    <div class="card emb-hide">
+      <div class="row">
+        <button class="btn pri" id="tg_bNew">New question</button>
+        <span class="lbl" style="margin-left:6px">Curve</span>
+        <select id="tg_selF" aria-label="Kind of curve">
+          <option value="mix" selected>Mixed</option>
+          <option value="recip">y = a/x</option>
+          <option value="recip2">y = a/x²</option>
+          <option value="cubic">y = ax³</option>
+          <option value="quad">y = ax²</option>
+          <option value="exp">y = k(aˣ)</option>
+          <option value="sum">Sums of power functions</option>
+        </select>
+        <span class="lbl" style="margin-left:6px">Draw a tangent, then find its gradient and equation</span>
+      </div>
+      <details class="tg-own"><summary>Set up my own curve</summary>
+        <div class="row" style="margin-top:8px">
+          <span class="lbl">Curve</span>
+          <select id="tg_sf" aria-label="Kind of curve"><option value="recip">y = a/x</option><option value="recip2">y = a/x²</option><option value="cubic">y = ax³</option><option value="quad">y = ax²</option><option value="exp">y = k(2ˣ)</option></select>
+          <span class="lbl">a (or k)</span><input type="number" id="tg_sa" step="0.5" value="4" aria-label="a">
+          <span class="lbl">tangent at x =</span><input type="number" id="tg_sx" step="0.5" value="2" aria-label="x of the point of contact">
+          <button class="btn" id="tg_bSet">Use this</button>
+        </div>
+        <p class="msg" id="tg_setMsg" style="margin-top:4px"></p>
+      </details>
+    </div>
+    <div class="card">
+      <div class="qtype">Tangent to a curve</div>
+      <div class="big emb-hide" id="tg_qText" style="font-size:1.35rem"></div>
+      <div class="msg hint coach" id="tg_coach"></div>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Grid and graph</b><span class="lbl">Click or drag to place the two ends of your ruler (A and B)</span></div>
+      <div class="row grid-ctl">
+        <span class="lbl">x from</span><input type="number" id="tg_gX0" step="1" aria-label="x minimum">
+        <span class="lbl">to</span><input type="number" id="tg_gX1" step="1" aria-label="x maximum">
+        <span class="lbl">1 square =</span>
+        <select id="tg_gXs" aria-label="x scale"><option>0.5</option><option>1</option><option>2</option><option>5</option></select>
+        <span class="sep"></span>
+        <span class="lbl">y from</span><input type="number" id="tg_gY0" step="1" aria-label="y minimum">
+        <span class="lbl">to</span><input type="number" id="tg_gY1" step="1" aria-label="y maximum">
+        <span class="lbl">1 square =</span>
+        <select id="tg_gYs" aria-label="y scale"><option>0.5</option><option>1</option><option>2</option><option>5</option><option>10</option><option>20</option><option>50</option></select>
+        <button class="btn" id="tg_bSuggest">Suggested grid</button>
+      </div>
+      <svg class="fig cv drag" id="tg_svg" viewBox="0 0 640 480" role="img" aria-label="Curve with a point P. Click or drag on the grid to place a ruler line."></svg>
+      <div class="status"><span>Pointer: <b id="tg_read">move over the grid</b></span></div>
+      <div class="msg" id="tg_info" style="margin-top:6px"></div>
+      <div class="legend"><span><i style="background:#212529"></i>point P</span><span><i style="background:#1c7ed6"></i>your ruler line (A, B)</span><span><i style="background:#fff;border:2px solid #7048e8;width:9px;height:9px"></i>where your line cuts the curve</span></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="tg_bHint">Hint</button>
+        <button class="btn" id="tg_bReset">Reset ruler</button>
+        <label class="tog"><input type="checkbox" id="tg_oCuts" checked> Show where my line cuts the curve</label>
+        <label class="tog"><input type="checkbox" id="tg_oTbl"> Show table of values</label>
+      </div>
+      <p class="msg hint" id="tg_hint" hidden></p>
+      <div class="tblwrap" id="tg_tbl" hidden></div>
+    </div>
+    <div class="card tg-card" id="tg_gCard">
+      <div class="sech"><b>Gradient of the tangent</b></div>
+      <div class="tg-pts" id="tg_pts"></div>
+      <div class="tg-eq" aria-label="gradient equals rise over run, equals y2 minus y1 over x2 minus x1">
+        <span class="tg-name">gradient&nbsp;=</span>
+        <span class="frac"><input type="text" id="tg_rise" placeholder="rise" aria-label="rise (change in y)" autocomplete="off"><span class="bar"></span><input type="text" id="tg_run" placeholder="run" aria-label="run (change in x)" autocomplete="off"></span>
+        <span class="tg-op">=</span>
+        <span class="frac f-formula"><span>y₂ − y₁</span><span class="bar"></span><span>x₂ − x₁</span></span>
+        <span class="tg-op">=</span>
+        <span class="frac f-sub" id="tg_sub"><span>…</span><span class="bar"></span><span>…</span></span>
+        <span class="tg-op">=</span>
+        <input type="text" id="tg_grad" aria-label="gradient" placeholder="m" autocomplete="off" class="tg-g">
+        <button class="btn pri" id="tg_bGrad" style="margin-left:6px">Check gradient</button>
+      </div>
+      <div class="tg-note">rise = change in y &nbsp;·&nbsp; run = change in x &nbsp;·&nbsp; (x₁, y₁) is point A and (x₂, y₂) is point B &nbsp;·&nbsp; a tangent only gives an estimate, so answers within about 15% are accepted</div>
+      <p class="msg" id="tg_gMsg"></p>
+    </div>
+    <div class="card tg-card" id="tg_eCard">
+      <div class="sech"><b>Equation of the tangent</b></div>
+      <div class="tg-in">
+        <span class="lbl">y =</span><input type="text" id="tg_eM" aria-label="gradient m" autocomplete="off"><span class="lbl">x +</span><input type="text" id="tg_eC" aria-label="constant c" autocomplete="off">
+        <button class="btn pri" id="tg_bEq">Check equation</button>
+      </div>
+      <p class="msg" id="tg_eMsg"></p>
+    </div>
+    <div class="card tg-card" id="tg_tCard">
+      <div class="sech"><b>How does the gradient change?</b></div>
+      <div id="tg_tBox"></div>
+      <div class="row" style="margin-top:6px"><button class="btn pri" id="tg_bTr">Check</button></div>
+      <p class="msg" id="tg_tMsg"></p>
+    </div>
+  </section>
+
+  <!-- ============ gradient explorer ============ -->
+  <section class="panel" data-panel="grad" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Curve</span><select id="gr_selF" aria-label="Curve"></select>
+        <span class="lbl">Move P: x =</span><input type="range" id="gr_x" min="-4" max="4" step="0.1" value="1" aria-label="x coordinate of P" style="min-width:200px"><b id="gr_xt"></b></div>
+      <div class="row" style="margin-top:8px">
+        <label class="tog"><input type="checkbox" id="gr_oTan" checked> Show the tangent at P</label>
+        <label class="tog"><input type="checkbox" id="gr_oTri" checked> Show rise and run</label>
+        <label class="tog"><input type="checkbox" id="gr_oSign"> Colour the curve by gradient (green + · red − )</label>
+        <label class="tog"><input type="checkbox" id="gr_oTp"> Mark where the gradient is 0</label>
+      </div>
+      <div class="bigeq" id="gr_eq"></div>
+      <svg class="fig cv" id="gr_svg" viewBox="0 0 640 480" role="img" aria-label="Curve with a tangent that moves along it"></svg>
+      <div class="status"><span id="gr_read"></span></div>
+      <p class="msg hint" id="gr_note"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Questions on this curve</b><button class="btn pri" id="gr_qNew">New question</button></div>
+      <div id="gr_qBox"></div>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="gr_qChk">Check</button></div>
+      <p class="msg" id="gr_qMsg"></p>
+    </div>
+  </section>
+
+  <!-- ============ 5.4 sums of power functions ============ -->
+  <section class="panel" data-panel="sum" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Examples</span><select id="sm_pre" aria-label="Example"></select>
+        <span class="lbl">x from</span><input type="number" id="sm_x0" step="0.5" value="-2" aria-label="x minimum"><span class="lbl">to</span><input type="number" id="sm_x1" step="0.5" value="3" aria-label="x maximum"></div>
+      <div id="sm_terms"></div>
+      <div class="row" style="margin-top:6px"><button class="btn" id="sm_bAdd">+ Add a term</button>
+        <label class="tog"><input type="checkbox" id="sm_oTerms" checked> Show each term (dashed)</label>
+        <label class="tog"><input type="checkbox" id="sm_oTp"> Show turning points</label>
+        <label class="tog"><input type="checkbox" id="sm_oTbl"> Table of values</label></div>
+      <div class="bigeq" id="sm_eq"></div>
+      <svg class="fig cv" id="sm_svg" viewBox="0 0 640 480" role="img" aria-label="Graph of a sum of power functions"></svg>
+      <div class="status"><span>Pointer: <b id="sm_read">move over the grid</b></span></div>
+      <div class="tblwrap" id="sm_tbh" hidden></div>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Solve f(x) = k with a horizontal line</b></div>
+      <div class="row"><label class="tog"><input type="checkbox" id="sm_oK"> Draw the line y = k</label><span class="lbl">k</span><input type="range" id="sm_k" min="-10" max="10" step="0.1" value="1" aria-label="k" style="min-width:220px"><b id="sm_kt"></b></div>
+      <p class="msg hint" id="sm_info"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Questions on this graph</b><button class="btn pri" id="sm_qNew">New question</button></div>
+      <div id="sm_qBox"></div>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="sm_qChk">Check</button></div>
+      <p class="msg" id="sm_qMsg"></p>
+    </div>
+  </section>
+
+  <!-- ============ identify the graph ============ -->
+  <section class="panel" data-panel="match" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Task</span>
+        <select id="mc_mode" aria-label="Task"><option value="pick">Match the sketch to its equation</option><option value="const">Find the constants from a point</option></select>
+        <button class="btn pri" id="mc_new">New sketch</button></div>
+      <div class="qtype" style="margin-top:8px" id="mc_type"></div>
+      <div class="big" id="mc_q" style="font-size:1.3rem"></div>
+      <svg class="fig" id="mc_svg" viewBox="0 0 640 400" role="img" aria-label="Sketch of a graph" style="max-width:640px;margin:6px auto"></svg>
+      <div id="mc_box"></div>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="mc_chk">Check</button><button class="btn" id="mc_hint">Hint</button></div>
+      <p class="msg" id="mc_msg"></p>
+    </div>
+  </section>
+
+  <!-- ============ 5.5 graphs in practical situations ============ -->
+  <section class="panel" data-panel="real" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Graph</span>
+        <select id="rl_type" aria-label="Kind of graph">
+          <option value="dt">Distance–time (straight lines)</option>
+          <option value="dtc">Distance–time (with a curve)</option>
+          <option value="st">Speed–time</option>
+          <option value="meet">Two journeys (when do they meet?)</option>
+        </select>
+        <button class="btn pri" id="rl_new">New journey</button></div>
+      <div class="msg hint" id="rl_story" style="margin-top:8px"></div>
+      <svg class="fig cv" id="rl_svg" viewBox="0 0 640 400" role="img" aria-label="Journey graph"></svg>
+      <div class="row" style="margin-top:8px">
+        <label class="tog"><input type="checkbox" id="rl_oSeg" checked> Label each part (AB, BC…)</label>
+        <label class="tog" id="rl_wArea"><input type="checkbox" id="rl_oArea"> Shade the area under the graph</label>
+        <label class="tog" id="rl_wDt"><input type="checkbox" id="rl_oDt"> Show the matching distance–time graph</label>
+        <span class="lbl" id="rl_wT">Time t</span><input type="range" id="rl_t" min="0" max="10" step="0.1" value="0" style="min-width:180px" aria-label="Time marker"><b id="rl_tt"></b>
+      </div>
+      <p class="msg" id="rl_read"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Questions</b></div>
+      <div id="rl_qBox"></div>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="rl_chk">Check</button><button class="btn" id="rl_show">Show the working</button></div>
+      <p class="msg" id="rl_msg"></p>
+      <div id="rl_work" class="msg hint" hidden></div>
+    </div>
+  </section>
+
+  <!-- ============ free plot ============ -->
+  <section class="panel" data-panel="free" hidden>
+    <div class="card">
+      <div class="sech"><b>Equations and lines</b>
+        <span class="row emb-hide"><span class="lbl">Examples</span>
+          <select id="fp_ex" aria-label="Example equations">
+            <option value="">Choose…</option>
+            <option>y = 10/x</option>
+            <option>y = -4/x^2</option>
+            <option>y = 2x^3</option>
+            <option>y = 3(2^x)</option>
+            <option>y = x^3 - x^2 - 4x</option>
+            <option>y = x + 1/(2x)</option>
+            <option>y = 4/x + x - 5</option>
+            <option>y = x + 1/x^2</option>
+            <option>y = 3^x + 2</option>
+          </select>
+        </span>
+      </div>
+      <div id="fp_rows"></div>
+      <div class="fp-add">
+        <button class="btn" id="fp_bAdd">+ Add equation</button>
+        <span class="lbl">Add a line</span>
+        <span class="lbl">x =</span><input type="number" id="fp_vx" step="any" value="1" aria-label="constant for the vertical line x = k"><button class="btn" id="fp_bV">Add vertical line</button>
+        <span class="lbl">y =</span><input type="number" id="fp_hy" step="any" value="2" aria-label="constant for the horizontal line y = k"><button class="btn" id="fp_bH">Add horizontal line</button>
+        <button class="btn emb-hide" id="fp_bReset">Reset all</button>
+      </div>
+      <details class="fp-help emb-hide"><summary>How to type equations</summary>
+        <p style="margin-top:6px">Write <code>y = …</code> using x: <code>10/x</code>, <code>4/x^2</code>, <code>2x^3</code>, <code>3(2^x)</code>, <code>x^3 - x^2 - 4x</code>, <code>x + 1/(2x)</code>. Use <code>^</code> for powers (the power can be x itself, as in <code>2^x</code>). Type <code>x = 3</code> for a vertical line or <code>y = 2</code> for a horizontal line.</p>
+      </details>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Grid and graph</b><span class="lbl">Click the grid to mark a point · click it again to remove it</span></div>
+      <div class="row grid-ctl">
+        <span class="lbl">x from</span><input type="number" id="fp_gX0" step="1" aria-label="x minimum">
+        <span class="lbl">to</span><input type="number" id="fp_gX1" step="1" aria-label="x maximum">
+        <span class="lbl">1 square =</span>
+        <select id="fp_gXs" aria-label="x scale"><option>0.5</option><option>1</option><option>2</option><option>5</option><option>10</option></select>
+        <span class="sep"></span>
+        <span class="lbl">y from</span><input type="number" id="fp_gY0" step="1" aria-label="y minimum">
+        <span class="lbl">to</span><input type="number" id="fp_gY1" step="1" aria-label="y maximum">
+        <span class="lbl">1 square =</span>
+        <select id="fp_gYs" aria-label="y scale"><option>0.5</option><option>1</option><option>2</option><option>5</option><option>10</option><option>20</option><option>50</option></select>
+        <button class="btn" id="fp_bFit">Fit grid to graphs</button>
+      </div>
+      <svg class="fig cv" id="fp_svg" viewBox="0 0 640 480" role="img" aria-label="Graph of the equations you typed. Click to mark points."></svg>
+      <div class="status"><span>Pointer: <b id="fp_read">move over the grid</b></span></div>
+      <div class="fp-tg">
+        <label class="tog qans"><input type="checkbox" id="fp_tSym"> Symmetry</label>
+        <label class="tog qans"><input type="checkbox" id="fp_tAsy"> Asymptotes</label>
+        <label class="tog qans"><input type="checkbox" id="fp_tTp"> Turning points</label>
+        <label class="tog qans"><input type="checkbox" id="fp_tRoots"> Roots (x-intercepts)</label>
+        <label class="tog qans"><input type="checkbox" id="fp_tYint"> y-intercept</label>
+        <label class="tog qans"><input type="checkbox" id="fp_tInt"> Where graphs and lines meet</label>
+        <label class="tog"><input type="checkbox" id="fp_tTbl"> Table of values</label>
+        <label class="tog"><input type="checkbox" id="fp_tTan"> Tangent at x =</label><input type="number" id="fp_tTx" step="any" value="1" aria-label="x for the tangent" style="width:76px">
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="fp_bClear">Clear my marked points</button></div>
+      <p class="msg" id="fp_info" style="margin-top:8px"></p>
+      <div id="fp_marks"></div>
+    </div>
+    <div class="card" id="fp_tblCard" hidden>
+      <div class="sech"><b>Table of values</b></div>
+      <div class="row">
+        <span class="lbl">For</span><select id="fp_tSel" aria-label="Equation for the table"></select>
+        <span class="lbl">x from</span><input type="number" id="fp_tx0" step="any" value="-3">
+        <span class="lbl">to</span><input type="number" id="fp_tx1" step="any" value="5">
+        <span class="lbl">step</span><input type="number" id="fp_tst" step="any" value="1" min="0.1">
+      </div>
+      <div class="tblwrap" id="fp_tHost" style="margin-top:8px"></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+/* ================= Shared graph engine ================= */
+(function(){
+'use strict';
+var el=MT.el,MINUS=MT.MINUS;
+var FG=window.FG={};
+var VW=640,VH=480,ML=46,MR=16,MT0=14,MB=32,PW=VW-ML-MR,PH=VH-MT0-MB;
+FG.V={VW:VW,VH:VH,ML:ML,MR:MR,MT0:MT0,MB:MB,PW:PW,PH:PH};
+var SUB={'0.5':5,'1':5,'2':2,'5':5,'10':5,'20':4,'50':5};
+FG.sub=function(s){return SUB[String(s)]||5;};
+FG.pick=function(a){return a[Math.floor(Math.random()*a.length)];};
+FG.ri=MT.ri;
+FG.r4=function(n){return Math.round(n*1e4)/1e4;};
+FG.fmt=function(n){n=FG.r4(n);if(n===0)n=0;return n<0?MINUS+(-n):n;};
+FG.f2=function(n){n=Math.round(n*100)/100;if(n===0)n=0;return n<0?MINUS+(-n):n;};
+FG.f1=function(n){n=Math.round(n*10)/10;if(n===0)n=0;return n<0?MINUS+(-n):n;};
+FG.eq=function(p,q){return Math.abs(p-q)<1e-6;};
+FG.msg=function(id,t,c){var e=MT.$(id);if(!e)return;e.textContent=t;e.className='msg'+(c?' '+c:'');};
+FG.msgH=function(id,h,c){var e=MT.$(id);if(!e)return;e.innerHTML=h;e.className='msg'+(c?' '+c:'');};
+/* numbers, decimals and fractions typed by a student: '3', '-2.5', '−1/2' */
+FG.numF=function(v){
+  v=String(v).replace(/\s/g,'').replace(/[−–]/g,'-');if(v==='')return null;
+  var m=v.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
+  if(m){var d=+m[2];return d===0?null:(+m[1])/d;}
+  if(!/^-?(\d+\.?\d*|\.\d+)$/.test(v))return null;
+  return Number(v);
+};
+/* a list of numbers: '1.5, -2' */
+FG.listF=function(s){
+  s=String(s).replace(/[−–]/g,'-').replace(/\band\b|;/gi,',').replace(/x\s*=/gi,'');
+  var parts=s.split(',').map(function(t){return t.trim();}).filter(function(t){return t!=='';}),out=[];
+  for(var i=0;i<parts.length;i++){var v=FG.numF(parts[i]);if(v===null)return null;out.push(v);}
+  return out;
+};
+var SUPD={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','x':'ˣ','-':'⁻','−':'⁻','t':'ᵗ'};
+FG.plain=function(h){return String(h).replace(/<sup>([^<]*)<\/sup>/g,function(m,s){return s.replace(/[0-9x\-−t]/g,function(c){return SUPD[c];});}).replace(/<[^>]+>/g,'');};
+
+/* ---------- geometry of a grid ---------- */
+FG.geo=function(G){
+  var g={G:G};
+  g.sx=G.sxn||FG.sub(G.xs);g.sy=G.syn||FG.sub(G.ys);
+  g.mx=G.xs/g.sx;g.my=G.ys/g.sy;
+  g.X=function(x){return ML+(x-G.xmin)/(G.xmax-G.xmin)*PW;};
+  g.Y=function(y){return MT0+(G.ymax-y)/(G.ymax-G.ymin)*PH;};
+  g.snap=function(v,m){return Number((Math.round(v/m)*m).toFixed(6));};
+  g.fromSvg=function(sx,sy,free){
+    var x=G.xmin+(sx-ML)/PW*(G.xmax-G.xmin),y=G.ymax-(sy-MT0)/PH*(G.ymax-G.ymin);
+    return free?{x:x,y:y}:{x:g.snap(x,g.mx),y:g.snap(y,g.my)};
+  };
+  g.inPlot=function(sx,sy){return sx>=ML&&sx<=ML+PW&&sy>=MT0&&sy<=MT0+PH;};
+  return g;
+};
+FG.evSvg=function(svg,e){var r=svg.getBoundingClientRect();return {sx:(e.clientX-r.left)/r.width*VW,sy:(e.clientY-r.top)/r.height*VH};};
+/* draws grid, axes and labels; returns the clipped layer to draw curves in */
+FG.base=function(svg,G,cid,noLabels){
+  var g=FG.geo(G),X=g.X,Y=g.Y,i,v;
+  MT.clear(svg);
+  var defs=el('defs',{}),cp=el('clipPath',{id:cid});cp.appendChild(el('rect',{x:ML,y:MT0,width:PW,height:PH}));defs.appendChild(cp);svg.appendChild(defs);
+  svg.appendChild(el('rect',{x:ML,y:MT0,width:PW,height:PH,fill:'#fff'}));
+  var mx=g.mx,my=g.my,sx=g.sx,sy=g.sy;
+  var i0=Math.ceil(G.xmin/mx-1e-9),i1=Math.floor(G.xmax/mx+1e-9),j0=Math.ceil(G.ymin/my-1e-9),j1=Math.floor(G.ymax/my+1e-9);
+  var showMinor=(i1-i0)+(j1-j0)<=300,grid=el('g',{});
+  for(i=i0;i<=i1;i++){var maj=((i%sx)+sx)%sx===0;if(!maj&&!showMinor)continue;v=Number((i*mx).toFixed(6));
+    grid.appendChild(el('line',{x1:X(v),y1:MT0,x2:X(v),y2:MT0+PH,stroke:maj?'#bfc3a4':'#e6e8d6','stroke-width':maj?1.2:.7}));}
+  for(i=j0;i<=j1;i++){var majy=((i%sy)+sy)%sy===0;if(!majy&&!showMinor)continue;v=Number((i*my).toFixed(6));
+    grid.appendChild(el('line',{x1:ML,y1:Y(v),x2:ML+PW,y2:Y(v),stroke:majy?'#bfc3a4':'#e6e8d6','stroke-width':majy?1.2:.7}));}
+  svg.appendChild(grid);
+  var ax0=G.xmin<=0&&G.xmax>=0,ay0=G.ymin<=0&&G.ymax>=0,xAxisY=ay0?Y(0):MT0+PH,yAxisX=ax0?X(0):ML;
+  svg.appendChild(el('line',{x1:ML,y1:xAxisY,x2:ML+PW,y2:xAxisY,stroke:'#302e20','stroke-width':2}));
+  svg.appendChild(el('line',{x1:yAxisX,y1:MT0,x2:yAxisX,y2:MT0+PH,stroke:'#302e20','stroke-width':2}));
+  if(!noLabels){
+    var lx=Math.max(1,Math.ceil(((G.xmax-G.xmin)/G.xs)/14)),ly=Math.max(1,Math.ceil(((G.ymax-G.ymin)/G.ys)/16));
+    for(i=i0;i<=i1;i++){if(((i%sx)+sx)%sx!==0)continue;if((i/sx)%lx!==0)continue;v=Number((i*mx).toFixed(6));if(v===0)continue;
+      svg.appendChild(el('text',{x:X(v),y:xAxisY+14,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#52563e'},FG.f2(v)));}
+    for(i=j0;i<=j1;i++){if(((i%sy)+sy)%sy!==0)continue;if((i/sy)%ly!==0)continue;v=Number((i*my).toFixed(6));if(v===0)continue;
+      svg.appendChild(el('text',{x:yAxisX-5,y:Y(v)+4,'text-anchor':'end','font-size':11,'font-weight':700,fill:'#52563e'},FG.f2(v)));}
+    if(ax0&&ay0)svg.appendChild(el('text',{x:yAxisX-5,y:xAxisY+14,'text-anchor':'end','font-size':11,'font-weight':700,fill:'#52563e'},'0'));
+    svg.appendChild(el('text',{x:ML+PW-4,y:xAxisY-6,'text-anchor':'end','font-size':14,'font-style':'italic','font-weight':800,fill:'#302e20'},'x'));
+    svg.appendChild(el('text',{x:yAxisX+8,y:MT0+13,'font-size':14,'font-style':'italic','font-weight':800,fill:'#302e20'},'y'));
+  }
+  svg.appendChild(el('rect',{x:ML,y:MT0,width:PW,height:PH,fill:'none',stroke:'#9aa07f','stroke-width':1}));
+  var clip=el('g',{'clip-path':'url(#'+cid+')'});svg.appendChild(clip);
+  return {g:g,X:X,Y:Y,clip:clip,xAxisY:xAxisY,yAxisX:yAxisX};
+};
+/* polyline pieces for a curve: breaks at undefined values and at asymptotes */
+FG.segs=function(f,G,X,Y,x0,x1){
+  x0=x0==null?G.xmin:x0;x1=x1==null?G.xmax:x1;
+  var n=900,span=G.ymax-G.ymin,out=[],cur=[],prev=null,i;
+  for(i=0;i<=n;i++){
+    var x=x0+(x1-x0)*i/n,y=f(x);
+    if(!isFinite(y)||Math.abs(y)>1e7){if(cur.length>1)out.push(cur);cur=[];prev=null;continue;}
+    if(prev!==null&&Math.abs(y-prev)>4*span){if(cur.length>1)out.push(cur);cur=[];}
+    cur.push(X(x).toFixed(1)+','+Y(y).toFixed(1));prev=y;
+  }
+  if(cur.length>1)out.push(cur);
+  return out;
+};
+FG.drawCurve=function(layer,f,G,X,Y,col,w,x0,x1,dash){
+  FG.segs(f,G,X,Y,x0,x1).forEach(function(s){
+    var a={points:s.join(' '),fill:'none',stroke:col,'stroke-width':w||3,'stroke-linejoin':'round','stroke-linecap':'round'};
+    if(dash)a['stroke-dasharray']=dash;
+    layer.appendChild(el('polyline',a));});
+};
+FG.label=function(x,y,txt,col,dy,X,Y){
+  var sx=X(x),sy=Y(y),right=sx<ML+PW-110;
+  return el('text',{x:sx+(right?9:-9),y:sy+(dy==null?-9:dy),'text-anchor':right?'start':'end','font-size':11,'font-weight':800,fill:col||'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3.2},txt);
+};
+FG.cross=function(cx,cy,col){return el('path',{d:'M'+(cx-6)+' '+(cy-6)+'L'+(cx+6)+' '+(cy+6)+'M'+(cx+6)+' '+(cy-6)+'L'+(cx-6)+' '+(cy+6),stroke:col||'#e03131','stroke-width':3,'stroke-linecap':'round'});};
+
+/* ---------- numeric helpers ---------- */
+FG.numRoots=function(f,x0,x1){
+  var n=1500,xs=[],ys=[],out=[],i,k;
+  for(i=0;i<=n;i++){var x=x0+(x1-x0)*i/n;xs.push(x);ys.push(f(x));}
+  for(i=0;i<n;i++){
+    var y0=ys[i],y1=ys[i+1];
+    if(!isFinite(y0)||!isFinite(y1))continue;
+    if(y0===0){out.push(xs[i]);continue;}
+    if(y0*y1<0){
+      var a=xs[i],b=xs[i+1],fa=y0;
+      for(k=0;k<60;k++){var mid=(a+b)/2,fm=f(mid);if(fm*fa<=0)b=mid;else{a=mid;fa=fm;}}
+      var r=(a+b)/2;if(Math.abs(f(r))<1e-4*(1+Math.abs(fa)))out.push(r);
+    }
+  }
+  if(isFinite(ys[n])&&ys[n]===0)out.push(xs[n]);
+  var u=[];out.forEach(function(r){if(!u.length||Math.abs(u[u.length-1]-r)>1e-5)u.push(r);});
+  return u;
+};
+FG.solveEq=function(f,g,x0,x1){return FG.numRoots(function(x){return f(x)-g(x);},x0,x1);};
+FG.numExtrema=function(f,x0,x1){
+  var n=1500,xs=[],ys=[],out=[],i,k;
+  for(i=0;i<=n;i++){var x=x0+(x1-x0)*i/n;xs.push(x);ys.push(f(x));}
+  for(i=1;i<n;i++){
+    var a=ys[i-1],b=ys[i],c=ys[i+1];
+    if(!isFinite(a)||!isFinite(b)||!isFinite(c)||Math.abs(b)>1e6)continue;
+    var isMax=b>a&&b>=c,isMin=b<a&&b<=c;
+    if(!isMax&&!isMin)continue;
+    var lo=xs[i-1],hi=xs[i+1],sg=isMax?1:-1;
+    for(k=0;k<60;k++){var m1=lo+(hi-lo)/3,m2=hi-(hi-lo)/3;if(sg*f(m1)<sg*f(m2))lo=m1;else hi=m2;}
+    var xm=(lo+hi)/2,last=out[out.length-1];
+    if(last&&Math.abs(last.x-xm)<1e-3&&last.type===(isMax?'max':'min'))continue;
+    out.push({x:xm,y:f(xm),type:isMax?'max':'min'});
+  }
+  return out.slice(0,40);
+};
+FG.deriv=function(f,x){var h=1e-5*Math.max(1,Math.abs(x));return (f(x+h)-f(x-h))/(2*h);};
+/* nice grid for a list of functions on [x0,x1]; extra y-values (for lines) can be passed */
+FG.fitY=function(fns,x0,x1,extra,noTrim){
+  var vals=[],n=240,i;
+  fns.forEach(function(f){for(i=0;i<=n;i++){var x=x0+(x1-x0)*i/n,y=f(x);if(isFinite(y)&&Math.abs(y)<=1e6)vals.push(y);}});
+  (extra||[]).forEach(function(v){vals.push(v);});
+  var ymn=0,ymx=0;
+  if(vals.length){
+    vals.sort(function(a,b){return a-b;});
+    var N=vals.length,a=vals[0],b=vals[N-1],p5=vals[Math.floor(N*0.04)],p95=vals[Math.ceil(N*0.96)-1];
+    if(!noTrim&&b-a>2.5*(p95-p5)&&b-a>20){a=p5;b=p95;}
+    ymn=Math.min(0,a);ymx=Math.max(0,b);
+  }
+  var span=Math.max(ymx-ymn+2,4),cands=[0.5,1,2,5,10,20,50,100,200,500],st=cands[cands.length-1];
+  for(i=0;i<cands.length;i++)if(span/cands[i]<=14){st=cands[i];break;}
+  var ymin=ymn<0?Math.floor((ymn-0.3*st)/st)*st:-st,ymax=ymx>0?Math.ceil((ymx+0.3*st)/st)*st:st;
+  if(ymax<=ymin)ymax=ymin+st;
+  return {ys:st,ymin:ymin,ymax:ymax};
+};
+FG.fitX=function(x0,x1,halves){
+  var lo=Math.floor(Math.min(x0,0)),hi=Math.ceil(Math.max(x1,0));
+  var G={xmin:lo-1,xmax:hi+1,xs:1};
+  if(G.xmax-G.xmin>24){G.xs=2;G.xmin=Math.floor(G.xmin/2)*2;G.xmax=Math.ceil(G.xmax/2)*2;}
+  if(halves&&G.xs===1)G.sxn=2;
+  return G;
+};
+FG.fitGrid=function(fns,x0,x1,halves,extra,noTrim){
+  var gx=FG.fitX(x0,x1,halves),gy=FG.fitY(fns,x0,x1,extra,noTrim);
+  return {xmin:gx.xmin,xmax:gx.xmax,xs:gx.xs,sxn:gx.sxn,ymin:gy.ymin,ymax:gy.ymax,ys:gy.ys};
+};
+FG.putGrid=function(pre,G){var $=MT.$;$(pre+'gX0').value=G.xmin;$(pre+'gX1').value=G.xmax;$(pre+'gY0').value=G.ymin;$(pre+'gY1').value=G.ymax;$(pre+'gXs').value=String(G.xs);$(pre+'gYs').value=String(G.ys);};
+FG.readGrid=function(pre,G0){
+  var $=MT.$,x0=FG.numF($(pre+'gX0').value),x1=FG.numF($(pre+'gX1').value),y0=FG.numF($(pre+'gY0').value),y1=FG.numF($(pre+'gY1').value);
+  if(x0===null||x1===null||y0===null||y1===null||x1-x0<2||y1-y0<2||x1-x0>80||y1-y0>1000)return null;
+  var xs=+$(pre+'gXs').value,ys=+$(pre+'gYs').value,G={xmin:x0,xmax:x1,ymin:y0,ymax:y1,xs:xs,ys:ys};
+  if(G0&&G0.sxn&&G0.xs===xs)G.sxn=G0.sxn;
+  return G;
+};
+
+/* ---------- function specs ---------- */
+function termHtml(c,n,first){
+  var ab=Math.abs(c),body;
+  if(n===0)body=FG.r4(ab);
+  else if(n>0)body=(ab===1?'':FG.r4(ab))+'x'+(n>1?'<sup>'+n+'</sup>':'');
+  else{
+    var d='x'+(n<-1?'<sup>'+(-n)+'</sup>':'');
+    if(ab===1)body='1/'+d;
+    else if(ab<1&&Math.abs(1/ab-Math.round(1/ab))<1e-9)body='1/('+Math.round(1/ab)+d+')';
+    else body=FG.r4(ab)+'/'+d;
+  }
+  return first?((c<0?MINUS:'')+body):(' '+(c<0?MINUS:'+')+' '+body);
+}
+FG.termHtml=termHtml;
+/* sum of terms c·xⁿ (n = −2 … 3) */
+FG.sum=function(terms){
+  terms=terms.filter(function(t){return t.c!==0;}).map(function(t){return {c:t.c,n:t.n};});
+  if(!terms.length)terms=[{c:0,n:0}];
+  var s={kind:'sum',terms:terms};
+  s.f=function(x){var v=0;for(var i=0;i<terms.length;i++){var t=terms[i];if(t.n<0&&x===0)return NaN;v+=t.c*Math.pow(x,t.n);}return v;};
+  s.d=function(x){var v=0;for(var i=0;i<terms.length;i++){var t=terms[i];if(t.n===0)continue;if(t.n-1<0&&x===0)return NaN;v+=t.c*t.n*Math.pow(x,t.n-1);}return v;};
+  var b='';terms.forEach(function(t,i){b+=termHtml(t.c,t.n,i===0);});
+  s.body=b;s.eq='y = '+b;
+  s.singular=terms.some(function(t){return t.n<0;});
+  return s;
+};
+FG.power=function(a,n){var s=FG.sum([{c:a,n:n}]);s.kind='pow';s.a=a;s.n=n;return s;};
+/* y = k(aˣ) + c */
+FG.exp=function(k,a,c){
+  c=c||0;
+  var s={kind:'exp',k:k,a:a,c:c};
+  s.f=function(x){return k*Math.pow(a,x)+c;};
+  s.d=function(x){return k*Math.log(a)*Math.pow(a,x);};
+  var base=a+'<sup>x</sup>',b=k===1?base:k===-1?MINUS+base:FG.fmt(k)+'('+base+')';
+  if(c)b+=(c<0?' '+MINUS+' ':' + ')+FG.r4(Math.abs(c));
+  s.body=b;s.eq='y = '+b;s.singular=false;s.terms=null;
+  return s;
+};
+/* rows of a "show the working" table: [{label (html), fn(x)}] before the final y row */
+FG.workRows=function(s){
+  var rows=[];
+  if(s.kind==='exp'){
+    rows.push({label:s.a+'<sup>x</sup>',fn:function(x){return Math.pow(s.a,x);}});
+    if(s.k!==1)rows.push({label:(s.k===-1?MINUS:FG.fmt(s.k))+'('+s.a+'<sup>x</sup>)',fn:function(x){return s.k*Math.pow(s.a,x);}});
+    return rows;
+  }
+  if(s.terms.length===1){
+    var t=s.terms[0];
+    if(Math.abs(t.c)!==1&&t.n!==0)rows.push({label:termHtml(1,t.n,true),fn:function(x){return Math.pow(x,t.n);}});
+    return rows;
+  }
+  s.terms.forEach(function(t){rows.push({label:termHtml(t.c,t.n,true),fn:function(x){return t.c*Math.pow(x,t.n);}});});
+  return rows;
+};
+
+/* ---------- properties of y = axⁿ ---------- */
+FG.powProps=function(a,n){
+  var pos=a>0,o={a:a,n:n,pos:pos};
+  function sgnTxt(){return pos?'positive':'negative';}
+  if(n===0){
+    o.name='Constant function: a horizontal line';o.q=pos?[1,2]:[3,4];o.origin=false;o.sym='y';
+    o.axes='Cuts the y-axis at (0, '+FG.fmt(a)+'). Does not meet the x-axis (parallel to it).';
+    o.symTxt='Symmetrical about the y-axis.';
+    o.beh=['The value of y never changes: y = '+FG.fmt(a)+' for every x.'];
+  }else if(n===1){
+    o.name='Linear function: a straight line through the origin';o.q=pos?[1,3]:[2,4];o.origin=true;o.sym='o';
+    o.axes='Passes through the origin O(0, 0). The gradient of the line is a = '+FG.fmt(a)+'.';
+    o.symTxt='Rotational symmetry of order 2 about the origin.';
+    o.beh=[pos?'As x increases, y increases.':'As x increases, y decreases.'];
+  }else if(n===2){
+    o.name='Quadratic function: a parabola';o.q=pos?[1,2]:[3,4];o.origin=true;o.sym='y';
+    o.axes='Touches both axes at the origin (the turning point is O(0, 0)).';
+    o.symTxt='Symmetrical about the y-axis (the line of symmetry).';
+    o.beh=[pos?'The origin is a minimum point: y ≥ 0 for all x.':'The origin is a maximum point: y ≤ 0 for all x.',
+           pos?'y decreases for x < 0 and increases for x > 0.':'y increases for x < 0 and decreases for x > 0.'];
+  }else if(n===3){
+    o.name='Cubic function';o.q=pos?[1,3]:[2,4];o.origin=true;o.sym='o';
+    o.axes='A smooth curve through the origin O(0, 0).';
+    o.symTxt='Rotational symmetry of order 2 about the origin.';
+    o.beh=[pos?'As x increases, y increases (the curve always rises).':'As x increases, y decreases (the curve always falls).'];
+  }else if(n===-1){
+    o.name='Reciprocal function: two separate curves';o.q=pos?[1,3]:[2,4];o.origin=false;o.sym='o';
+    o.axes='Does not meet either axis. The graph is undefined at x = 0.';
+    o.symTxt='Rotational symmetry of order 2 about the origin.';
+    o.beh=['As x approaches 0, y becomes very '+(pos?'large (x > 0) or very small (x < 0).':'small (x > 0) or very large (x < 0).'),
+           'As x gets very large or very small, y approaches 0. The curve gets close to the x-axis and the y-axis but never touches them. These axes are the asymptotes.'];
+  }else{
+    o.name='Inverse-square function: two curves';o.q=pos?[1,2]:[3,4];o.origin=false;o.sym='y';
+    o.axes='Does not meet either axis. The graph is undefined at x = 0.';
+    o.symTxt='Symmetrical about the y-axis.';
+    o.beh=['As x approaches 0, y becomes very '+(pos?'large.':'small (large and negative).'),
+           'As x gets very large or very small, y approaches 0. The axes are the asymptotes.'];
+  }
+  o.qTxt=o.q.join(' and ');
+  return o;
+};
+})();
+</script>
+<script>
+/* ================= UI helpers + the two Explore tabs ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,FG=window.FG,MINUS=MT.MINUS,pick=FG.pick,ri=MT.ri;
+
+/* ---- small form helpers shared by every tab's questions ---- */
+var uid=0;
+FG.ui={
+  row:function(host,html){var d=document.createElement('div');d.className='qrow';d.innerHTML=html;host.appendChild(d);return d;},
+  /* single choice: returns {get(): index|-1, mark(ok)} */
+  radios:function(host,labels,opts){
+    var name='rg'+(uid++),box=document.createElement('div'),inputs=[];box.className='mcq';
+    labels.forEach(function(l,i){
+      var lab=document.createElement('label'),inp=document.createElement('input');inp.type='radio';inp.name=name;inp.value=i;
+      var sp=document.createElement('span');sp.innerHTML=l;lab.appendChild(inp);lab.appendChild(sp);box.appendChild(lab);inputs.push(inp);
+    });
+    host.appendChild(box);
+    return {get:function(){for(var i=0;i<inputs.length;i++)if(inputs[i].checked)return i;return -1;},
+      mark:function(ok,correct){inputs.forEach(function(inp,i){var l=inp.parentNode;l.className='';if(ok!==null&&inp.checked)l.className=ok?'ok':'bad';if(correct!=null&&!ok&&i===correct&&opts&&opts.reveal)l.className='ok';});},
+      clear:function(){inputs.forEach(function(i){i.checked=false;i.parentNode.className='';});}};
+  },
+  /* multiple choice chips: returns {get(): [labels], set} */
+  chips:function(host,labels){
+    var box=document.createElement('div'),on={};
+    labels.forEach(function(l){
+      var c=document.createElement('span');c.className='chip';c.tabIndex=0;c.setAttribute('role','checkbox');c.setAttribute('aria-checked','false');c.textContent=l;
+      function tg(){on[l]=!on[l];c.className='chip'+(on[l]?' on':'');c.setAttribute('aria-checked',on[l]?'true':'false');}
+      c.onclick=tg;c.onkeydown=function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();tg();}};
+      box.appendChild(c);
+    });
+    host.appendChild(box);
+    return {get:function(){return labels.filter(function(l){return on[l];});}};
+  },
+  text:function(host,label,w){
+    var d=document.createElement('span'),inp=document.createElement('input');inp.type='text';inp.autocomplete='off';if(w)inp.style.width=w+'px';inp.setAttribute('aria-label',label);
+    inp.style.marginLeft='4px';
+    return inp;
+  }
+};
+
+/* ============ 5.1 y = axⁿ ============ */
+var NS=[-2,-1,0,1,2,3],n=2,a=2;
+var G={xmin:-5,xmax:5,xs:1,ymin:-10,ymax:10,ys:2};
+function nLabel(k){return 'n = '+(k<0?MINUS+(-k):k);}
+function buildN(){
+  var h=$('pw_ns');h.innerHTML='';
+  NS.forEach(function(k){var b=document.createElement('button');b.type='button';b.className='btn nbtn'+(k===n?' sel':'');b.textContent=nLabel(k);b.onclick=function(){n=k;buildN();upd();};h.appendChild(b);});
+}
+function drawPow(svg,A,N,cmp,cid){
+  var b=FG.base(svg,G,cid),spec=FG.power(A,N),X=b.X,Y=b.Y;
+  if(N<0){
+    b.clip.appendChild(el('line',{x1:b.yAxisX,y1:14,x2:b.yAxisX,y2:14+FG.V.PH,stroke:'#7048e8','stroke-width':2.4,'stroke-dasharray':'7 5'}));
+    b.clip.appendChild(el('line',{x1:FG.V.ML,y1:b.xAxisY,x2:FG.V.ML+FG.V.PW,y2:b.xAxisY,stroke:'#7048e8','stroke-width':2.4,'stroke-dasharray':'7 5'}));
+    svg.appendChild(el('text',{x:b.yAxisX+8,y:FG.V.MT0+PH2()-6,'font-size':11.5,'font-weight':800,fill:'#7048e8','paint-order':'stroke',stroke:'#fff','stroke-width':3},'asymptote x = 0'));
+    svg.appendChild(el('text',{x:FG.V.ML+FG.V.PW-6,y:b.xAxisY+(A>0?-22:30),'text-anchor':'end','font-size':11.5,'font-weight':800,fill:'#7048e8','paint-order':'stroke',stroke:'#fff','stroke-width':3},'asymptote y = 0'));
+  }
+  if(cmp){FG.drawCurve(b.clip,FG.power(1,N).f,G,X,Y,'#868e96',2.4,null,null,'7 5');
+    svg.appendChild(el('text',{x:FG.V.ML+8,y:FG.V.MT0+PH2()+0,'font-size':0},''));}
+  FG.drawCurve(b.clip,spec.f,G,X,Y,'#d6336c',3.4);
+  if(N===0)b.clip.appendChild(el('circle',{cx:X(0),cy:Y(A),r:5.5,fill:'#212529',stroke:'#fff','stroke-width':1.8}));
+  else if(N>0)b.clip.appendChild(el('circle',{cx:X(0),cy:Y(0),r:5,fill:'#212529',stroke:'#fff','stroke-width':1.8}));
+  var tx=FG.V.ML+10,ty=FG.V.MT0+18;
+  svg.appendChild(el('text',{x:tx,y:ty,'font-size':13,'font-weight':800,fill:'#d6336c','paint-order':'stroke',stroke:'#fff','stroke-width':3},FG.plain(spec.eq)));
+  if(cmp)svg.appendChild(el('text',{x:tx,y:ty+17,'font-size':13,'font-weight':800,fill:'#6c757d','paint-order':'stroke',stroke:'#fff','stroke-width':3},FG.plain(FG.power(1,N).eq)+'  (dashed)'));
+}
+function PH2(){return FG.V.PH;}
+function tableHtml(spec,xs,host){
+  var t=document.createElement('table'),rx=t.insertRow(),ry=t.insertRow();t.className='vt';rx.className='rx';ry.className='ry';
+  [['x',rx],['y',ry]].forEach(function(p){var th=document.createElement('th');th.className='rl';th.textContent=p[0];p[1].appendChild(th);});
+  xs.forEach(function(x){rx.insertCell().textContent=FG.f2(x);var y=spec.f(x);ry.insertCell().textContent=isFinite(y)?FG.f2(y):'undefined';});
+  host.innerHTML='';host.appendChild(t);
+}
+function propTable(host,rows){
+  var t=document.createElement('table');t.className='prop';
+  rows.forEach(function(r){var tr=t.insertRow(),th=document.createElement('th');th.textContent=r[0];tr.appendChild(th);var td=tr.insertCell();td.innerHTML=r[1];});
+  host.innerHTML='';host.appendChild(t);
+}
+function upd(){
+  if(a===0)a=0.5;
+  $('pw_at').textContent=FG.fmt(a);
+  var spec=FG.power(a,n),p=FG.powProps(a,n);
+  $('pw_eq').innerHTML=spec.eq;
+  var svg=$('pw_svg');
+  if($('pw_hide').checked){
+    FG.base(svg,G,'pw_c1');
+    $('pw_note').textContent='Predict first: which quadrants will y = '+FG.plain(spec.body)+' pass through? Is it symmetrical? Untick “Predict first” to check.';
+  }else{
+    drawPow(svg,a,n,$('pw_cmp').checked,'pw_c1');
+    var note=[];
+    note.push(a<0?'Because a is negative, the graph is the mirror image (reflection in the x-axis) of the graph with a = '+FG.fmt(-a)+'.':'Because a is positive, the graph lies on the same side as y = xⁿ.');
+    if(Math.abs(a)>1)note.push('|a| > 1 stretches the graph away from the x-axis, so it looks steeper.');else if(Math.abs(a)<1)note.push('|a| < 1 squashes the graph towards the x-axis.');
+    $('pw_note').textContent=note.join(' ');
+  }
+  $('pw_tbh').hidden=!$('pw_tbl').checked;
+  if($('pw_tbl').checked)tableHtml(spec,n<0?[-3,-2,-1,-0.5,0.5,1,2,3]:[-3,-2,-1,0,1,2,3],$('pw_tbh'));
+  propTable($('pw_props'),[
+    ['Type of function',p.name],
+    ['Quadrants it lies in','<b>'+(n===0?(a>0?'above the x-axis: quadrants ':'below the x-axis: quadrants '):'Quadrants ')+p.qTxt+'</b>'],
+    ['Meets the axes?',p.axes],
+    ['Symmetry',p.symTxt],
+    ['Behaviour',p.beh.join('<br>')]
+  ]);
+}
+$('pw_a').oninput=function(){a=parseFloat($('pw_a').value);if(a===0){a=0.5;$('pw_a').value=0.5;}upd();};
+['pw_cmp','pw_tbl','pw_hide'].forEach(function(i){$(i).onchange=upd;});
+
+/* ---- test yourself ---- */
+var pq=null;
+function newPq(){
+  var nn=pick(NS),aa=pick([1,2,3,4,0.5,1.5,-1,-2,-3,-0.5,-4]);
+  pq={a:aa,n:nn};
+  $('pw_qEq').innerHTML=FG.power(aa,nn).eq;
+  var h=$('pw_qBox');h.innerHTML='';
+  var r1=FG.ui.row(h,'<span class="q">1. Which quadrants does the graph lie in?</span>');
+  pq.ch=FG.ui.chips(r1,['1','2','3','4']);
+  var r2=FG.ui.row(h,'<span class="q">2. Does the graph pass through the origin?</span>');
+  pq.org=FG.ui.radios(r2,['Yes','No']);
+  var r3=FG.ui.row(h,'<span class="q">3. Which symmetry does it have?</span>');
+  pq.sym=FG.ui.radios(r3,['symmetrical about the y-axis','rotational symmetry about the origin']);
+  var r4=FG.ui.row(h,'<span class="q">4. Is the graph one smooth piece or two separate curves?</span>');
+  pq.pc=FG.ui.radios(r4,['one piece','two separate curves']);
+  FG.msg('pw_qMsg','');$('pw_qShow').checked=false;$('pw_qSvg').hidden=true;
+}
+function drawQ(){var svg=$('pw_qSvg');svg.hidden=!$('pw_qShow').checked;if(!svg.hidden)drawPow(svg,pq.a,pq.n,false,'pw_c2');}
+$('pw_qShow').onchange=drawQ;
+$('pw_qNew').onclick=newPq;
+$('pw_qChk').onclick=function(){
+  var p=FG.powProps(pq.a,pq.n),got=pq.ch.get().map(Number).sort().join(' and '),ok=[];
+  var chosen=pq.ch.get();
+  if(!chosen.length||pq.org.get()<0||pq.sym.get()<0||pq.pc.get()<0){FG.msg('pw_qMsg','Answer all four parts first.','warn');return;}
+  var c1=got===p.q.join(' and '),c2=(pq.org.get()===0)===p.origin,c3=(pq.sym.get()===0)===(p.sym==='y'),c4=(pq.pc.get()===1)===(pq.n<0);
+  pq.org.mark(c2);pq.sym.mark(c3);pq.pc.mark(c4);
+  var bad=[];
+  if(!c1)bad.push('quadrants (the sign of a and whether n is odd or even decide this)');
+  if(!c2)bad.push('origin');if(!c3)bad.push('symmetry');if(!c4)bad.push('number of pieces');
+  if(!bad.length){FG.msgH('pw_qMsg','Correct! '+p.name+'. It lies in quadrants '+p.qTxt+'. '+p.symTxt+' '+p.axes,'ok');}
+  else FG.msg('pw_qMsg','Check again: '+bad.join(', ')+'. Tick “Show the graph” to look.','warn');
+};
+buildN();upd();newPq();
+
+/* ============ 5.2 y = k·aˣ ============ */
+var BS=[2,3,4,5,6,8,10],base=2,k=1;
+var EG={xmin:-4,xmax:4,xs:1,ymin:-2,ymax:16,ys:2};
+function buildB(){
+  var h=$('ex_bs');h.innerHTML='';
+  BS.forEach(function(b){var e=document.createElement('button');e.type='button';e.className='btn nbtn'+(b===base?' sel':'');e.textContent='a = '+b;e.onclick=function(){base=b;buildB();updE();};h.appendChild(e);});
+}
+function niceStep(m,parts){var c=[0.5,1,2,5,10,20,50,100,200,500,1000,2000,5000,10000],i;for(i=0;i<c.length;i++)if(m/c[i]<=parts)return c[i];return c[c.length-1];}
+function gridE(){
+  var xmax=base>=5?3:4,M=Math.abs(k)*Math.pow(base,xmax>3?3:2.6),st=niceStep(Math.max(M,2),9);
+  var up=k>0;
+  return {xmin:-4,xmax:xmax,xs:1,ys:st,ymin:up?-st:-9*st,ymax:up?9*st:st};
+}
+function drawExp(){
+  var G2=EG=gridE(),svg=$('ex_svg'),b=FG.base(svg,G2,'ex_c1'),spec=FG.exp(k,base),X=b.X,Y=b.Y;
+  b.clip.appendChild(el('line',{x1:FG.V.ML,y1:b.xAxisY,x2:FG.V.ML+FG.V.PW,y2:b.xAxisY,stroke:'#7048e8','stroke-width':2.4,'stroke-dasharray':'7 5'}));
+  svg.appendChild(el('text',{x:FG.V.ML+FG.V.PW-6,y:b.xAxisY+(k>0?-22:30),'text-anchor':'end','font-size':11.5,'font-weight':800,fill:'#7048e8','paint-order':'stroke',stroke:'#fff','stroke-width':3},'asymptote y = 0 (the x-axis)'));
+  var cb=$('ex_cmp').value;
+  if(cb&&+cb!==base){var s2=FG.exp(k,+cb);FG.drawCurve(b.clip,s2.f,G2,X,Y,'#868e96',2.4,null,null,'7 5');}
+  FG.drawCurve(b.clip,spec.f,G2,X,Y,'#d6336c',3.4);
+  b.clip.appendChild(el('circle',{cx:X(0),cy:Y(k),r:6,fill:'#212529',stroke:'#fff','stroke-width':2}));
+  svg.appendChild(FG.label(0,k,'(0, '+FG.fmt(k)+')','#212529',k>0?-10:18,X,Y));
+  svg.appendChild(el('text',{x:FG.V.ML+10,y:FG.V.MT0+18,'font-size':13,'font-weight':800,fill:'#d6336c','paint-order':'stroke',stroke:'#fff','stroke-width':3},FG.plain(spec.eq)));
+  if(cb&&+cb!==base)svg.appendChild(el('text',{x:FG.V.ML+10,y:FG.V.MT0+35,'font-size':13,'font-weight':800,fill:'#6c757d','paint-order':'stroke',stroke:'#fff','stroke-width':3},FG.plain(FG.exp(k,+cb).eq)+'  (dashed)'));
+}
+function updE(){
+  if(k===0)k=0.5;
+  $('ex_kt').textContent=FG.fmt(k);
+  var spec=FG.exp(k,base);
+  $('ex_eq').innerHTML=spec.eq;
+  drawExp();
+  $('ex_tbh').hidden=!$('ex_tbl').checked;
+  if($('ex_tbl').checked){
+    var xs=[-2,-1,0,1,2,3,4],t=document.createElement('table'),rx=t.insertRow(),ry=t.insertRow(),rr=t.insertRow();t.className='vt';rx.className='rx';ry.className='ry';rr.className='rs';
+    [['x',rx],['y',ry],[FR('y','previous y'),rr]].forEach(function(p){var th=document.createElement('th');th.className='rl';th.innerHTML=p[0];p[1].appendChild(th);});
+    xs.forEach(function(x,i){rx.insertCell().textContent=x<0?MINUS+(-x):x;ry.insertCell().textContent=FG.f2(spec.f(x));rr.insertCell().textContent=i?FG.f2(spec.f(x)/spec.f(xs[i-1])):'—';});
+    $('ex_tbh').innerHTML='';$('ex_tbh').appendChild(t);
+  }
+  var up=k>0;
+  propTable($('ex_props'),[
+    ['Quadrants it lies in','<b>Quadrants '+(up?'1 and 2':'3 and 4')+'</b>: '+(up?'y > 0 for all values of x':'y < 0 for all values of x')],
+    ['Cuts the y-axis at','<b>(0, '+FG.fmt(k)+')</b> because '+base+'<sup>0</sup> = 1, so y = k × 1 = k'],
+    ['Meets the x-axis?','Never. As x gets very small, y gets very close to 0, so the x-axis (y = 0) is an asymptote.'],
+    ['Behaviour','As x increases, y '+(up?'increases':'decreases')+' faster and faster. Each time x goes up by 1, y is multiplied by '+base+'.'],
+    ['Compare bases','For x > 0 a bigger base gives a '+(up?'higher':'lower')+' curve; for x < 0 a bigger base gives a '+(up?'lower':'higher')+' curve (closer to the x-axis).']
+  ]);
+  $('ex_note').textContent=base===10?'Base 10 grows very quickly, so the window shows fewer x-values.':'Press the base buttons and move k: every curve passes through (0, k) and never reaches the x-axis.';
+}
+$('ex_k').oninput=function(){k=parseFloat($('ex_k').value);if(k===0){k=0.5;$('ex_k').value=0.5;}updE();};
+['ex_cmp','ex_tbl'].forEach(function(i){$(i).onchange=updE;});
+
+var eq=null;
+function newEq(){
+  var h=$('ex_qBox');h.innerHTML='';
+  var kk=pick([1,2,3,5,0.5,-1,-2,-3,-6]),aa=pick([2,3,4,5,8]),t=ri(0,4);
+  eq={t:t,k:kk,a:aa};
+  var s=FG.exp(kk,aa),r;
+  if(t===0){
+    r=FG.ui.row(h,'<span class="q">Write down the coordinates of the point where <b>'+s.eq+'</b> cuts the y-axis.</span>');
+    eq.x=FG.ui.text(r,'x');eq.y=FG.ui.text(r,'y');r.appendChild(document.createTextNode('(')); r.appendChild(eq.x);r.appendChild(document.createTextNode(',')); r.appendChild(eq.y);r.appendChild(document.createTextNode(')'));
+    eq.x.style.width=eq.y.style.width='62px';
+  }else if(t===1){
+    r=FG.ui.row(h,'<span class="q">In which quadrants does <b>'+s.eq+'</b> lie?</span>');
+    eq.ch=FG.ui.chips(r,['1','2','3','4']);
+  }else if(t===2){
+    r=FG.ui.row(h,'<span class="q">As x increases, the value of y of <b>'+s.eq+'</b></span>');
+    eq.rd=FG.ui.radios(r,['increases','decreases']);
+  }else if(t===3){
+    var b1=pick([2,3]),b2=b1+pick([1,2,3]);
+    eq.b1=b1;eq.b2=b2;
+    r=FG.ui.row(h,'<span class="q">Compare <b>y = '+b1+'<sup>x</sup></b> and <b>y = '+b2+'<sup>x</sup></b>. When x > 0, the graph of y = '+b2+'<sup>x</sup> is … the graph of y = '+b1+'<sup>x</sup>.</span>');
+    eq.r1=FG.ui.radios(r,['above','below']);
+    r=FG.ui.row(h,'<span class="q">When x < 0, the graph of y = '+b2+'<sup>x</sup> is … the graph of y = '+b1+'<sup>x</sup>.</span>');
+    eq.r2=FG.ui.radios(r,['above','below']);
+  }else{
+    r=FG.ui.row(h,'<span class="q">For <b>'+s.eq+'</b>, each time x increases by 1, the value of y is multiplied by</span>');
+    eq.m=FG.ui.text(r,'multiplier');r.appendChild(eq.m);eq.m.style.width='70px';
+  }
+  FG.msg('ex_qMsg','');
+}
+$('ex_qNew').onclick=newEq;
+$('ex_qChk').onclick=function(){
+  var t=eq.t,s=FG.exp(eq.k,eq.a),ok=false,why='';
+  if(t===0){var x=FG.numF(eq.x.value),y=FG.numF(eq.y.value);if(x===null||y===null){FG.msg('ex_qMsg','Type both coordinates.','warn');return;}ok=x===0&&FG.eq(y,eq.k);why='When x = 0, '+eq.a+'<sup>0</sup> = 1, so y = '+FG.fmt(eq.k)+' × 1 = '+FG.fmt(eq.k)+'. The point is (0, '+FG.fmt(eq.k)+').';}
+  else if(t===1){var c=eq.ch.get().map(Number).sort().join(' and ');if(!c){FG.msg('ex_qMsg','Choose at least one quadrant.','warn');return;}ok=c===(eq.k>0?'1 and 2':'3 and 4');why='k '+(eq.k>0?'> 0, so y is always positive: quadrants 1 and 2':'< 0, so y is always negative: quadrants 3 and 4')+'.';}
+  else if(t===2){var g=eq.rd.get();if(g<0){FG.msg('ex_qMsg','Choose one.','warn');return;}ok=(g===0)===(eq.k>0);why='With k '+(eq.k>0?'> 0 the curve rises':'< 0 the curve falls')+' as x increases.';}
+  else if(t===3){var g1=eq.r1.get(),g2=eq.r2.get();if(g1<0||g2<0){FG.msg('ex_qMsg','Answer both parts.','warn');return;}ok=g1===0&&g2===1;why='For x > 0 a bigger base grows faster (above). For x < 0 a bigger base gives a smaller positive value (below). They all meet at (0, 1).';}
+  else{var m=FG.numF(eq.m.value);if(m===null){FG.msg('ex_qMsg','Type a number.','warn');return;}ok=FG.eq(m,eq.a);why='y = k(a<sup>x</sup>) becomes k(a<sup>x+1</sup>) = a × k(a<sup>x</sup>): the multiplier is the base, '+eq.a+'.';}
+  if(ok)FG.msgH('ex_qMsg','Correct! '+why,'ok');else FG.msg('ex_qMsg','Not yet. Look at the graph above (set the same k and base) and try again.','warn');
+};
+buildB();updE();newEq();
+window.__EXPL={setPow:function(A,N){a=A;n=N;buildN();upd();},setExp:function(K,B){k=K;base=B;buildB();updE();}};
+})();
+</script>
+<script>
+/* ================= Plot & solve (Types 1–3) ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,FG=window.FG,MINUS=MT.MINUS,pick=FG.pick,ri=MT.ri,msg=FG.msg,eq=FG.eq,V=FG.V,sgn=FG.fmt;
+
+/* ---------- families ---------- */
+function ints(a,b){var o=[],x;for(x=a;x<=b;x++)o.push(x);return o;}
+var SUMS=[
+  {t:[[1,3],[-1,2],[-4,1]],lo:-2,hi:3,xs:[-2,-1.5,-1,-0.5,0,0.5,1,1.5,2,2.5,3]},
+  {t:[[1,3],[-4,1]],lo:-3,hi:3,xs:[-3,-2,-1.5,-1,-0.5,0,0.5,1,1.5,2,3]},
+  {t:[[1,3],[-3,1],[1,0]],lo:-2,hi:2,xs:[-2,-1.5,-1,-0.5,0,0.5,1,1.5,2]},
+  {t:[[1,1],[0.5,-1]],lo:-3,hi:3,xs:[-3,-2,-1,-0.5,0.5,1,2,3]},
+  {t:[[1,1],[1,-2]],lo:-2,hi:4,xs:[-2,-1.5,-1,-0.5,0.5,1,2,3,4]},
+  {t:[[4,-1],[1,1],[-5,0]],lo:0.5,hi:6,xs:[0.5,1,1.5,2,3,4,5,6]},
+  {t:[[0.5,2],[1,-1]],lo:0.5,hi:4,xs:[0.5,1,1.5,2,2.5,3,3.5,4]},
+  {t:[[1,3],[-2,2],[-3,1]],lo:-2,hi:4,xs:[-2,-1.5,-1,-0.5,0,1,2,3,3.5,4]},
+  {t:[[1,1],[2,-1]],lo:-4,hi:4,xs:[-4,-3,-2,-1,-0.5,0.5,1,2,3,4]}
+];
+var FAMS={
+  recip:function(){var a=pick([2,4,5,6,8,10,12])*pick([1,-1]);return {spec:FG.power(a,-1),lo:-5,hi:5,xs:[-5,-4,-3,-2,-1,-0.5,0.5,1,2,3,4,5]};},
+  recip2:function(){var a=pick([2,4,5,6])*pick([1,-1]);return {spec:FG.power(a,-2),lo:-4,hi:4,xs:[-4,-3,-2,-1,-0.5,0.5,1,2,3,4]};},
+  cubic:function(){var a=pick([1,2,3,0.5,-1,-2,-0.5,-3]);return {spec:FG.power(a,3),lo:-3,hi:3,xs:ints(-3,3)};},
+  exp:function(){
+    var a=pick([2,2,3,3,4,5]),pl=Math.random()<0.3,k=pl?1:pick([1,2,3,5,-1,-2,-3,0.5]),c=pl?pick([2,-1,3,-2]):0,hi=a>=4?2:3;
+    return {spec:FG.exp(k,a,c),lo:-2,hi:hi,xs:ints(-2,hi)};},
+  sum:function(){var s=pick(SUMS);return {spec:FG.sum(s.t.map(function(t){return {c:t[0],n:t[1]};})),lo:s.lo,hi:s.hi,xs:s.xs.slice()};}
+};
+var FAMKEYS=['recip','recip2','cubic','exp','sum'];
+function defaultXs(spec,lo,hi){
+  var xs=[],x;
+  for(x=Math.ceil(lo);x<=hi+1e-9;x++){if(spec.singular&&x===0)continue;xs.push(x);}
+  if(spec.singular){[-0.5,0.5].forEach(function(h){if(h>=lo&&h<=hi)xs.push(h);});xs.sort(function(a,b){return a-b;});}
+  return xs;
+}
+
+/* ---------- inequality text ---------- */
+function ivs(f,q,sense,lo,hi,sing){
+  var br=[lo,hi].concat(FG.solveEq(f,function(){return q;},lo,hi)),i;
+  if(sing&&lo<0&&hi>0)br.push(0);
+  br.sort(function(a,b){return a-b;});
+  var u=[];br.forEach(function(b){if(!u.length||b-u[u.length-1]>1e-7)u.push(b);});
+  var out=[];
+  for(i=0;i<u.length-1;i++){var m=(u[i]+u[i+1])/2,v=f(m);if(!isFinite(v))continue;if(sense==='>'?v>q:v<q)out.push({a:u[i],b:u[i+1]});}
+  return out;
+}
+/* readable: "−5 ≤ x < −0.8"  /  "0 < x < 1.4" */
+function ivText(iv,lo,hi,shift){
+  var aE=Math.abs(iv.a-lo)<1e-9,bE=Math.abs(iv.b-hi)<1e-9,sh=shift||0;
+  function bd(v){return Math.abs(v)<1e-9?'0':FG.f1(v+sh);}
+  return (aE?FG.f1(lo)+' ≤ ':bd(iv.a)+' < ')+'x'+(bE?' ≤ '+FG.f1(hi):' < '+bd(iv.b));
+}
+function setText(list,lo,hi,shift){return list.map(function(iv){return ivText(iv,lo,hi,shift);}).join('  or  ');}
+
+/* ---------- state ---------- */
+var Q,G,pts,curveDrawn,lineDrawn,solved,typed,cells,partRes;
+function lineLabel(){return Q.type===2?'y = '+FG.fmt(Q.k):'y = '+FG.sum([{c:Q.m,n:1},{c:Q.d,n:0}]).body;}
+function lineF(x){return Q.type===2?Q.k:Q.m*x+Q.d;}
+function rhsText(){return Q.type===2?FG.fmt(Q.k):FG.sum([{c:Q.m,n:1},{c:Q.d,n:0}]).body;}
+function eqnText(){return Q.spec.body;}
+
+/* ---------- question generator ---------- */
+/* true when f and g touch without crossing (a tangent), or, when no crossing was found, come within 0.02 of each other */
+function touchesCurve(f,g,lo,hi,roots,none){
+  var st=0.01,n=Math.round((hi-lo)/st),i,x,d,mn=1e9;
+  for(i=0;i<=n;i++){
+    x=lo+i*st;d=Math.abs(f(x)-g(x));if(!isFinite(d))continue;
+    if(d<1e-7&&!roots.some(function(z){return Math.abs(z-x)<0.03;}))return true;
+    if(d<mn)mn=d;
+  }
+  return none&&mn<0.02;
+}
+function build(o,type){
+  var spec=o.spec,f=spec.f,xs=o.xs,i;
+  for(i=0;i<xs.length;i++){var y=f(xs[i]);if(!isFinite(y)||Math.abs(y)>60)return null;}
+  var q={type:type,spec:spec,f:f,lo:o.lo,hi:o.hi,xs:xs,fam:o.fam,sing:spec.singular,parts:[]};
+  var halves=xs.some(function(x){return !Number.isInteger(x);});
+  if(type===1){
+    var tries,p,x0,qv,sol,ok=false;
+    for(tries=0;tries<80&&!ok;tries++){
+      p=Math.round((o.lo+0.3+Math.random()*(o.hi-o.lo-0.6))*10)/10;
+      if(xs.some(function(x){return eq(x,p);})||(q.sing&&Math.abs(p)<0.55))continue;
+      var yp=f(p);if(!isFinite(yp)||Math.abs(yp)>40)continue;
+      q.p=p;q.yp=yp;ok=true;
+    }
+    if(!ok)return null;
+    ok=false;
+    for(tries=0;tries<120&&!ok;tries++){
+      x0=Math.round((o.lo+0.3+Math.random()*(o.hi-o.lo-0.6))*10)/10;
+      if(q.sing&&Math.abs(x0)<0.55)continue;
+      var yx=f(x0);if(!isFinite(yx))continue;
+      qv=Math.abs(yx)>=4?Math.round(yx):Math.round(yx*2)/2;
+      if(qv===0||Math.abs(qv)>40)continue;
+      sol=FG.solveEq(f,function(){return qv;},o.lo,o.hi);
+      if(sol.length<1||sol.length>3)continue;
+      var good=sol.every(function(r,j){return r>o.lo+0.15&&r<o.hi-0.15&&(j===0||r-sol[j-1]>0.45);});
+      if(!good)continue;
+      q.qv=qv;q.sol=sol;ok=true;
+    }
+    if(!ok)return null;
+    q.sense=Math.random()<0.5?'>':'<';
+    var iv=ivs(f,q.qv,q.sense,o.lo,o.hi,q.sing);
+    if(iv.length>=1&&iv.length<=2&&!(iv.length===1&&Math.abs(iv[0].a-o.lo)<1e-9&&Math.abs(iv[0].b-o.hi)<1e-9)){
+      q.iv=iv;q.ivOpp=ivs(f,q.qv,q.sense==='>'?'<':'>',o.lo,o.hi,q.sing);
+    }
+  }else{
+    var want=Math.random()<0.22,t2,found=false,yr=xs.map(f),ymx=Math.max.apply(null,yr),ymn=Math.min.apply(null,yr);
+    for(t2=0;t2<400&&!found;t2++){
+      var k,m=0,d=0;
+      if(type===2){k=Math.round(ymn+Math.random()*(ymx-ymn));if(Math.abs(k)>45)continue;}
+      else{m=pick([-2,-1,-0.5,0.5,1,2]);d=ri(-6,6);}
+      var g=type===2?function(){return k;}:function(x){return m*x+d;};
+      var r=FG.solveEq(f,g,o.lo,o.hi);
+      if(want?r.length!==0:(r.length<1||r.length>3))continue;
+      if(r.some(function(z,j){return z<o.lo+0.15||z>o.hi-0.15||(j&&z-r[j-1]<0.45);}))continue;
+      if(touchesCurve(f,g,o.lo,o.hi,r,want))continue; /* a tangent is a meeting point solveEq cannot see, and a near miss cannot be read from the grid */
+      if(type===3){
+        var ok3=true;[o.lo,o.hi].forEach(function(x){if(Math.abs(m*x+d)>45)ok3=false;});if(!ok3)continue;
+        if(!want&&r.some(function(z){return Math.abs(f(z))>45;}))continue;
+      }
+      if(type===2&&want&&k===0&&!q.sing)continue;
+      q.k=k;q.m=m;q.d=d;q.sol=r;q.none=r.length===0;found=true;
+    }
+    if(!found)return null;
+    var cand=[-4,-2,0,2,4].filter(function(x){return x>=o.lo&&x<=o.hi;});
+    if(cand.length<3)cand=[Math.ceil(o.lo),Math.round((o.lo+o.hi)/2),Math.floor(o.hi)];
+    q.lxs=type===2?[cand[0],cand[Math.floor(cand.length/2)],cand[cand.length-1]]:[cand[0],cand[Math.floor(cand.length/2)],cand[cand.length-1]];
+    if(type===3&&Math.abs(q.m)<1)q.lxs=q.lxs.map(function(x){return 2*Math.round(x/2);});
+    q.lxs=q.lxs.filter(function(x,i,a){return a.indexOf(x)===i;});
+    if(q.lxs.length<2)return null;
+  }
+  q.halves=halves;
+  return q;
+}
+function genQ(famSel,typeSel){
+  for(var n=0;n<3000;n++){
+    var fam=famSel==='mix'?pick(FAMKEYS):famSel,type=typeSel==='mix'?ri(1,3):+typeSel,o=FAMS[fam]();
+    o.fam=fam;
+    var q=build(o,type);if(q)return q;
+  }
+}
+/* a question's own curve: draw-only (type 0) */
+function customQ(o){
+  var spec;
+  if(o.exp!=null)spec=FG.exp(+o.k||1,+o.exp,+o.c||0);
+  else if(o.terms)spec=FG.sum(o.terms.map(function(t){return {c:+t[0],n:+t[1]};}));
+  else spec=FG.power(+o.a,+o.n);
+  var lo=+o.lo,hi=+o.hi;if(!(hi>lo)||hi-lo>30)return null;
+  var xs=o.xs?o.xs.map(Number):defaultXs(spec,lo,hi);
+  if(xs.length>24)return null;
+  for(var i=0;i<xs.length;i++)if(!isFinite(spec.f(xs[i])))return null;
+  return {type:0,spec:spec,f:spec.f,lo:lo,hi:hi,xs:xs,sing:spec.singular,parts:[],halves:xs.some(function(x){return !Number.isInteger(x);}),lxs:[],fam:'custom'};
+}
+
+/* ---------- grid ---------- */
+function suggest(q){
+  var ys=q.xs.map(q.f),extra=ys.slice();
+  if(q.type>1)q.lxs.forEach(function(x){extra.push(lineF(x));});
+  if(q.type===1){extra.push(q.yp);}
+  var gx=FG.fitX(q.lo,q.hi,q.halves),gy=FG.fitY([],0,0,extra,true);
+  return {xmin:gx.xmin,xmax:gx.xmax,xs:gx.xs,sxn:gx.sxn,ymin:gy.ymin,ymax:gy.ymax,ys:gy.ys};
+}
+function readGridInputs(){
+  var g=FG.readGrid('sp_',G);
+  if(!g){msg('sp_gMsg','Choose a grid at least 2 units wide and tall (and not enormous).','warn');FG.putGrid('sp_',G);return;}
+  G=g;msg('sp_gMsg','');drawGraph();status();
+}
+
+/* ---------- tables ---------- */
+function cmpCell(rec){var v=FG.numF(rec.inp.value);if(rec.inp.value.trim()==='')return null;return v!==null&&Math.abs(v-rec.exp)<=(rec.tol||0.0105);}
+/* a student who rounds each working row to 2 d.p. and then multiplies (or adds) carries that rounding into the next row, so those rows allow for it */
+function rowTol(spec,isY,rowIdx){
+  var extra=0;
+  if(spec.kind==='exp'){var ka=Math.abs(spec.k);if(ka>1&&(isY||rowIdx===1))extra=0.005*ka;}
+  else if(spec.terms.length===1){var t=spec.terms[0];if(isY&&Math.abs(t.c)>1&&t.n!==0)extra=0.005*Math.abs(t.c);}
+  else if(isY)extra=0.005*spec.terms.length;
+  return 0.0105+extra;
+}
+function makeCell(kind,k,x,exp,tol){
+  var key=kind+'|'+k+'|'+x,inp=document.createElement('input');
+  inp.type='text';inp.autocomplete='off';inp.setAttribute('aria-label',k+' when x = '+x);
+  inp.value=typed[key]||'';
+  var rec={key:key,exp:exp,inp:inp,tol:tol};cells[kind].push(rec);
+  if(cmpCell(rec)===true)inp.className='ok';
+  inp.oninput=function(){typed[key]=inp.value;inp.className=cmpCell(rec)===true?'ok':'';status();};
+  inp.onchange=function(){var r=cmpCell(rec);inp.className=r===true?'ok':r===false?'bad':'';status();};
+  return inp;
+}
+function buildTable(host,kind,xs,rows){
+  host.innerHTML='';cells[kind]=[];
+  var t=document.createElement('table');t.className='vt';
+  rows.forEach(function(r){
+    var tr=t.insertRow();tr.className=r.cls||'';
+    var th=document.createElement('th');th.className='rl';th.innerHTML=r.label;tr.appendChild(th);
+    xs.forEach(function(x,i){var td=tr.insertCell();
+      if(r.edit)td.appendChild(makeCell(kind,r.k,x,r.vals[i],r.tol));else td.textContent=r.k==='x'?sgn(r.vals[i]):FG.f2(r.vals[i]);});
+  });
+  host.appendChild(t);
+}
+function curveRows(){
+  var work=$('sp_oWork').checked,calc=$('sp_oCalc').checked,xs=Q.xs,rows=[{k:'x',label:'x',vals:xs,cls:'rx'}];
+  if(work)FG.workRows(Q.spec).forEach(function(r,i){rows.push({k:'w'+i,label:r.label,vals:xs.map(r.fn),edit:calc,tol:rowTol(Q.spec,false,i)});});
+  rows.push({k:'y',label:'y',vals:xs.map(Q.f),edit:calc,cls:'ry',tol:rowTol(Q.spec,true)});
+  return rows;
+}
+function lineRows(){
+  var work=$('sp_oWork').checked,calc=$('sp_oCalc').checked,xs=Q.lxs,rows=[{k:'x',label:'x',vals:xs,cls:'rx'}];
+  if(Q.type===3&&work&&Q.m!==0){rows.push({k:'mx',label:FG.termHtml(Q.m,1,true),vals:xs.map(function(x){return Q.m*x;}),edit:calc});
+    if(Q.d!==0)rows.push({k:'d',label:'constant',vals:xs.map(function(){return Q.d;})});}
+  rows.push({k:'y',label:'y',vals:xs.map(lineF),edit:calc,cls:'ry'});
+  return rows;
+}
+function renderTables(){
+  $('sp_tTitle').innerHTML='Table of values for  '+Q.spec.eq+'  <span class="lbl">(y correct to 2 decimal places)</span>';
+  buildTable($('sp_tHost'),'C',Q.xs,curveRows());
+  if(Q.type>1){
+    $('sp_lTitle').innerHTML='Table of values for the line  '+lineLabel();
+    buildTable($('sp_lHost'),'L',Q.lxs,lineRows());
+  }
+}
+
+/* ---------- graph ---------- */
+var svg,hovC;
+function ptStatus(pt){
+  var gg=FG.geo(G),tol=0.5*gg.my+0.004;
+  if(Q.xs.some(function(x){return eq(x,pt.x)&&Math.abs(Q.f(x)-pt.y)<=tol;}))return 'c';
+  if(Q.type>1&&curveDrawn&&Q.lxs.some(function(x){return eq(x,pt.x)&&Math.abs(lineF(x)-pt.y)<=tol;}))return 'l';
+  return 'w';
+}
+function plotted(kind){
+  var gg=FG.geo(G),tol=0.5*gg.my+0.004,xs=kind==='C'?Q.xs:Q.lxs,fn=kind==='C'?Q.f:lineF;
+  return xs.filter(function(x){return pts.some(function(p){return eq(p.x,x)&&Math.abs(p.y-fn(x))<=tol;});}).length;
+}
+function drawGraph(){
+  svg=$('sp_gSvg');
+  var b=FG.base(svg,G,'sp_clip'),X=b.X,Y=b.Y,clip=b.clip;
+  if(curveDrawn)FG.drawCurve(clip,Q.f,G,X,Y,'#d6336c',3,Q.lo,Q.hi);
+  if(lineDrawn)clip.appendChild(el('line',{x1:X(G.xmin),y1:Y(lineF(G.xmin)),x2:X(G.xmax),y2:Y(lineF(G.xmax)),stroke:'#e8590c','stroke-width':3,'stroke-linecap':'round'}));
+  if(solved)decorate(clip,X,Y,b);
+  pts.forEach(function(pt){
+    if(pt.x<G.xmin-1e-9||pt.x>G.xmax+1e-9||pt.y<G.ymin-1e-9||pt.y>G.ymax+1e-9)return;
+    var st=ptStatus(pt),cx=X(pt.x),cy=Y(pt.y);
+    if(st==='w')svg.appendChild(FG.cross(cx,cy,'#e03131'));
+    else svg.appendChild(el('circle',{cx:cx,cy:cy,r:5.5,fill:st==='c'?'#2b8a3e':'#e8590c',stroke:'#fff','stroke-width':1.8}));
+    if($('sp_oLab').checked){
+      var right=cx<V.ML+V.PW-70;
+      svg.appendChild(el('text',{x:cx+(right?8:-8),y:cy-8,'text-anchor':right?'start':'end','font-size':10.5,'font-weight':800,fill:st==='w'?'#c92a2a':'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3},'('+sgn(pt.x)+', '+sgn(pt.y)+')'));}
+  });
+  hovC=el('circle',{cx:-20,cy:-20,r:7,fill:'rgba(92,124,250,.15)',stroke:'#5c7cfa','stroke-width':2,'pointer-events':'none'});svg.appendChild(hovC);
+}
+function guide(clip,x1,y1,x2,y2,col){clip.appendChild(el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:col||'#7048e8','stroke-width':1.8,'stroke-dasharray':'6 4'}));}
+function decorate(clip,X,Y,b){
+  if(Q.type===1){
+    if(Q.p!=null){guide(clip,X(Q.p),b.xAxisY,X(Q.p),Y(Q.yp));guide(clip,X(Q.p),Y(Q.yp),b.yAxisX,Y(Q.yp));
+      clip.appendChild(el('circle',{cx:X(Q.p),cy:Y(Q.yp),r:7,fill:'none',stroke:'#7048e8','stroke-width':3}));}
+    guide(clip,b.yAxisX,Y(Q.qv),X(G.xmax),Y(Q.qv),'#2f9e55');
+    Q.sol.forEach(function(r){guide(clip,X(r),Y(Q.qv),X(r),b.xAxisY,'#2f9e55');clip.appendChild(el('circle',{cx:X(r),cy:Y(Q.qv),r:7,fill:'none',stroke:'#2f9e55','stroke-width':3}));});
+  }else{
+    Q.sol.forEach(function(r){var yy=lineF(r);guide(clip,X(r),Y(yy),X(r),b.xAxisY);clip.appendChild(el('circle',{cx:X(r),cy:Y(yy),r:8,fill:'none',stroke:'#7048e8','stroke-width':3}));});
+  }
+}
+function evPt(e){
+  var s=FG.evSvg(svg,e),gg=FG.geo(G);if(!gg.inPlot(s.sx,s.sy))return null;
+  return gg.fromSvg(s.sx,s.sy);
+}
+$('sp_gSvg').addEventListener('mousemove',function(e){
+  var p=evPt(e);if(!p){if(hovC){hovC.setAttribute('cx',-20);hovC.setAttribute('cy',-20);}$('sp_read').textContent='move over the grid';return;}
+  var X=FG.geo(G).X,Y=FG.geo(G).Y;hovC.setAttribute('cx',X(p.x));hovC.setAttribute('cy',Y(p.y));$('sp_read').textContent='('+sgn(p.x)+', '+sgn(p.y)+')';
+});
+$('sp_gSvg').addEventListener('mouseleave',function(){if(hovC){hovC.setAttribute('cx',-20);hovC.setAttribute('cy',-20);}$('sp_read').textContent='move over the grid';});
+$('sp_gSvg').addEventListener('click',function(e){
+  var p=evPt(e);if(!p)return;
+  var k=-1;pts.forEach(function(q,i){if(eq(q.x,p.x)&&eq(q.y,p.y))k=i;});
+  if(k>=0)pts.splice(k,1);else pts.push(p);
+  msg('sp_gMsg','');msg('sp_lMsg','');drawGraph();status();
+  var q2=evPt(e);if(q2&&hovC){var g=FG.geo(G);hovC.setAttribute('cx',g.X(q2.x));hovC.setAttribute('cy',g.Y(q2.y));}
+});
+
+/* ---------- progress and coaching ---------- */
+function tableDone(kind){if(!$('sp_oCalc').checked)return true;return cells[kind].every(function(r){return cmpCell(r)===true;});}
+function wrongCount(){return pts.filter(function(p){return ptStatus(p)==='w';}).length;}
+function status(){
+  var N=Q.xs.length,n=plotted('C'),w=wrongCount(),txt='Curve points plotted: <b>'+n+' of '+N+'</b>';
+  if(Q.type>1&&curveDrawn)txt+=' &nbsp; Line points: <b>'+plotted('L')+' of '+Q.lxs.length+'</b>';
+  if(w)txt+=' &nbsp; <span style="color:#c92a2a">'+w+' point'+(w>1?'s':'')+' not in a table</span>';
+  var hidden=pts.filter(function(p){return p.x<G.xmin-1e-9||p.x>G.xmax+1e-9||p.y<G.ymin-1e-9||p.y>G.ymax+1e-9;}).length;
+  if(hidden)txt+=' &nbsp; <span style="color:#a76b00">'+hidden+' outside the grid</span>';
+  $('sp_cnt').innerHTML=txt;
+  if($('sp_oCalc').checked){
+    var ok=cells.C.filter(function(r){return cmpCell(r)===true;}).length;
+    msg('sp_tMsg',ok+' of '+cells.C.length+' cells correct'+(ok===cells.C.length?' ✔':''),ok===cells.C.length?'ok':'');
+  }else msg('sp_tMsg','');
+  if(Q.type>1){var cl=cells.L||[];
+    if($('sp_oCalc').checked&&cl.length){var ok2=cl.filter(function(r){return cmpCell(r)===true;}).length;msg('sp_lMsg',ok2+' of '+cl.length+' cells correct'+(ok2===cl.length?' ✔':''),ok2===cl.length?'ok':'');}}
+  coach();
+}
+function famTip(){
+  if(Q.sing)return ' The graph is <b>not defined at x = 0</b>, so it is made of <b>two separate curves</b>: never join the points across x = 0.';
+  if(Q.spec.kind==='exp')return ' The curve never goes below (or above) its horizontal asymptote; it just gets very close to it on the left.';
+  return '';
+}
+function coach(){
+  var N=Q.type===0?3:Q.type===1?4:5,cur,html,allC=plotted('C')===Q.xs.length,ys=Q.xs.map(Q.f);
+  if(solved){cur=N+1;html='<b>Well done.</b> '+solutionText();}
+  else if(!tableDone('C')){cur=1;html='<b>Step 1 &middot; Complete the table.</b> Substitute each value of x into <b>'+Q.spec.eq+'</b>. Give each y correct to 2 decimal places. Tick “Show working rows” to calculate one part at a time.';}
+  else if(!allC){cur=2;html='<b>Step 2 &middot; Plot the points.</b> Set the grid so every x and y value in the table fits — the largest y is '+FG.f2(Math.max.apply(null,ys))+' and the smallest is '+FG.f2(Math.min.apply(null,ys))+'. Pick a sensible scale, then click each point (x, y) on the grid (on a coarse scale, plot to the nearest small square).';}
+  else if(!curveDrawn){cur=3;html='<b>Step 3 &middot; Draw the curve.</b> All '+Q.xs.length+' points are plotted. Join them with a smooth curve (not straight segments) — press “Draw the curve”.'+famTip();}
+  else if(Q.type===0){cur=N+1;html='<b>Graph drawn.</b> Your curve passes through every point of the table. Use it to answer the question.'+famTip();}
+  else if(Q.type===1){cur=4;html='<b>Step 4 &middot; Read the graph.</b> To find y for a given x, go up from the x-axis to the curve, then across to the y-axis. To find x for a given y, go across from the y-axis to the curve, then down. Some values of y have <b>more than one</b> x.'+famTip();}
+  else if(!lineDrawn){cur=4;html='<b>Step 4 &middot; Add the line.</b> '+meaning()+' Complete the line’s table, plot its points, then press “Draw the line”.';}
+  else{cur=N;html='<b>Step '+N+' &middot; Read the solutions.</b> '+meaning()+' Read the x-coordinate of every point where they meet, or tick “no solutions” if they never meet.';}
+  var dots='';for(var i=1;i<=N;i++)dots+='<span class="dot'+(i<cur?' done':i===cur?' now':'')+'">'+(i<cur?'✓':i)+'</span>';
+  $('sp_coach').innerHTML='<div class="dots">'+dots+'</div>'+html;
+}
+function meaning(){
+  var r=rhsText();
+  return 'The solutions of <b>'+Q.spec.body+' = '+r+'</b> are the x-coordinates of the points where the curve <b>'+Q.spec.eq+'</b> meets the line <b>y = '+r+'</b>.';
+}
+function solutionText(){
+  if(Q.type===1){
+    var s='When x = '+FG.f1(Q.p)+', y ≈ '+FG.f1(Q.yp)+'. When y = '+FG.fmt(Q.qv)+', x ≈ '+Q.sol.map(FG.f1).join(' or x ≈ ')+'.';
+    if(Q.iv)s+=' For y '+Q.sense+' '+FG.fmt(Q.qv)+': '+setText(Q.iv,Q.lo,Q.hi)+'.';
+    return s;
+  }
+  if(Q.none)return 'The curve never meets the line in this range, so there are no solutions.';
+  return 'x ≈ '+Q.sol.map(FG.f1).join(' or x ≈ ')+' (to the nearest 0.1). These are the x-coordinates of the points where the graphs meet.';
+}
+
+/* ---------- answer area ---------- */
+var pRef;
+function tolFor(v,axis){var s=axis==='x'?G.xs:G.ys;return Math.max(axis==='x'?0.12:0.15,0.28*s,0.03*Math.abs(v));}
+function buildParts(){
+  var h=$('sp_parts');h.innerHTML='';pRef={};partRes={};
+  if(Q.type===1){
+    $('sp_aTitle').textContent='Read the answers from your graph';
+    var r=FG.ui.row(h,'<span class="q">(a) Use your graph to estimate the value of y when x = '+FG.f1(Q.p)+'.</span><span>y ≈</span>');
+    pRef.a=document.createElement('input');pRef.a.type='text';pRef.a.autocomplete='off';pRef.a.setAttribute('aria-label','y');r.appendChild(pRef.a);pRef.aR=document.createElement('span');pRef.aR.className='r';r.appendChild(pRef.aR);
+    r=FG.ui.row(h,'<span class="q">(b) Use your graph to estimate the value(s) of x when y = '+FG.fmt(Q.qv)+'. There may be more than one: separate them with commas.</span><span>x ≈</span>');
+    pRef.b=document.createElement('input');pRef.b.type='text';pRef.b.autocomplete='off';pRef.b.setAttribute('aria-label','x values');pRef.b.style.width='150px';r.appendChild(pRef.b);pRef.bR=document.createElement('span');pRef.bR.className='r';r.appendChild(pRef.bR);
+    if(Q.iv){
+      r=FG.ui.row(h,'<span class="q">(c) Hence, for '+Q.lo+' ≤ x ≤ '+Q.hi+', which values of x give <b>y '+Q.sense+' '+FG.fmt(Q.qv)+'</b>?</span>');
+      var opts=[{t:setText(Q.iv,Q.lo,Q.hi),c:true},{t:setText(Q.ivOpp,Q.lo,Q.hi)},{t:setText(Q.iv,Q.lo,Q.hi,1)},{t:Q.iv.map(function(v){return ivText({a:-v.b,b:-v.a},Q.lo,Q.hi);}).join('  or  ')}],seen={};
+      opts=opts.filter(function(o){if(!o.t||seen[o.t]&&!o.c)return false;if(seen[o.t])return false;seen[o.t]=1;return true;});
+      if(!opts.some(function(o){return o.c;}))opts.unshift({t:setText(Q.iv,Q.lo,Q.hi),c:true});
+      opts.sort(function(){return Math.random()-0.5;});
+      pRef.cIdx=opts.findIndex(function(o){return o.c;});
+      pRef.c=FG.ui.radios(r,opts.map(function(o){return '<span class="ineq">'+o.t+'</span>';}));
+    }
+  }else{
+    $('sp_aTitle').textContent='Read the solutions from your graph';
+    var r2=FG.ui.row(h,'<span class="q">Solve <b>'+Q.spec.body+' = '+rhsText()+'</b> for '+Q.lo+' ≤ x ≤ '+Q.hi+'. Type every solution, separated by commas.</span><span>x ≈</span>');
+    pRef.s=document.createElement('input');pRef.s.type='text';pRef.s.autocomplete='off';pRef.s.setAttribute('aria-label','solutions');pRef.s.style.width='160px';r2.appendChild(pRef.s);
+    var lab=document.createElement('label');lab.className='tog';lab.innerHTML='<input type="checkbox" id="sp_aNone"> There are no solutions';r2.appendChild(lab);pRef.sR=document.createElement('span');pRef.sR.className='r';r2.appendChild(pRef.sR);
+  }
+}
+function setRes(span,ok,t){if(!span)return;span.textContent=t;span.className='r '+(ok?'ok':'bad');}
+function matchList(got,exp,axis){
+  if(got.length!==exp.length)return false;
+  var g=got.slice().sort(function(a,b){return a-b;});
+  return exp.every(function(v,i){return Math.abs(g[i]-v)<=tolFor(v,axis);});
+}
+$('sp_bChk').onclick=function(){
+  if(!curveDrawn){msg('sp_aMsg','Draw the curve first.','warn');return;}
+  if(Q.type>1&&!lineDrawn){msg('sp_aMsg','Draw the line first — the solutions are where it meets the curve.','warn');return;}
+  var allOk=true,m='';
+  if(Q.type===1){
+    var a=FG.numF(pRef.a.value),bl=FG.listF(pRef.b.value);
+    if(a===null){setRes(pRef.aR,false,'Type a number.');allOk=false;}
+    else if(Math.abs(a-Q.yp)<=tolFor(Q.yp,'y')){setRes(pRef.aR,true,'✔');}
+    else{setRes(pRef.aR,false,'Not yet — go up from x = '+FG.f1(Q.p)+' to the curve, then across to the y-axis.');allOk=false;}
+    if(bl===null||!bl.length){setRes(pRef.bR,false,'Type one or more numbers.');allOk=false;}
+    else if(matchList(bl,Q.sol,'x'))setRes(pRef.bR,true,'✔');
+    else if(bl.length<Q.sol.length)setRes(pRef.bR,false,'There are more solutions than that — look along the whole line y = '+FG.fmt(Q.qv)+'.');
+    else if(bl.length>Q.sol.length)setRes(pRef.bR,false,'Fewer than that: check where the line y = '+FG.fmt(Q.qv)+' meets the curve.');
+    else setRes(pRef.bR,false,'Not yet — read across from y = '+FG.fmt(Q.qv)+' to the curve, then down to the x-axis.');
+    if(pRef.bR.className!=='r ok')allOk=false;
+    if(Q.iv){var g=pRef.c.get();if(g<0){allOk=false;m='Choose an answer for (c).';}else{var okc=g===pRef.cIdx;pRef.c.mark(okc,pRef.cIdx);if(!okc)allOk=false;if(!okc)m='For (c), check which side of the line y = '+FG.fmt(Q.qv)+' the curve is on.';}}
+  }else{
+    var none=$('sp_aNone').checked,l=FG.listF(pRef.s.value);
+    if(Q.none){
+      if(none)setRes(pRef.sR,true,'✔');else{setRes(pRef.sR,false,'Look again: does the curve meet the line anywhere in this range?');allOk=false;}
+    }else{
+      if(none){setRes(pRef.sR,false,'They do meet — look for the crossing points.');allOk=false;}
+      else if(l===null||!l.length){setRes(pRef.sR,false,'Type the x-values, separated by commas.');allOk=false;}
+      else if(matchList(l,Q.sol,'x'))setRes(pRef.sR,true,'✔');
+      else if(l.length<Q.sol.length){setRes(pRef.sR,false,'There are more solutions — check every crossing point.');allOk=false;}
+      else if(l.length>Q.sol.length){setRes(pRef.sR,false,'Fewer crossing points than that.');allOk=false;}
+      else{setRes(pRef.sR,false,'Not yet. Read the x-coordinate of each crossing point on the x-axis.');allOk=false;}
+    }
+  }
+  if(allOk){solved=true;drawGraph();status();$('sp_aMsg').className='msg ok';$('sp_aMsg').innerHTML='Correct! '+solutionText();}
+  else msg('sp_aMsg',m,'warn');
+};
+
+/* ---------- actions ---------- */
+function newQ(){var q=genQ($('sp_selFam').value,$('sp_selType').value);if(q)setQ(q);}
+function setQ(q0){
+  Q=q0;pts=[];curveDrawn=false;lineDrawn=false;solved=false;typed={};cells={C:[],L:[]};
+  G=suggest(Q);FG.putGrid('sp_',G);
+  msg('sp_aMsg','');msg('sp_gMsg','');msg('sp_lMsg','');
+  var t=Q.type;
+  if(t===0){$('sp_qType').textContent='Draw the graph';$('sp_qText').innerHTML='Draw the graph of  '+Q.spec.eq+'  for  '+Q.lo+' ≤ x ≤ '+Q.hi+'.';}
+  else if(t===1){$('sp_qType').textContent='Type 1 · read values from the graph';$('sp_qText').innerHTML='Draw the graph of  '+Q.spec.eq+'  for  '+Q.lo+' ≤ x ≤ '+Q.hi+'.  Use it to answer parts (a)–'+(Q.iv?'(c)':'(b)')+'.';}
+  else{$('sp_qType').textContent='Type '+t+' · '+(t===2?'f(x) = k':'f(x) = mx + d');$('sp_qText').innerHTML='Draw the graph of  '+Q.spec.eq+'  for  '+Q.lo+' ≤ x ≤ '+Q.hi+'.  Hence solve  '+Q.spec.body+' = '+rhsText()+'.';}
+  $('sp_ans').hidden=t===0;
+  $('sp_lCard').hidden=true;$('sp_lgL').hidden=t<=1;
+  if(t>0)buildParts();
+  renderTables();drawGraph();status();
+}
+$('sp_bNew').onclick=newQ;
+$('sp_selFam').onchange=newQ;$('sp_selType').onchange=newQ;
+$('sp_oWork').onchange=function(){renderTables();status();};
+$('sp_oCalc').onchange=function(){renderTables();status();};
+$('sp_oLab').onchange=function(){drawGraph();};
+$('sp_bSuggest').onclick=function(){G=suggest(Q);FG.putGrid('sp_',G);msg('sp_gMsg','');drawGraph();status();};
+['sp_gX0','sp_gX1','sp_gY0','sp_gY1','sp_gXs','sp_gYs'].forEach(function(id){$(id).onchange=readGridInputs;});
+$('sp_bClear').onclick=function(){pts=[];curveDrawn=false;lineDrawn=false;solved=false;$('sp_lCard').hidden=true;msg('sp_gMsg','');msg('sp_aMsg','');drawGraph();status();};
+$('sp_bCurve').onclick=function(){
+  var N=Q.xs.length,n=plotted('C');
+  if(n<N){msg('sp_gMsg','Plot all '+N+' table points first — '+(N-n)+' to go.','warn');return;}
+  if(wrongCount()){msg('sp_gMsg','Remove the red ✕ points first — they are not in the table.','warn');return;}
+  curveDrawn=true;msg('sp_gMsg','');
+  if(Q.type>1)$('sp_lCard').hidden=false;
+  drawGraph();status();
+};
+$('sp_bLine').onclick=function(){
+  var N=Q.lxs.length,n=plotted('L');
+  if(n<N){msg('sp_lMsg','Plot all '+N+' points of the line first (on the grid above) — '+(N-n)+' to go.','warn');return;}
+  if(wrongCount()){msg('sp_lMsg','Remove the red ✕ points first — they are not in either table.','warn');return;}
+  lineDrawn=true;msg('sp_lMsg','Line drawn.','ok');drawGraph();status();
+};
+
+window.__SP={setCustom:function(o){var q=customQ(o);if(q)setQ(q);return !!q;},state:function(){return {Q:Q,G:G,pts:pts,curveDrawn:curveDrawn,lineDrawn:lineDrawn,solved:solved};},
+  plot:function(x,y){pts.push({x:x,y:y});drawGraph();status();},genQ:genQ,setQ:setQ,FAMS:FAMS,build:build,ivs:ivs,
+  plotAll:function(kind){var gg=FG.geo(G);if(kind!=='L')Q.xs.forEach(function(x){pts.push({x:x,y:gg.snap(Q.f(x),gg.my)});});if(kind==='L'&&Q.type>1)Q.lxs.forEach(function(x){pts.push({x:x,y:gg.snap(lineF(x),gg.my)});});drawGraph();status();}};
+newQ();
+(function(){var qp=MT.qp();if(qp&&qp.tab==='plot'&&(qp.a!=null||qp.exp!=null||qp.terms)){var q=customQ(qp);if(q){$('sp_oCalc').checked=true;$('sp_oWork').checked=true;setQ(q);}}})();
+})();
+</script>
+<script>
+/* ================= Tangent to a curve ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,FG=window.FG,MINUS=MT.MINUS,pick=FG.pick,ri=MT.ri,msg=FG.msg,eq=FG.eq,V=FG.V,fmt=FG.fmt;
+function lineStr(m,c){return FG.sum([{c:FG.r4(m),n:1},{c:FG.r4(c),n:0}]).body.replace(/^$/,'0');}
+
+/* ---------- curve generator ---------- */
+var SUMS=[
+  {t:[[1,3],[-1,2],[-4,1]],lo:-2,hi:3,x0:[-1.5,-1,-0.5,0.5,1,1.5,2,2.5]},
+  {t:[[1,3],[-4,1]],lo:-3,hi:3,x0:[-2,-1.5,-1,0.5,1,1.5,2]},
+  {t:[[1,3],[-3,1],[1,0]],lo:-2,hi:2,x0:[-1.5,-1,-0.5,0.5,1,1.5]},
+  {t:[[1,1],[0.5,-1]],lo:-3,hi:3,x0:[-3,-2,-1,1,2,3]},
+  {t:[[1,1],[1,-2]],lo:0.5,hi:4,x0:[1,1.5,2,3]},
+  {t:[[4,-1],[1,1],[-5,0]],lo:0.5,hi:6,x0:[1,1.5,2,3,4,5]},
+  {t:[[0.5,2],[1,-1]],lo:0.5,hi:4,x0:[1,1.5,2,3]},
+  {t:[[-3,2],[6,1],[-1,0]],lo:-0.5,hi:2.5,x0:[0,0.5,1,1.5,2]}
+];
+function window_(fam,x0){
+  if(fam==='recip'||fam==='recip2')return x0>0?[0.5,x0+4]:[x0-4,-0.5];
+  if(fam==='cubic')return [-2.5,2.5];
+  if(fam==='quad')return [-3,3];
+  if(fam==='exp')return [-2,3];
+  return [x0-3,x0+3];
+}
+function mkQ(spec,x0,lo,hi,fam){
+  var y0=spec.f(x0),m=spec.d(x0);
+  return {spec:spec,f:spec.f,x0:x0,y0:y0,m:m,lo:lo,hi:hi,fam:fam};
+}
+function genQ(sel){
+  for(var t=0;t<2000;t++){
+    var fam=sel==='mix'?pick(['recip','recip2','cubic','quad','exp','sum','sum']):sel,spec,x0,w,lo,hi;
+    if(fam==='recip'){spec=FG.power(pick([2,4,6,8,-2,-4,-6,-8]),-1);x0=pick([1,2,3,4,-1,-2,-3,-4]);}
+    else if(fam==='recip2'){spec=FG.power(pick([2,4,5,-2,-4,-5]),-2);x0=pick([1,2,3,-1,-2,-3]);}
+    else if(fam==='cubic'){spec=FG.power(pick([1,0.5,1.5,-1,-0.5,-1.5]),3);x0=pick([-2,-1,1,2,0]);}
+    else if(fam==='quad'){spec=FG.power(pick([0.5,1,2,-0.5,-1,-2]),2);x0=pick([-2,-1,1,2,3]);}
+    else if(fam==='exp'){spec=FG.exp(pick([1,2,3,-1,0.5]),pick([2,2,3]),0);x0=pick([0,1,2,-1]);}
+    else{var s=pick(SUMS);spec=FG.sum(s.t.map(function(z){return {c:z[0],n:z[1]};}));x0=pick(s.x0);fam='sum';w=[s.lo,s.hi];}
+    w=w||window_(fam,x0);lo=w[0];hi=w[1];
+    var q=mkQ(spec,x0,lo,hi,fam);
+    if(!isFinite(q.m)||!isFinite(q.y0)||Math.abs(q.y0)>30||Math.abs(q.m)>12)continue;
+    var ok=true,x;for(x=lo;x<=hi;x+=(hi-lo)/20){var y=spec.f(x);if(isFinite(y)&&Math.abs(y)>55)ok=false;}
+    if(!ok)continue;
+    if(Math.abs(q.m)<0.15&&Math.random()<0.5)continue;
+    return q;
+  }
+}
+function customQ(o){
+  var spec;
+  if(o.exp!=null)spec=FG.exp(+o.k||1,+o.exp,+o.c||0);
+  else if(o.terms)spec=FG.sum(o.terms.map(function(t){return {c:+t[0],n:+t[1]};}));
+  else if(o.a!=null)spec=FG.power(+o.a,+o.n);else return null;
+  var x0=+o.x0;if(!isFinite(x0)||!isFinite(spec.f(x0)))return null;
+  var w=o.lo!=null&&o.hi!=null&&+o.hi>+o.lo?[+o.lo,+o.hi]:window_('x',x0);
+  var q=mkQ(spec,x0,w[0],w[1],'custom');if(!isFinite(q.m))return null;return q;
+}
+
+/* ---------- state ---------- */
+var Q,G,A,B,drag,hintN,gDone,eDone,hover,svg=$('tg_svg');
+function suggest(q){
+  var ys=[q.y0-q.m,q.y0+q.m],halves=!Number.isInteger(q.x0)||!Number.isInteger(q.lo);
+  var gx=FG.fitX(q.lo,q.hi,halves),gy=FG.fitY([q.f],q.lo,q.hi,ys,true);
+  return {xmin:gx.xmin,xmax:gx.xmax,xs:gx.xs,sxn:gx.sxn,ymin:gy.ymin,ymax:gy.ymax,ys:gy.ys};
+}
+function geo(){return FG.geo(G);}
+function tolP(){return Math.max(0.35,0.75*geo().my,0.04*Math.abs(Q.y0));}
+function tolG(){return Math.max(0.3,0.15*Math.abs(Q.m),0.4*geo().my);}
+/* a ruler is accepted when its gradient is within tolG of the true one, so the gradient read from that ruler must be accepted too (the extra 0.05 covers rounding the readings) */
+function tolAns(){return Math.max(0.25,0.15*Math.abs(Q.m),tolG()+0.05);}
+function P(){return 'P('+fmt(FG.r4(Q.x0))+', '+FG.f2(Q.y0)+')';}
+function readGrid(){
+  var g=FG.readGrid('tg_',G);
+  if(!g){msg('tg_info','Choose a grid at least 2 units wide and tall (and not enormous).','warn');FG.putGrid('tg_',G);return;}
+  G=g;[A,B].forEach(function(p){if(p){p.x=Math.max(G.xmin,Math.min(G.xmax,p.x));p.y=Math.max(G.ymin,Math.min(G.ymax,p.y));}});
+  redraw();
+}
+
+/* ---------- the student's ruler ---------- */
+function analyse(){
+  var r={L:null,rts:[],accepted:false,thruP:false};
+  if(!A||!B||(eq(A.x,B.x)&&eq(A.y,B.y)))return r;
+  if(eq(A.x,B.x)){r.L={vert:true,x:A.x};return r;}
+  var m=(B.y-A.y)/(B.x-A.x),c=A.y-m*A.x;r.L={m:m,c:c};
+  r.rts=FG.solveEq(Q.f,function(x){return m*x+c;},G.xmin,G.xmax);
+  r.thruP=Math.abs(m*Q.x0+c-Q.y0)<=tolP();
+  r.accepted=r.thruP&&Math.abs(m-Q.m)<=tolG();
+  return r;
+}
+function infoText(an){
+  if(!A)return {t:'Click the grid to place the first end of your ruler (point A).',c:''};
+  if(!B)return {t:'Now place the second end (point B).',c:''};
+  if(!an.L)return {t:'A and B are the same point — move one of them.',c:'warn'};
+  if(an.L.vert)return {t:'A vertical line cannot be a tangent here. Move A or B.',c:'warn'};
+  if(an.accepted)return {t:'✔ Your line just touches the curve at P — that is the tangent at P.',c:'ok'};
+  var far=an.rts.filter(function(r){return Math.abs(r-Q.x0)>0.5;});
+  if(!an.thruP)return {t:'Your line does not pass through P. Put A (or B) on P first, then turn the ruler.',c:'warn'};
+  if(far.length)return {t:'Your line goes through P but also cuts the curve again (x ≈ '+far.map(FG.f1).join(', ')+'). A tangent only touches at P — turn the ruler until the purple rings come together at P.',c:'warn'};
+  return {t:'Your line goes through P and touches the curve there, but its steepness is a little off — turn the ruler slightly.',c:'warn'};
+}
+
+/* ---------- drawing ---------- */
+function drawGraph(an){
+  var b=FG.base(svg,G,'tg_clip'),X=b.X,Y=b.Y,clip=b.clip;
+  FG.drawCurve(clip,Q.f,G,X,Y,'#d6336c',3);
+  if(eDone)clip.appendChild(el('line',{x1:X(G.xmin),y1:Y(Q.y0+Q.m*(G.xmin-Q.x0)),x2:X(G.xmax),y2:Y(Q.y0+Q.m*(G.xmax-Q.x0)),stroke:'#2b8a3e','stroke-width':4,'stroke-dasharray':'9 6','stroke-linecap':'round'}));
+  if(an.L){
+    if(an.L.vert)clip.appendChild(el('line',{x1:X(an.L.x),y1:V.MT0,x2:X(an.L.x),y2:V.MT0+V.PH,stroke:'#1c7ed6','stroke-width':2.6}));
+    else clip.appendChild(el('line',{x1:X(G.xmin),y1:Y(an.L.m*G.xmin+an.L.c),x2:X(G.xmax),y2:Y(an.L.m*G.xmax+an.L.c),stroke:'#1c7ed6','stroke-width':2.6}));
+    if($('tg_oCuts').checked&&!an.accepted&&!an.L.vert)an.rts.forEach(function(x){
+      clip.appendChild(el('circle',{cx:X(x),cy:Y(an.L.m*x+an.L.c),r:8,fill:'rgba(112,72,232,.12)',stroke:'#7048e8','stroke-width':2.4}));});
+  }
+  if(an.accepted&&A&&B&&Math.abs(A.x-B.x)>=0.5-1e-9){
+    var L1=A.x<B.x?A:B,R1=A.x<B.x?B:A,cx=X(R1.x),cy=Y(L1.y);
+    svg.appendChild(el('polyline',{points:X(L1.x)+','+Y(L1.y)+' '+cx+','+cy+' '+X(R1.x)+','+Y(R1.y),fill:'none',stroke:'#e8590c','stroke-width':2,'stroke-dasharray':'6 4'}));
+    svg.appendChild(el('text',{x:(X(L1.x)+cx)/2,y:cy+(R1.y>=L1.y?17:-7),'text-anchor':'middle','font-size':12,'font-weight':800,fill:'#e8590c'},'run'));
+    svg.appendChild(el('text',{x:cx+8,y:(cy+Y(R1.y))/2+4,'font-size':12,'font-weight':800,fill:'#e8590c'},'rise'));
+  }
+  var pxr=X(Q.x0)<V.ML+V.PW-90;
+  svg.appendChild(el('circle',{cx:X(Q.x0),cy:Y(Q.y0),r:7,fill:'#212529',stroke:'#fff','stroke-width':2.2}));
+  svg.appendChild(el('text',{x:X(Q.x0)+(pxr?10:-10),y:Y(Q.y0)+16,'text-anchor':pxr?'start':'end','font-size':12,'font-weight':800,fill:'#212529','paint-order':'stroke',stroke:'#fff','stroke-width':3},P()));
+  svg.appendChild(el('text',{x:V.ML+10,y:V.MT0+18,'font-size':13,'font-weight':800,fill:'#d6336c','paint-order':'stroke',stroke:'#fff','stroke-width':3},FG.plain(Q.spec.eq)));
+  [['A',A],['B',B]].forEach(function(h){
+    var p=h[1];if(!p)return;
+    svg.appendChild(el('circle',{cx:X(p.x),cy:Y(p.y),r:8.5,fill:'#e8590c',stroke:'#fff','stroke-width':2,style:'cursor:grab'}));
+    svg.appendChild(el('text',{x:X(p.x),y:Y(p.y)+4,'text-anchor':'middle','font-size':11,'font-weight':900,fill:'#fff','pointer-events':'none'},h[0]));
+    var rt=X(p.x)<V.ML+V.PW-90;
+    svg.appendChild(el('text',{x:X(p.x)+(rt?12:-12),y:Y(p.y)+(h[0]==='A'?-10:18),'text-anchor':rt?'start':'end','font-size':10.5,'font-weight':800,fill:'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3},h[0]+'('+FG.f1(p.x)+', '+FG.f1(p.y)+')'));
+  });
+  hover=el('circle',{cx:-20,cy:-20,r:7,fill:'rgba(92,124,250,.15)',stroke:'#5c7cfa','stroke-width':2,'pointer-events':'none'});svg.appendChild(hover);
+}
+
+/* ---------- pointer ---------- */
+function toPt(s){
+  var sx=Math.max(V.ML,Math.min(V.ML+V.PW,s.sx)),sy=Math.max(V.MT0,Math.min(V.MT0+V.PH,s.sy));
+  return geo().fromSvg(sx,sy);
+}
+function dist(s,p){var g=geo();return Math.hypot(s.sx-g.X(p.x),s.sy-g.Y(p.y));}
+function setHover(p){
+  if(!hover)return;
+  if(!p){hover.setAttribute('cx',-20);hover.setAttribute('cy',-20);$('tg_read').textContent='move over the grid';return;}
+  var g=geo();hover.setAttribute('cx',g.X(p.x));hover.setAttribute('cy',g.Y(p.y));$('tg_read').textContent='('+FG.f1(p.x)+', '+FG.f1(p.y)+')';
+}
+svg.addEventListener('pointerdown',function(e){
+  var s=FG.evSvg(svg,e);if(!geo().inPlot(s.sx,s.sy))return;
+  e.preventDefault();
+  var p=toPt(s),dA=A?dist(s,A):1e9,dB=B?dist(s,B):1e9;
+  if(Math.min(dA,dB)<=16){drag=dA<=dB?'A':'B';}
+  else if(!A){A=p;drag='A';}
+  else if(!B){B=p;drag='B';}
+  else{drag=dA<=dB?'A':'B';if(drag==='A')A=p;else B=p;}
+  try{svg.setPointerCapture(e.pointerId);}catch(err){}
+  clearHint();redraw();
+});
+svg.addEventListener('pointermove',function(e){
+  var s=FG.evSvg(svg,e);
+  if(drag){var p=toPt(s),h=drag==='A'?A:B;if(!eq(h.x,p.x)||!eq(h.y,p.y)){h.x=p.x;h.y=p.y;redraw();}setHover(p);return;}
+  setHover(geo().inPlot(s.sx,s.sy)?toPt(s):null);
+});
+function endDrag(){drag=null;}
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+svg.addEventListener('mouseleave',function(){if(!drag)setHover(null);});
+
+/* ---------- coaching ---------- */
+function clearHint(){$('tg_hint').hidden=true;}
+function redraw(){var an=analyse();drawGraph(an);status(an);}
+function status(an){
+  var it=infoText(an);msg('tg_info',it.t,it.c);
+  var acc=an.accepted;
+  $('tg_pts').innerHTML=(A&&B)?'Your ruler passes through <b>A('+FG.f1(A.x)+', '+FG.f1(A.y)+')</b> and <b>B('+FG.f1(B.x)+', '+FG.f1(B.y)+')</b>.':'Place points A and B on the tangent first.';
+  function sb(v){v=FG.r4(v);return v<0?'('+fmt(v)+')':fmt(v);}
+  $('tg_sub').innerHTML=(A&&B)?'<span>'+sb(B.y)+' − '+sb(A.y)+'</span><span class="bar"></span><span>'+sb(B.x)+' − '+sb(A.x)+'</span>':'<span>…</span><span class="bar"></span><span>…</span>';
+  $('tg_gCard').classList.toggle('off',!acc);$('tg_eCard').classList.toggle('off',!acc);$('tg_tCard').classList.toggle('off',!acc);
+  var N=4,cur,html;
+  if(tDone){cur=N+1;html='<b>Well done.</b> The tangent at '+P()+' is <b>y = '+lineStr(Q.m,Q.y0-Q.m*Q.x0)+'</b> (about). Its gradient is the steepness of the curve at P.';}
+  else if(!acc){cur=1;html='<b>Step 1 &middot; Draw the tangent.</b> A tangent is a straight line that <b>just touches</b> the curve at one point without cutting through it. Place the two ends of your ruler (A and B) so the line touches the curve at <b>'+P()+'</b>. The purple rings show where your line cuts the curve — make them come together at P.';}
+  else if(!gDone){cur=2;html='<b>Step 2 &middot; Find the gradient.</b> Gradient of the curve at P = gradient of the tangent = '+FR('rise','run')+'. Use two points on the tangent (drag A and B far apart for a better estimate): <b>rise</b> = change in y, <b>run</b> = change in x. The answer is an estimate.';}
+  else if(!eDone){cur=3;html='<b>Step 3 &middot; Write the equation.</b> The tangent is a straight line y = mx + c with m ≈ '+FG.f2(Q.m)+'. Put the point '+P()+' into the equation to find c (or read where the line crosses the y-axis).';}
+  else{cur=4;html='<b>Step 4 &middot; How does the gradient change?</b> Look at the curve on either side of P and decide what happens to the steepness as x increases.';}
+  var dots='';for(var i=1;i<=N;i++)dots+='<span class="dot'+(i<cur?' done':i===cur?' now':'')+'">'+(i<cur?'✓':i)+'</span>';
+  $('tg_coach').innerHTML='<div class="dots">'+dots+'</div>'+html;
+}
+var tDone=false;
+$('tg_bGrad').onclick=function(){
+  var an=analyse();
+  if(!an.accepted){msg('tg_gMsg','Draw the tangent at P first, then use two points on it.','warn');return;}
+  var rise=FG.numF($('tg_rise').value),run=FG.numF($('tg_run').value),g=FG.numF($('tg_grad').value);
+  if(g===null){msg('tg_gMsg','Type the gradient (a number or a fraction such as 3/2).','warn');return;}
+  if(rise!==null&&run!==null){
+    if(run===0){msg('tg_gMsg','The run cannot be 0 — pick two points with different x-values.','warn');return;}
+    if(Math.abs(rise/run-g)>0.03*Math.max(1,Math.abs(g))){msg('tg_gMsg','The gradient should equal '+FR('rise','run')+'. Check your division.','warn');return;}
+  }
+  if(Math.abs(g-Q.m)<=tolAns()){
+    gDone=true;msg('tg_gMsg','','ok');$('tg_gMsg').className='msg ok';$('tg_gMsg').innerHTML='Correct! The gradient of the curve at '+P()+' is about <b>'+FG.f2(Q.m)+'</b>.';redraw();
+  }else if(Math.abs(Q.m)>0.05&&(g>0)!==(Q.m>0)){msg('tg_gMsg','Look at the slope of the tangent: going to the right, does it go up or down? That decides the sign of the gradient.','warn');}
+  else if(Math.abs(Q.m)<=0.05&&Math.abs(g)>tolAns()){msg('tg_gMsg','Look again — at a turning point the tangent is flat (horizontal), so the gradient is 0.','warn');}
+  else msg('tg_gMsg','Not quite. Choose two points far apart on your tangent and divide rise by run.','warn');
+};
+$('tg_bEq').onclick=function(){
+  var an=analyse();
+  if(!an.accepted){msg('tg_eMsg','Draw the tangent at P first.','warn');return;}
+  var m=FG.numF($('tg_eM').value),c=FG.numF($('tg_eC').value);
+  if(m===null||c===null){msg('tg_eMsg','Fill in both m and c (use 0 if there is no constant term).','warn');return;}
+  var okM=Math.abs(m-Q.m)<=tolAns(),okP=Math.abs(m*Q.x0+c-Q.y0)<=Math.max(tolP(),0.1*Math.abs(Q.m)*2);
+  if(okM&&okP){
+    eDone=true;gDone=true;redraw();
+    msg('tg_eMsg','','ok');$('tg_eMsg').className='msg ok';
+    $('tg_eMsg').innerHTML='Correct! Using y − y₁ = m(x − x₁) at '+P()+': y − '+(Q.y0<0?'('+FG.f2(Q.y0)+')':FG.f2(Q.y0))+' = '+FG.f2(Q.m)+'(x '+(Q.x0<0?'+ '+fmt(-Q.x0):MINUS+' '+fmt(Q.x0))+') &nbsp;→&nbsp; <b>y ≈ '+lineStr(FG.r4(Q.m),FG.r4(Q.y0-Q.m*Q.x0))+'</b>. The green dashed line is the exact tangent.';
+    buildTrend();
+  }else if(!okM)msg('tg_eMsg','The gradient m in your equation should be the gradient you found for the tangent.','warn');
+  else msg('tg_eMsg','The tangent must pass through '+P()+'. Substitute x = '+FG.f2(Q.x0)+' and y = '+FG.f2(Q.y0)+' into y = mx + c and solve for c.','warn');
+};
+/* how does the gradient change? */
+var trend=null;
+function buildTrend(){
+  var h=$('tg_tBox');h.innerHTML='';
+  /* compare the gradient just either side of P (a wider window can straddle a turning point and give the wrong trend) */
+  var d=0.05,lo=Q.spec.d(Q.x0-d),hi=Q.spec.d(Q.x0+d),m=Q.m,sing=Q.spec.singular&&Q.x0-d<=0&&Q.x0+d>=0;
+  var pos=m>0.05,neg=m<-0.05,steeper=pos?hi>lo:hi<lo;
+  var correct=!isFinite(lo)||!isFinite(hi)?0:(Math.abs(m)<=0.05?4:pos?(steeper?0:1):(steeper?3:2));
+  trend={correct:correct,pos:pos,steeper:steeper};
+  var ops=['The gradient is positive and gets bigger as x increases (the curve gets steeper).','The gradient is positive and gets smaller as x increases (the curve flattens).','The gradient is negative and gets closer to zero as x increases (the curve flattens).','The gradient is negative and gets further below zero as x increases (the curve gets steeper downwards).','The gradient is zero here: the tangent is horizontal.'];
+  var r=FG.ui.row(h,'<span class="q">At P, which statement is true?</span>');
+  trend.r=FG.ui.radios(r,ops,{reveal:false});
+  $('tg_tMsg').textContent='';$('tg_tMsg').className='msg';
+}
+$('tg_bTr').onclick=function(){
+  if(!eDone||!trend){msg('tg_tMsg','Find the equation of the tangent first.','warn');return;}
+  var g=trend.r.get();if(g<0){msg('tg_tMsg','Choose a statement.','warn');return;}
+  trend.r.mark(g===trend.correct);
+  if(g===trend.correct){tDone=true;msg('tg_tMsg','','ok');$('tg_tMsg').className='msg ok';$('tg_tMsg').textContent='Correct! Compare the tangent a little to the left and to the right of P to see how the steepness changes.';redraw();}
+  else msg('tg_tMsg','Not yet. Imagine the tangent a little to the left of P and a little to the right: is it steeper or flatter? Is it sloping up or down?','warn');
+};
+
+/* ---------- buttons ---------- */
+function buildTable(){
+  var h=$('tg_tbl');h.innerHTML='';
+  var t=document.createElement('table'),rx,ry;t.className='vt';
+  rx=t.insertRow();ry=t.insertRow();rx.className='rx';ry.className='ry';
+  [['x',rx],['y',ry]].forEach(function(r){var th=document.createElement('th');th.className='rl';th.textContent=r[0];r[1].appendChild(th);});
+  var xs=[],x;for(x=Math.ceil(Q.lo*2)/2;x<=Q.hi+1e-9;x+=(Q.hi-Q.lo>6?1:0.5)){if(Q.spec.singular&&Math.abs(x)<1e-9)continue;xs.push(x);}
+  xs.forEach(function(x){rx.insertCell().textContent=fmt(x);var y=Q.f(x);ry.insertCell().textContent=isFinite(y)?FG.f2(y):'—';});
+  h.appendChild(t);
+}
+function setQ(q){
+  Q=q;G=suggest(Q);A=null;B=null;drag=null;hintN=0;gDone=false;eDone=false;tDone=false;trend=null;
+  FG.putGrid('tg_',G);
+  ['tg_rise','tg_run','tg_grad','tg_eM','tg_eC'].forEach(function(i){$(i).value='';});
+  msg('tg_gMsg','');msg('tg_eMsg','');msg('tg_tMsg','');$('tg_tBox').innerHTML='';clearHint();
+  $('tg_qText').innerHTML='The curve <b>'+Q.spec.eq+'</b> is drawn. Draw the tangent at <b>'+P()+'</b>, then find the gradient of the curve at P and the equation of the tangent.';
+  buildTable();redraw();
+}
+$('tg_bNew').onclick=function(){setQ(genQ($('tg_selF').value));msg('tg_setMsg','');};
+$('tg_selF').onchange=function(){setQ(genQ($('tg_selF').value));msg('tg_setMsg','');};
+$('tg_bReset').onclick=function(){A=null;B=null;drag=null;eDone=false;gDone=false;tDone=false;trend=null;$('tg_tBox').innerHTML='';clearHint();redraw();};
+$('tg_bSuggest').onclick=function(){G=suggest(Q);FG.putGrid('tg_',G);redraw();};
+['tg_gX0','tg_gX1','tg_gY0','tg_gY1','tg_gXs','tg_gYs'].forEach(function(id){$(id).onchange=readGrid;});
+$('tg_oCuts').onchange=redraw;
+$('tg_oTbl').onchange=function(){$('tg_tbl').hidden=!$('tg_oTbl').checked;};
+$('tg_bHint').onclick=function(){
+  var an=analyse(),hs=[
+    'Put point A exactly on P — find P on the grid and click it.',
+    'Now place B so the line just touches the curve at P. Watch the purple rings: when your line is nearly a tangent they merge into one.',
+    'Near P the tangent follows the direction of the curve. Try B one or two squares to the right of A and move it up or down until the rings meet.'];
+  var h=$('tg_hint');h.textContent=hs[Math.min(hintN,hs.length-1)];h.hidden=false;hintN++;
+  if(an.accepted)h.textContent='You already have the tangent — move on to the gradient.';
+};
+$('tg_bSet').onclick=function(){
+  var f=$('tg_sf').value,a=FG.numF($('tg_sa').value),x0=FG.numF($('tg_sx').value);
+  if(a===null||x0===null||a===0){msg('tg_setMsg','Enter a (not 0) and x.','warn');return;}
+  if(Math.abs(a)>12||Math.abs(x0)>6){msg('tg_setMsg','Keep |a| ≤ 12 and |x| ≤ 6 so the graph fits.','warn');return;}
+  var spec=f==='recip'?FG.power(a,-1):f==='recip2'?FG.power(a,-2):f==='cubic'?FG.power(a,3):f==='quad'?FG.power(a,2):FG.exp(a,2,0);
+  if(spec.singular&&Math.abs(x0)<0.4){msg('tg_setMsg','This graph is not defined at x = 0 — choose x further from 0.','warn');return;}
+  var w=window_(f,x0),q=mkQ(spec,x0,w[0],w[1],f);
+  if(!isFinite(q.m)||Math.abs(q.y0)>60){msg('tg_setMsg','That curve gets too tall to draw here. Try smaller values.','warn');return;}
+  msg('tg_setMsg','');setQ(q);
+};
+window.__TG={state:function(){return {Q:Q,G:G,A:A,B:B,eDone:eDone,gDone:gDone,tDone:tDone};},genQ:genQ,setQ:setQ,mkQ:mkQ,setAB:function(a,b){A=a;B=b;redraw();},analyse:analyse,customQ:customQ,trend:function(){return trend;}};
+setQ(genQ($('tg_selF').value));
+(function(){
+  var qp=MT.qp();if(!qp||qp.tab!=='tan')return;
+  var q=customQ(qp);if(!q)return;
+  document.body.classList.add('mt-tan');setQ(q);
+})();
+})();
+</script>
+<script>
+/* ================= Gradient explorer · Sums of power functions · Identify the graph ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,FG=window.FG,MINUS=MT.MINUS,pick=FG.pick,ri=MT.ri,msg=FG.msg,eq=FG.eq,V=FG.V,fmt=FG.fmt;
+function T(arr){return FG.sum(arr.map(function(t){return {c:t[0],n:t[1]};}));}
+function shuffle(a){return a.sort(function(){return Math.random()-0.5;});}
+function numIn(inp){return FG.numF(inp.value);}
+function mkInput(w,label){var i=document.createElement('input');i.type='text';i.autocomplete='off';i.style.width=(w||70)+'px';i.setAttribute('aria-label',label||'answer');return i;}
+function zerosOf(d,lo,hi){
+  var out=FG.numRoots(d,lo,hi);
+  FG.numExtrema(d,lo,hi).forEach(function(e){if(Math.abs(e.y)<1e-4&&!out.some(function(r){return Math.abs(r-e.x)<0.02;}))out.push(e.x);});
+  return out.sort(function(a,b){return a-b;});
+}
+/* where d > 0 (or < 0) over the whole line: unbounded intervals in text */
+function signText(d,zs,sense){
+  var edges=[-1e3].concat(zs).concat([1e3]),parts=[],i;
+  for(i=0;i<edges.length-1;i++){
+    var a=edges[i],b=edges[i+1],m=(a+b)/2;if(i===0)m=zs.length?zs[0]-1:0;if(i===edges.length-2)m=zs.length?zs[zs.length-1]+1:0;
+    var v=d(m);if(!isFinite(v))continue;
+    if(sense==='>'?v>1e-9:v<-1e-9){
+      var lo=i===0,hi=i===edges.length-2;
+      parts.push(lo&&hi?'all values of x':lo?'x < '+FG.f1(b):hi?'x > '+FG.f1(a):FG.f1(a)+' < x < '+FG.f1(b));
+    }
+  }
+  return parts.length?parts.join('  or  '):'no values of x';
+}
+
+/* ============ gradient explorer ============ */
+var GP=[
+  {n:'y = x² + 2x − 3',t:[[1,2],[2,1],[-3,0]],lo:-4,hi:2},
+  {n:'y = −3x² + 6x − 1',t:[[-3,2],[6,1],[-1,0]],lo:-0.5,hi:2.5},
+  {n:'y = x³ − x² − 4x',t:[[1,3],[-1,2],[-4,1]],lo:-2,hi:3},
+  {n:'y = x³ − 3x + 1',t:[[1,3],[-3,1],[1,0]],lo:-2,hi:2},
+  {n:'y = −x³',t:[[-1,3]],lo:-2.5,hi:2.5},
+  {n:'y = 4/x + x − 5  (x > 0)',t:[[4,-1],[1,1],[-5,0]],lo:0.5,hi:6},
+  {n:'y = x + 1/(2x)',t:[[1,1],[0.5,-1]],lo:-3,hi:3},
+  {n:'y = −2/x  (x > 0)',t:[[-2,-1]],lo:0.5,hi:6},
+  {n:'y = 4/x²  (x > 0)',t:[[4,-2]],lo:0.5,hi:5},
+  {n:'y = 2ˣ',exp:[1,2],lo:-3,hi:3}
+];
+var gSel=0,gx=1,gG,gSpec,gQ=null;
+GP.forEach(function(p,i){var o=document.createElement('option');o.value=i;o.textContent=p.n;$('gr_selF').appendChild(o);});
+function gSetCurve(i){
+  gSel=i;var p=GP[i];
+  gSpec=p.exp?FG.exp(p.exp[0],p.exp[1],0):T(p.t);
+  var x0=p.lo,x1=p.hi,halves=gSpec.singular||p.lo%1!==0;
+  var g=FG.fitGrid([gSpec.f],x0,x1,halves,[],true);gG=g;
+  $('gr_x').min=p.lo;$('gr_x').max=p.hi;$('gr_x').step=0.1;
+  gx=Math.max(p.lo,Math.min(p.hi,gx));if(gSpec.singular&&Math.abs(gx)<0.3)gx=Math.abs(p.lo)>Math.abs(p.hi)?-1:1;
+  if(gx<p.lo||gx>p.hi)gx=(p.lo+p.hi)/2;
+  $('gr_x').value=gx;
+  $('gr_eq').innerHTML=gSpec.eq;gNewQ();gDraw();
+}
+function sgnCol(m){return m>0.05?'#2b8a3e':m<-0.05?'#c92a2a':'#868e96';}
+function gDraw(){
+  var svg=$('gr_svg'),G=gG,b=FG.base(svg,G,'gr_clip'),X=b.X,Y=b.Y,clip=b.clip,p=GP[gSel],f=gSpec.f,d=gSpec.d;
+  if($('gr_oSign').checked){
+    var n=500,cur=[],col=null,i;
+    function flush(){if(cur.length>1)clip.appendChild(el('polyline',{points:cur.join(' '),fill:'none',stroke:col,'stroke-width':3.4,'stroke-linecap':'round','stroke-linejoin':'round'}));}
+    for(i=0;i<=n;i++){var x=p.lo+(p.hi-p.lo)*i/n,y=f(x),m=d(x);if(!isFinite(y)||!isFinite(m)){flush();cur=[];col=null;continue;}
+      var c=sgnCol(m);if(c!==col){var last=cur[cur.length-1];flush();cur=last&&col!==null?[last]:[];col=c;}
+      cur.push(X(x).toFixed(1)+','+Y(y).toFixed(1));}
+    flush();
+  }else FG.drawCurve(clip,f,G,X,Y,'#d6336c',3.2,p.lo,p.hi);
+  if($('gr_oTp').checked){
+    zerosOf(d,p.lo,p.hi).forEach(function(z){var y=f(z);if(!isFinite(y))return;
+      clip.appendChild(el('circle',{cx:X(z),cy:Y(y),r:6,fill:'#212529',stroke:'#fff','stroke-width':2}));
+      svg.appendChild(FG.label(z,y,'gradient 0 at ('+FG.f2(z)+', '+FG.f2(y)+')','#212529',-12,X,Y));});
+  }
+  var y0=f(gx),m=d(gx);
+  if(isFinite(y0)&&isFinite(m)){
+    if($('gr_oTan').checked){
+      var col=sgnCol(m);
+      clip.appendChild(el('line',{x1:X(G.xmin),y1:Y(y0+m*(G.xmin-gx)),x2:X(G.xmax),y2:Y(y0+m*(G.xmax-gx)),stroke:col,'stroke-width':2.8,'stroke-linecap':'round'}));
+      if($('gr_oTri').checked){
+        var rx=1,ry=m*rx;
+        clip.appendChild(el('polyline',{points:X(gx)+','+Y(y0)+' '+X(gx+rx)+','+Y(y0)+' '+X(gx+rx)+','+Y(y0+ry),fill:'none',stroke:'#e8590c','stroke-width':2,'stroke-dasharray':'6 4'}));
+        svg.appendChild(el('text',{x:(X(gx)+X(gx+rx))/2,y:Y(y0)+(ry>=0?15:-6),'text-anchor':'middle','font-size':11.5,'font-weight':800,fill:'#e8590c','paint-order':'stroke',stroke:'#fff','stroke-width':3},'run = 1'));
+        svg.appendChild(el('text',{x:X(gx+rx)+6,y:(Y(y0)+Y(y0+ry))/2+4,'font-size':11.5,'font-weight':800,fill:'#e8590c','paint-order':'stroke',stroke:'#fff','stroke-width':3},'rise = '+FG.f2(ry)));
+      }
+    }
+    svg.appendChild(el('circle',{cx:X(gx),cy:Y(y0),r:7,fill:'#212529',stroke:'#fff','stroke-width':2.2}));
+    svg.appendChild(el('text',{x:V.ML+10,y:V.MT0+18,'font-size':13,'font-weight':800,fill:'#d6336c','paint-order':'stroke',stroke:'#fff','stroke-width':3},FG.plain(gSpec.eq)));
+    $('gr_xt').textContent=FG.f2(gx);
+    var word=m>0.05?'positive: the curve slopes up to the right':m<-0.05?'negative: the curve slopes down to the right':'zero: the tangent is horizontal';
+    $('gr_read').innerHTML='P('+FG.f2(gx)+', '+FG.f2(y0)+') &nbsp; gradient ≈ <b style="color:'+sgnCol(m)+'">'+FG.f2(m)+'</b> &nbsp;('+word+')';
+    $('gr_note').textContent=m>0.05?'Positive gradient: as x increases, y increases.':m<-0.05?'Negative gradient: as x increases, y decreases.':'Gradient 0: this is a turning point (or a flat point) of the curve.';
+  }else{$('gr_read').textContent='The curve is not defined at x = 0 — move P.';$('gr_note').textContent='';}
+}
+$('gr_selF').onchange=function(){gSetCurve(+$('gr_selF').value);};
+$('gr_x').oninput=function(){gx=parseFloat($('gr_x').value);gDraw();};
+['gr_oTan','gr_oTri','gr_oSign','gr_oTp'].forEach(function(i){$(i).onchange=gDraw;});
+/* questions */
+function gNewQ(){
+  var h=$('gr_qBox');h.innerHTML='';msg('gr_qMsg','');
+  var p=GP[gSel],f=gSpec.f,d=gSpec.d,zs=zerosOf(d,p.lo,p.hi),zsAll=zerosOf(d,-30,30);
+  var types=['sign','sign'];if(zs.length)types.push('turn');if(!gSpec.singular&&!p.exp&&zsAll.length)types.push('range');if(p.exp)types.push('range');
+  var t=pick(types);gQ={t:t};
+  if(t==='sign'){
+    var xs=[],x;for(x=p.lo;x<=p.hi+1e-9;x+=0.5){x=Math.round(x*10)/10;if(gSpec.singular&&Math.abs(x)<0.4)continue;var m=d(x);if(isFinite(m))xs.push(x);}
+    var xp=pick(xs);gQ.x=xp;gQ.m=d(xp);
+    var r=FG.ui.row(h,'<span class="q">Is the gradient of the curve at <b>x = '+FG.f2(xp)+'</b> positive, negative or zero? (Move P there to check.)</span>');
+    gQ.r=FG.ui.radios(r,['positive','negative','zero']);
+  }else if(t==='turn'){
+    gQ.zs=zs.map(function(z){return {x:z,y:f(z)};}).filter(function(z){return isFinite(z.y);});
+    var r2=FG.ui.row(h,'<span class="q">The gradient of the curve is 0 at '+(gQ.zs.length>1?'<b>'+gQ.zs.length+' points</b>':'<b>one point</b>')+'. Move P until the tangent is horizontal and write down the coordinates (to 1 decimal place).</span>');
+    gQ.in=[];
+    gQ.zs.forEach(function(z,i){var rr=FG.ui.row(h,'<span class="q" style="flex:0 0 auto">point '+(i+1)+'  (</span>');var a=mkInput(60,'x'),b=mkInput(60,'y');rr.appendChild(a);rr.appendChild(document.createTextNode(','));rr.appendChild(b);rr.appendChild(document.createTextNode(')'));gQ.in.push([a,b]);});
+  }else{
+    gQ.sense=Math.random()<0.5?'>':'<';
+    var good=signText(d,zsAll,gQ.sense),opp=signText(d,zsAll,gQ.sense==='>'?'<':'>');
+    var opts=[{t:good,c:1},{t:opp}];
+    if(zsAll.length){opts.push({t:signText(d,zsAll.map(function(z){return z+1;}),gQ.sense)});opts.push({t:signText(d,zsAll.map(function(z){return -z;}).sort(function(a,b){return a-b;}),gQ.sense)});}
+    else{opts.push({t:'x > 0'});opts.push({t:'x < 0'});}
+    var seen={};opts=opts.filter(function(o){if(seen[o.t])return false;seen[o.t]=1;return true;});shuffle(opts);
+    gQ.ci=opts.findIndex(function(o){return o.c;});
+    var r3=FG.ui.row(h,'<span class="q">For which values of x is the gradient of the curve <b>'+(gQ.sense==='>'?'positive':'negative')+'</b>?</span>');
+    gQ.r=FG.ui.radios(r3,opts.map(function(o){return '<span class="ineq">'+o.t+'</span>';}));
+  }
+}
+$('gr_qNew').onclick=gNewQ;
+$('gr_qChk').onclick=function(){
+  if(!gQ)return;
+  if(gQ.t==='sign'){var g=gQ.r.get();if(g<0){msg('gr_qMsg','Choose one.','warn');return;}
+    var c=Math.abs(gQ.m)<0.05?2:gQ.m>0?0:1;gQ.r.mark(g===c);
+    if(g===c)FG.msgH('gr_qMsg','Correct! At x = '+FG.f2(gQ.x)+' the gradient is about '+FG.f2(gQ.m)+'.','ok');else msg('gr_qMsg','Not yet. Set x = '+FG.f2(gQ.x)+' and look at the tangent: sloping up, sloping down, or flat?','warn');}
+  else if(gQ.t==='turn'){
+    var vals=gQ.in.map(function(p){return [numIn(p[0]),numIn(p[1])];});
+    if(vals.some(function(v){return v[0]===null||v[1]===null;})){msg('gr_qMsg','Fill in every coordinate.','warn');return;}
+    var used={},ok=gQ.zs.every(function(z){return vals.some(function(v,i){if(used[i])return false;if(Math.abs(v[0]-z.x)<=0.15&&Math.abs(v[1]-z.y)<=0.25){used[i]=1;return true;}return false;});});
+    if(ok)FG.msgH('gr_qMsg','Correct! '+gQ.zs.map(function(z){return '('+FG.f2(z.x)+', '+FG.f2(z.y)+')';}).join(' and ')+' — the tangent is horizontal there.','ok');
+    else msg('gr_qMsg','Not yet. Switch on “Mark where the gradient is 0” to check, or move P until the tangent is flat.','warn');
+  }else{
+    var g2=gQ.r.get();if(g2<0){msg('gr_qMsg','Choose one.','warn');return;}
+    gQ.r.mark(g2===gQ.ci);
+    if(g2===gQ.ci)FG.msgH('gr_qMsg','Correct! Colour the curve by gradient to see it: green where the gradient is positive, red where it is negative.','ok');else msg('gr_qMsg','Not yet. Tick “Colour the curve by gradient” and see which values of x are green and which are red.','warn');
+  }
+};
+gSetCurve(0);
+window.__GR={setCurve:gSetCurve,setX:function(v){gx=v;$('gr_x').value=v;gDraw();},q:function(){return gQ;},signText:signText};
+
+/* ============ sums of power functions ============ */
+var SP=[
+  {n:'y = x³ − x² − 4x',t:[[1,3],[-1,2],[-4,1]],lo:-2,hi:3},
+  {n:'y = x + 1/(2x)',t:[[1,1],[0.5,-1]],lo:-3,hi:3},
+  {n:'y = 4/x + x − 5',t:[[4,-1],[1,1],[-5,0]],lo:0.5,hi:6},
+  {n:'y = x + 1/x²',t:[[1,1],[1,-2]],lo:-2,hi:4},
+  {n:'y = ½x² + 1/x',t:[[0.5,2],[1,-1]],lo:0.5,hi:4},
+  {n:'y = x³ − 3x + 1',t:[[1,3],[-3,1],[1,0]],lo:-2,hi:2},
+  {n:'y = x³ − 4x',t:[[1,3],[-4,1]],lo:-3,hi:3},
+  {n:'y = x² + 1/x',t:[[1,2],[1,-1]],lo:-3,hi:3},
+  {n:'y = 2x³ − 6x² + 2',t:[[2,3],[-6,2],[2,0]],lo:-1,hi:4},
+  {n:'my own…',t:[[1,1],[1,-1]],lo:-3,hi:3}
+];
+var smTerms=[],smG,smK=1,PAL=['#1c7ed6','#2b8a3e','#e8590c','#7048e8'];
+SP.forEach(function(p,i){var o=document.createElement('option');o.value=i;o.textContent=p.n;$('sm_pre').appendChild(o);});
+function smSpec(){return FG.sum(smTerms.filter(function(t){return t.on;}).map(function(t){return {c:t.c,n:t.n};}));}
+function smLoad(i){
+  var p=SP[i];smTerms=p.t.map(function(t){return {on:true,c:t[0],n:t[1]};});
+  $('sm_x0').value=p.lo;$('sm_x1').value=p.hi;smRender();smUpdate(true);smNewQ();
+}
+function smRender(){
+  var h=$('sm_terms');h.innerHTML='';
+  smTerms.forEach(function(t,i){
+    var d=document.createElement('div');d.className='sm-term';
+    var on=document.createElement('input');on.type='checkbox';on.checked=t.on;on.setAttribute('aria-label','Use term '+(i+1));on.onchange=function(){t.on=on.checked;smUpdate(true);};
+    var sw=document.createElement('span');sw.className='sw';sw.style.background=PAL[i%4];
+    var c=document.createElement('input');c.type='number';c.step='0.5';c.value=t.c;c.style.width='72px';c.setAttribute('aria-label','coefficient');c.oninput=function(){var v=parseFloat(c.value);if(!isNaN(v)&&v!==0){t.c=v;smUpdate(true);}};
+    var lb=document.createElement('span');lb.className='lbl';lb.textContent='× x to the power';
+    var s=document.createElement('select');s.setAttribute('aria-label','power');[-2,-1,0,1,2,3].forEach(function(n){var o=document.createElement('option');o.value=n;o.textContent=n<0?MINUS+(-n):n;if(n===t.n)o.selected=true;s.appendChild(o);});s.onchange=function(){t.n=+s.value;smUpdate(true);};
+    var del=document.createElement('button');del.type='button';del.className='btn';del.textContent='✕';del.setAttribute('aria-label','Remove term');del.onclick=function(){smTerms.splice(i,1);smRender();smUpdate(true);};
+    d.appendChild(on);d.appendChild(sw);d.appendChild(c);d.appendChild(lb);d.appendChild(s);d.appendChild(del);h.appendChild(d);
+  });
+  $('sm_bAdd').disabled=smTerms.length>=4;
+}
+function smRange(){var lo=FG.numF($('sm_x0').value),hi=FG.numF($('sm_x1').value);if(lo===null||hi===null||hi-lo<1||hi-lo>30){lo=-3;hi=3;}return [lo,hi];}
+function smUpdate(refit){
+  var spec=smSpec(),r=smRange();
+  $('sm_eq').innerHTML=spec.eq;
+  if(refit||!smG){var halves=spec.singular||r[0]%1!==0||r[1]%1!==0;smG=FG.fitGrid([spec.f],r[0],r[1],halves,[],false);}
+  var svg=$('sm_svg'),b=FG.base(svg,smG,'sm_clip'),X=b.X,Y=b.Y,clip=b.clip;
+  if($('sm_oTerms').checked&&smTerms.filter(function(t){return t.on;}).length>1)smTerms.forEach(function(t,i){if(!t.on)return;var s=FG.sum([{c:t.c,n:t.n}]);FG.drawCurve(clip,s.f,smG,X,Y,PAL[i%4],2,r[0],r[1],'6 5');
+    svg.appendChild(el('text',{x:V.ML+10,y:V.MT0+36+i*16,'font-size':12,'font-weight':800,fill:PAL[i%4],'paint-order':'stroke',stroke:'#fff','stroke-width':3},FG.plain(s.eq)+'  (dashed)'));});
+  FG.drawCurve(clip,spec.f,smG,X,Y,'#d6336c',3.4,r[0],r[1]);
+  svg.appendChild(el('text',{x:V.ML+10,y:V.MT0+18,'font-size':13,'font-weight':800,fill:'#d6336c','paint-order':'stroke',stroke:'#fff','stroke-width':3},FG.plain(spec.eq)));
+  if($('sm_oTp').checked)FG.numExtrema(spec.f,r[0],r[1]).forEach(function(e){
+    clip.appendChild(el('circle',{cx:X(e.x),cy:Y(e.y),r:6,fill:'#212529',stroke:'#fff','stroke-width':2}));
+    svg.appendChild(FG.label(e.x,e.y,(e.type==='max'?'local max ':'local min ')+'('+FG.f2(e.x)+', '+FG.f2(e.y)+')','#212529',e.type==='min'?17:-9,X,Y));});
+  var info='';
+  if($('sm_oK').checked){
+    $('sm_k').min=smG.ymin;$('sm_k').max=smG.ymax;
+    clip.appendChild(el('line',{x1:X(smG.xmin),y1:Y(smK),x2:X(smG.xmax),y2:Y(smK),stroke:'#2f9e55','stroke-width':2.6,'stroke-dasharray':'8 5'}));
+    var rts=FG.solveEq(spec.f,function(){return smK;},r[0],r[1]);
+    rts.forEach(function(x){clip.appendChild(el('circle',{cx:X(x),cy:Y(smK),r:7,fill:'none',stroke:'#2f9e55','stroke-width':3}));});
+    svg.appendChild(el('text',{x:V.ML+PW0()-6,y:Y(smK)-6,'text-anchor':'end','font-size':12,'font-weight':800,fill:'#2f9e55','paint-order':'stroke',stroke:'#fff','stroke-width':3},'y = '+FG.f2(smK)));
+    info=rts.length?'The line y = '+FG.f2(smK)+' meets the curve <b>'+rts.length+' time'+(rts.length>1?'s':'')+'</b>, so <b>'+spec.body+' = '+FG.f2(smK)+'</b> has '+rts.length+' solution'+(rts.length>1?'s':'')+': x ≈ '+rts.map(FG.f2).join(', ')+'.':'The line y = '+FG.f2(smK)+' does not meet the curve between x = '+r[0]+' and x = '+r[1]+', so <b>'+spec.body+' = '+FG.f2(smK)+'</b> has <b>no solutions</b>.';
+    $('sm_kt').textContent=FG.f2(smK);
+  }else{info='Tick “Draw the line y = k” and move k to see how many solutions f(x) = k has.';$('sm_kt').textContent='';}
+  $('sm_info').innerHTML=info;
+  $('sm_tbh').hidden=!$('sm_oTbl').checked;
+  if($('sm_oTbl').checked){
+    var xs=[],x,st=r[1]-r[0]>8?1:0.5;for(x=r[0];x<=r[1]+1e-9;x+=st){x=Math.round(x*100)/100;if(spec.singular&&x===0)continue;xs.push(x);}
+    var t=document.createElement('table');t.className='vt';var rows=[];
+    var rx=t.insertRow();rx.className='rx';var th=document.createElement('th');th.className='rl';th.textContent='x';rx.appendChild(th);xs.forEach(function(x){rx.insertCell().textContent=FG.f2(x);});
+    smTerms.forEach(function(tm){if(!tm.on)return;var s=FG.sum([{c:tm.c,n:tm.n}]),tr=t.insertRow();tr.className='rs';var th2=document.createElement('th');th2.className='rl';th2.innerHTML=FG.termHtml(tm.c,tm.n,true);tr.appendChild(th2);xs.forEach(function(x){var y=s.f(x);tr.insertCell().textContent=isFinite(y)?FG.f2(y):'—';});});
+    var ry=t.insertRow();ry.className='ry';var th3=document.createElement('th');th3.className='rl';th3.textContent='y (add them)';ry.appendChild(th3);xs.forEach(function(x){var y=spec.f(x);ry.insertCell().textContent=isFinite(y)?FG.f2(y):'—';});
+    $('sm_tbh').innerHTML='';$('sm_tbh').appendChild(t);
+  }
+}
+function PW0(){return V.PW;}
+$('sm_pre').onchange=function(){smLoad(+$('sm_pre').value);};
+$('sm_bAdd').onclick=function(){if(smTerms.length<4){smTerms.push({on:true,c:1,n:0});smRender();smUpdate(true);}};
+['sm_x0','sm_x1'].forEach(function(i){$(i).onchange=function(){smUpdate(true);};});
+['sm_oTerms','sm_oTp','sm_oTbl','sm_oK'].forEach(function(i){$(i).onchange=function(){smUpdate(false);};});
+$('sm_k').oninput=function(){smK=parseFloat($('sm_k').value);smUpdate(false);};
+$('sm_svg').addEventListener('mousemove',function(e){var s=FG.evSvg($('sm_svg'),e),g=FG.geo(smG);if(!g.inPlot(s.sx,s.sy)){$('sm_read').textContent='move over the grid';return;}var p=g.fromSvg(s.sx,s.sy,true);$('sm_read').textContent='('+FG.f2(p.x)+', '+FG.f2(p.y)+')';});
+/* questions */
+var smQ=null;
+function smNewQ(){
+  var h=$('sm_qBox');h.innerHTML='';msg('sm_qMsg','');
+  var spec=smSpec();
+  var r=smRange(),ex=FG.numExtrema(spec.f,r[0],r[1]);
+  var kinds=['count'];if(ex.length)kinds.push('tp');if(ex.length>=2)kinds.push('krange');
+  var t=pick(kinds);smQ={t:t,spec:spec,r:r,ex:ex};
+  if(t==='count'){
+    var ys=[];for(var x=r[0];x<=r[1];x+=(r[1]-r[0])/60){var y=spec.f(x);if(isFinite(y)&&Math.abs(y)<40)ys.push(y);}
+    ys.sort(function(a,b){return a-b;});var k=Math.round(ys[Math.floor(ys.length*(0.1+Math.random()*0.8))]*2)/2;
+    smQ.k=k;smQ.n=FG.solveEq(spec.f,function(){return k;},r[0],r[1]).length;
+    var rr=FG.ui.row(h,'<span class="q">How many solutions does <b>'+spec.body+' = '+FG.f2(k)+'</b> have for '+r[0]+' ≤ x ≤ '+r[1]+'? (Draw the line y = '+FG.f2(k)+'.)</span>');
+    smQ.in=mkInput(60,'number of solutions');rr.appendChild(smQ.in);
+    smQ.k_=k;
+  }else if(t==='tp'){
+    var e=pick(ex);smQ.e=e;
+    var r2=FG.ui.row(h,'<span class="q">Find the coordinates of the <b>local '+(e.type==='max'?'maximum':'minimum')+'</b> point near x ≈ '+FG.f1(e.x)+' (to 1 decimal place).</span>');
+    smQ.ix=mkInput(60,'x');smQ.iy=mkInput(60,'y');r2.appendChild(document.createTextNode('('));r2.appendChild(smQ.ix);r2.appendChild(document.createTextNode(','));r2.appendChild(smQ.iy);r2.appendChild(document.createTextNode(')'));
+  }else{
+    var mx=ex.filter(function(z){return z.type==='max';})[0],mn=ex.filter(function(z){return z.type==='min';})[0];
+    smQ.hi_=Math.max(mx.y,mn.y);smQ.lo_=Math.min(mx.y,mn.y);smQ.three=mx.y>mn.y;
+    var r3=FG.ui.row(h,'<span class="q">The equation <b>'+spec.body+' = k</b> has '+(smQ.three?'<b>three solutions</b>':'<b>no solutions</b>')+' when <b>a < k < b</b> (the horizontal line passes between the two turning points). Find a and b.</span>');
+    smQ.ia=mkInput(60,'a');smQ.ib=mkInput(60,'b');r3.appendChild(document.createTextNode('a ='));r3.appendChild(smQ.ia);r3.appendChild(document.createTextNode('b ='));r3.appendChild(smQ.ib);
+  }
+}
+$('sm_qNew').onclick=smNewQ;
+$('sm_qChk').onclick=function(){
+  var q=smQ;if(!q)return;
+  if(q.t==='count'){var v=numIn(q.in);if(v===null){msg('sm_qMsg','Type a whole number.','warn');return;}
+    if(v===q.n)FG.msgH('sm_qMsg','Correct! The line y = '+FG.f2(q.k)+' meets the curve '+q.n+' time'+(q.n===1?'':'s')+'.','ok');else msg('sm_qMsg','Not yet. Tick “Draw the line y = k”, set k = '+FG.f2(q.k)+' and count the crossing points.','warn');}
+  else if(q.t==='tp'){var x=numIn(q.ix),y=numIn(q.iy);if(x===null||y===null){msg('sm_qMsg','Fill in both coordinates.','warn');return;}
+    if(Math.abs(x-q.e.x)<=0.15&&Math.abs(y-q.e.y)<=0.25)FG.msgH('sm_qMsg','Correct! The '+(q.e.type==='max'?'maximum':'minimum')+' is at ('+FG.f2(q.e.x)+', '+FG.f2(q.e.y)+').','ok');else msg('sm_qMsg','Not yet. Tick “Show turning points” to check, or find the highest/lowest point of that bend.','warn');}
+  else{var a=numIn(q.ia),b=numIn(q.ib);if(a===null||b===null){msg('sm_qMsg','Fill in both values.','warn');return;}
+    if(Math.abs(a-q.lo_)<=0.25&&Math.abs(b-q.hi_)<=0.25)FG.msgH('sm_qMsg','Correct! a ≈ '+FG.f2(q.lo_)+' and b ≈ '+FG.f2(q.hi_)+': these are the y-coordinates of the two turning points.','ok');else msg('sm_qMsg','Not yet. The values of a and b are the y-coordinates of the two turning points — move the line y = k to see where it stops meeting the curve '+(q.three?'three times':'')+'.','warn');}
+};
+SP.length&&smLoad(0);
+window.__SM={load:smLoad,q:function(){return smQ;},terms:function(){return smTerms;},update:smUpdate};
+
+/* ============ identify the graph ============ */
+var NSS=[-2,-1,0,1,2,3];
+function classes(){
+  var cl=[];NSS.forEach(function(n){[1,-1].forEach(function(s){cl.push({kind:'pow',n:n,s:s});});});
+  [1,-1].forEach(function(s){cl.push({kind:'exp',s:s});});
+  return cl;
+}
+function repSpec(c,A){
+  if(c.kind==='pow'){var a=A!=null?A:c.s*pick(c.n===0?[1,2,3,4]:[1,2,3,4,0.5]);return FG.power(a,c.n);}
+  var k=A!=null?A:c.s*pick([1,2,3]);return FG.exp(k,pick([2,3,4]),0);
+}
+var mcQ=null,mcHint=0;
+function drawSketch(svg,f,opts){
+  opts=opts||{};
+  var W=640,H=400,ML=40,MT=20,w=W-2*ML,h=H-2*MT;
+  MT_clear(svg);
+  var xl=opts.xl||-3.5,xr=opts.xr||3.5,vals=[],i,n=300;
+  for(i=0;i<=n;i++){var x=xl+(xr-xl)*i/n,y=f(x);if(isFinite(y)&&Math.abs(y)<1e5)vals.push(y);}
+  vals.sort(function(a,b){return a-b;});
+  var N=vals.length,lo=vals[Math.floor(N*0.04)],hi=vals[Math.ceil(N*0.96)-1];
+  if(opts.yl!=null){lo=opts.yl;hi=opts.yr;}
+  lo=Math.min(lo,0);hi=Math.max(hi,0);var pad=(hi-lo)*0.12||1;lo-=pad;hi+=pad;
+  var SX=function(x){return ML+(x-xl)/(xr-xl)*w;},SY=function(y){return MT+(hi-y)/(hi-lo)*h;};
+  var cp=el('clipPath',{id:'mc_clip'});cp.appendChild(el('rect',{x:ML,y:MT,width:w,height:h}));var defs=el('defs',{});defs.appendChild(cp);svg.appendChild(defs);
+  svg.appendChild(el('rect',{x:0,y:0,width:W,height:H,fill:'#fff'}));
+  var ox=SX(0),oy=SY(0);
+  svg.appendChild(el('line',{x1:ML-8,y1:oy,x2:W-ML+8,y2:oy,stroke:'#302e20','stroke-width':2}));
+  svg.appendChild(el('line',{x1:ox,y1:MT-8,x2:ox,y2:H-MT+8,stroke:'#302e20','stroke-width':2}));
+  svg.appendChild(el('path',{d:'M'+(W-ML+8)+' '+oy+' l-9 -5 l0 10 z',fill:'#302e20'}));svg.appendChild(el('path',{d:'M'+ox+' '+(MT-8)+' l-5 9 l10 0 z',fill:'#302e20'}));
+  svg.appendChild(el('text',{x:W-ML+4,y:oy+20,'font-size':15,'font-style':'italic','font-weight':800},'x'));svg.appendChild(el('text',{x:ox+10,y:MT+2,'font-size':15,'font-style':'italic','font-weight':800},'y'));
+  svg.appendChild(el('text',{x:ox-8,y:oy+16,'text-anchor':'end','font-size':13,'font-weight':800},'O'));
+  var g=el('g',{'clip-path':'url(#mc_clip)'});svg.appendChild(g);
+  var cur=[],segs=[],prev=null;
+  for(i=0;i<=900;i++){var x2=xl+(xr-xl)*i/900,y2=f(x2);
+    if(!isFinite(y2)||Math.abs(y2)>1e5){if(cur.length>1)segs.push(cur);cur=[];prev=null;continue;}
+    if(prev!==null&&Math.abs(y2-prev)>3*(hi-lo)){if(cur.length>1)segs.push(cur);cur=[];}
+    cur.push(SX(x2).toFixed(1)+','+SY(y2).toFixed(1));prev=y2;}
+  if(cur.length>1)segs.push(cur);
+  segs.forEach(function(s){g.appendChild(el('polyline',{points:s.join(' '),fill:'none',stroke:'#d6336c','stroke-width':3.4,'stroke-linejoin':'round','stroke-linecap':'round'}));});
+  (opts.pts||[]).forEach(function(p){
+    var px=SX(p.x),py=SY(p.y);
+    svg.appendChild(el('path',{d:'M'+(px-6)+' '+(py-6)+'L'+(px+6)+' '+(py+6)+'M'+(px+6)+' '+(py-6)+'L'+(px-6)+' '+(py+6),stroke:'#212529','stroke-width':3,'stroke-linecap':'round'}));
+    var right=px<W-ML-110;
+    svg.appendChild(el('text',{x:px+(right?10:-10),y:py+(p.dy==null?-10:p.dy),'text-anchor':right?'start':'end','font-size':14,'font-weight':800,fill:'#212529','paint-order':'stroke',stroke:'#fff','stroke-width':3.4},p.t));
+  });
+}
+function MT_clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function fracT(v){
+  var d=[1,2,3,4,5,8,10],i;for(i=0;i<d.length;i++){var nn=v*d[i];if(Math.abs(nn-Math.round(nn))<1e-9&&d[i]>1)return (Math.round(nn)<0?MINUS:'')+Math.abs(Math.round(nn))+'/'+d[i];}
+  return FG.fmt(FG.r4(v));
+}
+function mcNew(){
+  var mode=$('mc_mode').value;mcHint=0;mcQ={mode:mode};
+  var h=$('mc_box');h.innerHTML='';msg('mc_msg','');
+  var svg=$('mc_svg');
+  if(mode==='pick'){
+    var cl=classes(),t=pick(cl),spec=repSpec(t);
+    var others=shuffle(cl.filter(function(c){return !(c.kind===t.kind&&c.s===t.s&&c.n===t.n);})).slice(0,7);
+    var opts=[{spec:spec,c:true}].concat(others.map(function(c){return {spec:repSpec(c)};}));
+    shuffle(opts);
+    mcQ.spec=spec;mcQ.cls=t;mcQ.ci=opts.findIndex(function(o){return o.c;});
+    $('mc_type').textContent='Match the sketch to its equation';
+    $('mc_q').innerHTML='Which of these equations has the graph shown? Give reasons.';
+    var pts=[];
+    if(t.kind==='exp'||t.n===0){var k=t.kind==='exp'?spec.k:spec.a;pts.push({x:0,y:k,t:'(0, '+FG.fmt(k)+')',dy:k>0?-10:20});}
+    drawSketch(svg,spec.f,{pts:pts,xl:t.kind==='exp'?-3:-3.5,xr:t.kind==='exp'?2.5:3.5});
+    var r=document.createElement('div');h.appendChild(r);
+    mcQ.r=FG.ui.radios(r,opts.map(function(o){return '<span class="ineq">'+o.spec.eq+'</span>';}));
+    $('mc_hint').hidden=false;
+  }else{
+    var which=pick(['pow','pow','exp']);
+    if(which==='pow'){
+      var n=pick([-2,-1,1,2,3]),a=pick([1,2,3,4,-1,-2,0.5,-0.5]),p=pick(n<0?[1,2,4]:[1,2,3]),s=FG.power(a,n),q=s.f(p);
+      if(Math.abs(Math.round(q*1e4)/1e4-q)>1e-9){p=2;q=s.f(p);}/* a=±0.5, n=-2, p=4 gives ±0.03125, shown rounded as 0.0313 so a student's correct a would be marked wrong */
+      mcQ.sub='pow';mcQ.n=n;mcQ.a=a;mcQ.spec=s;mcQ.p=p;mcQ.q=q;
+      $('mc_type').textContent='Find the constants · y = axⁿ';
+      $('mc_q').innerHTML='The sketch shows the graph of <b>y = ax<sup>n</sup></b>, where n is an integer greater than −4. The graph passes through the point <b>('+p+', '+fracT(q)+')</b>.';
+      drawSketch(svg,s.f,{pts:[{x:p,y:q,t:'('+p+', '+fracT(q)+')'}],xl:-3.5,xr:3.5});
+      var r1=FG.ui.row(h,'<span class="q">(a) Write down the value of n.</span>');mcQ.in1=mkInput(70,'n');r1.appendChild(mcQ.in1);
+      var r2=FG.ui.row(h,'<span class="q">(b) Find the value of a.</span>');mcQ.in2=mkInput(70,'a');r2.appendChild(mcQ.in2);
+    }else{
+      var aa=pick([2,3,4,5]),k=pick([1,2,3,0.5,-1,-2,-3]),pp=pick([1,2]),se=FG.exp(k,aa,0),qq=se.f(pp);
+      mcQ.sub='exp';mcQ.a=aa;mcQ.k=k;mcQ.spec=se;mcQ.p=pp;mcQ.q=qq;
+      $('mc_type').textContent='Find the constants · y = k(aˣ)';
+      $('mc_q').innerHTML='The sketch shows the graph of <b>y = k(a<sup>x</sup>)</b>, where a > 0. The graph passes through <b>(0, '+fracT(k)+')</b> and <b>('+pp+', '+fracT(qq)+')</b>. Find the values of k and a.';
+      drawSketch(svg,se.f,{pts:[{x:0,y:k,t:'(0, '+fracT(k)+')',dy:k>0?-10:20},{x:pp,y:qq,t:'('+pp+', '+fracT(qq)+')',dy:qq>0?16:-8}],xl:-3,xr:Math.max(pp+1,2.5)});
+      var r3=FG.ui.row(h,'<span class="q">k =</span>');mcQ.in1=mkInput(70,'k');r3.appendChild(mcQ.in1);
+      var r4=FG.ui.row(h,'<span class="q">a =</span>');mcQ.in2=mkInput(70,'a');r4.appendChild(mcQ.in2);
+    }
+    $('mc_hint').hidden=false;
+  }
+}
+$('mc_new').onclick=mcNew;$('mc_mode').onchange=mcNew;
+$('mc_hint').onclick=function(){
+  if(!mcQ)return;var hs;
+  if(mcQ.mode==='pick'){
+    var p=FG.powProps(mcQ.cls.kind==='pow'?mcQ.spec.a:(mcQ.spec.k),mcQ.cls.kind==='pow'?mcQ.cls.n:1);
+    if(mcQ.cls.kind==='exp'){hs=['Does the graph have one smooth piece or two curves? Does it ever touch the x-axis?','It stays on one side of the x-axis and cuts the y-axis at the labelled point: think of an exponential function y = k(aˣ).','The y-intercept (0, k) tells you the sign of k: '+(mcQ.spec.k>0?'above the axis, k > 0':'below the axis, k < 0')+'.'];}
+    else hs=['Is the graph one piece or two curves? Two curves → n is negative (not defined at x = 0). Does it meet the axes?','Which quadrants does it lie in? '+p.name+'. Quadrants '+p.qTxt+'.','Check the symmetry: '+p.symTxt];
+  }else if(mcQ.sub==='pow')hs=['The shape tells you n: two curves → n < 0; a straight line → n = 1; a U-shape → n = 2; an S-shape through the origin → n = 3.','Substitute the point into y = ax<sup>n</sup>: '+fracT(mcQ.q)+' = a × '+mcQ.p+'<sup>n</sup>, then solve for a.'];
+  else hs=['The point (0, k) tells you k directly because a<sup>0</sup> = 1.','Substitute the second point: '+fracT(mcQ.q)+' = k × a<sup>'+mcQ.p+'</sup>. Divide by k, then find a.'];
+  var m=$('mc_msg');m.className='msg hint';m.innerHTML=hs[Math.min(mcHint,hs.length-1)];mcHint++;
+};
+$('mc_chk').onclick=function(){
+  if(!mcQ)return;
+  if(mcQ.mode==='pick'){
+    var g=mcQ.r.get();if(g<0){msg('mc_msg','Choose an equation.','warn');return;}
+    mcQ.r.mark(g===mcQ.ci,mcQ.ci);
+    var c=mcQ.cls,p=FG.powProps(c.kind==='pow'?mcQ.spec.a:mcQ.spec.k,c.kind==='pow'?c.n:2);
+    if(g===mcQ.ci){
+      if(c.kind==='exp')FG.msgH('mc_msg','Correct! '+mcQ.spec.eq+' is an exponential function: one smooth curve that never meets the x-axis (asymptote y = 0), cutting the y-axis at (0, '+FG.fmt(mcQ.spec.k)+'). Its sign tells you the curve is '+(mcQ.spec.k>0?'above':'below')+' the x-axis.','ok');
+      else FG.msgH('mc_msg','Correct! '+mcQ.spec.eq+': '+p.name+'. It lies in quadrants '+p.qTxt+'. '+p.axes+' '+p.symTxt,'ok');
+    }else msg('mc_msg','Not that one. Think about the number of pieces, the quadrants it lies in and its symmetry — press Hint for a nudge.','warn');
+  }else{
+    var a=numIn(mcQ.in1),b=numIn(mcQ.in2);if(a===null||b===null){msg('mc_msg','Fill in both answers.','warn');return;}
+    var okA,okB;
+    if(mcQ.sub==='pow'){okA=eq(a,mcQ.n);okB=Math.abs(b-mcQ.a)<1e-6;
+      if(okA&&okB)FG.msgH('mc_msg','Correct! n = '+FG.fmt(mcQ.n)+'. Substituting ('+mcQ.p+', '+fracT(mcQ.q)+'): '+fracT(mcQ.q)+' = a × '+mcQ.p+'<sup>'+FG.fmt(mcQ.n)+'</sup>, so a = '+FG.fmt(mcQ.a)+'.','ok');
+      else msg('mc_msg',!okA?'Check n: look at the shape (one piece or two? straight, U-shaped, S-shaped?).':'n is right. Now put the point into y = ax^n and solve for a.','warn');}
+    else{okA=Math.abs(a-mcQ.k)<1e-6;okB=Math.abs(b-mcQ.a)<1e-6;
+      if(okA&&okB)FG.msgH('mc_msg','Correct! k = '+FG.fmt(mcQ.k)+' (the y-intercept). Then '+fracT(mcQ.q)+' = '+FG.fmt(mcQ.k)+' × a<sup>'+mcQ.p+'</sup>, so a<sup>'+mcQ.p+'</sup> = '+FG.fmt(mcQ.q/mcQ.k)+' and a = '+mcQ.a+'.','ok');
+      else msg('mc_msg',!okA?'k is the y-coordinate of the point where the graph cuts the y-axis (x = 0).':'k is right. Put the second point into y = k(a^x) and solve for a.','warn');}
+  }
+};
+mcNew();
+window.__MC={q:function(){return mcQ;},newQ:mcNew};
+})();
+</script>
+<script>
+/* ================= 5.5 Graphs in practical situations ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,FG=window.FG,MINUS=MT.MINUS,pick=FG.pick,msg=FG.msg;
+var R=null,tmark=0;
+function f2(n){return FG.f2(n);}
+function r2(n){return Math.round(n*100)/100;}
+
+/* ---------- journeys ---------- */
+function L(t0,v0,t1,v1){return {a:{t:t0,v:v0},b:{t:t1,v:v1},kind:'line'};}
+function C(t0,v0,t1,c){return {a:{t:t0,v:v0},b:{t:t1,v:v0+c*(t1-t0)*(t1-t0)},kind:'curve',c:c,t0:t0};}
+function valAt(segs,t){
+  for(var i=0;i<segs.length;i++){var s=segs[i];if(t>=s.a.t-1e-9&&t<=s.b.t+1e-9){
+    if(s.kind==='curve')return s.a.v+s.c*(t-s.t0)*(t-s.t0);
+    return s.a.v+(s.b.v-s.a.v)*(t-s.a.t)/(s.b.t-s.a.t||1);}}
+  return null;
+}
+function slopeAt(segs,t){
+  for(var i=0;i<segs.length;i++){var s=segs[i];if(t>=s.a.t-1e-9&&t<=s.b.t+1e-9){
+    if(s.kind==='curve')return 2*s.c*(t-s.t0);
+    return (s.b.v-s.a.v)/(s.b.t-s.a.t);}}
+  return null;
+}
+function areaTo(segs,t){
+  var A=0,i;for(i=0;i<segs.length;i++){var s=segs[i];if(t<=s.a.t)break;var e=Math.min(t,s.b.t),v0=s.a.v,v1=valAt(segs,e);A+=(v0+v1)/2*(e-s.a.t);}
+  return A;
+}
+function ui(){return FG.ui;}
+function inp(w,l){var i=document.createElement('input');i.type='text';i.autocomplete='off';i.style.width=(w||80)+'px';i.setAttribute('aria-label',l||'answer');return i;}
+
+function genDT(){
+  var v1=pick([4,5,6,8,10,12,15]),T1=pick([1,2]),D=v1*T1,rest=pick([0,0.5,1]);
+  var cand=[2,3,4,5,6,8,10,12].filter(function(v){var T3=D/v;return T3>=1&&Math.abs(T3*2-Math.round(T3*2))<1e-9;}),v2=pick(cand);
+  var T3=D/v2,names=pick([['Betty','P','Q'],['Michael','home','the park'],['Hafiz','the park','the stadium']]);
+  var segs=[L(0,0,T1,D)];if(rest)segs.push(L(T1,D,T1+rest,D));segs.push(L(T1+rest,D,T1+rest+T3,0));
+  var Tend=T1+rest+T3;
+  var qs=[
+    {t:'Find the speed during the first '+T1+' hour'+(T1>1?'s':'')+' (part AB), in km/h.',ans:v1,u:'km/h',w:['Speed = gradient of AB = '+FR('distance','time'),'= '+FR(D,T1)+' = '+v1+' km/h.']},
+    {t:'Find the speed on the return journey, in km/h. (The gradient is negative because the distance from '+names[1]+' is decreasing; give the speed as a positive number.)',ans:v2,u:'km/h',w:['The return part goes from '+D+' km back to 0 km in '+r2(T3)+' h.','Speed = '+FR(D,r2(T3))+' = '+v2+' km/h (gradient = −'+v2+').']},
+    {t:'Find the total distance travelled for the whole journey, in km.',ans:2*D,u:'km',w:['Out: '+D+' km. Back: '+D+' km.','Total distance = '+D+' + '+D+' = '+2*D+' km. (Not 0: the distance from the start is 0 at the end, but she still travelled '+2*D+' km.)']},
+    {t:'Find the average speed for the whole journey, in km/h.',ans:2*D/Tend,u:'km/h',tol:0.05,w:['Average speed = '+FR('total distance','total time'),'= '+FR(2*D,r2(Tend))+' = '+f2(2*D/Tend)+' km/h.']}
+  ];
+  if(rest)qs.splice(1,0,{t:'What is the state of motion shown by the horizontal part BC?',mc:['stationary (at rest)','moving at a constant speed','speeding up','slowing down'],ci:0,w:['The distance does not change from t = '+T1+' to t = '+(T1+rest)+'.','The gradient is 0, so the speed is 0: the object is at rest (stationary).']});
+  return {type:'dt',kind:'dt',segs:segs,Tmax:Math.ceil(Tend),Ymax:D,tu:'h',yu:'km',xl:'Time t (hours)',yl:'Distance from '+names[1]+' (km)',
+    story:'<b>'+names[0]+'</b> travels from <b>'+names[1]+'</b> to <b>'+names[2]+'</b>, '+D+' km away, and then comes back. The distance–time graph of the journey is shown. Use it to answer the questions.',qs:qs};
+}
+function genDTC(){
+  var v1=pick([10,12,15,20]),T1=pick([2,3]),D1=v1*T1,R_=pick([0.5,1]),T3=pick([1,1.5,2]),c=pick([2,2.5,4,5]);
+  var t0=T1+R_,Tend=t0+T3,Dend=D1+c*T3*T3,tm=t0+pick(T3>=2?[0.5,1,1.5]:T3>1?[0.5,1]:[0.5]);
+  var segs=[L(0,0,T1,D1),L(T1,D1,t0,D1),C(t0,D1,Tend,c)];
+  var vm=2*c*(tm-t0);
+  var qs=[
+    {t:'What does the straight line AB tell you about the journey?',mc:['constant speed of '+v1+' km/h','the object is at rest','speed is increasing','speed is decreasing'],ci:0,w:['A straight line segment means equal distances in equal times: the speed is constant.','Speed = '+FR(D1,T1)+' = '+v1+' km/h.']},
+    {t:'Find the speed during AB, in km/h.',ans:v1,u:'km/h',w:['Speed = gradient of AB = '+FR(D1,T1)+' = '+v1+' km/h.']},
+    {t:'What is the state of motion shown by BC?',mc:['stationary (at rest)','constant speed','speeding up','slowing down'],ci:0,w:['BC is horizontal: the distance stays at '+D1+' km while the time goes on, so the object is at rest.']},
+    {t:'Estimate the speed at time t = '+tm+' h (on the curve CD). The tangent at that time is drawn for you — use two points on it.',ans:vm,u:'km/h',tol:Math.max(0.12*vm,1.5),w:['The speed at an instant is the gradient of the tangent to the curve at that time.','Read two points on the tangent, e.g. R and S: gradient = '+FR('rise','run')+'.','The estimate is about '+f2(vm)+' km/h (instantaneous speed).']},
+    {t:'On the curved part CD, the speed is …',mc:['increasing (the curve gets steeper)','constant','decreasing (the curve flattens)','zero'],ci:0,w:['The gradient of CD gets bigger as t increases, so the speed is increasing: the object is speeding up.']},
+    {t:'Find the average speed for the whole journey, in km/h.',ans:Dend/Tend,u:'km/h',tol:0.05,w:['Average speed = '+FR('total distance','total time'),'= '+FR(f2(Dend),f2(Tend))+' = '+f2(Dend/Tend)+' km/h.']}
+  ];
+  return {type:'dtc',kind:'dt',segs:segs,Tmax:Math.ceil(Tend),Ymax:Dend,tu:'h',yu:'km',xl:'Time t (hours)',yl:'Distance from home (km)',tm:tm,
+    story:'A cyclist rides from home to a park '+f2(Dend)+' km away. The distance–time graph of the journey is shown, with a curved last part CD. Move the time marker to see the tangent.',qs:qs};
+}
+function genST(){
+  var v1=pick([12,20,24]),divs={12:[3,4,6,12],20:[4,5,8,10],24:[4,6,8,12]}[v1],T1=pick(divs),T3=pick(divs),T2=pick([2,4,5,6]);
+  var acc=v1/T1,dec=v1/T3,Tend=T1+T2+T3,d1=0.5*T1*v1,d2=T2*v1,d3=0.5*T3*v1,Dtot=d1+d2+d3;
+  var segs=[L(0,0,T1,v1),L(T1,v1,T1+T2,v1),L(T1+T2,v1,Tend,0)];
+  var qs=[
+    {t:'Find the acceleration during the first '+T1+' seconds (AB), in m/s².',ans:acc,u:'m/s²',tol:0.02,w:['Acceleration = gradient of a speed–time graph','= '+FR('change in speed','time')+' = '+FR(v1,T1)+' = '+f2(acc)+' m/s².']},
+    {t:'Find the deceleration during the last '+T3+' seconds (CD), in m/s². Give it as a positive number.',ans:dec,u:'m/s²',tol:0.02,w:['The gradient of CD = '+FR('0 − '+v1,T3)+' = −'+f2(dec)+'.','A negative gradient means deceleration (retardation): '+f2(dec)+' m/s².']},
+    {t:'Describe the car’s motion for the part BC.',mc:['constant speed of '+v1+' m/s','at rest','accelerating','decelerating'],ci:0,w:['BC is horizontal on a speed–time graph: the speed does not change, so the car moves at a constant speed ('+v1+' m/s). (It is not at rest — the speed is not 0.)']},
+    {t:'Find the distance travelled while the car was accelerating (area under AB), in metres.',ans:d1,u:'m',tol:0.1,w:['Distance = area under the speed–time graph.','Area of triangle = ½ × base × height = ½ × '+T1+' × '+v1+' = '+f2(d1)+' m.']},
+    {t:'Find the total distance travelled, in metres.',ans:Dtot,u:'m',tol:0.1,w:['Area under AB: ½ × '+T1+' × '+v1+' = '+f2(d1)+'.','Area under BC: '+T2+' × '+v1+' = '+f2(d2)+'.','Area under CD: ½ × '+T3+' × '+v1+' = '+f2(d3)+'.','Total = '+f2(d1)+' + '+f2(d2)+' + '+f2(d3)+' = '+f2(Dtot)+' m.']},
+    {t:'Find the average speed for the whole journey, in m/s.',ans:Dtot/Tend,u:'m/s',tol:0.05,w:['Average speed = '+FR('total distance','total time')+' = '+FR(f2(Dtot),Tend)+' = '+f2(Dtot/Tend)+' m/s.']}
+  ];
+  return {type:'st',kind:'st',segs:segs,Tmax:Tend,Ymax:v1,tu:'s',yu:'m/s',xl:'Time t (seconds)',yl:'Speed (m/s)',
+    story:'The speed–time graph of a car journey is shown. Remember: the <b>gradient</b> is the acceleration and the <b>area</b> under the graph is the distance travelled.',qs:qs};
+}
+function genMeet(){
+  var v1=pick([4,5,6,8,10]),T1=1,D=v1,vj=pick([4,5,6,8,10,12]),ts=pick([0.25,0.5]),v2=D/pick([1,2]);
+  var segs=[L(0,0,T1,D),L(T1,D,T1+D/v2,0)];
+  var tm=(D+vj*ts)/(v1+vj),dm=v1*tm,Tj=D/vj,Tend=Math.max(T1+D/v2,ts+Tj);
+  var jack=[L(ts,D,ts+Tj,0)];
+  var qs=[
+    {t:'Betty walks from P to Q ('+D+' km) in 1 hour. Find her speed in km/h.',ans:v1,u:'km/h',w:['Speed = '+FR(D,1)+' = '+v1+' km/h.']},
+    {t:'Jacky leaves Q '+ts+' h after Betty and walks to P at a constant speed of '+vj+' km/h. How long does Jacky take to reach P, in hours?',ans:Tj,u:'h',tol:0.01,w:['Time = '+FR('distance','speed')+' = '+FR(D,vj)+' = '+f2(Tj)+' h.','Jacky’s graph goes from ('+ts+', '+D+') to ('+f2(ts+Tj)+', 0).']},
+    {t:'Tick “Draw Jacky’s journey”. At what time (hours after Betty started) do they meet?',ans:tm,u:'h',tol:0.06,w:['They meet where the two graphs cross.','Betty: distance = '+v1+'t. Jacky: distance = '+D+' − '+vj+'(t − '+ts+').','Solving: t = '+f2(tm)+' h.']},
+    {t:'How far from P are they when they meet, in km?',ans:dm,u:'km',tol:0.15,w:['Distance from P = '+v1+' × '+f2(tm)+' = '+f2(dm)+' km.']}
+  ];
+  return {type:'meet',kind:'dt',segs:segs,jack:jack,Tmax:Math.ceil(Tend*2)/2,Ymax:D,tu:'h',yu:'km',xl:'Time t (hours)',yl:'Distance from P (km)',tm:tm,dm:dm,
+    story:'Betty walks from town P to town Q, '+D+' km away, and then walks back. Jacky starts at Q '+ts+' h later and walks to P along the same track. Draw Jacky’s graph on the same axes to find when and where they meet.',qs:qs};
+}
+
+/* ---------- drawing ---------- */
+function niceStep(m,parts){var c=[0.1,0.25,0.5,1,2,5,10,20,25,50,100],i;for(i=0;i<c.length;i++)if(m/c[i]<=parts)return c[i];return 200;}
+function panel(svg,x0,y0,w,h,Tmax,Ymax,xl,yl){
+  var xs=niceStep(Tmax,Tmax>8?10:12),ys=niceStep(Ymax,10);
+  var X=function(t){return x0+t/Tmax*w;},Y=function(v){return y0+h-v/(Ymax*1.08)*h;};
+  var Ytop=Ymax*1.08,i;
+  svg.appendChild(el('rect',{x:x0,y:y0,width:w,height:h,fill:'#fff',stroke:'#9aa07f'}));
+  for(i=0;i*xs/5<=Tmax+1e-9;i++){var t=i*xs/5;svg.appendChild(el('line',{x1:X(t),y1:y0,x2:X(t),y2:y0+h,stroke:i%5===0?'#bfc3a4':'#e6e8d6','stroke-width':i%5===0?1.2:.7}));}
+  for(i=0;i*ys/5<=Ytop+1e-9;i++){var v=i*ys/5;svg.appendChild(el('line',{x1:x0,y1:Y(v),x2:x0+w,y2:Y(v),stroke:i%5===0?'#bfc3a4':'#e6e8d6','stroke-width':i%5===0?1.2:.7}));}
+  svg.appendChild(el('line',{x1:x0,y1:y0+h,x2:x0+w,y2:y0+h,stroke:'#302e20','stroke-width':2}));svg.appendChild(el('line',{x1:x0,y1:y0,x2:x0,y2:y0+h,stroke:'#302e20','stroke-width':2}));
+  for(t=0;t<=Tmax+1e-9;t+=xs)svg.appendChild(el('text',{x:X(t),y:y0+h+15,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#52563e'},f2(t)));
+  for(v=0;v<=Ytop;v+=ys)svg.appendChild(el('text',{x:x0-6,y:Y(v)+4,'text-anchor':'end','font-size':11,'font-weight':700,fill:'#52563e'},f2(v)));
+  svg.appendChild(el('text',{x:x0+w/2,y:y0+h+32,'text-anchor':'middle','font-size':12,'font-weight':800,fill:'#302e20'},xl));
+  var yt=el('text',{x:x0-34,y:y0+h/2,'text-anchor':'middle','font-size':12,'font-weight':800,fill:'#302e20',transform:'rotate(-90 '+(x0-34)+' '+(y0+h/2)+')'},yl);svg.appendChild(yt);
+  return {X:X,Y:Y};
+}
+function pathOf(segs,X,Y){
+  var out=[];segs.forEach(function(s){
+    if(s.kind==='line')out.push([X(s.a.t),Y(s.a.v),X(s.b.t),Y(s.b.v)]);
+  });return out;
+}
+function drawSegs(svg,P,segs,col,labels){
+  segs.forEach(function(s,i){
+    if(s.kind==='line')svg.appendChild(el('line',{x1:P.X(s.a.t),y1:P.Y(s.a.v),x2:P.X(s.b.t),y2:P.Y(s.b.v),stroke:col,'stroke-width':3.2,'stroke-linecap':'round'}));
+    else{var pts=[],n=40,k;for(k=0;k<=n;k++){var t=s.a.t+(s.b.t-s.a.t)*k/n;pts.push(P.X(t).toFixed(1)+','+P.Y(valAt(segs,t)).toFixed(1));}
+      svg.appendChild(el('polyline',{points:pts.join(' '),fill:'none',stroke:col,'stroke-width':3.2,'stroke-linecap':'round'}));}
+  });
+  if(labels){
+    var names='ABCDEFG',pts2=[segs[0].a].concat(segs.map(function(s){return s.b;}));
+    pts2.forEach(function(p,i){svg.appendChild(el('circle',{cx:P.X(p.t),cy:P.Y(p.v),r:4.5,fill:'#212529',stroke:'#fff','stroke-width':1.5}));
+      svg.appendChild(el('text',{x:P.X(p.t)+(i===0?-4:6),y:P.Y(p.v)-8,'text-anchor':i===0?'end':'start','font-size':13,'font-weight':900,fill:'#212529','paint-order':'stroke',stroke:'#fff','stroke-width':3},names.charAt(i)));});
+    segs.forEach(function(s,i){var mt=(s.a.t+s.b.t)/2,mv=valAt(segs,mt);
+      svg.appendChild(el('text',{x:P.X(mt),y:P.Y(mv)+ (s.kind==='curve'?18:(s.b.v<s.a.v?-8:18)),'text-anchor':'middle','font-size':11,'font-weight':800,fill:'#7048e8','paint-order':'stroke',stroke:'#fff','stroke-width':3},names.charAt(i)+names.charAt(i+1)));});
+  }
+}
+function draw(){
+  var svg=$('rl_svg'),two=R.kind==='st'&&$('rl_oDt').checked;
+  svg.setAttribute('viewBox','0 0 640 '+(two?780:400));MT.clear(svg);
+  var P=panel(svg,60,16,556,300,R.Tmax,R.Ymax,R.xl,R.yl),t=tmark;
+  drawSegs(svg,P,R.segs,'#d6336c',$('rl_oSeg').checked);
+  if(R.jack&&$('rl_oJ')&&$('rl_oJ').checked){drawSegs(svg,P,R.jack,'#1c7ed6',false);svg.appendChild(el('text',{x:P.X(R.jack[0].a.t)+6,y:P.Y(R.jack[0].a.v)-6,'font-size':12,'font-weight':800,fill:'#1c7ed6','paint-order':'stroke',stroke:'#fff','stroke-width':3},'Jacky'));}
+  if(R.kind==='st'&&$('rl_oArea').checked){
+    R.segs.forEach(function(s,i){
+      var ar=0.5*(s.b.t-s.a.t)*(s.a.v+s.b.v);
+      svg.appendChild(el('polygon',{points:[[P.X(s.a.t),P.Y(0)],[P.X(s.a.t),P.Y(s.a.v)],[P.X(s.b.t),P.Y(s.b.v)],[P.X(s.b.t),P.Y(0)]].map(function(p){return p.join(',');}).join(' '),fill:['rgba(43,138,62,.22)','rgba(232,89,12,.2)','rgba(28,126,214,.22)'][i%3],stroke:'#adb5bd'}));
+      svg.appendChild(el('text',{x:P.X((s.a.t+s.b.t)/2),y:P.Y(Math.min(s.a.v,s.b.v)/2)+4,'text-anchor':'middle','font-size':12,'font-weight':800,fill:'#212529','paint-order':'stroke',stroke:'#fff','stroke-width':3},f2(ar)+' m'));});
+  }
+  // time marker
+  var v=valAt(R.segs,t),sl=slopeAt(R.segs,t),txt='';
+  if(v!==null){
+    svg.appendChild(el('line',{x1:P.X(t),y1:P.Y(0),x2:P.X(t),y2:P.Y(v),stroke:'#7048e8','stroke-width':1.8,'stroke-dasharray':'6 4'}));
+    svg.appendChild(el('line',{x1:60,y1:P.Y(v),x2:P.X(t),y2:P.Y(v),stroke:'#7048e8','stroke-width':1.8,'stroke-dasharray':'6 4'}));
+    svg.appendChild(el('circle',{cx:P.X(t),cy:P.Y(v),r:6,fill:'#7048e8',stroke:'#fff','stroke-width':2}));
+    var seg=R.segs.filter(function(s){return t>=s.a.t-1e-9&&t<=s.b.t+1e-9;})[0];
+    if(R.kind==='dt'){
+      if(seg&&seg.kind==='curve'){
+        // tangent with two labelled points
+        var h=0.5,ta=Math.max(seg.a.t,t-h),tb=Math.min(seg.b.t,t+h*2.2);
+        var ya=v+sl*(ta-t),yb=v+sl*(tb-t);
+        svg.appendChild(el('line',{x1:P.X(ta-0.3),y1:P.Y(v+sl*(ta-0.3-t)),x2:P.X(tb+0.2),y2:P.Y(v+sl*(tb+0.2-t)),stroke:'#1c7ed6','stroke-width':2.6}));
+        [['R',ta,ya],['S',tb,yb]].forEach(function(q){svg.appendChild(el('circle',{cx:P.X(q[1]),cy:P.Y(q[2]),r:4.5,fill:'#1c7ed6',stroke:'#fff','stroke-width':1.5}));
+          var endR=P.X(q[1])>500;svg.appendChild(el('text',{x:P.X(q[1])+(endR?-8:6),y:P.Y(q[2])+(q[0]==='R'?16:-8),'text-anchor':endR?'end':'start','font-size':12,'font-weight':800,fill:'#1c7ed6','paint-order':'stroke',stroke:'#fff','stroke-width':3},q[0]+'('+f2(q[1])+', '+f2(q[2])+')'));});
+        txt='At t = '+f2(t)+' h the object is '+f2(v)+' km from the start. The tangent (blue) has points R and S: speed = gradient = '+FR('rise','run')+' = '+FR(f2(yb)+' − '+f2(ya),f2(tb)+' − '+f2(ta))+' ≈ <b>'+f2(sl)+' km/h</b>.';
+      }else txt='At t = '+f2(t)+' h the distance is '+f2(v)+' km. This part is a straight line, so the speed is constant: gradient = <b>'+f2(sl)+' km/h</b>'+(Math.abs(sl)<1e-9?' (at rest)':sl<0?' (negative: coming back)':'')+'.';
+    }else if(R.kind==='st'){
+      var ar=areaTo(R.segs,t);
+      txt='At t = '+f2(t)+' s the speed is <b>'+f2(v)+' m/s</b>. Gradient here = acceleration = <b>'+f2(sl)+' m/s²</b>'+(sl<-1e-9?' (deceleration '+f2(-sl)+' m/s²)':'')+'. Distance travelled so far = area under the graph = <b>'+f2(ar)+' m</b>.';
+    }
+  }
+  $('rl_read').innerHTML=txt;$('rl_read').className='msg'+(txt?' hint':'');
+  $('rl_tt').textContent=f2(t);
+  if(two){
+    var P2=panel(svg,60,424,556,300,R.Tmax,areaTo(R.segs,R.Tmax),'Time t (seconds)','Distance (m)');
+    var pts=[],k,n=120;for(k=0;k<=n;k++){var tt=R.Tmax*k/n;pts.push(P2.X(tt).toFixed(1)+','+P2.Y(areaTo(R.segs,tt)).toFixed(1));}
+    svg.appendChild(el('polyline',{points:pts.join(' '),fill:'none',stroke:'#2b8a3e','stroke-width':3.2,'stroke-linejoin':'round'}));
+    svg.appendChild(el('text',{x:70,y:444,'font-size':12.5,'font-weight':800,fill:'#2b8a3e'},'Distance–time graph: the speed is its gradient. It curves upward while accelerating, is a straight line at constant speed, then flattens as the car slows.'));
+    if(v!==null){var dd=areaTo(R.segs,t);svg.appendChild(el('circle',{cx:P2.X(t),cy:P2.Y(dd),r:6,fill:'#7048e8',stroke:'#fff','stroke-width':2}));svg.appendChild(el('line',{x1:P2.X(t),y1:P2.Y(0),x2:P2.X(t),y2:P2.Y(dd),stroke:'#7048e8','stroke-width':1.8,'stroke-dasharray':'6 4'}));}
+  }
+}
+
+/* ---------- questions ---------- */
+var qRefs=[];
+function buildQs(){
+  var h=$('rl_qBox');h.innerHTML='';qRefs=[];$('rl_work').hidden=true;$('rl_work').innerHTML='';msg('rl_msg','');
+  R.qs.forEach(function(q,i){
+    var r=FG.ui.row(h,'<span class="q">('+String.fromCharCode(97+i)+') '+q.t+'</span>'),ref={q:q};
+    if(q.mc){ref.r=FG.ui.radios(r,q.mc);}
+    else{ref.i=inp(80,'answer '+(i+1));r.appendChild(ref.i);var u=document.createElement('span');u.textContent=q.u;u.className='lbl';r.appendChild(u);}
+    ref.res=document.createElement('span');ref.res.className='r';r.appendChild(ref.res);qRefs.push(ref);
+  });
+}
+$('rl_chk').onclick=function(){
+  var ok=0,miss=0;
+  qRefs.forEach(function(ref){
+    var q=ref.q,good=false;
+    if(q.mc){var g=ref.r.get();if(g<0){ref.res.textContent='';ref.res.className='r';miss++;return;}good=g===q.ci;ref.r.mark(good);}
+    else{var v=FG.numF(ref.i.value);if(v===null){ref.res.textContent='Type a number.';ref.res.className='r bad';miss++;return;}
+      var tol=q.tol!=null?q.tol:Math.max(0.01,Math.abs(q.ans)*0.005);good=Math.abs(v-q.ans)<=tol;}
+    ref.res.textContent=good?'✔':'✘ not yet';ref.res.className='r '+(good?'ok':'bad');if(good)ok++;
+  });
+  if(ok===qRefs.length)msg('rl_msg','All correct!','ok');
+  else msg('rl_msg',ok+' of '+qRefs.length+' correct'+(miss?' — some parts are not answered yet.':'. Press “Show the working” if you are stuck.'),'warn');
+};
+$('rl_show').onclick=function(){
+  var w=$('rl_work');
+  if(!w.hidden){w.hidden=true;$('rl_show').textContent='Show the working';return;}
+  w.innerHTML=R.qs.map(function(q,i){return '<div style="margin-bottom:6px"><b>('+String.fromCharCode(97+i)+')</b> '+q.w.join('<br>')+'</div>';}).join('');
+  w.hidden=false;$('rl_show').textContent='Hide the working';
+};
+
+function setup(){
+  var ty=$('rl_type').value;
+  R=ty==='dt'?genDT():ty==='dtc'?genDTC():ty==='st'?genST():genMeet();
+  $('rl_story').innerHTML=R.story;
+  var t=$('rl_t');t.max=R.Tmax;t.step=R.kind==='st'?0.5:0.05;
+  tmark=R.tm!=null&&R.type==='dtc'?R.tm:(R.type==='meet'?0:R.Tmax/2);t.value=tmark;
+  $('rl_wArea').hidden=R.kind!=='st';$('rl_wDt').hidden=R.kind!=='st';$('rl_oArea').checked=false;$('rl_oDt').checked=false;
+  $('rl_wT').hidden=R.type==='meet';t.hidden=R.type==='meet';$('rl_tt').hidden=R.type==='meet';
+  // "Draw Jacky" toggle
+  var old=$('rl_wJ');if(old)old.remove();
+  if(R.jack){var lab=document.createElement('label');lab.className='tog';lab.id='rl_wJ';lab.innerHTML='<input type="checkbox" id="rl_oJ"> Draw Jacky’s journey';$('rl_oSeg').closest('.row').insertBefore(lab,$('rl_oSeg').closest('label'));$('rl_oJ').onchange=draw;}
+  $('rl_show').textContent='Show the working';
+  buildQs();draw();
+}
+$('rl_new').onclick=setup;$('rl_type').onchange=setup;
+$('rl_t').oninput=function(){tmark=parseFloat($('rl_t').value);draw();};
+['rl_oSeg','rl_oArea','rl_oDt'].forEach(function(i){$(i).onchange=draw;});
+window.__RL={state:function(){return R;},setup:setup,valAt:valAt,slopeAt:slopeAt,areaTo:areaTo};
+setup();
+})();
+</script>
+<script>
+/* ================= Free plot ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,FG=window.FG,MINUS=MT.MINUS,V=FG.V,f2=FG.f2;
+var PAL=['#d6336c','#1c7ed6','#2b8a3e','#e8590c','#7048e8','#0c8599','#b08900','#495057'];
+function fmtPt(x,y){return '('+f2(x)+', '+f2(y)+')';}
+
+/* ---------- expression parser: numbers, x, + - * / ^, brackets, implicit multiplication, sqrt abs sin cos tan (degrees) ln pi ---------- */
+var FUNCS={sqrt:Math.sqrt,abs:Math.abs,sin:function(v){return Math.sin(v*Math.PI/180);},cos:function(v){return Math.cos(v*Math.PI/180);},tan:function(v){return Math.tan(v*Math.PI/180);},ln:Math.log};
+function normalise(s){return s.replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁻¹/g,'^(-1)').replace(/ˣ/g,'^x').replace(/\s+/g,'').toLowerCase();}
+function tokenize(s){
+  var out=[],i=0,m;
+  while(i<s.length){
+    var rest=s.slice(i);
+    if((m=rest.match(/^(\d+\.?\d*|\.\d+)/))){out.push({t:'n',v:parseFloat(m[1])});i+=m[1].length;}
+    else if(/^[-+*\/^()]/.test(rest)){out.push({t:'op',v:rest.charAt(0)});i++;}
+    else if(/^[a-z]/.test(rest)){
+      if(rest.charAt(0)==='x'){out.push({t:'x'});i++;}
+      else if((m=rest.match(/^(sqrt|abs|sin|cos|tan|ln)/))){out.push({t:'id',v:m[1]});i+=m[1].length;}
+      else if(rest.indexOf('pi')===0){out.push({t:'n',v:Math.PI});i+=2;}
+      else if(rest.charAt(0)==='y')throw 'Write the equation as y = … using x.';
+      else throw 'I do not know “'+rest.match(/^[a-z]+/)[0]+'”. Use x as the variable.';
+    }
+    else throw 'I cannot read “'+rest.charAt(0)+'”.';
+  }
+  return out;
+}
+function parseExpr(str){
+  var toks=tokenize(str),i=0,usesX=false;
+  function pk(){return toks[i];}
+  function isOp(t,v){return t&&t.t==='op'&&t.v===v;}
+  function startsFactor(t){return t&&(t.t==='x'||t.t==='id'||t.t==='n'||isOp(t,'('));}
+  function expr(){
+    var f=term();
+    while(isOp(pk(),'+')||isOp(pk(),'-')){var op=toks[i++].v,g=term();f=(function(f,g,op){return op==='+'?function(x){return f(x)+g(x);}:function(x){return f(x)-g(x);};})(f,g,op);}
+    return f;
+  }
+  function term(){
+    var f=unary();
+    for(;;){
+      var t=pk();if(!t)break;
+      if(isOp(t,'*')||isOp(t,'/')){i++;var g=unary();f=(function(f,g,op){return op==='*'?function(x){return f(x)*g(x);}:function(x){return f(x)/g(x);};})(f,g,t.v);}
+      else if(startsFactor(t)&&t.t!=='n'){var h=power();f=(function(f,h){return function(x){return f(x)*h(x);};})(f,h);}
+      else break;
+    }
+    return f;
+  }
+  function unary(){
+    if(isOp(pk(),'-')){i++;var g=unary();return function(x){return -g(x);};}
+    if(isOp(pk(),'+')){i++;return unary();}
+    return power();
+  }
+  function power(){
+    var b=atom();
+    if(isOp(pk(),'^')){i++;var e=unary();return function(x){return Math.pow(b(x),e(x));};}
+    return b;
+  }
+  function atom(){
+    var t=toks[i++];
+    if(!t)throw 'The expression ends too soon.';
+    if(t.t==='n'){var v=t.v;return function(){return v;};}
+    if(t.t==='x'){usesX=true;return function(x){return x;};}
+    if(isOp(t,'(')){var f=expr();if(!isOp(toks[i],')'))throw 'A bracket is not closed.';i++;return f;}
+    if(t.t==='id'){
+      if(!isOp(toks[i],'('))throw 'Put brackets after '+t.v+', e.g. '+t.v+'(x).';
+      i++;var g=expr();if(!isOp(toks[i],')'))throw 'A bracket is not closed.';i++;
+      var fn=FUNCS[t.v];return function(x){return fn(g(x));};
+    }
+    throw 'Check the expression near “'+(t.v||'')+'”.';
+  }
+  var f=expr();
+  if(i<toks.length){
+    if(toks[i].t==='n')throw 'Two numbers side by side — use ^ for powers (x^2) or * to multiply.';
+    throw 'Check the expression near “'+(toks[i].v||'x')+'”.';
+  }
+  return {f:f,usesX:usesX};
+}
+function compile(src){
+  var s=normalise(src);
+  if(s==='')return null;
+  s=s.replace(/^y=/,'');
+  var m=s.match(/^x=(.+)$/);
+  if(m){
+    var p=parseExpr(m[1]);
+    if(p.usesX)throw 'For a vertical line type x = a number, e.g. x = 3.';
+    var k=p.f(0);if(!isFinite(k))throw 'That constant is not a number.';
+    return {kind:'v',k:k};
+  }
+  if(s.indexOf('=')>=0)throw 'Write it as y = … (or x = a number for a vertical line).';
+  return {kind:'f',f:parseExpr(s).f};
+}
+
+/* ---------- state ---------- */
+var rows=[],colCount=0,marks=[],G={xmin:-6,xmax:6,ymin:-8,ymax:8,xs:1,ys:2},svg=$('fp_svg'),hover;
+function info(t,c){var e=$('fp_info');e.textContent=t;e.className='msg'+(c?' '+c:'');}
+function readGrid(){
+  var g=FG.readGrid('fp_',G);
+  if(!g){info('Choose a grid with sensible limits (at least 2 units wide and tall).','warn');FG.putGrid('fp_',G);return;}
+  G=g;info('');redraw();
+}
+function fns(){return rows.filter(function(r){return r.kind==='f';}).map(function(r){return r.f;});}
+function fitGrid(){
+  var f=fns(),lo=G.xmin,hi=G.xmax,hv=rows.filter(function(r){return r.kind==='h';}).map(function(r){return r.k;});
+  var gy=FG.fitY(f,lo,hi,hv,false);
+  G.ys=gy.ys;G.ymin=gy.ymin;G.ymax=gy.ymax;FG.putGrid('fp_',G);redraw();
+}
+function autoRange(){
+  var lo=-5,hi=5;
+  rows.forEach(function(r){if(r.kind==='v'){lo=Math.min(lo,r.k-1);hi=Math.max(hi,r.k+1);}});
+  G.xmin=Math.floor(lo);G.xmax=Math.ceil(hi);G.xs=G.xmax-G.xmin>24?2:1;delete G.sxn;
+}
+
+/* ---------- equation rows ---------- */
+function mkRow(text){return {text:text||'',col:PAL[colCount++%PAL.length],kind:null,err:''};}
+function recompute(r){
+  r.kind=null;r.err='';r.f=null;
+  try{
+    var c=compile(r.text);if(!c)return;
+    if(c.kind==='v'){r.kind='v';r.k=c.k;}
+    else{r.kind='f';r.f=c.f;var a=c.f(0),b=c.f(1),d=c.f(2),e=c.f(-1);
+      if(isFinite(a)&&isFinite(b)&&isFinite(d)&&isFinite(e)&&Math.abs(a-b)<1e-12&&Math.abs(b-d)<1e-12&&Math.abs(d-e)<1e-12){r.kind='h';r.k=a;}}
+  }catch(e){r.err=String(e);}
+}
+function renderRows(){
+  var h=$('fp_rows');h.innerHTML='';
+  rows.forEach(function(r,idx){
+    var d=document.createElement('div');d.className='fp-row';
+    var sw=document.createElement('i');sw.className='sw';sw.style.background=r.col;
+    var inp=document.createElement('input');inp.type='text';inp.value=r.text;inp.placeholder='e.g. y = 10/x   or   y = 3(2^x)   or   x = 2';inp.setAttribute('aria-label','Equation '+(idx+1));inp.autocomplete='off';inp.spellcheck=false;
+    var st=document.createElement('span');st.className='st';
+    var del=document.createElement('button');del.className='btn x';del.type='button';del.textContent='✕';del.setAttribute('aria-label','Remove equation '+(idx+1));
+    inp.oninput=function(){r.text=inp.value;recompute(r);st.textContent=r.err;redraw();fillTableSel();};
+    del.onclick=function(){rows.splice(idx,1);renderRows();redraw();fillTableSel();};
+    st.textContent=r.err;
+    d.appendChild(sw);d.appendChild(inp);d.appendChild(del);d.appendChild(st);h.appendChild(d);
+  });
+  $('fp_bAdd').disabled=rows.length>=8;
+}
+function addRow(text){if(rows.length>=8){info('Up to 8 equations at a time.','warn');return;}var r=mkRow(text);recompute(r);rows.push(r);renderRows();redraw();fillTableSel();}
+function isF(r){return r.kind==='f'||r.kind==='h';}
+
+/* ---------- key points and asymptotes ---------- */
+function keyPts(r){
+  var out=[];
+  if(r.kind!=='f')return out;
+  FG.numExtrema(r.f,G.xmin,G.xmax).forEach(function(e){out.push(e);});
+  FG.numRoots(r.f,G.xmin,G.xmax).forEach(function(x){out.push({x:x,y:0,type:'root'});});
+  var y0=r.f(0);if(isFinite(y0))out.push({x:0,y:y0,type:'yint'});
+  return out;
+}
+function intersections(){
+  var out=[],i,j;
+  for(i=0;i<rows.length;i++)for(j=i+1;j<rows.length;j++){
+    var a=rows[i],b=rows[j];
+    if(!a.kind||!b.kind)continue;
+    function asF(r){return r.kind==='h'?function(){return r.k;}:r.f;}
+    if(a.kind==='v'&&b.kind==='v')continue;
+    if(a.kind==='v'||b.kind==='v'){
+      var v=a.kind==='v'?a:b,f=a.kind==='v'?b:a;
+      var y=asF(f)(v.k);if(isFinite(y))out.push({x:v.k,y:y,type:'int'});
+      continue;
+    }
+    var fa=asF(a),fb=asF(b);
+    FG.numRoots(function(x){return fa(x)-fb(x);},G.xmin,G.xmax).forEach(function(x){out.push({x:x,y:fa(x),type:'int'});});
+  }
+  return out.slice(0,40);
+}
+function allSpecial(){
+  var out=[];
+  rows.forEach(function(r,i){keyPts(r).forEach(function(p){p.row=i;out.push(p);});});
+  intersections().forEach(function(p){out.push(p);});
+  return out;
+}
+function isPole(f,p){
+  function mag(x){var y=f(x);return isFinite(y)?Math.abs(y):Infinity;}
+  var a=mag(p+1e-9),b=mag(p+1e-3),c=mag(p-1e-9),d=mag(p-1e-3);
+  return (a>1e3*Math.max(b,1e-9)&&a>1e3)||(c>1e3*Math.max(d,1e-9)&&c>1e3);
+}
+function vertAsy(f){
+  var n=1600,res=[],i,py=null;
+  for(i=0;i<=n;i++){
+    var x=G.xmin+(G.xmax-G.xmin)*i/n,y=f(x),big=!isFinite(y)||Math.abs(y)>60;
+    if(i>0&&(big||py)){
+      var lo=G.xmin+(G.xmax-G.xmin)*(i-1)/n,hi=x,k;
+      for(k=0;k<80;k++){var m1=lo+(hi-lo)/3,m2=hi-(hi-lo)/3,y1=f(m1),y2=f(m2),a1=isFinite(y1)?Math.abs(y1):1e300,a2=isFinite(y2)?Math.abs(y2):1e300;if(a1>=a2)hi=m2;else lo=m1;}
+      var p=(lo+hi)/2;
+      if(isPole(f,p)){var r=Math.round(p*1e3)/1e3;if(Math.abs(r)<2e-3)r=0;if(!res.length||Math.abs(res[res.length-1]-r)>0.05)res.push(r);}
+    }
+    py=big;
+  }
+  return res.slice(0,4);
+}
+function horAsy(f){
+  var out=[];
+  [[1e6,1e7],[-1e6,-1e7]].forEach(function(p){var a=f(p[0]),b=f(p[1]);
+    if(isFinite(a)&&isFinite(b)&&Math.abs(a-b)<1e-2*(1+Math.abs(b))&&Math.abs(b)<1e3){var c=Math.round(b*1e3)/1e3;if(c===0)c=0;if(!out.some(function(o){return Math.abs(o-c)<1e-6;}))out.push(c);}});
+  return out;
+}
+function symmetry(f){
+  var xs=[0.7,1.3,2.1,3.4],ev=true,od=true;
+  xs.forEach(function(x){var a=f(x),b=f(-x);if(!isFinite(a)||!isFinite(b)){ev=false;od=false;return;}if(Math.abs(a-b)>1e-7*(1+Math.abs(a)))ev=false;if(Math.abs(a+b)>1e-7*(1+Math.abs(a)))od=false;});
+  return ev?'y':od?'o':null;
+}
+
+/* ---------- drawing ---------- */
+function drawGraph(){
+  var b=FG.base(svg,G,'fp_clip'),X=b.X,Y=b.Y,clip=b.clip,labs=[];
+  var showSym=$('fp_tSym').checked,showAsy=$('fp_tAsy').checked,showTp=$('fp_tTp').checked,showRoots=$('fp_tRoots').checked,showY=$('fp_tYint').checked,showInt=$('fp_tInt').checked;
+  rows.forEach(function(r,idx){
+    if(r.kind==='f'||r.kind==='h'){FG.drawCurve(clip,r.kind==='h'?function(){return r.k;}:r.f,G,X,Y,r.col,3);}
+    else if(r.kind==='v'){
+      clip.appendChild(el('line',{x1:X(r.k),y1:V.MT0,x2:X(r.k),y2:V.MT0+V.PH,stroke:r.col,'stroke-width':2.6,'stroke-dasharray':'8 5'}));
+      labs.push(el('text',{x:X(r.k)+5,y:V.MT0+(idx%4)*14+26,'font-size':11.5,'font-weight':800,fill:r.col,'paint-order':'stroke',stroke:'#fff','stroke-width':3},'x = '+f2(r.k)));
+    }
+    if(r.kind==='f'){
+      if(showAsy){
+        vertAsy(r.f).forEach(function(x){clip.appendChild(el('line',{x1:X(x),y1:V.MT0,x2:X(x),y2:V.MT0+V.PH,stroke:r.col,'stroke-width':2,'stroke-dasharray':'2 6',opacity:.95}));
+          labs.push(el('text',{x:X(x)+5,y:V.MT0+PHs()-8-(idx%4)*14,'font-size':11.5,'font-weight':800,fill:r.col,'paint-order':'stroke',stroke:'#fff','stroke-width':3},'asymptote x = '+f2(x)));});
+        horAsy(r.f).forEach(function(c){clip.appendChild(el('line',{x1:V.ML,y1:Y(c),x2:V.ML+V.PW,y2:Y(c),stroke:r.col,'stroke-width':2,'stroke-dasharray':'2 6',opacity:.95}));
+          labs.push(el('text',{x:V.ML+V.PW-6,y:Y(c)-6-(idx%4)*13,'text-anchor':'end','font-size':11.5,'font-weight':800,fill:r.col,'paint-order':'stroke',stroke:'#fff','stroke-width':3},'asymptote y = '+f2(c)));});
+      }
+      if(showSym){var sy=symmetry(r.f);
+        if(sy==='y'){clip.appendChild(el('line',{x1:X(0),y1:V.MT0,x2:X(0),y2:V.MT0+V.PH,stroke:r.col,'stroke-width':2,'stroke-dasharray':'3 5'}));labs.push(el('text',{x:X(0)+5,y:V.MT0+PHs()-26-(idx%4)*14,'font-size':11.5,'font-weight':800,fill:r.col,'paint-order':'stroke',stroke:'#fff','stroke-width':3},'symmetrical about the y-axis'));}
+        else if(sy==='o'){clip.appendChild(el('circle',{cx:X(0),cy:Y(0),r:9,fill:'none',stroke:r.col,'stroke-width':2.4,'stroke-dasharray':'3 3'}));labs.push(el('text',{x:X(0)+12,y:Y(0)+22+(idx%4)*13,'font-size':11.5,'font-weight':800,fill:r.col,'paint-order':'stroke',stroke:'#fff','stroke-width':3},'rotational symmetry about O'));}}
+      keyPts(r).forEach(function(p){
+        var show=(p.type==='root'&&showRoots)||(p.type==='yint'&&showY)||((p.type==='max'||p.type==='min')&&showTp);
+        if(!show)return;
+        var name=p.type==='max'?'Local max ':p.type==='min'?'Local min ':'';
+        clip.appendChild(el('circle',{cx:X(p.x),cy:Y(p.y),r:6,fill:p.type==='max'||p.type==='min'?'#212529':'#fff',stroke:r.col,'stroke-width':p.type==='max'||p.type==='min'?2:3}));
+        labs.push(FG.label(p.x,p.y,name+fmtPt(p.x,p.y),'#212529',p.type==='min'?17:-9,X,Y));
+      });
+    }
+  });
+  if($('fp_tTan').checked){
+    var tx=FG.numF($('fp_tTx').value);
+    if(tx!==null)rows.forEach(function(r){
+      if(r.kind!=='f')return;var y=r.f(tx),m=FG.deriv(r.f,tx);
+      if(!isFinite(y)||!isFinite(m))return;
+      clip.appendChild(el('line',{x1:X(G.xmin),y1:Y(y+m*(G.xmin-tx)),x2:X(G.xmax),y2:Y(y+m*(G.xmax-tx)),stroke:r.col,'stroke-width':2.4,opacity:.9}));
+      clip.appendChild(el('circle',{cx:X(tx),cy:Y(y),r:6,fill:'#212529',stroke:'#fff','stroke-width':2}));
+      labs.push(FG.label(tx,y,'tangent: gradient ≈ '+f2(m),'#212529',17,X,Y));
+    });
+  }
+  if(showInt)intersections().forEach(function(p){
+    clip.appendChild(el('circle',{cx:X(p.x),cy:Y(p.y),r:6,fill:'#fff',stroke:'#212529','stroke-width':2.6}));
+    labs.push(FG.label(p.x,p.y,fmtPt(p.x,p.y),'#212529',-9,X,Y));
+  });
+  marks.forEach(function(p){
+    if(p.x<G.xmin-1e-9||p.x>G.xmax+1e-9||p.y<G.ymin-1e-9||p.y>G.ymax+1e-9)return;
+    clip.appendChild(FG.cross(X(p.x),Y(p.y),'#e8590c'));
+    labs.push(FG.label(p.x,p.y,fmtPt(p.x,p.y),'#c2410c',17,X,Y));
+  });
+  labs.forEach(function(t){svg.appendChild(t);});
+  hover=el('circle',{cx:-20,cy:-20,r:7,fill:'rgba(92,124,250,.15)',stroke:'#5c7cfa','stroke-width':2,'pointer-events':'none'});svg.appendChild(hover);
+}
+function PHs(){return V.PH;}
+function marksText(){
+  var h=$('fp_marks');
+  if(!marks.length){h.innerHTML='';return;}
+  var sp=allSpecial(),g=FG.geo(G),tx=g.mx/2+1e-9,ty=g.my/2+1e-9,names={max:'a <b>local maximum</b>',min:'a <b>local minimum</b>',root:'a <b>root</b> (x-intercept)',yint:'the <b>y-intercept</b>',int:'a point where two graphs/lines <b>meet</b>'};
+  h.innerHTML='Marked: '+marks.map(function(m){
+    var hit=sp.filter(function(p){return Math.abs(p.x-m.x)<=tx&&Math.abs(p.y-m.y)<=ty;})[0];
+    var s='<b>'+fmtPt(m.x,m.y)+'</b>';
+    if(hit)s+=' is '+names[hit.type]+(hit.row!=null&&rows.length>1?' of graph '+(hit.row+1):'')+' ✔';
+    return s;
+  }).join(' &nbsp;·&nbsp; ');
+}
+function redraw(){drawGraph();marksText();buildTable();}
+
+/* ---------- pointer ---------- */
+function setHover(p){
+  if(!hover)return;
+  if(!p){hover.setAttribute('cx',-20);hover.setAttribute('cy',-20);$('fp_read').textContent='move over the grid';return;}
+  var g=FG.geo(G);hover.setAttribute('cx',g.X(p.x));hover.setAttribute('cy',g.Y(p.y));$('fp_read').textContent=fmtPt(p.x,p.y);
+}
+svg.addEventListener('mousemove',function(e){var s=FG.evSvg(svg,e),g=FG.geo(G);setHover(g.inPlot(s.sx,s.sy)?g.fromSvg(s.sx,s.sy):null);});
+svg.addEventListener('mouseleave',function(){setHover(null);});
+svg.addEventListener('click',function(e){
+  var s=FG.evSvg(svg,e),g=FG.geo(G);if(!g.inPlot(s.sx,s.sy))return;
+  var p=g.fromSvg(s.sx,s.sy),k=-1;marks.forEach(function(m,i){if(Math.abs(m.x-p.x)<1e-6&&Math.abs(m.y-p.y)<1e-6)k=i;});
+  if(k>=0)marks.splice(k,1);else marks.push(p);
+  redraw();setHover(p);
+});
+
+/* ---------- table of values ---------- */
+function fillTableSel(){
+  var s=$('fp_tSel'),cur=s.value;s.innerHTML='';
+  rows.forEach(function(r,i){if(r.kind==='f'){var o=document.createElement('option');o.value=i;o.textContent='graph '+(i+1)+':  '+r.text.replace(/\s+/g,' ');s.appendChild(o);}});
+  if(cur&&s.querySelector('option[value="'+cur+'"]'))s.value=cur;
+  buildTable();
+}
+function buildTable(){
+  $('fp_tblCard').hidden=!$('fp_tTbl').checked;
+  if(!$('fp_tTbl').checked)return;
+  var h=$('fp_tHost');h.innerHTML='';
+  var r=rows[+$('fp_tSel').value];
+  if(!r||r.kind!=='f'){h.textContent='Type an equation above first.';return;}
+  var x0=parseFloat($('fp_tx0').value),x1=parseFloat($('fp_tx1').value),st=parseFloat($('fp_tst').value);
+  if(isNaN(x0)||isNaN(x1)||isNaN(st)||st<=0||x1<x0){h.textContent='Choose x from, to and a positive step.';return;}
+  var n=Math.floor((x1-x0)/st+1e-9)+1;
+  if(n>25){h.textContent='That makes '+n+' columns — use a larger step (at most 25 values).';return;}
+  var t=document.createElement('table'),rx=t.insertRow(),ry=t.insertRow();t.className='vt';rx.className='rx';ry.className='ry';
+  [['x',rx],['y',ry]].forEach(function(p){var th=document.createElement('th');th.className='rl';th.textContent=p[0];p[1].appendChild(th);});
+  for(var i=0;i<n;i++){var x=Math.round((x0+i*st)*1e6)/1e6,y=r.f(x);rx.insertCell().textContent=f2(x);ry.insertCell().textContent=isFinite(y)?f2(y):'undefined';}
+  h.appendChild(t);
+}
+
+/* ---------- buttons ---------- */
+$('fp_bAdd').onclick=function(){addRow('');var inps=document.querySelectorAll('#fp_rows input');if(inps.length)inps[inps.length-1].focus();};
+$('fp_bV').onclick=function(){var k=parseFloat($('fp_vx').value);if(isNaN(k)){info('Type a number for x.','warn');return;}addRow('x = '+f2(k).replace(MINUS,'-'));};
+$('fp_bH').onclick=function(){var k=parseFloat($('fp_hy').value);if(isNaN(k)){info('Type a number for y.','warn');return;}addRow('y = '+f2(k).replace(MINUS,'-'));};
+$('fp_bReset').onclick=function(){rows=[];colCount=0;marks=[];renderRows();G={xmin:-6,xmax:6,ymin:-8,ymax:8,xs:1,ys:2};FG.putGrid('fp_',G);info('');addRow('y = 10/x');fitGrid();};
+$('fp_bClear').onclick=function(){marks=[];redraw();};
+$('fp_bFit').onclick=fitGrid;
+$('fp_ex').onchange=function(){
+  var v=$('fp_ex').value;if(!v)return;
+  rows=[];colCount=0;marks=[];renderRows();addRow(v);$('fp_ex').value='';
+  G.xmin=-6;G.xmax=6;G.xs=1;delete G.sxn;if(/\^x|2\^|\^\(?x/.test(v.replace(/\s/g,'')))G.xmin=-4;fitGrid();
+};
+['fp_gX0','fp_gX1','fp_gY0','fp_gY1','fp_gXs','fp_gYs'].forEach(function(id){$(id).onchange=readGrid;});
+['fp_tSym','fp_tAsy','fp_tTp','fp_tRoots','fp_tYint','fp_tInt','fp_tTbl','fp_tTan'].forEach(function(id){$(id).onchange=redraw;});
+$('fp_tTx').oninput=redraw;
+['fp_tSel','fp_tx0','fp_tx1','fp_tst'].forEach(function(id){$(id).onchange=buildTable;$(id).oninput=buildTable;});
+
+window.__FP={compile:compile,rows:function(){return rows;},keyPts:keyPts,intersections:intersections,setGrid:function(g){G=g;FG.putGrid('fp_',G);redraw();},addRow:addRow,marks:function(){return marks;},addMark:function(x,y){marks.push({x:x,y:y});redraw();},redraw:redraw,G:function(){return G;},vertAsy:vertAsy,horAsy:horAsy,symmetry:symmetry,fitGrid:fitGrid};
+FG.putGrid('fp_',G);
+var fqp=MT.qp();
+if(fqp&&fqp.tab==='free'&&fqp.rows&&fqp.rows.length){
+  fqp.rows.slice(0,8).forEach(function(t){var r=mkRow(t);recompute(r);rows.push(r);});
+  renderRows();
+  if(fqp.x&&fqp.x.length===2){G.xmin=Math.floor(fqp.x[0])-1;G.xmax=Math.ceil(fqp.x[1])+1;G.xs=G.xmax-G.xmin>24?2:1;}else autoRange();
+  fitGrid();fillTableSel();
+}else{addRow('y = 10/x');fitGrid();}
+})();
+</script>
+<script>
+MT.tabs();
+MT.qHide();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

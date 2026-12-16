@@ -1,0 +1,417 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear Equation Solver</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #app-container {
+            background-color: white;
+            width: 100%;
+            max-width: 750px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+            min-height: 850px;
+        }
+
+        /* Instruction Page - UNCHANGED */
+        #instruction-page {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: white;
+            z-index: 10;
+            padding: 80px 40px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        #instruction-page h1 { color: #2c3e50; text-align: center; font-size: 48px; margin-bottom: 60px; }
+        .rule-list { font-size: 22px; color: #34495e; margin-bottom: 60px; list-style-type: none; padding: 0; text-align: center; width: 100%; }
+        .rule-list li { margin-bottom: 25px; white-space: nowrap; }
+        .start-btn { background-color: #003366; color: white; border: none; padding: 20px 60px; font-size: 28px; border-radius: 8px; cursor: pointer; transition: background 0.3s; }
+        .start-btn:hover { background-color: #002244; }
+
+        /* Main Applet UI */
+        #main-app { display: none; flex-direction: column; height: 100%; padding: 20px; box-sizing: border-box;}
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .score-badge { background-color: #9b59b6; color: white; padding: 8px 16px; border-radius: 20px; font-weight: bold; }
+        .progress-container { margin-bottom: 20px; }
+        .progress-label { font-size: 12px; color: #7f8c8d; margin-bottom: 4px; font-weight: bold; text-transform: uppercase; }
+        .progress-bar-bg { background-color: #ecf0f1; border-radius: 8px; height: 12px; margin-bottom: 10px; overflow: hidden; }
+        #overall-progress { background-color: #3498db; height: 100%; width: 0%; transition: width 0.4s; }
+
+        /* Problem Area */
+        .problem-area { text-align: center; margin: 20px 0; min-height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center;}
+        #equation-display { font-size: 48px; font-weight: bold; color: #2c3e50; display: flex; align-items: baseline; justify-content: center; }
+        
+        .math-font { font-size: 48px !important; font-weight: bold; }
+        .variable-style { 
+            font-style: italic; 
+            font-family: "Times New Roman", Times, serif; 
+            font-size: 48px !important; 
+            font-weight: bold; 
+            display: inline-block;
+            line-height: 1;
+        }
+
+        .corr-step-text { color: #FF8C00; font-weight: bold; font-size: 24px; margin-bottom: 20px; text-align: center; }
+        .corr-frac-container { display: flex; align-items: center; justify-content: center; gap: 20px; width: 100%; margin-bottom: 20px;}
+        .v-frac { display: flex; flex-direction: column; align-items: center; }
+        .v-line { width: 110%; height: 3px; background: #2c3e50; margin: 8px 0; }
+        .correction-box { width: 75px; height: 60px; font-size: 28px; text-align: center; border: 2px solid #e74c3c; border-radius: 8px; background: white; }
+        .correction-box.locked { border-color: #27ae60; background-color: #f0fff4; pointer-events: none; }
+        .highlight-coeff { color: #FF8C00; font-size: 48px !important; font-weight: bold; }
+
+        .input-area { display: flex; justify-content: center; align-items: center; min-height: 140px; margin-bottom: 10px; }
+        .var-equals { font-family: "Times New Roman", Times, serif; font-style: italic; font-size: 42px; font-weight: bold; margin-right: 15px; }
+        input {
+            width: 80px; height: 60px; font-size: 28px; text-align: center;
+            border: 2px solid #bdc3c7; border-radius: 8px; outline: none;
+            background-color: #f9f9f9;
+        }
+        input.active { border-color: #3498db; background-color: #e8f4f8; box-shadow: 0 0 8px rgba(52,152,219,0.3); }
+        
+        .fraction-vertical { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .fraction-line { width: 90px; height: 3px; background-color: #2c3e50; }
+        .mixed-container { display: flex; align-items: center; gap: 15px; }
+
+        .controls { display: flex; justify-content: center; gap: 15px; margin-bottom: 25px; }
+        .toggle-btn { background-color: #f39c12; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold;}
+        .submit-btn { background-color: #27ae60; color: white; border: none; padding: 12px 36px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold;}
+        .next-btn { background-color: #34495e; color: white; border: none; padding: 12px 36px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; display: none;}
+
+        .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 320px; margin: 0 auto; }
+        .numpad button { background-color: #ecf0f1; border: none; padding: 18px; font-size: 24px; border-radius: 8px; cursor: pointer; color: #2c3e50; font-weight: bold; }
+        .numpad button.del-btn { background-color: #e74c3c; color: white; }
+        .numpad button.neg-btn { background-color: #95a5a6; color: white; }
+        .numpad button.dot-btn { background-color: #bdc3c7; }
+
+        #feedback-msg { text-align: center; font-size: 20px; font-weight: bold; height: 35px; margin-bottom: 10px; }
+        .correct { color: #27ae60; }
+        .incorrect { color: #e74c3c; }
+    </style>
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+
+    <div id="app-container">
+        <div id="instruction-page">
+            <h1>Solving Linear Equations Level 1</h1>
+            <ul class="rule-list">
+                <li>For each correct answer, you get one point.</li>
+                <li>For each incorrect answer, you get zero points.</li>
+                <li>The exercise will only end if you get 5 points.</li>
+                <li>Final answer must be the most simplified version.</li>
+            </ul>
+            <button class="start-btn" onclick="startApp()">Start Now</button>
+        </div>
+
+        <div id="main-app">
+            <div class="header">
+                <div style="font-weight:bold; color:#7f8c8d; font-size: 18px;">Progress</div>
+                <div class="score-badge" id="score-display">Score: 0 / 5</div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-label">Exercise Progress</div>
+                <div class="progress-bar-bg"><div id="overall-progress"></div></div>
+            </div>
+
+            <div class="problem-area">
+                <div id="equation-display"></div>
+                <div id="correction-steps"></div>
+            </div>
+
+            <div id="feedback-msg"></div>
+
+            <div class="input-area">
+                <span class="var-equals" id="var-label">x = </span>
+                <div id="input-area-content"></div>
+            </div>
+
+            <div class="controls">
+                <button class="toggle-btn" id="toggle-btn" onclick="toggleFractionMode()">Toggle Fraction (Space)</button>
+                <button class="submit-btn" id="submit-btn" onclick="checkAnswer()">Submit Answer</button>
+                <button class="next-btn" id="next-btn" onclick="generateQuestion()">Next Question</button>
+            </div>
+
+            <div class="numpad">
+                <button onclick="typeInput('1')">1</button>
+                <button onclick="typeInput('2')">2</button>
+                <button onclick="typeInput('3')">3</button>
+                <button onclick="typeInput('4')">4</button>
+                <button onclick="typeInput('5')">5</button>
+                <button onclick="typeInput('6')">6</button>
+                <button onclick="typeInput('7')">7</button>
+                <button onclick="typeInput('8')">8</button>
+                <button onclick="typeInput('9')">9</button>
+                <button class="neg-btn" onclick="typeInput('-')">±</button>
+                <button onclick="typeInput('0')">0</button>
+                <button class="dot-btn" onclick="typeInput('.')">.</button>
+                <button class="del-btn" style="grid-column: span 3;" onclick="typeInput('del')">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let totalScore = 0;
+        const targetScore = 5;
+        let a, b, currentVar;
+        let fractionMode = 0; 
+        let activeInputId = '';
+        let isCorrectionMode = false;
+        let correctionStep = 0;
+        const variables = ['x', 'y', 'z', 'a', 'b', 'c', 'p', 'q', 'm', 'n'];
+
+        window.addEventListener('keydown', (e) => {
+            if (document.getElementById('main-app').style.display === 'none') return;
+            if (e.key === 'Tab') { e.preventDefault(); cycleInputs(); }
+            if (e.key >= '0' && e.key <= '9') typeInput(e.key);
+            if (e.key === '-') typeInput('-');
+            if (e.key === '.') typeInput('.');
+            if (e.key === 'Backspace') typeInput('del');
+            if (e.key === 'Enter') checkAnswer();
+            if (e.code === 'Space') { e.preventDefault(); toggleFractionMode(); }
+        });
+
+        function cycleInputs() {
+            const inputs = Array.from(document.querySelectorAll('input:not(.locked)'));
+            if (inputs.length === 0) return;
+            let currentIndex = inputs.findIndex(inp => inp.id === activeInputId);
+            let nextIndex = (currentIndex + 1) % inputs.length;
+            setActive(inputs[nextIndex].id);
+        }
+
+        function startApp() {
+            document.getElementById('instruction-page').style.display = 'none';
+            document.getElementById('main-app').style.display = 'flex';
+            generateQuestion();
+        }
+
+        function generateQuestion() {
+            isCorrectionMode = false;
+            correctionStep = 0;
+            currentVar = variables[Math.floor(Math.random() * variables.length)];
+            document.getElementById('var-label').innerHTML = `${currentVar} = `;
+            document.getElementById('correction-steps').innerHTML = '';
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('submit-btn').style.display = 'inline-block';
+            document.getElementById('toggle-btn').style.display = 'inline-block';
+            
+            a = Math.floor(Math.random() * 14) + 2; 
+            b = Math.floor(Math.random() * 101) - 50; 
+            
+            let bDisp = b < 0 ? `\u2212${Math.abs(b)}` : b;
+            document.getElementById('equation-display').innerHTML = `
+                <span class="math-font">${a}</span><span class="variable-style">${currentVar}</span> 
+                <span class="math-font">&nbsp;=&nbsp;</span> 
+                <span class="math-font">${bDisp}</span>
+            `;
+            
+            renderInputArea();
+            updateUI();
+            document.getElementById('feedback-msg').innerText = '';
+        }
+
+        function getGCD(x, y) {
+            x = Math.abs(x); y = Math.abs(y);
+            while (y) { let t = y; y = x % y; x = t; }
+            return Math.max(1, x);
+        }
+
+        // Logic to check if a fraction produces a recurring decimal
+        function isRecurring(numerator, denominator) {
+            let d = Math.abs(denominator) / getGCD(numerator, denominator);
+            while (d % 2 === 0) d /= 2;
+            while (d % 5 === 0) d /= 5;
+            return d !== 1;
+        }
+
+        function checkAnswer() {
+            if (isCorrectionMode && correctionStep === 1) {
+                let a1Val = document.getElementById('corr-a1').value;
+                let a2Val = document.getElementById('corr-a2').value;
+                let a1 = parseInt(a1Val);
+                let a2 = parseInt(a2Val);
+
+                if (a1 === a && a2 === a) {
+                    correctionStep = 2;
+                    document.getElementById('feedback-msg').innerHTML = '<span class="correct">Good! Now find the final simplified value.</span>';
+                    document.getElementById('corr-a1').classList.add('locked');
+                    document.getElementById('corr-a2').classList.add('locked');
+                    renderInputArea();
+                } else {
+                    document.getElementById('feedback-msg').innerHTML = `<span class="incorrect">Divide by ${a} on both sides.</span>`;
+                }
+                return;
+            }
+
+            const result = validateMath();
+            function mpq(ok){ try{ MPT.record({text:a+currentVar+" = "+(b<0?"−"+(-b):b),ok:ok,ans:[].map.call(document.querySelectorAll("#input-area-content input"),function(i){return i.value;}).join(" / "),tabLabel:"Solve ax = b"}); }catch(e){} }
+            if (result.isCorrect) {
+                mpq(true);
+                if(!isCorrectionMode) totalScore++;
+                document.getElementById('feedback-msg').innerHTML = '<span class="correct">Correct!</span>';
+                updateUI();
+                if (totalScore >= targetScore) {
+                    setTimeout(() => { alert("Fantastic! You have completed this exercise."); location.reload(); }, 1000);
+                } else {
+                    setTimeout(generateQuestion, 1000);
+                }
+            } else {
+                if (result.recurringError) {
+                    document.getElementById('feedback-msg').innerHTML = '<span class="incorrect">Recurring decimal. Use a fraction.</span>';
+                } else {
+                    mpq(false);
+                    if (!isCorrectionMode) enterCorrectionMode();
+                    else {
+                        document.getElementById('feedback-msg').innerHTML = '<span class="incorrect">Still not quite right.</span>';
+                        document.getElementById('submit-btn').style.display = 'none';
+                        document.getElementById('next-btn').style.display = 'inline-block';
+                    }
+                }
+            }
+        }
+
+        function enterCorrectionMode() {
+            isCorrectionMode = true;
+            correctionStep = 1;
+            document.getElementById('feedback-msg').innerHTML = '<span class="incorrect">Incorrect. Let\'s fix this.</span>';
+            document.getElementById('input-area-content').innerHTML = '';
+            
+            let bDisp = b < 0 ? `\u2212${Math.abs(b)}` : b;
+            document.getElementById('correction-steps').innerHTML = `
+                <div class="corr-step-text">Divide both sides by the coefficient of ${currentVar}</div>
+                <div class="corr-frac-container">
+                    <div class="v-frac">
+                        <div><span class="highlight-coeff">${a}</span><span class="variable-style">${currentVar}</span></div>
+                        <div class="v-line"></div>
+                        <input class="correction-box" id="corr-a1" readonly onclick="setActive('corr-a1')">
+                    </div>
+                    <span class="math-font">&nbsp;=&nbsp;</span>
+                    <div class="v-frac">
+                        <div class="math-font">${bDisp}</div>
+                        <div class="v-line"></div>
+                        <input class="correction-box" id="corr-a2" readonly onclick="setActive('corr-a2')">
+                    </div>
+                </div>
+            `;
+            setActive('corr-a1');
+        }
+
+        function validateMath() {
+            let gcd = getGCD(b, a);
+            let targetNum = b / gcd;
+            let targetDen = a / gcd;
+            let producesRecurring = isRecurring(b, a);
+
+            if (fractionMode === 0) {
+                if (producesRecurring) return { isCorrect: false, recurringError: true };
+                
+                let valStr = document.getElementById('val-normal').value.replace('\u2212', '-');
+                if (valStr === "" || valStr === "-" || valStr === ".") return { isCorrect: false };
+                return { isCorrect: Math.abs(parseFloat(valStr) - (b / a)) < 0.0001 };
+            } 
+            else if (fractionMode === 1) {
+                let nStr = document.getElementById('val-frac-num').value.replace('\u2212', '-');
+                let dStr = document.getElementById('val-frac-den').value.replace('\u2212', '-');
+                if (nStr === "" || dStr === "" || dStr === "0" || dStr === "-0") return { isCorrect: false };
+                
+                let userN = parseInt(nStr);
+                let userD = parseInt(dStr);
+                let userRatio = userN / userD;
+                let targetRatio = targetNum / targetDen;
+                let userGCD = getGCD(userN, userD);
+                let isSimplified = (Math.abs(userN / userGCD) === Math.abs(targetNum)) && (Math.abs(userD / userGCD) === Math.abs(targetDen));
+                
+                return { isCorrect: isSimplified && Math.abs(userRatio - targetRatio) < 0.0001 };
+            } 
+            else {
+                let wStr = document.getElementById('val-mixed-whole').value.replace('\u2212', '-');
+                let nStr = document.getElementById('val-mixed-num').value;
+                let dStr = document.getElementById('val-mixed-den').value;
+                if (nStr === "" || dStr === "") return { isCorrect: false };
+                let w = parseInt(wStr || 0);
+                let n = parseInt(nStr);
+                let d = parseInt(dStr);
+                if (d <= 1 || n >= d || n <= 0 || getGCD(n,d) !== 1) return { isCorrect: false };
+                let totalNum = (Math.abs(w) * d) + n;
+                if (w < 0 || wStr === "-0" || wStr === "\u22120") totalNum *= -1;
+                
+                let stdTargetNum = targetNum;
+                let stdTargetDen = targetDen;
+                if(stdTargetDen < 0) { stdTargetNum *= -1; stdTargetDen *= -1; }
+                
+                return { isCorrect: (totalNum === stdTargetNum && d === stdTargetDen) };
+            }
+        }
+
+        function renderInputArea() {
+            const area = document.getElementById('input-area-content');
+            if (fractionMode === 0) {
+                area.innerHTML = `<input id="val-normal" type="text" readonly onclick="setActive('val-normal')">`;
+                setActive('val-normal');
+            } else if (fractionMode === 1) {
+                area.innerHTML = `<div class="fraction-vertical"><input id="val-frac-num" readonly onclick="setActive('val-frac-num')"><div class="fraction-line"></div><input id="val-frac-den" readonly onclick="setActive('val-frac-den')"></div>`;
+                setActive('val-frac-num');
+            } else {
+                area.innerHTML = `<div class="mixed-container"><input id="val-mixed-whole" readonly onclick="setActive('val-mixed-whole')"><div class="fraction-vertical"><input id="val-mixed-num" readonly onclick="setActive('val-mixed-num')"><div class="fraction-line"></div><input id="val-mixed-den" readonly onclick="setActive('val-mixed-den')"></div></div>`;
+                setActive('val-mixed-whole');
+            }
+        }
+
+        function toggleFractionMode() {
+            if (isCorrectionMode && correctionStep === 1) return;
+            fractionMode = (fractionMode + 1) % 3;
+            renderInputArea();
+        }
+
+        function setActive(id) {
+            const el = document.getElementById(id);
+            if(el && el.classList.contains('locked')) return;
+            document.querySelectorAll('input').forEach(inp => inp.classList.remove('active'));
+            activeInputId = id;
+            if(el) el.classList.add('active');
+        }
+
+        function typeInput(char) {
+            const input = document.getElementById(activeInputId);
+            if (!input || input.classList.contains('locked')) return;
+            if (char === 'del') {
+                input.value = input.value.slice(0, -1);
+            } else if (char === '-') {
+                if (input.value.startsWith('\u2212')) {
+                    input.value = input.value.substring(1);
+                } else {
+                    input.value = '\u2212' + input.value;
+                }
+            } else if (char === '.') {
+                if (!input.value.includes('.')) input.value += '.';
+            } else {
+                if (input.value.length < 8) input.value += char;
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('score-display').innerText = `Score: ${totalScore} / ${targetScore}`;
+            document.getElementById('overall-progress').style.width = `${(totalScore / targetScore) * 100}%`;
+        }
+    </script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

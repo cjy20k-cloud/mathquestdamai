@@ -1,0 +1,385 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Compound Interest — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<style>
+.coach{margin-top:10px;line-height:1.55}
+.dots{margin-bottom:6px}
+.dot{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;margin-right:5px;font-weight:800;font-size:.82rem;background:#fff;border:1px solid var(--line);color:#8a8d78}
+.dot.done{background:#2b8a3e;color:#fff;border-color:#2b8a3e}
+.dot.now{background:#a76b00;color:#fff;border-color:#a76b00}
+.tog{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.88rem;cursor:pointer}
+.tog input{width:17px;height:17px;accent-color:var(--worked)}
+.tblwrap{overflow-x:auto;padding-bottom:4px}
+table.cmp td.num,table.cmp th.num{text-align:right;white-space:nowrap}
+table.cmp tr.last td{background:#fffbe8;font-weight:800}
+.facts{font-weight:700;line-height:1.7;text-align:left}
+.facts b{color:#8a4b00}
+.steps{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;margin-top:10px}
+.steps .nm{font-weight:800;font-size:.92rem}
+.steps .nm small{display:block;font-weight:600;color:var(--muted);font-size:.78rem}
+.steps input{width:130px;text-align:right}
+.steps input.ok{background:#d3f9d8;border-color:#2b8a3e;color:#1b5e20}
+.steps input.bad{background:#ffe3e3;border-color:#c92a2a}
+.steps .mk{font-weight:900;width:1.2em}
+.wk{font-size:1rem;text-align:left;font-weight:700;line-height:1.85}
+.wk div{padding:1px 10px;border-left:4px solid var(--line);margin:2px 0}
+.qtext{font-size:1.2rem;font-weight:800;text-align:center;margin:6px 0}
+.qtype{font-weight:800;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;text-align:center}
+body.mt-q:not(.mt-reveal) :is(.rv){display:none!important}
+</style>
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Compound Interest</h1>
+  </header>
+  <p class="lead">See an amount grow (or fall) period by period, compare simple and compound interest, work through a question step by step, and work backwards to find the starting amount.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="grow" aria-selected="false">Year by year</button>
+    <button class="tab" role="tab" data-tab="cmp" aria-selected="false">Simple vs compound</button>
+    <button class="tab" role="tab" data-tab="work" aria-selected="false">Step by step</button>
+    <button class="tab" role="tab" data-tab="rev" aria-selected="false">Work backwards</button>
+    <button class="tab" role="tab" data-tab="prac" aria-selected="false">Practice</button>
+  </div>
+
+  <!-- ===== Year by year ===== -->
+  <section class="panel" data-panel="grow" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Principal $</span><input type="number" id="gP" min="100" max="1000000" step="100" value="1000" style="width:120px"><span class="lbl">Rate % per year</span><input type="number" id="gR" min="0.5" max="30" step="0.5" value="5">
+        <span class="lbl">Years</span><input type="range" id="gN" min="1" max="20" value="5" aria-label="Years"><b id="gNt"></b></div>
+      <div class="row" style="margin-top:8px"><span class="lbl">Interest is</span>
+        <select id="gK" aria-label="How often interest is added"><option value="1">added yearly</option><option value="2">added half-yearly</option><option value="4">added quarterly</option><option value="12">added monthly</option></select>
+        <span class="lbl">The amount</span>
+        <select id="gD" aria-label="Growth or fall"><option value="0">grows (investment)</option><option value="1">falls (depreciation)</option></select>
+        <label class="tog"><input type="checkbox" id="gS" checked> Show simple interest</label></div>
+      <svg class="fig" id="gSvg" viewBox="0 0 900 330" role="img" aria-label="Value of the amount each year"></svg>
+      <div class="msg hint facts" id="gMsg"></div>
+    </div>
+    <div class="card rv">
+      <div class="row" style="justify-content:space-between"><b id="gTTitle">Working, period by period</b><span class="lbl" id="gTNote"></span></div>
+      <div class="tblwrap"><table class="cmp" id="gTab" style="margin-top:8px"></table></div>
+    </div>
+  </section>
+
+  <!-- ===== Simple vs compound ===== -->
+  <section class="panel" data-panel="cmp" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Principal $</span><input type="number" id="cP" min="100" max="1000000" step="100" value="2000" style="width:120px"><span class="lbl">Rate % per year</span><input type="number" id="cR" min="0.5" max="30" step="0.5" value="6">
+        <span class="lbl">Years</span><input type="range" id="cN" min="1" max="40" value="20" aria-label="Years"><b id="cNt"></b></div>
+      <svg class="fig" id="cSvg" viewBox="0 0 900 340" role="img" aria-label="Simple and compound growth as two lines"></svg>
+      <div class="msg hint facts" id="cMsg"></div>
+    </div>
+    <div class="card rv"><div class="tblwrap"><table class="cmp" id="cTab"></table></div></div>
+  </section>
+
+  <!-- ===== Step by step ===== -->
+  <section class="panel" data-panel="work" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Question</span>
+        <select id="wT" aria-label="Kind of question">
+          <option value="mix">Mixed</option><option value="tot">Find the amount</option><option value="int">Find the interest earned</option><option value="cmp">Compound vs simple</option><option value="dep">Depreciation: the value</option><option value="fall">Depreciation: the fall in value</option><option value="sim">Simple interest</option>
+        </select>
+        <button class="btn pri" id="wNew">New question</button></div>
+      <div class="qtype" id="wType"></div>
+      <div class="qtext" id="wQ"></div>
+      <div class="msg hint coach" id="wCoach"></div>
+      <div class="steps" id="wSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="wChk">Check my working</button><button class="btn" id="wHint">Hint</button><button class="btn" id="wShow">Show the working</button></div>
+      <p class="msg" id="wRes"></p>
+      <div class="wk" id="wWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Work backwards ===== -->
+  <section class="panel" data-panel="rev" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Final amount $</span><input type="number" id="rA" min="100" max="2000000" step="1" value="1157.63" style="width:130px"><span class="lbl">Rate % per year</span><input type="number" id="rR" min="0.5" max="30" step="0.5" value="5">
+        <span class="lbl">Years</span><input type="range" id="rN" min="1" max="12" value="3" aria-label="Years"><b id="rNt"></b>
+        <select id="rD" aria-label="Growth or fall"><option value="0">grows</option><option value="1">falls (depreciation)</option></select></div>
+      <div class="row" style="margin-top:8px"><span class="lbl">My guess for the start $</span><input type="range" id="rG" min="0" max="100" step="0.1" value="50" aria-label="Guess for the starting amount" style="min-width:220px"><b id="rGt"></b></div>
+      <svg class="fig" id="rSvg" viewBox="0 0 900 260" role="img" aria-label="Guess compared with the target"></svg>
+      <div class="msg hint facts" id="rMsg"></div>
+    </div>
+  </section>
+
+  <!-- ===== Practice ===== -->
+  <section class="panel" data-panel="prac" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Question</span>
+        <select id="pT" aria-label="Kind of question">
+          <option value="mix">Mixed</option><option value="tot">Find the amount</option><option value="int">Find the interest earned</option><option value="cmp">Compound vs simple</option><option value="dep">Depreciation: the value</option><option value="fall">Depreciation: the fall in value</option><option value="sim">Simple interest</option><option value="rev">Find the starting amount</option><option value="revd">Find the original price</option>
+        </select>
+        <button class="btn pri" id="pNew">New question</button></div>
+      <div class="qtype" id="pType"></div>
+      <div class="qtext" id="pQ"></div>
+      <p class="ask" id="pAsk" style="text-align:center;font-weight:800;color:#8a4b00"></p>
+      <div class="row" style="justify-content:center"><span class="lbl">Answer $</span><input type="number" id="pAns" step="any" style="width:150px"><button class="btn pri" id="pChk">Check</button><button class="btn" id="pHint">Hint</button><button class="btn" id="pShow">Show working</button></div>
+      <p class="msg" id="pRes"></p>
+      <div class="wk" id="pWork" hidden></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,MINUS=MT.MINUS,FR=MT.fr;
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function money(x){return '$'+x.toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/-/,MINUS);}
+function num4(x){return String(MT.round(x,6));}
+var FW={1:'yearly',2:'half-yearly',4:'quarterly',12:'monthly'},FP={1:'year',2:'half-year',4:'quarter',12:'month'};
+/* multiplier for one period, and the value after t periods */
+function mult(r,k,dep){return dep?1-r/(100*k):1+r/(100*k);}
+function inQ(){return !!MT.qp();}
+function showAns(){return !inQ()||document.body.classList.contains('mt-reveal');}
+var reveal=[];document.addEventListener('mt-reveal',function(){reveal.forEach(function(f){f();});});
+
+/* ================= Year by year ================= */
+function gVals(){return {P:MT.num('gP',100,1000000,1000),r:MT.num('gR',0.5,30,5),n:+$('gN').value,k:+$('gK').value,dep:$('gD').value==='1'};}
+function gDraw(){
+  var v=gVals(),P=v.P,r=v.r,n=v.n,k=v.k,dep=v.dep,svg=$('gSvg'),m=mult(r,k,dep),N=n*k;MT.clear(svg);$('gNt').textContent=n;
+  var comp=[],simp=[],y;
+  for(y=0;y<=n;y++){comp.push(P*Math.pow(m,y*k));simp.push(dep?P*(1-r/100*y):P*(1+r/100*y));}
+  var mx=Math.max(P,comp[n],dep?P:simp[n]),x0=80,w=790,y0=290,h=235,bw=w/(n+1)-6;
+  svg.appendChild(el('line',{x1:x0,y1:y0,x2:x0+w,y2:y0,stroke:'#302e20','stroke-width':2}));svg.appendChild(el('line',{x1:x0,y1:y0,x2:x0,y2:y0-h-8,stroke:'#302e20','stroke-width':2}));
+  comp.forEach(function(val,i){var bh=Math.max(1,val/mx*h),x=x0+i*(w/(n+1))+3;
+    svg.appendChild(el('rect',{x:x,y:y0-bh,width:bw,height:bh,fill:dep?'#ffd8d8':'#b8ecd3',stroke:dep?'#c92a2a':'#2f9e55'}));
+    if($('gS').checked&&!dep&&i>0)svg.appendChild(el('rect',{x:x,y:y0-(simp[i]/mx*h),width:bw,height:simp[i]/mx*h,fill:'none',stroke:'#d6336c','stroke-width':2.5,'stroke-dasharray':'5 3'}));
+    if(n<=14||i%2===0)svg.appendChild(el('text',{x:x+bw/2,y:y0+18,'text-anchor':'middle','font-size':12},i));
+    if(showAns()&&(n<=10||i===n||i===0))svg.appendChild(el('text',{x:x+bw/2,y:y0-bh-5,'text-anchor':'middle','font-size':11,'font-weight':800,fill:'#302e20'},Math.round(val).toLocaleString('en-SG')));});
+  svg.appendChild(el('text',{x:x0+w/2,y:y0+38,'text-anchor':'middle','font-size':13,'font-weight':700},'Year'));
+  svg.appendChild(el('text',{x:x0+8,y:24,'font-size':14,'font-weight':800,fill:dep?'#c92a2a':'#256536'},dep?'Red bars: value at the end of each year':'Green bars: compound interest.'+($('gS').checked?'   Dashed red: simple interest':'')));
+  var last=comp[n],ch=last-P;
+  var f=k===1?'':' , compounded '+FW[k];
+  var rp=r/k;
+  var h1=[];
+  if(!dep){
+    h1.push('<b>A = P(1 + r/'+(k===1?'100':'100k')+')<sup>'+(k===1?'n':'nk')+'</sup></b> = '+P+' × (1 + '+num4(rp)+'/100)<sup>'+N+'</sup> = '+money(last)+'.');
+    h1.push('<b>Compound interest</b> = A − P = '+money(last)+' − '+money(P)+' = <b>'+money(ch)+'</b>.');
+    h1.push('Simple interest at '+r+'% for '+n+' year'+(n>1?'s':'')+' would give only '+money(simp[n]-P)+', so compounding earns <b>'+money(ch-(simp[n]-P))+' more</b>.');
+    h1.push(k===1?'Each year the interest is added to the amount, so next year it earns interest too.':'The rate per '+FP[k]+' is '+FR(r+'%',k)+' = '+num4(rp)+'%, and there are '+n+' × '+k+' = '+N+' '+FP[k]+'s.');
+  }else{
+    h1.push('<b>V = P(1 − r/100)<sup>n</sup></b> = '+P+' × (1 − '+r+'/100)<sup>'+n+'</sup> = '+money(last)+'.');
+    h1.push('<b>Total fall in value</b> = '+money(P)+' − '+money(last)+' = <b>'+money(P-last)+'</b> ('+MT.round((P-last)/P*100,1)+'% of the original).');
+    h1.push('It does <b>not</b> lose '+r+'% × '+n+' = '+(r*n)+'%: each year it loses '+r+'% of what is left, so the fall gets smaller each year.');
+  }
+  $('gMsg').innerHTML=h1.join('<br>');
+  /* the working: one row per period (per year when there are many) */
+  var useYears=N>24,rows='<tr><th>'+(useYears?'Year':FP[k].charAt(0).toUpperCase()+FP[k].slice(1))+'</th><th class="num">Opening</th><th class="num">'+(dep?'Loss':'Interest')+'</th><th class="num">Closing</th></tr>',i,mm=useYears?Math.pow(m,k):m,cnt=useYears?n:N,op=P;
+  for(i=1;i<=cnt;i++){var cl=P*Math.pow(mm,i),ch2=cl-op;rows+='<tr'+(i===cnt?' class="last"':'')+'><td>'+i+'</td><td class="num">'+money(op)+'</td><td class="num">'+(dep?MINUS:'+')+money(Math.abs(ch2)).replace('$','$')+'</td><td class="num">'+money(cl)+'</td></tr>';op=cl;}
+  $('gTab').innerHTML=rows;
+  $('gTTitle').textContent=dep?'Working: the value each '+(useYears?'year':FP[k]):'Working: the amount each '+(useYears?'year':FP[k]);
+  $('gTNote').textContent=(useYears?'Shown per year (there are '+N+' periods). ':'')+'The calculator keeps the full value; the table rounds only what it shows.';
+}
+['gP','gR','gN','gK','gD'].forEach(function(i){$(i).oninput=gDraw;$(i).onchange=gDraw;});$('gS').onchange=gDraw;reveal.push(gDraw);
+
+/* ================= Simple vs compound ================= */
+function cDraw(){
+  var P=MT.num('cP',100,1000000,2000),r=MT.num('cR',0.5,30,6),n=+$('cN').value,svg=$('cSvg');MT.clear(svg);$('cNt').textContent=n;
+  var x0=80,w=790,y0=290,h=235,cmpA=[],simA=[],y;
+  for(y=0;y<=n;y++){cmpA.push(P*Math.pow(1+r/100,y));simA.push(P*(1+r/100*y));}
+  var mx=cmpA[n],X=function(i){return x0+i/n*w;},Y=function(v){return y0-v/mx*h;};
+  svg.appendChild(el('line',{x1:x0,y1:y0,x2:x0+w,y2:y0,stroke:'#302e20','stroke-width':2}));svg.appendChild(el('line',{x1:x0,y1:y0,x2:x0,y2:y0-h-10,stroke:'#302e20','stroke-width':2}));
+  var step=n<=10?1:n<=20?2:5,i;for(i=0;i<=n;i+=step)svg.appendChild(el('text',{x:X(i),y:y0+18,'text-anchor':'middle','font-size':12},i));
+  svg.appendChild(el('text',{x:x0+w/2,y:y0+38,'text-anchor':'middle','font-size':13,'font-weight':700},'Years'));
+  svg.appendChild(el('polyline',{points:cmpA.map(function(v,j){return X(j)+','+Y(v);}).join(' '),fill:'none',stroke:'#2f9e55','stroke-width':3.5,'stroke-linejoin':'round'}));
+  svg.appendChild(el('polyline',{points:simA.map(function(v,j){return X(j)+','+Y(v);}).join(' '),fill:'none',stroke:'#d6336c','stroke-width':3,'stroke-dasharray':'7 4'}));
+  svg.appendChild(el('text',{x:x0+8,y:22,'font-size':14,'font-weight':800,fill:'#256536'},'Green: compound (curve)    Red dashed: simple (straight line)'));
+  if(showAns()){
+    svg.appendChild(el('line',{x1:X(n),y1:Y(cmpA[n]),x2:X(n),y2:Y(simA[n]),stroke:'#7048e8','stroke-width':3}));
+    svg.appendChild(el('text',{x:X(n)-8,y:(Y(cmpA[n])+Y(simA[n]))/2,'text-anchor':'end','font-size':13,'font-weight':800,fill:'#7048e8'},'gap '+money(cmpA[n]-simA[n])));
+  }
+  var dbl=Math.log(2)/Math.log(1+r/100),sd=100/r,h1=[];
+  h1.push('<b>Simple:</b> the same interest every year: '+money(P*r/100)+' a year. After '+n+' years the amount is '+money(simA[n])+' (a straight line).');
+  h1.push('<b>Compound:</b> interest is earned on the interest too, so the amount is '+money(cmpA[n])+' (a curve that gets steeper).');
+  h1.push('The compound amount is <b>'+money(cmpA[n]-simA[n])+' more</b> after '+n+' years. The gap grows faster every year.');
+  h1.push('<b>Doubling:</b> simple interest doubles the money in '+MT.round(sd,1)+' years; compound interest in about '+MT.round(dbl,1)+' years.');
+  $('cMsg').innerHTML=h1.join('<br>');
+  var rows='<tr><th>Year</th><th class="num">Simple amount</th><th class="num">Compound amount</th><th class="num">Compound is more by</th></tr>';
+  [1,2,3,5,10,15,20,30,40].filter(function(v){return v<=n;}).concat(n).filter(function(v,j,a){return a.indexOf(v)===j;}).sort(function(a,b){return a-b;}).forEach(function(t){rows+='<tr><td>'+t+'</td><td class="num">'+money(simA[t])+'</td><td class="num">'+money(cmpA[t])+'</td><td class="num">'+money(cmpA[t]-simA[t])+'</td></tr>';});
+  $('cTab').innerHTML=rows;
+}
+['cP','cR','cN'].forEach(function(i){$(i).oninput=cDraw;});reveal.push(cDraw);
+
+/* ================= questions: shared by Step by step and Practice ================= */
+function freqTxt(k){return k===1?'compound interest, compounded yearly':'compound interest, compounded '+FW[k];}
+function genQ(sel){
+  var types=['tot','int','cmp','dep','fall','sim','rev','revd'],t=sel==='mix'?pick(['tot','int','cmp','dep','fall','sim']):sel,q={type:t},P,r,n,k=1,m;
+  P=pick([1000,1500,2000,2500,3000,4000,5000,6000,8000,10000,12000,15000,20000,25000,40000,50000]);
+  if(t==='tot'||t==='int'){k=pick([1,1,1,2,4,12]);r=k===12?pick([6,12]):k===4?pick([4,8,12]):pick([2,3,4,5,6,8,10]);n=k===12?ri(1,2):ri(2,5);}
+  else if(t==='cmp'){r=pick([3,4,5,6,8,10]);n=ri(2,4);}
+  else if(t==='dep'||t==='fall'||t==='revd'){r=pick([5,8,10,12,15,20]);n=ri(2,5);}
+  else if(t==='rev'){r=pick([2,3,4,5,6,8,10]);n=ri(2,5);}
+  else{r=pick([2,3,4,5,6,8]);n=ri(2,8);}
+  var dep=t==='dep'||t==='fall'||t==='revd';
+  m=mult(r,k,dep);var N=n*k,rp=r/k,A=P*Math.pow(m,N),ci=A-P,si=P*r*n/100;
+  q.P=P;q.r=r;q.n=n;q.k=k;q.dep=dep;q.m=m;q.N=N;q.rp=rp;q.A=A;
+  var yearsTxt=n+' years',what=['a van','a laptop','a motorbike','a photocopier','a delivery truck'];
+  var item=pick(['laptop','motorbike','photocopier','delivery van','bicycle']);
+  if(t==='tot'){q.text='$'+P.toLocaleString('en-SG')+' is invested at '+r+'% per annum, '+freqTxt(k)+', for '+yearsTxt+'.';q.ask='Find the amount after '+yearsTxt+'.';q.ans=A;q.fin='the amount';}
+  else if(t==='int'){q.text='$'+P.toLocaleString('en-SG')+' is invested at '+r+'% per annum, '+freqTxt(k)+', for '+yearsTxt+'.';q.ask='Find the interest earned.';q.ans=ci;q.fin='the interest';}
+  else if(t==='cmp'){q.text='$'+P.toLocaleString('en-SG')+' is invested for '+yearsTxt+' at '+r+'% per annum.';q.ask='Find how much more interest is earned by compound interest (compounded yearly) than by simple interest.';q.ans=ci-si;q.fin='the extra interest';q.si=si;q.ci=ci;}
+  else if(t==='dep'){q.text='A '+item+' bought for $'+P.toLocaleString('en-SG')+' loses '+r+'% of its value each year.';q.ask='Find its value after '+yearsTxt+'.';q.ans=A;q.fin='the value';}
+  else if(t==='fall'){q.text='A '+item+' bought for $'+P.toLocaleString('en-SG')+' loses '+r+'% of its value each year.';q.ask='Find the total fall in its value over '+yearsTxt+'.';q.ans=P-A;q.fin='the fall in value';}
+  else if(t==='sim'){q.text='$'+P.toLocaleString('en-SG')+' is invested at '+r+'% per annum simple interest for '+yearsTxt+'.';q.ask='Find the interest earned.';q.ans=si;q.fin='the interest';}
+  else if(t==='rev'){var Ar=Math.round(A*100)/100;q.A=Ar;q.text='An investment grows at '+r+'% per annum, '+freqTxt(1)+'. After '+yearsTxt+' it is worth $'+Ar.toLocaleString('en-SG',{minimumFractionDigits:2})+'.';q.ask='Find the amount invested at the start.';q.ans=P;q.fin='the starting amount';}
+  else if(t==='revd'){var Ad=Math.round(A*100)/100;q.A=Ad;q.text='A '+item+' loses '+r+'% of its value each year. After '+yearsTxt+' it is worth $'+Ad.toLocaleString('en-SG',{minimumFractionDigits:2})+'.';q.ask='Find its original price.';q.ans=P;q.fin='the original price';}
+  q.steps=stepsOf(q);
+  return q;
+}
+function tolAmt(v){return Math.max(0.015,Math.abs(v)*2e-6);}
+function stepsOf(q){
+  var s=[],t=q.type,r=q.r,k=q.k,n=q.n,N=q.N,P=q.P,m=q.m,dep=q.dep,A=q.A;
+  if(t==='sim'){
+    s.push({k:'peryr',label:'Interest each year ($)',sub:FR('P × r',100),ans:P*r/100,tol:0.015,hint:'Simple interest is the same every year: '+FR(P+' × '+r,100)+'.'});
+    s.push({k:'tot',label:'Interest over '+n+' years ($)',sub:'each year × '+n,ans:P*r*n/100,tol:0.015,hint:'Multiply the interest for one year by the number of years, '+n+'.'});
+    return s;
+  }
+  if(t==='rev'||t==='revd'){
+    s.push({k:'mult',label:'Multiplier for one year',sub:dep?'1 − r/100':'1 + r/100',ans:m,tol:0.0006,hint:dep?'It loses '+r+'%, so '+(100-r)+'% is left: 1 − '+r+'/100.':'Add '+r+'% to 100%: 1 + '+r+'/100.'});
+    s.push({k:'fac',label:'Multiplier for '+n+' years',sub:'multiplier^'+n,ans:Math.pow(m,n),tol:0.0011,hint:'Multiply by '+num4(m)+' once for each of the '+n+' years: '+num4(m)+'^'+n+'.'});
+    s.push({k:'start',label:q.fin.charAt(0).toUpperCase()+q.fin.slice(1)+' ($)',sub:FR('final amount','multiplier'),ans:P,tol:Math.max(0.6,P*2e-4),hint:'Work BACKWARDS: the final amount came from "start × '+num4(Math.pow(m,n))+'", so start = '+FR(money(A),num4(Math.pow(m,n)))+'.'});
+    return s;
+  }
+  if(k>1){
+    s.push({k:'rp',label:'Rate per '+FP[k]+' (%)',sub:FR('r',k),ans:q.rp,tol:1e-6,hint:'The yearly rate is shared over '+k+' periods in the year: '+FR(r,k)+'.'});
+    s.push({k:'N',label:'Number of '+FP[k]+'s',sub:'years × '+k,ans:N,tol:1e-9,hint:n+' years × '+k+' '+FP[k]+'s a year.'});
+  }else if(dep){
+    s.push({k:'rp',label:'Rate each year (%)',sub:'loses '+r+'%',ans:r,tol:1e-6,hint:'The rate given in the question: '+r+'%.'});
+  }else{
+    s.push({k:'rp',label:'Rate each year (%)',sub:'r',ans:r,tol:1e-6,hint:'The rate given in the question: '+r+'%.'});
+  }
+  s.push({k:'mult',label:'Multiplier for one '+(k>1?FP[k]:'year'),sub:dep?'1 − rate/100':'1 + rate/100',ans:m,tol:0.0006,hint:dep?'The value is multiplied by 1 − '+num4(q.rp)+'/100 = '+num4(m)+' each year (what is left after the loss).':'Each '+(k>1?FP[k]:'year')+' the amount is multiplied by 1 + '+num4(q.rp)+'/100 = '+num4(m)+'.'});
+  if(t==='dep'||t==='fall'){s.push({k:'val',label:'Value after '+n+' years ($)',sub:'P × multiplier^'+n,ans:A,tol:tolAmt(A),hint:'Value = '+P+' × '+num4(m)+'^'+n+'. Use the power key and keep the full calculator value.'});}
+  else s.push({k:'amt',label:'Amount after '+n+' years ($)',sub:'P × multiplier^'+N,ans:A,tol:tolAmt(A),hint:'Amount = '+P+' × '+num4(m)+'^'+N+'. Use the power key and keep the full calculator value.'});
+  if(t==='int')s.push({k:'fin',label:'Interest earned ($)',sub:'amount − P',ans:A-P,tol:tolAmt(A),hint:'Interest = amount − principal = '+money(A)+' − '+money(P)+'.'});
+  if(t==='fall')s.push({k:'fin',label:'Fall in value ($)',sub:'P − value',ans:P-A,tol:tolAmt(A),hint:'Fall = original − new value = '+money(P)+' − '+money(A)+'.'});
+  if(t==='cmp'){
+    s[s.length-1].label='Compound amount after '+n+' years ($)';
+    s.push({k:'ci',label:'Compound interest ($)',sub:'amount − P',ans:q.ci,tol:tolAmt(A),hint:'Compound interest = '+money(A)+' − '+money(P)+'.'});
+    s.push({k:'si',label:'Simple interest ($)',sub:FR('P × r × n',100),ans:q.si,tol:0.015,hint:'Simple interest = '+FR(P+' × '+r+' × '+n,100)+'.'});
+    s.push({k:'fin',label:'How much more ($)',sub:'compound − simple',ans:q.ci-q.si,tol:tolAmt(A),hint:'Subtract: '+money(q.ci)+' − '+money(q.si)+'.'});
+  }
+  return s;
+}
+function workText(q){
+  var t=q.type,r=q.r,k=q.k,n=q.n,N=q.N,P=q.P,m=q.m,A=q.A,h=[];
+  function d(x){h.push('<div>'+x+'</div>');}
+  if(t==='sim'){d('<b>Simple interest</b> = '+FR('P × r × n',100)+' = '+FR(P+' × '+r+' × '+n,100)+' = <b>'+money(q.ans)+'</b>.');d('It is the same each year ('+money(P*r/100)+'), so it never earns interest on interest.');return h.join('');}
+  if(t==='rev'||t==='revd'){
+    d('<b>Step 1.</b> Multiplier for one year = '+(q.dep?'1 − '+r+'/100':'1 + '+r+'/100')+' = <b>'+num4(m)+'</b>.');
+    d('<b>Step 2.</b> For '+n+' years: '+num4(m)+'<sup>'+n+'</sup> = <b>'+num4(Math.pow(m,n))+'</b>. So  start × '+num4(Math.pow(m,n))+' = '+money(A)+'.');
+    d('<b>Step 3.</b> Divide to go backwards: start = '+FR(money(A),num4(Math.pow(m,n)))+' = <b>'+money(P)+'</b>.');
+    d('Check forwards: '+money(P)+' × '+num4(Math.pow(m,n))+' = '+money(A)+' ✓');return h.join('');
+  }
+  var i=1;
+  if(k>1){d('<b>Step '+(i++)+'.</b> Rate per '+FP[k]+' = '+FR(r+'%',k)+' = <b>'+num4(q.rp)+'%</b>.');d('<b>Step '+(i++)+'.</b> Number of '+FP[k]+'s = '+n+' × '+k+' = <b>'+N+'</b>.');}
+  d('<b>Step '+(i++)+'.</b> Multiplier = '+(q.dep?'1 − '+num4(q.rp)+'/100':'1 + '+num4(q.rp)+'/100')+' = <b>'+num4(m)+'</b>.');
+  d('<b>Step '+(i++)+'.</b> '+(q.dep?'Value':'Amount')+' = '+P+' × '+num4(m)+'<sup>'+N+'</sup> = <b>'+money(A)+'</b>.');
+  if(t==='int')d('<b>Step '+(i++)+'.</b> Interest = '+money(A)+' − '+money(P)+' = <b>'+money(A-P)+'</b>.');
+  if(t==='fall')d('<b>Step '+(i++)+'.</b> Fall in value = '+money(P)+' − '+money(A)+' = <b>'+money(P-A)+'</b>.');
+  if(t==='cmp'){d('<b>Step '+(i++)+'.</b> Compound interest = '+money(A)+' − '+money(P)+' = '+money(q.ci)+'.');d('<b>Step '+(i++)+'.</b> Simple interest = '+FR(P+' × '+r+' × '+n,100)+' = '+money(q.si)+'.');d('<b>Step '+(i++)+'.</b> Difference = '+money(q.ci)+' − '+money(q.si)+' = <b>'+money(q.ci-q.si)+'</b>.');}
+  return h.join('');
+}
+
+/* ----- Step by step ----- */
+var W=null;
+function wNew(){
+  W=genQ($('wT').value);var q=W;
+  $('wType').textContent=({tot:'Find the amount',int:'Find the interest',cmp:'Compound vs simple',dep:'Depreciation',fall:'Depreciation',sim:'Simple interest'})[q.type];
+  $('wQ').textContent=q.text+' '+q.ask;
+  var h='';q.steps.forEach(function(s,i){h+='<div class="nm">'+(i+1)+'. '+s.label+'<small>'+s.sub+'</small></div><input type="text" id="ws'+i+'" autocomplete="off" aria-label="'+s.label+'"><span class="mk" id="wm'+i+'"></span>';});
+  $('wSteps').innerHTML=h;msg('wRes','');$('wWork').hidden=true;wCoach();
+}
+function msg(id,t,c){var e=$(id);MT.setH(e,t);e.className='msg'+(c?' '+c:'');}
+function wDone(){return W.steps.map(function(s,i){var v=MT.round(0,0),raw=$('ws'+i).value,x=parse(raw);return x!==null&&Math.abs(x-s.ans)<=s.tol;});}
+function parse(raw){var s=String(raw).replace(/[\s,$]/g,'').replace(/[−–]/g,'-');return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):null;}
+function wCoach(){
+  var d=wDone(),cur=d.indexOf(false);if(cur<0)cur=W.steps.length;
+  var dots='';W.steps.forEach(function(s,i){dots+='<span class="dot'+(i<cur?' done':i===cur?' now':'')+'">'+(i<cur?'✓':i+1)+'</span>';});
+  var tx=cur>=W.steps.length?'<b>All steps done.</b> '+W.fin.charAt(0).toUpperCase()+W.fin.slice(1)+' is <b>'+money(W.ans)+'</b>.':'<b>Step '+(cur+1)+'.</b> '+W.steps[cur].label+': '+W.steps[cur].sub+'.';
+  $('wCoach').innerHTML='<div class="dots">'+dots+'</div>'+tx;
+}
+$('wNew').onclick=wNew;$('wT').onchange=wNew;
+$('wChk').onclick=function(){
+  var bad=null,any=false,all=true;
+  W.steps.forEach(function(s,i){var inp=$('ws'+i),raw=inp.value;
+    if(raw.trim()===''){inp.className='';$('wm'+i).textContent='';all=false;return;}
+    any=true;var x=parse(raw),ok=x!==null&&Math.abs(x-s.ans)<=s.tol;inp.className=ok?'ok':'bad';$('wm'+i).textContent=ok?'✓':'✗';$('wm'+i).style.color=ok?'#2b8a3e':'#c92a2a';if(!ok){all=false;if(!bad)bad=s.hint;}});
+  if(!any){msg('wRes','Fill in step 1 first.','warn');wCoach();return;}
+  if(bad)msg('wRes','Not yet. '+bad,'warn');
+  else if(all){msg('wRes','','ok');$('wRes').className='msg ok';$('wRes').textContent='Correct! '+W.fin.charAt(0).toUpperCase()+W.fin.slice(1)+' is '+money(W.ans)+'.';}
+  else msg('wRes','So far so good. Keep going with the empty steps.','ok');
+  wCoach();
+};
+$('wHint').onclick=function(){var d=wDone(),cur=d.indexOf(false);if(cur<0){msg('wRes','All steps are right.','ok');return;}msg('wRes','Hint: '+W.steps[cur].hint,'warn');};
+$('wShow').onclick=function(){$('wWork').innerHTML=workText(W);$('wWork').hidden=false;};
+
+/* ----- Practice ----- */
+var Pq=null,hintN=0;
+function pNew(){
+  Pq=genQ($('pT').value);hintN=0;var q=Pq;
+  $('pType').textContent=({tot:'Find the amount',int:'Find the interest',cmp:'Compound vs simple',dep:'Depreciation',fall:'Depreciation',sim:'Simple interest',rev:'Work backwards',revd:'Work backwards'})[q.type];
+  $('pQ').textContent=q.text+' '+q.ask;
+  $('pAsk').textContent='Give your answer in dollars, correct to the nearest cent.';
+  $('pAns').value='';msg('pRes','');$('pWork').hidden=true;
+}
+$('pNew').onclick=pNew;$('pT').onchange=pNew;
+$('pChk').onclick=function(){
+  var raw=$('pAns').value,x=parse(raw);if(raw.trim()===''){msg('pRes','Type your answer first.','warn');return;}
+  if(x===null){msg('pRes','Type a number.','warn');return;}
+  var tol=(Pq.type==='rev'||Pq.type==='revd')?Math.max(0.6,Pq.P*2e-4):tolAmt(Pq.ans);
+  if(Math.abs(x-Pq.ans)<=tol){msg('pRes','','ok');$('pRes').className='msg ok';$('pRes').textContent='Correct! '+money(Pq.ans);}
+  else{var hs=Pq.steps,h=hintN<hs.length?hs[Math.min(hintN,hs.length-1)].hint:'Open "Show working" to see every step.';
+    msg('pRes','Not yet. '+(Math.abs(x-Pq.ans)<Math.abs(Pq.ans)*0.0005+0.02?'You are very close: check the rounding (nearest cent, keep the full calculator value until the end).':'Try the first step again: '+hs[0].hint),'warn');}
+};
+$('pHint').onclick=function(){var hs=Pq.steps;var h=hs[Math.min(hintN,hs.length-1)];hintN++;msg('pRes','Hint '+hintN+': '+h.hint,'warn');};
+$('pShow').onclick=function(){$('pWork').innerHTML=workText(Pq);$('pWork').hidden=false;};
+
+/* ================= Work backwards ================= */
+function rDraw(){
+  var A=MT.num('rA',100,2000000,1157.63),r=MT.num('rR',0.5,30,5),n=+$('rN').value,dep=$('rD').value==='1',m=mult(r,1,dep),f=Math.pow(m,n),svg=$('rSvg');MT.clear(svg);$('rNt').textContent=n;
+  var lo=dep?A:A/Math.max(1.0001,Math.pow(1+0.3,n)),hi=dep?A/Math.pow(Math.max(0.3,1-0.3),n):A*1.1,gs=$('rG');
+  var G=lo+(hi-lo)*(+gs.value/100),got=G*f;
+  $('rGt').textContent=money(G);
+  var x0=40,w=820,mx=Math.max(A,got)*1.08,Y=function(v){return v/mx*170;};
+  svg.appendChild(el('line',{x1:x0,y1:225,x2:x0+w,y2:225,stroke:'#302e20','stroke-width':2}));
+  [[ 'My guess for the start',G,'#4c9aff',x0+60],['Start × '+num4(f)+' (what the guess grows to)',got,got>A+0.005?'#e8590c':got<A-0.005?'#fab005':'#2f9e55',x0+330],['Target (the final amount)',A,'#2f9e55',x0+600]].forEach(function(b){
+    svg.appendChild(el('rect',{x:b[3],y:225-Y(b[1]),width:150,height:Y(b[1]),fill:b[2],stroke:'#fff'}));
+    svg.appendChild(el('text',{x:b[3]+75,y:244,'text-anchor':'middle','font-size':11,'font-weight':800},b[0].length>26?b[0].slice(0,26)+'…':b[0]));
+    if(showAns())svg.appendChild(el('text',{x:b[3]+75,y:225-Y(b[1])-6,'text-anchor':'middle','font-size':13,'font-weight':800},Math.round(b[1]*100)/100));});
+  svg.appendChild(el('line',{x1:x0,y1:225-Y(A),x2:x0+w,y2:225-Y(A),stroke:'#2f9e55','stroke-width':1.5,'stroke-dasharray':'6 4'}));
+  var h=[],diff=got-A;
+  h.push('Each year the amount is multiplied by <b>'+num4(m)+'</b>, so after '+n+' years it is multiplied by '+num4(m)+'<sup>'+n+'</sup> = <b>'+num4(f)+'</b>.');
+  h.push('Your guess grows to '+money(got)+(Math.abs(diff)<0.005?': <b>exactly the target</b>. The start was '+money(G)+'.':': '+(diff>0?'<b>too high</b> by '+money(diff)+'. Try a smaller start.':'<b>too low</b> by '+money(-diff)+'. Try a larger start.')));
+  h.push('<b>Exact method:</b> start = '+FR(money(A),num4(f))+' = <b>'+money(A/f)+'</b>. Dividing undoes the multiplying.');
+  $('rMsg').innerHTML=h.join('<br>');
+}
+['rA','rR','rN','rD','rG'].forEach(function(i){$(i).oninput=rDraw;$(i).onchange=rDraw;});reveal.push(rDraw);
+
+/* questions that open this tool */
+MT.onQ=function(q){
+  if(q.tab==='grow'){$('gP').value=q.P;$('gR').value=q.r;$('gN').value=q.n;$('gK').value=String(q.k||1);$('gD').value=q.dep?'1':'0';$('gS').checked=!q.dep&&q.simple!==false;gDraw();}
+  else if(q.tab==='cmp'){$('cP').value=q.P;$('cR').value=q.r;$('cN').value=q.n;cDraw();}
+  else if(q.tab==='rev'){$('rA').value=q.A;$('rR').value=q.r;$('rN').value=q.n;$('rD').value=q.dep?'1':'0';rDraw();}
+};
+gDraw();cDraw();rDraw();wNew();pNew();
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

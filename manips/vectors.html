@@ -1,0 +1,308 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Vectors in Two Dimensions — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Vectors in Two Dimensions</h1>
+  </header>
+  <p class="lead">Add and subtract column vectors on a grid, find magnitudes, and use ratios to find points on a line; then work step by step: column vector calculations (a ± b, ka, AB, mid-points, magnitude, a point on a line, DC = AB) and vectors in terms of a and b (AB, mid-points, ratios, parallelograms).</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="ops" aria-selected="false">Add &amp; subtract</button>
+    <button class="tab" role="tab" data-tab="mag" aria-selected="false">Position &amp; magnitude</button>
+    <button class="tab" role="tab" data-tab="rat" aria-selected="false">Points on a line</button>
+    <button class="tab" role="tab" data-tab="vc" aria-selected="false">Column vectors (steps)</button>
+    <button class="tab" role="tab" data-tab="vg" aria-selected="false">In terms of a and b</button>
+    <button class="tab" role="tab" data-tab="prac" aria-selected="false">Mixed practice</button>
+    <button class="tab" role="tab" data-tab="qprac" aria-selected="false">Practice by topic</button>
+  </div>
+  <section class="panel" data-panel="ops" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">a =</span><input type="number" id="aX" min="-8" max="8" value="3"><input type="number" id="aY" min="-8" max="8" value="2">
+        <span class="lbl">b =</span><input type="number" id="bX" min="-8" max="8" value="-1"><input type="number" id="bY" min="-8" max="8" value="3">
+        <span class="lbl">Show</span><select id="oK"><option value="add">a + b (tip to tail)</option><option value="sub">a − b</option><option value="k2">2a</option><option value="neg">−a</option></select></div>
+      <svg class="fig" id="oSvg" viewBox="0 0 440 440" style="max-width:520px;margin:10px auto" role="img" aria-label="Vector addition on a grid"></svg>
+      <div class="big" id="oEq" style="font-size:1.2rem"></div>
+      <p class="msg hint" id="oMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="mag" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Vector OP =</span><input type="number" id="mX" min="-9" max="9" value="4"><input type="number" id="mY" min="-9" max="9" value="3"><button class="btn pri" id="mNew">New vector</button></div>
+      <svg class="fig" id="mSvg" viewBox="0 0 440 440" style="max-width:520px;margin:10px auto" role="img" aria-label="Position vector and magnitude"></svg>
+      <div class="big" id="mEq" style="font-size:1.2rem"></div>
+      <p class="msg hint" id="mMsg"></p>
+      <div class="row"><span class="lbl">Magnitude |OP| (2 d.p.)</span><input type="number" id="mAns" step="any"><button class="btn pri" id="mChk">Check</button><span class="msg" id="mRes" style="margin:0"></span></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="rat" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">A =</span><input type="number" id="rX1" min="-8" max="8" value="-4"><input type="number" id="rY1" min="-8" max="8" value="-2">
+        <span class="lbl">B =</span><input type="number" id="rX2" min="-8" max="8" value="6"><input type="number" id="rY2" min="-8" max="8" value="3">
+        <span class="lbl">AP : PB =</span><input type="number" id="rM" min="1" max="6" value="2"><b>:</b><input type="number" id="rN" min="1" max="6" value="3"></div>
+      <svg class="fig" id="rSvg" viewBox="0 0 440 440" style="max-width:520px;margin:10px auto" role="img" aria-label="Point dividing a line in a ratio"></svg>
+      <div class="big" id="rEq" style="font-size:1.1rem"></div>
+      <p class="msg hint" id="rMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="vc" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="vcT" aria-label="Problem"><option value="mix">Mixed</option><option value="add">a + b</option><option value="sub">a − b</option><option value="scal">Multiply by a number</option><option value="ab">AB from two points</option><option value="mid">Mid-point</option><option value="mag">Magnitude</option><option value="ratio">A point on a line</option><option value="dc">DC = AB</option></select><button class="btn pri" id="vcNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="vcQ"></div>
+      <svg class="fig" id="vcSvg" viewBox="0 0 440 440" style="max-width:520px;margin:10px auto" role="img" aria-label="Vectors on a grid"></svg>
+      <div class="msg hint mt-facts" id="vcMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="vcCoach"></div>
+      <div class="mt-steps" id="vcSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="vcChk">Check</button><button class="btn" id="vcHint">Hint</button><button class="btn" id="vcShow">Show the working</button></div>
+      <p class="msg" id="vcRes"></p><div class="mt-wk" id="vcWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="vg" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="vgT" aria-label="Problem"><option value="mix">Mixed</option><option value="ab">AB</option><option value="ba">BA</option><option value="mid">Mid-point</option><option value="ratio">Point on AB in a ratio</option><option value="mn">MN</option><option value="para">Parallelogram OABC</option></select><button class="btn pri" id="vgNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="vgQ"></div>
+      <svg class="fig" id="vgSvg" viewBox="0 0 900 380" role="img" aria-label="Vector diagram"></svg>
+      <div class="msg hint mt-facts" id="vgMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="vgCoach"></div>
+      <div class="mt-steps" id="vgSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="vgChk">Check</button><button class="btn" id="vgHint">Hint</button><button class="btn" id="vgShow">Show the working</button></div>
+      <p class="msg" id="vgRes"></p><div class="mt-wk" id="vgWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="prac" hidden>
+
+    <div class="card">
+      <div class="row"><button class="btn pri" id="pNew">New question</button></div>
+      <div class="big" id="pQ" style="font-size:1.2rem"></div>
+      <svg class="fig" id="pSvg" viewBox="0 0 440 440" style="max-width:520px;margin:10px auto" role="img" aria-label="Vectors for the question"></svg>
+      <div class="row"><span class="lbl" id="pL1"></span><input type="number" id="pX" step="any"><span class="lbl" id="pL2"></span><input type="number" id="pY" step="any"><button class="btn pri" id="pChk">Check</button><span class="msg" id="pRes" style="margin:0"></span></div>
+      <p class="msg hint" id="pMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="qprac" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Topic</span><select id="qT" aria-label="Topic"><option value="mix">Mixed</option><option value="vc">Column vectors</option><option value="vg">In terms of a and b</option></select><button class="btn pri" id="qNew">New question</button></div>
+      <div class="mt-qtext" id="qQ"></div>
+      <svg class="fig" id="qSvg" viewBox="0 0 440 440" style="max-width:520px;margin:10px auto" role="img" aria-label="Figure"></svg>
+      <p class="mt-ask" id="qAsk"></p>
+      <div class="row" style="justify-content:center"><input type="number" id="qAns" step="any" style="width:150px" aria-label="Your answer"><button class="btn pri" id="qChk">Check</button><button class="btn" id="qHint">Hint</button><button class="btn" id="qShow">Show working</button></div>
+      <p class="msg" id="qRes"></p><div class="mt-wk" id="qWork" hidden></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS;
+
+var S=20,O=220;function X(x){return O+x*S;}function Y(y){return O-y*S;}
+function axes(svg){MT.clear(svg);
+  var defs=el('defs',{});defs.innerHTML='<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker>';svg.appendChild(defs);
+  for(var i=-10;i<=10;i++){svg.appendChild(el('line',{x1:X(i),y1:0,x2:X(i),y2:440,stroke:i%5?'#ececdc':'#d8dac5'}));svg.appendChild(el('line',{x1:0,y1:Y(i),x2:440,y2:Y(i),stroke:i%5?'#ececdc':'#d8dac5'}));}
+  svg.appendChild(el('line',{x1:0,y1:O,x2:440,y2:O,stroke:'#302e20','stroke-width':2}));svg.appendChild(el('line',{x1:O,y1:0,x2:O,y2:440,stroke:'#302e20','stroke-width':2}));}
+function arrow(svg,x1,y1,x2,y2,col,label,w){
+  var l=el('line',{x1:X(x1),y1:Y(y1),x2:X(x2),y2:Y(y2),stroke:col,'stroke-width':w||4,'marker-end':'url(#ah)'});svg.appendChild(l);
+  if(label)svg.appendChild(el('text',{x:(X(x1)+X(x2))/2+8,y:(Y(y1)+Y(y2))/2-8,'font-size':16,'font-weight':900,fill:col},label));}
+function col(v){return '('+sg(v[0])+', '+sg(v[1])+')';}
+function oDraw(){
+  var a=[Math.round(MT.num('aX',-8,8,3)),Math.round(MT.num('aY',-8,8,2))],b=[Math.round(MT.num('bX',-8,8,-1)),Math.round(MT.num('bY',-8,8,3))],k=$('oK').value,svg=$('oSvg');axes(svg);
+  var r;
+  if(k==='add'){r=[a[0]+b[0],a[1]+b[1]];arrow(svg,0,0,a[0],a[1],'#1c6fb8','a');arrow(svg,a[0],a[1],r[0],r[1],'#c2570a','b');arrow(svg,0,0,r[0],r[1],'#d6336c','a + b',5);
+    $('oEq').textContent='a + b = '+col(a)+' + '+col(b)+' = '+col(r);$('oMsg').textContent='Add the x-components and add the y-components. Draw b starting where a ends (tip to tail); a + b goes from the start of a to the end of b.';}
+  else if(k==='sub'){r=[a[0]-b[0],a[1]-b[1]];arrow(svg,0,0,a[0],a[1],'#1c6fb8','a');arrow(svg,0,0,-b[0],-b[1],'#c2570a','−b');arrow(svg,0,0,r[0],r[1],'#d6336c','a − b',5);
+    $('oEq').textContent='a − b = '+col(a)+' − '+col(b)+' = '+col(r);$('oMsg').textContent='Subtracting b is the same as adding −b (b reversed). Subtract the components.';}
+  else if(k==='k2'){r=[2*a[0],2*a[1]];arrow(svg,0,0,a[0],a[1],'#1c6fb8','a');arrow(svg,0,0,r[0],r[1],'#d6336c','2a',5);
+    $('oEq').textContent='2a = 2 × '+col(a)+' = '+col(r);$('oMsg').textContent='Multiplying by 2 doubles each component. 2a is parallel to a and twice as long.';}
+  else{r=[-a[0],-a[1]];arrow(svg,0,0,a[0],a[1],'#1c6fb8','a');arrow(svg,0,0,r[0],r[1],'#d6336c','−a',5);
+    $('oEq').textContent='−a = '+col(r);$('oMsg').textContent='−a has the same length as a but points the opposite way.';}
+}
+['aX','aY','bX','bY','oK'].forEach(function(i){$(i).oninput=oDraw;});
+function mDraw(){
+  var x=Math.round(MT.num('mX',-9,9,4)),y=Math.round(MT.num('mY',-9,9,3)),svg=$('mSvg');axes(svg);
+  svg.appendChild(el('polyline',{points:X(0)+','+Y(0)+' '+X(x)+','+Y(0)+' '+X(x)+','+Y(y),fill:'none',stroke:'#2f9e55','stroke-width':3,'stroke-dasharray':'6 4'}));
+  arrow(svg,0,0,x,y,'#d6336c','OP',5);svg.appendChild(el('circle',{cx:X(x),cy:Y(y),r:5,fill:'#4c9aff'}));svg.appendChild(el('text',{x:X(x)+8,y:Y(y)-6,'font-size':15,'font-weight':900},'P('+x+', '+y+')'));
+  var m=Math.sqrt(x*x+y*y),ang=Math.atan2(y,x)*180/Math.PI;
+  $('mEq').textContent='|OP| = √('+x+'² + '+y+'²) = √'+(x*x+y*y)+' = '+MT.round(m,2);
+  $('mMsg').textContent='The position vector OP = '+col([x,y])+' goes from the origin to P. Its magnitude (length) is found with Pythagoras. The angle from the positive x-axis is about '+MT.round(ang,1)+'°.';
+  $('mRes').textContent='';$('mRes').className='msg';
+}
+['mX','mY'].forEach(function(i){$(i).oninput=mDraw;});$('mNew').onclick=function(){$('mX').value=ri(-9,9)||3;$('mY').value=ri(-9,9)||4;$('mAns').value='';mDraw();$('mEq').textContent='';};
+MT.checker('mAns','mChk','mRes',function(){var x=Math.round(MT.num('mX',-9,9,4)),y=Math.round(MT.num('mY',-9,9,3)),m=Math.sqrt(x*x+y*y);return {v:m,tol:0.02,show:MT.round(m,2),hint:'Not yet. |OP| = √(x² + y²).'};});
+function rDraw(){
+  var a=[Math.round(MT.num('rX1',-8,8,-4)),Math.round(MT.num('rY1',-8,8,-2))],b=[Math.round(MT.num('rX2',-8,8,6)),Math.round(MT.num('rY2',-8,8,3))],m=Math.round(MT.num('rM',1,6,2)),n=Math.round(MT.num('rN',1,6,3)),svg=$('rSvg');axes(svg);
+  var f=m/(m+n),p=[a[0]+f*(b[0]-a[0]),a[1]+f*(b[1]-a[1])],ab=[b[0]-a[0],b[1]-a[1]];
+  arrow(svg,0,0,a[0],a[1],'#1c6fb8','OA',3);arrow(svg,0,0,b[0],b[1],'#c2570a','OB',3);svg.appendChild(el('line',{x1:X(a[0]),y1:Y(a[1]),x2:X(b[0]),y2:Y(b[1]),stroke:'#385943','stroke-width':3}));
+  [[a,'A','#1c6fb8'],[b,'B','#c2570a'],[p,'P','#d6336c']].forEach(function(q){svg.appendChild(el('circle',{cx:X(q[0][0]),cy:Y(q[0][1]),r:6,fill:q[2],stroke:'#fff','stroke-width':2}));svg.appendChild(el('text',{x:X(q[0][0])+9,y:Y(q[0][1])-8,'font-size':16,'font-weight':900,fill:q[2]},q[1]));});
+  $('rEq').textContent='AB = OB − OA = '+col(ab)+'   AP = '+m+'/'+(m+n)+' AB   OP = OA + AP = '+col([MT.round(p[0],2),MT.round(p[1],2)]);
+  $('rMsg').textContent='P divides AB in the ratio '+m+':'+n+', so AP = '+m+'/'+(m+n)+' of AB. Then OP = OA + AP = OA + '+m+'/'+(m+n)+'(OB − OA). Always get from O to P by going along vectors you know.';
+}
+['rX1','rY1','rX2','rY2','rM','rN'].forEach(function(i){$(i).oninput=rDraw;});
+var pq=null;
+function pNew(){
+  var a=[ri(-5,5),ri(-5,5)],b=[ri(-5,5),ri(-5,5)],t=ri(0,3),k=ri(2,3),ans,q,l1='x =',l2='y =';
+  if(t===0){ans=[a[0]+b[0],a[1]+b[1]];q='a = '+col(a)+' and b = '+col(b)+'. Find a + b.';}
+  else if(t===1){ans=[a[0]-k*b[0],a[1]-k*b[1]];q='a = '+col(a)+' and b = '+col(b)+'. Find a − '+k+'b.';}
+  else if(t===2){ans=[b[0]-a[0],b[1]-a[1]];q='A = '+col(a)+' and B = '+col(b)+' are points. Find the vector AB.';}
+  else{ans=[Math.sqrt(a[0]*a[0]+a[1]*a[1]),0];q='a = '+col(a)+'. Find the magnitude |a| (1st box, 2 d.p.; leave the 2nd box 0).';}
+  pq={ans:ans,t:t};
+  var svg=$('pSvg');axes(svg);arrow(svg,0,0,a[0],a[1],'#1c6fb8',t>=2?'':'a');if(t<3&&t!==2)arrow(svg,0,0,b[0],b[1],'#c2570a','b');
+  if(t===2){[[a,'A'],[b,'B']].forEach(function(p){svg.appendChild(el('circle',{cx:X(p[0][0]),cy:Y(p[0][1]),r:6,fill:'#4c9aff'}));svg.appendChild(el('text',{x:X(p[0][0])+9,y:Y(p[0][1])-8,'font-size':16,'font-weight':900},p[1]));});}
+  $('pQ').textContent=q;$('pL1').textContent=l1;$('pL2').textContent=l2;$('pX').value='';$('pY').value='';$('pRes').textContent='';$('pRes').className='msg';$('pMsg').textContent='';
+}
+$('pNew').onclick=pNew;
+$('pChk').onclick=function(){var r=$('pRes'),x=$('pX').value,y=$('pY').value;if(x===''||y===''){r.textContent='Fill both boxes.';r.className='msg warn';return;}
+  var ok=pq.t===3?Math.abs(+x-pq.ans[0])<0.02:(Math.abs(+x-pq.ans[0])<1e-6&&Math.abs(+y-pq.ans[1])<1e-6);
+  if(ok){r.textContent='Correct!';r.className='msg ok';}else{r.textContent=pq.t===3?'Not yet. |a| = √(x² + y²).':pq.t===2?'Not yet. AB = OB − OA (end minus start).':'Not yet. Work out the x-components and then the y-components separately.';r.className='msg warn';}};
+MT.onQ=function(q){
+  if(q.tab==='ops'){$('aX').value=q.a[0];$('aY').value=q.a[1];$('bX').value=q.b[0];$('bY').value=q.b[1];$('oK').value=q.op;oDraw();}
+  else if(q.tab==='mag'){$('mX').value=q.x;$('mY').value=q.y;mDraw();}
+};
+
+/* ================= guided tabs ================= */
+var pickR=MT.pick;
+function nn(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):String(MT.round(x,4));}
+function s3(v){return parseFloat(Math.abs(v)<1e-12?0:v.toPrecision(3));}
+function t3(v){return Math.pow(10,Math.floor(Math.log10(Math.abs(v)))-2)*1.001;}
+function ptx(svg,x,y,s,o){o=o||{};svg.appendChild(el('text',{x:x,y:y,'text-anchor':o.a||'middle','font-size':o.s||16,'font-weight':900,fill:o.f||'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3},s));}
+var TGT=null;function tg(id){return TGT||$(id);}
+function frac(x){var f=[[0.5,'½'],[1.5,'3/2'],[-0.5,'−½'],[-1.5,'−3/2'],[0.25,'¼'],[0.75,'¾'],[-0.75,'−¾'],[0.6,'0.6'],[-0.25,'−¼']];for(var i=0;i<f.length;i++)if(Math.abs(f[i][0]-x)<1e-9)return f[i][1];return nn(x);}
+function vcol(v){return '('+nn(v[0])+', '+nn(v[1])+')';}
+function gridT(id,items){var svg=tg(id);axes(svg);items.forEach(function(it){if(it.k==='arrow')arrow(svg,it.x1,it.y1,it.x2,it.y2,it.c,it.l,it.w);else if(it.k==='pt'){svg.appendChild(el('circle',{cx:X(it.x),cy:Y(it.y),r:6,fill:it.c||'#4c9aff',stroke:'#fff','stroke-width':2}));svg.appendChild(el('text',{x:X(it.x)+9,y:Y(it.y)-8,'font-size':16,'font-weight':900,fill:it.c||'#302e20'},it.l));}});}
+
+/* ----- column vector calculations ----- */
+var VCQ=null;
+function rv(){return [ri(-5,5),ri(-5,5)];}
+function rw(){return [ri(-8,8),ri(-8,8)];}
+function vcGen(sel){sel=sel||$('vcT').value;var k=sel==='mix'?pickR(['add','sub','scal','ab','mid','mag','ratio','dc']):sel,q={k:k},a,b,c;
+  if(k==='add'||k==='sub'){q.a=rv();q.b=rv();}
+  else if(k==='scal'){q.a=[ri(-2,2)*2,ri(-2,2)*2];if(!q.a[0]&&!q.a[1])q.a=[4,-2];q.s=pickR([2,-2,0.5,-0.5,1.5,-1.5]);}
+  else if(k==='ab'||k==='mid'){q.A=rw();q.B=rw();while(q.A[0]===q.B[0]&&q.A[1]===q.B[1])q.B=rw();}
+  else if(k==='mag'){var tr=pickR([[3,4],[6,8],[3,4],[6,8],[5,12]]);q.v=[tr[0]*pickR([1,-1]),tr[1]*pickR([1,-1])];if(Math.random()<0.5)q.v=[q.v[1],q.v[0]];}
+  else if(k==='ratio'){var tries=0;do{q.A=[ri(-2,2)*2,ri(-2,2)*2];q.m=ri(1,3);q.n=ri(1,3)+(Math.random()<0.5?1:0);var d=q.m+q.n;q.B=[q.A[0]+ri(-2,2)*d,q.A[1]+ri(-2,2)*d];}while((Math.abs(q.B[0])>9||Math.abs(q.B[1])>9||(q.A[0]===q.B[0]&&q.A[1]===q.B[1]))&&tries++<200);}
+  else{q.A=[ri(-3,3),ri(-3,3)];q.B=[ri(-3,3),ri(-3,3)];q.C=[ri(-3,3),ri(-3,3)];}
+  return q;}
+function vcMake(Q){var k=Q.k,G={},steps=[],wk;
+  function xy(lx,ly,ax,ay,sx,sy,hx,hy){steps.push({label:lx,sub:sx,ans:ax,tol:1e-9,hint:hx});steps.push({label:ly,sub:sy,ans:ay,tol:1e-9,hint:hy});}
+  if(k==='add'||k==='sub'){var a=Q.a,b=Q.b,r=k==='add'?[a[0]+b[0],a[1]+b[1]]:[a[0]-b[0],a[1]-b[1]],op=k==='add'?'+':'−';G.text='a = '+vcol(a)+' and b = '+vcol(b)+'. Find the column vector a '+op+' b.';
+    xy('x-component of a '+op+' b',   'y-component of a '+op+' b',r[0],r[1],nn(a[0])+' '+op+' ('+nn(b[0])+')',nn(a[1])+' '+op+' ('+nn(b[1])+')','Work on the x-components only: '+nn(a[0])+' '+op+' ('+nn(b[0])+'). Subtracting a negative number adds.','Now the y-components: '+nn(a[1])+' '+op+' ('+nn(b[1])+').');
+    G.final='a '+op+' b = '+vcol(r)+'.';wk='<div>x: '+nn(a[0])+' '+op+' ('+nn(b[0])+') = '+nn(r[0])+'. y: '+nn(a[1])+' '+op+' ('+nn(b[1])+') = '+nn(r[1])+'.</div><div>a '+op+' b = <b>'+vcol(r)+'</b>.</div>';G.pr={ask:'Find the x-component of a '+op+' b.',idx:0};
+    G.draw=function(sa){gridT('vcSvg',[{k:'arrow',x1:0,y1:0,x2:a[0],y2:a[1],c:'#1c6fb8',l:'a'},k==='add'?{k:'arrow',x1:a[0],y1:a[1],x2:r[0],y2:r[1],c:'#c2570a',l:'b'}:{k:'arrow',x1:0,y1:0,x2:b[0],y2:b[1],c:'#c2570a',l:'b'}].concat(sa?[{k:'arrow',x1:0,y1:0,x2:r[0],y2:r[1],c:'#d6336c',l:'a '+op+' b',w:5}]:[]));};}
+  else if(k==='scal'){var a2=Q.a,s=Q.s,r2=[a2[0]*s,a2[1]*s];G.text='The vector a = '+vcol(a2)+'. Write down the two components of '+frac(s)+'a.';
+    xy('x-component of '+frac(s)+'a','y-component of '+frac(s)+'a',r2[0],r2[1],frac(s)+' × '+nn(a2[0]),frac(s)+' × '+nn(a2[1]),'Multiply the x-component by '+frac(s)+': '+frac(s)+' × '+nn(a2[0])+'.','Multiply the y-component by '+frac(s)+': '+frac(s)+' × '+nn(a2[1])+'.');
+    G.final=frac(s)+'a = '+vcol(r2)+'.';wk='<div>'+frac(s)+'a = '+frac(s)+' × '+vcol(a2)+' = <b>'+vcol(r2)+'</b>. (A negative multiplier reverses the direction.)</div>';G.pr={ask:'Find the x-component of '+frac(s)+'a.',idx:0};
+    G.draw=function(sa){gridT('vcSvg',[{k:'arrow',x1:0,y1:0,x2:a2[0],y2:a2[1],c:'#1c6fb8',l:'a'}].concat(sa?[{k:'arrow',x1:0,y1:0,x2:r2[0],y2:r2[1],c:'#d6336c',l:frac(s)+'a',w:5}]:[]));};}
+  else if(k==='ab'){var A=Q.A,B=Q.B,r3=[B[0]-A[0],B[1]-A[1]];G.text='Relative to an origin O, A is the point '+vcol(A)+' and B is the point '+vcol(B)+'. Find the column vector AB.';
+    xy('x-component of AB','y-component of AB',r3[0],r3[1],'end − start: '+nn(B[0])+' − ('+nn(A[0])+')','end − start: '+nn(B[1])+' − ('+nn(A[1])+')','AB = OB − OA: end minus start. x: '+nn(B[0])+' − ('+nn(A[0])+').','y: '+nn(B[1])+' − ('+nn(A[1])+').');
+    G.final='AB = '+vcol(r3)+'.';wk='<div>AB = OB − OA = '+vcol(B)+' − '+vcol(A)+' = <b>'+vcol(r3)+'</b>.</div>';G.pr={ask:'Find the x-component of AB.',idx:0};
+    G.draw=function(sa){gridT('vcSvg',[{k:'pt',x:A[0],y:A[1],l:'A',c:'#1c6fb8'},{k:'pt',x:B[0],y:B[1],l:'B',c:'#c2570a'}].concat(sa?[{k:'arrow',x1:A[0],y1:A[1],x2:B[0],y2:B[1],c:'#d6336c',l:'AB',w:5}]:[]));};}
+  else if(k==='mid'){var A2=Q.A,B2=Q.B,m=[(A2[0]+B2[0])/2,(A2[1]+B2[1])/2];G.text='Relative to an origin O, A is the point '+vcol(A2)+' and B is the point '+vcol(B2)+'. Find the coordinates of the mid-point M of AB.';
+    xy('x-coordinate of M','y-coordinate of M',m[0],m[1],FR('x of A + x of B',2),FR('y of A + y of B',2),'Average the x-coordinates: '+FR(nn(A2[0])+' + '+nn(B2[0]),2)+'.','Average the y-coordinates: '+FR(nn(A2[1])+' + '+nn(B2[1]),2)+'.');
+    G.final='M = '+vcol(m)+'.';wk='<div>M = ½(OA + OB) = ½('+vcol(A2)+' + '+vcol(B2)+') = <b>'+vcol(m)+'</b>.</div>';G.pr={ask:'Find the x-coordinate of M.',idx:0};
+    G.draw=function(sa){gridT('vcSvg',[{k:'pt',x:A2[0],y:A2[1],l:'A',c:'#1c6fb8'},{k:'pt',x:B2[0],y:B2[1],l:'B',c:'#c2570a'}].concat(sa?[{k:'pt',x:m[0],y:m[1],l:'M',c:'#d6336c'}]:[]));};}
+  else if(k==='mag'){var v=Q.v,sq=v[0]*v[0]+v[1]*v[1],mg=Math.sqrt(sq);G.text='A vector has x-component '+nn(v[0])+' and y-component '+nn(v[1])+'. Find its magnitude.';
+    steps=[{label:'x² ',sub:nn(v[0])+'²',ans:v[0]*v[0],tol:1e-9,hint:'Square the x-component (the answer is always positive).'},{label:'y²',sub:nn(v[1])+'²',ans:v[1]*v[1],tol:1e-9,hint:'Square the y-component.'},{label:'x² + y²',sub:'add the squares',ans:sq,tol:1e-9,hint:v[0]*v[0]+' + '+v[1]*v[1]+'.'},{label:'Magnitude |v|',sub:'square root (3 s.f. if needed)',ans:mg,tol:Number.isInteger(mg)?1e-9:t3(mg),hint:'|v| = √'+sq+'.'}];
+    G.final='|v| = '+nn(s3(mg))+'.';wk='<div>|v| = √('+nn(v[0])+'² + '+nn(v[1])+'²) = √'+sq+' = <b>'+nn(s3(mg))+'</b>.</div>';G.pr={ask:'Find |v|.',idx:3};
+    G.draw=function(sa){var sv=tg('vcSvg');MT.clear(sv);var sx=v[0],sy=v[1],u=Math.min(300/Math.max(Math.abs(sx),1),300/Math.max(Math.abs(sy),1),30),ox=sx>=0?70:370,oy=sy>=0?370:70,px=ox+sx*u,py=oy-sy*u;sv.appendChild(el('polygon',{points:ox+','+oy+' '+px+','+oy+' '+px+','+py,fill:'#eef2de',stroke:'#385943','stroke-width':3}));sv.appendChild(el('line',{x1:ox,y1:oy,x2:px,y2:py,stroke:'#d6336c','stroke-width':4,'marker-end':'url(#ah)'}));var df=el('defs',{});df.innerHTML='<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker>';sv.appendChild(df);ptx(sv,(ox+px)/2,sy>=0?oy+24:oy-10,'x = '+nn(sx),{s:15});ptx(sv,px+(sx>=0?10:-10),(oy+py)/2,'y = '+nn(sy),{s:15,a:sx>=0?'start':'end'});ptx(sv,(ox+px)/2-(sx>=0?16:-16),(oy+py)/2+(sy>=0?-14:14),sa?'|v| = '+nn(s3(mg)):'|v| = ?',{s:15,f:'#d6336c',a:'middle'});};}
+  else if(k==='ratio'){var A3=Q.A,B3=Q.B,m3=Q.m,n3=Q.n,d=m3+n3,ab=[B3[0]-A3[0],B3[1]-A3[1]],ap=[ab[0]*m3/d,ab[1]*m3/d],C=[A3[0]+ap[0],A3[1]+ap[1]];G.text='Relative to an origin O, A is the point '+vcol(A3)+' and B is the point '+vcol(B3)+'. The point C lies on AB with AC : CB = '+m3+' : '+n3+'. Find the coordinates of C.';
+    steps=[{label:'x-component of AB',sub:'end − start',ans:ab[0],tol:1e-9,hint:nn(B3[0])+' − ('+nn(A3[0])+').'},{label:'y-component of AB',sub:'end − start',ans:ab[1],tol:1e-9,hint:nn(B3[1])+' − ('+nn(A3[1])+').'},{label:'Fraction of AB that AC is',sub:'AC : CB = '+m3+' : '+n3+' → AC is '+m3+' parts out of '+d,ans:m3/d,tol:0.0006,hint:'AC : AB = '+m3+' : ('+m3+' + '+n3+') = '+m3+'/'+d+'.'},{label:'x-coordinate of C',sub:'x of A + fraction × x of AB',ans:C[0],tol:0.006,hint:'OC = OA + AC = OA + '+m3+'/'+d+' AB. x: '+nn(A3[0])+' + '+nn(MT.round(m3/d,4))+' × '+nn(ab[0])+'.'},{label:'y-coordinate of C',sub:'y of A + fraction × y of AB',ans:C[1],tol:0.006,hint:'y: '+nn(A3[1])+' + '+nn(MT.round(m3/d,4))+' × '+nn(ab[1])+'.'}];
+    G.final='C = '+vcol([MT.round(C[0],2),MT.round(C[1],2)])+'.';wk='<div>AB = OB − OA = '+vcol(ab)+'. AC = '+m3+'/'+d+' of AB = '+vcol([MT.round(ap[0],2),MT.round(ap[1],2)])+'.</div><div>OC = OA + AC = <b>'+vcol([MT.round(C[0],2),MT.round(C[1],2)])+'</b>.</div>';G.pr={ask:'Find the x-coordinate of C.',idx:3};
+    G.draw=function(sa){gridT('vcSvg',[{k:'pt',x:A3[0],y:A3[1],l:'A',c:'#1c6fb8'},{k:'pt',x:B3[0],y:B3[1],l:'B',c:'#c2570a'}].concat(sa?[{k:'pt',x:C[0],y:C[1],l:'C',c:'#d6336c'}]:[]));};}
+  else{var A4=Q.A,B4=Q.B,C4=Q.C,ab4=[B4[0]-A4[0],B4[1]-A4[1]],D=[C4[0]-ab4[0],C4[1]-ab4[1]];G.text='A is the point '+vcol(A4)+', B is '+vcol(B4)+' and C is '+vcol(C4)+'. The point D is such that DC = AB. Find the coordinates of D, x first.';
+    steps=[{label:'x-component of AB',sub:'end − start',ans:ab4[0],tol:1e-9,hint:nn(B4[0])+' − ('+nn(A4[0])+').'},{label:'y-component of AB',sub:'end − start',ans:ab4[1],tol:1e-9,hint:nn(B4[1])+' − ('+nn(A4[1])+').'},{label:'x-coordinate of D',sub:'DC = AB, so D = C − AB',ans:D[0],tol:1e-9,hint:'DC = OC − OD = AB, so OD = OC − AB. x: '+nn(C4[0])+' − ('+nn(ab4[0])+').'},{label:'y-coordinate of D',sub:'D = C − AB',ans:D[1],tol:1e-9,hint:'y: '+nn(C4[1])+' − ('+nn(ab4[1])+').'}];
+    G.final='D = '+vcol(D)+'.';wk='<div>AB = '+vcol(ab4)+'. DC = OC − OD = AB, so OD = OC − AB = '+vcol(C4)+' − '+vcol(ab4)+' = <b>'+vcol(D)+'</b>.</div>';G.pr={ask:'Find the x-coordinate of D.',idx:2};
+    G.draw=function(sa){gridT('vcSvg',[{k:'pt',x:A4[0],y:A4[1],l:'A',c:'#1c6fb8'},{k:'pt',x:B4[0],y:B4[1],l:'B',c:'#c2570a'},{k:'pt',x:C4[0],y:C4[1],l:'C',c:'#2f9e55'}].concat(sa?[{k:'pt',x:D[0],y:D[1],l:'D',c:'#d6336c'}]:[]));};}
+  G.steps=steps;G.work=wk||G.work;
+  G.facts='<b>Column vectors:</b> work on the x-components and the y-components separately. AB = OB − OA (end minus start). The magnitude is |v| = √(x² + y²). Multiplying by k multiplies both components by k.';
+  return G;}
+function vcBuild(){var G=vcMake(VCQ);$('vcQ').textContent=G.text;return G;}
+var VCS=MT.Stepper('vc',vcBuild);$('vcNew').onclick=function(){VCQ=vcGen();VCS.go(false);};$('vcT').onchange=function(){VCQ=vcGen();VCS.go(false);};
+
+/* ----- vectors in terms of a and b ----- */
+var VGQ=null;
+function vgGen(sel){sel=sel||$('vgT').value;var k=sel==='mix'?pickR(['ab','ba','mid','ratio','mn','para']):sel,q={k:k};
+  if(k==='ratio'){q.m=ri(1,3);q.n=ri(1,3)+1;}
+  else if(k==='mn'){q.p=ri(1,2);q.q=ri(1,2)+1;}
+  else if(k==='para'){q.w=pickR(['OB','OM','CM']);}
+  return q;}
+function cf(c){return nn(MT.round(c,4));}
+function ex(ca,cb,n1,n2){var s='',t=function(c,nm,first){if(Math.abs(c)<1e-9)return '';var sg=c<0?'−':(first?'':'+'),av=Math.abs(c),co=Math.abs(av-1)<1e-9?'':(av===0.5?'½':nn(MT.round(av,3)));return (first?(c<0?'−':''):' '+sg+' ')+co+nm;};s=t(ca,n1,true);var s2=t(cb,n2,!s);return (s+s2)||'0';}
+function vgMake(Q){var k=Q.k,G={},steps=[],R,txt,lab,n1='a',n2='b';
+  if(k==='ab'){R=[-1,1];lab='AB';txt='OA = a and OB = b. Express AB in terms of a and b.';}
+  else if(k==='ba'){R=[1,-1];lab='BA';txt='OA = a and OB = b. Express BA in terms of a and b.';}
+  else if(k==='mid'){R=[0.5,0.5];lab='OM';txt='OA = a and OB = b, and M is the mid-point of AB. Express OM in terms of a and b.';}
+  else if(k==='ratio'){var d=Q.m+Q.n;R=[Q.n/d,Q.m/d];lab='OC';txt='OA = a and OB = b. The point C lies on AB with AC : CB = '+Q.m+' : '+Q.n+'. Express OC in terms of a and b.';}
+  else if(k==='mn'){var d2=Q.p+Q.q,N=Q.p/d2;R=[-0.5,N-0.5];lab='MN';txt='OA = a and OB = b. M is the mid-point of AB, and N lies on OB with ON : NB = '+Q.p+' : '+Q.q+'. Express MN in terms of a and b.';}
+  else{n1='a';n2='c';if(Q.w==='OB'){R=[1,1];lab='OB';}else if(Q.w==='OM'){R=[1,0.5];lab='OM';}else{R=[1,-0.5];lab='CM';}txt='OABC is a parallelogram with OA = a and OC = c. M is the mid-point of AB. Express '+lab+' in terms of a and c.';}
+  G.text=txt;
+  var nm=k==='para'?'c':'b';
+  var hintA,hintB;
+  if(k==='ab'||k==='ba'){hintA='AB = AO + OB = −a + b. For BA, reverse everything.';hintB=hintA;}
+  else if(k==='mid'){hintA='OM = OA + AM = a + ½ AB = a + ½(b − a).';hintB=hintA;}
+  else if(k==='ratio'){hintA='AC = '+Q.m+'/'+(Q.m+Q.n)+' of AB, so OC = OA + AC = a + '+Q.m+'/'+(Q.m+Q.n)+'(b − a).';hintB=hintA;}
+  else if(k==='mn'){hintA='MN = MO + ON... or MN = ON − OM. OM = ½a + ½b and ON = '+Q.p+'/'+(Q.p+Q.q)+' b.';hintB=hintA;}
+  else{hintA=Q.w==='OB'?'OB = OA + AB, and AB = OC (opposite sides of a parallelogram) = c.':Q.w==='OM'?'OM = OA + AM = a + ½ AB = a + ½ c.':'CM = CO + OA + AM = −c + a + ½c.';hintB=hintA;}
+  steps.push({label:'Coefficient of a in '+lab,sub:'write '+lab+' = (…)a + (…)'+nm,ans:R[0],tol:0.0006,hint:hintA});
+  steps.push({label:'Coefficient of '+nm+' in '+lab,sub:'',ans:R[1],tol:0.0006,hint:hintB});
+  G.steps=steps;G.final=lab+' = '+ex(R[0],R[1],'a',nm)+'.';G.work='<div>'+hintA+'</div><div>'+lab+' = <b>'+ex(R[0],R[1],'a',nm)+'</b>.</div>';G.pr={ask:'Find the coefficient of '+nm+' in '+lab+'.',idx:1};
+  G.facts='<b>Vector geometry:</b> to find a vector, travel from the start to the end along paths you know (OA = a, OB = b). Going against an arrow gives a negative: BA = −AB. A point on AB with AC : CB = m : n is m/(m+n) of the way along.';
+  G.draw=function(sa){var svg=tg('vgSvg');MT.clear(svg);var O=[120,300],A,B,Cc;if(k==='para'){A=[360,300];Cc=[200,130];B=[440,130];}else{A=[620,300];B=[300,100];}
+    function arr(p,q,c,l){svg.appendChild(el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:c,'stroke-width':4,'marker-end':'url(#ah)'}));if(l)ptx(svg,(p[0]+q[0])/2+10,(p[1]+q[1])/2-8,l,{f:c});}
+    var defs=el('defs',{});defs.innerHTML='<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker>';svg.appendChild(defs);
+    if(k==='para'){svg.appendChild(el('polygon',{points:O+' '+A+' '+B+' '+Cc,fill:'#eef2de',stroke:'#385943','stroke-width':3}));arr(O,A,'#1c6fb8','a');arr(O,Cc,'#c2570a','c');var M=[(A[0]+B[0])/2,(A[1]+B[1])/2];ptx(svg,O[0]-14,O[1]+8,'O');ptx(svg,A[0]+14,A[1]+8,'A');ptx(svg,B[0]+14,B[1]-6,'B');ptx(svg,Cc[0]-14,Cc[1]-6,'C');svg.appendChild(el('circle',{cx:M[0],cy:M[1],r:6,fill:'#d6336c'}));ptx(svg,M[0]+14,M[1],'M',{f:'#d6336c'});if(sa)ptx(svg,450,340,lab+' = '+ex(R[0],R[1],'a','c'),{s:20,f:'#d6336c'});}
+    else{svg.appendChild(el('polygon',{points:O+' '+A+' '+B,fill:'#eef2de',stroke:'#385943','stroke-width':3}));arr(O,A,'#1c6fb8','a');arr(O,B,'#c2570a','b');ptx(svg,O[0]-14,O[1]+8,'O');ptx(svg,A[0]+14,A[1]+8,'A');ptx(svg,B[0]-14,B[1]-6,'B');
+      var P=null;if(k==='mid'||k==='mn')P=[(A[0]+B[0])/2,(A[1]+B[1])/2];else if(k==='ratio')P=[A[0]+(B[0]-A[0])*Q.m/(Q.m+Q.n),A[1]+(B[1]-A[1])*Q.m/(Q.m+Q.n)];if(P){svg.appendChild(el('circle',{cx:P[0],cy:P[1],r:6,fill:'#d6336c'}));ptx(svg,P[0]+16,P[1]-6,k==='ratio'?'C':'M',{f:'#d6336c'});}
+      if(k==='mn'){var Np=[O[0]+(B[0]-O[0])*Q.p/(Q.p+Q.q),O[1]+(B[1]-O[1])*Q.p/(Q.p+Q.q)];svg.appendChild(el('circle',{cx:Np[0],cy:Np[1],r:6,fill:'#2f9e55'}));ptx(svg,Np[0]-14,Np[1]-6,'N',{f:'#2f9e55'});}
+      if(sa)ptx(svg,450,350,lab+' = '+ex(R[0],R[1],'a','b'),{s:20,f:'#d6336c'});}};
+  return G;}
+function vgBuild(){var G=vgMake(VGQ);$('vgQ').textContent=G.text;return G;}
+var VGS=MT.Stepper('vg',vgBuild);$('vgNew').onclick=function(){VGQ=vgGen();VGS.go(false);};$('vgT').onchange=function(){VGQ=vgGen();VGS.go(false);};
+
+/* ----- practice ----- */
+var PQ2=null,hn=0;
+function pNew2(){var sel=$('qT').value,g=sel==='mix'?pickR(['vc','vg']):sel,G;
+  if(g==='vc')G=vcMake(vcGen('mix'));else G=vgMake(vgGen('mix'));
+  TGT=$('qSvg');MT.clear(TGT);if(G.draw)G.draw(false);TGT=null;
+  PQ2={G:G,st:G.steps[G.pr.idx]};hn=0;$('qQ').textContent=G.text;$('qAsk').textContent=G.pr.ask;$('qAns').value='';MT.msg('qRes','');$('qWork').hidden=true;}
+$('qNew').onclick=pNew2;$('qT').onchange=pNew2;
+$('qChk').onclick=function(){var x=MT.parse($('qAns').value);if($('qAns').value.trim()===''){MT.msg('qRes','Type your answer first.','warn');return;}if(x===null){MT.msg('qRes','Type a number.','warn');return;}
+  if(Math.abs(x-PQ2.st.ans)<=PQ2.st.tol+1e-9){MT.msg('qRes','','ok');$('qRes').className='msg ok';$('qRes').textContent='Correct! '+PQ2.G.final;}else MT.msg('qRes','Not yet. '+PQ2.st.hint,'warn');};
+$('qHint').onclick=function(){var s=PQ2.G.steps,i=Math.min(hn,s.length-1);hn++;MT.msg('qRes','Hint '+hn+': '+s[i].hint,'warn');};
+$('qShow').onclick=function(){$('qWork').innerHTML=PQ2.G.work;$('qWork').hidden=false;};
+var _oldOnQ=MT.onQ;
+MT.onQ=function(q){
+  if(q.tab==='vc'){VCQ=q.q;VCS.go(false);}else if(q.tab==='vg'){VGQ=q.q;VGS.go(false);}
+  else if(_oldOnQ)_oldOnQ(q);
+};
+
+oDraw();mDraw();rDraw();pNew();VCQ=vcGen();VCS.go(false);VGQ=vgGen();VGS.go(false);pNew2();
+
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

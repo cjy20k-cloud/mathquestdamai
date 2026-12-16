@@ -1,0 +1,1514 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Linear Functions &amp; Graphs — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<style>
+.qtype{font-weight:800;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;text-align:center}
+.coach{margin-top:10px;line-height:1.55}
+.dots{margin-bottom:6px}
+.dot{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;margin-right:5px;font-weight:800;font-size:.82rem;background:#fff;border:1px solid var(--line);color:#8a8d78}
+.dot.done{background:#2b8a3e;color:#fff;border-color:#2b8a3e}
+.dot.now{background:#a76b00;color:#fff;border-color:#a76b00}
+.sech{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sech b{font-size:1.02rem}
+.tog{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.88rem;cursor:pointer}
+.tog input{width:17px;height:17px;accent-color:var(--worked)}
+.tblwrap{overflow-x:auto;padding-bottom:4px}
+table.vt{border-collapse:collapse;font-weight:700;margin:4px 0}
+table.vt th,table.vt td{border:1px solid var(--line);padding:4px 6px;text-align:center;min-width:50px;white-space:nowrap;height:34px}
+table.vt th.rl{background:var(--worked-bg);font-weight:800;text-align:right;padding:4px 10px}
+table.vt tr.rx td{background:#f4f6e8}
+table.vt tr.ry td{background:#fffbe8}
+table.vt input{width:54px;padding:3px 4px;text-align:center;border-radius:7px}
+table.vt input.ok{background:#d3f9d8;border-color:#2b8a3e;color:#1b5e20}
+table.vt input.bad{background:#ffe3e3;border-color:#c92a2a}
+.grid-ctl{gap:6px 10px;margin-bottom:8px}
+.grid-ctl input[type=number]{width:70px}
+.grid-ctl .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.status{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:700;font-size:.9rem;color:var(--muted);margin-top:8px}
+.status b{color:var(--ink)}
+svg.clk{cursor:crosshair;touch-action:manipulation}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;font-weight:700;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.ans .row{margin-top:6px}
+.ans input[type=number],.ans input[type=text]{width:90px}
+select{max-width:100%}
+.facts{font-weight:700;line-height:1.7;text-align:left}
+.facts b{color:#8a4b00}
+.pt{font-weight:800;font-size:1.02rem;margin:2px 0 6px}
+.work{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px;font-weight:800}
+.work .nm{font-size:.95rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.work .op{font-size:1.4rem;color:var(--muted)}
+.work input[type=text]{width:84px;text-align:center}
+.work input.ok{background:#d3f9d8;border-color:#2b8a3e;color:#1b5e20}
+.work input.bad{background:#ffe3e3;border-color:#c92a2a}
+.work .frac{display:inline-flex;flex-direction:column;align-items:center;gap:3px;font-size:1.05rem}
+.work .frac .bar{align-self:stretch;height:2px;background:var(--ink);border-radius:1px}
+.work .frac input[type=text]{width:72px}
+.work .f-formula,.work .f-sub{padding:0 2px;white-space:nowrap}
+.work .f-sub{color:#a14a00}
+.note{font-size:.8rem;font-weight:700;color:var(--muted);margin-top:6px}
+.steps{text-align:left;font-weight:700;line-height:1.8;font-size:1rem;margin-top:8px}
+.steps div{border-left:4px solid var(--line);padding:2px 10px;margin:3px 0}
+.steps div.cur{border-left-color:#a76b00;background:#fff7d9}
+.steps div.done{border-left-color:#2b8a3e}
+.eqrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.eqrow input[type=text]{width:84px;text-align:center}
+.eqrow input.ok{background:#d3f9d8;border-color:#2b8a3e;color:#1b5e20}
+.eqrow input.bad{background:#ffe3e3;border-color:#c92a2a}
+details.own{margin-top:8px}
+details.own summary{cursor:pointer;font-weight:800;font-size:.88rem;color:var(--muted)}
+details.own input[type=text]{width:70px}
+.wk{font-size:1.02rem;text-align:left;font-weight:700;line-height:1.85}
+.wk div{padding:1px 10px;border-left:4px solid var(--line);margin:2px 0}
+.fp-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.fp-row .sw{width:14px;height:14px;border-radius:50%;flex:none}
+.fp-row input[type=text]{flex:1 1 240px;max-width:380px;width:auto;font-size:1rem}
+.fp-row .st{font-weight:700;font-size:.85rem;color:var(--bad)}
+.fp-row .st.good{color:var(--muted)}
+.fp-row .x{padding:3px 9px}
+.fp-add{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:6px}
+.fp-add input[type=number]{width:76px}
+details.fp-help{margin-top:8px;font-size:.88rem;font-weight:600;color:var(--muted)}
+details.fp-help summary{cursor:pointer;font-weight:800}
+details.fp-help code{background:#f0f1e3;border-radius:5px;padding:1px 5px;font-weight:700;color:var(--ink)}
+.fp-tg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}
+#fp_marks{font-weight:700;font-size:.9rem;line-height:1.7}
+/* embedded in a question: hide what the question itself replaces */
+body.mt-q .emb-hide{display:none!important}
+html body.mt-q .panel[data-panel="plot"] :is(.coach,.msg.warn,.msg.ok,.msg.hint){display:block!important}
+html body.mt-q .panel[data-panel="plot"] #pl_qText.emb-hide{display:none!important}
+body.mt-q:not(.mt-reveal) :is(.rv,.fp-row .st,#fp_marks){display:none!important}
+body.mt-q .panel[data-panel="free"] .fp-row input{pointer-events:none}
+</style>
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Linear Functions &amp; Graphs</h1>
+  </header>
+  <p class="lead">Explore y = mx + c, plot a line from a table and solve equations graphically, find a gradient and an equation from two points or a graph, work with parallel and perpendicular lines, and find distance and midpoint.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="slope" aria-selected="false">Explore y = mx + c</button>
+    <button class="tab" role="tab" data-tab="plot" aria-selected="false">Plot &amp; solve (Types 1–3)</button>
+    <button class="tab" role="tab" data-tab="two" aria-selected="false">Gradient from two points</button>
+    <button class="tab" role="tab" data-tab="find" aria-selected="false">Find the equation</button>
+    <button class="tab" role="tab" data-tab="par" aria-selected="false">Parallel &amp; perpendicular</button>
+    <button class="tab" role="tab" data-tab="dm" aria-selected="false">Distance &amp; midpoint</button>
+    <button class="tab" role="tab" data-tab="free" aria-selected="false">Free plot</button>
+  </div>
+
+  <!-- ===== Explore ===== -->
+  <section class="panel" data-panel="slope" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Gradient m</span><input type="range" id="mR" min="-5" max="5" step="0.5" value="2" aria-label="Gradient"><b id="mT"></b>
+        <span class="lbl">y-intercept c</span><input type="range" id="cR" min="-8" max="8" step="1" value="1" aria-label="y-intercept"><b id="cT"></b></div>
+      <div class="row" style="margin-top:8px">
+        <label class="tog qans"><input type="checkbox" id="gTri" checked> Gradient triangle (<span class="fr"><span>rise</span><span>run</span></span>)</label>
+        <label class="tog qans"><input type="checkbox" id="gInt" checked> Intercepts</label>
+        <label class="tog"><input type="checkbox" id="gTbl"> Table of values</label>
+        <span class="lbl" style="margin-left:6px">Second line</span>
+        <select id="gCmp" aria-label="Second line">
+          <option value="none">None</option>
+          <option value="par">Parallel to the first</option>
+          <option value="perp">Perpendicular to the first</option>
+          <option value="own">My own second line</option>
+        </select>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <span id="gM2w" hidden><span class="lbl">Gradient m₂</span> <input type="range" id="gM2" min="-5" max="5" step="0.5" value="-1" aria-label="Second gradient"> <b id="gM2t"></b></span>
+        <span id="gC2w" hidden><span class="lbl">y-intercept c₂</span> <input type="range" id="gC2" min="-8" max="8" step="1" value="-3" aria-label="Second y-intercept"> <b id="gC2t"></b></span>
+      </div>
+      <svg class="fig" id="gSvg" viewBox="0 0 440 440" style="max-width:520px;margin:10px auto" role="img" aria-label="Graph of y = mx + c"></svg>
+      <div class="big" id="gEq"></div>
+      <div class="msg hint facts" id="gMsg"></div>
+    </div>
+    <div class="card" id="gTblCard" hidden>
+      <div class="sech"><b>Table of values</b><span class="lbl">y = mx + c: multiply x by m, then add c</span></div>
+      <div class="tblwrap" id="gTblHost"></div>
+    </div>
+  </section>
+
+  <!-- ===== Plot & solve ===== -->
+  <section class="panel" data-panel="plot" hidden>
+    <div class="card emb-hide">
+      <div class="row">
+        <span class="lbl">Question type</span>
+        <select id="pl_selType" aria-label="Question type">
+          <option value="mix">Mixed (Types 1–3)</option>
+          <option value="1">Type 1 · mx + c = 0</option>
+          <option value="2">Type 2 · mx + c = d</option>
+          <option value="3">Type 3 · two lines (simultaneous equations)</option>
+        </select>
+        <span class="lbl">Solutions</span>
+        <select id="pl_selOut" aria-label="Kind of solutions">
+          <option value="mix">Mixed</option>
+          <option value="roots">A solution only</option>
+          <option value="none">Parallel lines (no solution) only</option>
+        </select>
+        <button class="btn pri" id="pl_bNew">New question</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="qtype emb-hide" id="pl_qType"></div>
+      <div class="big emb-hide" id="pl_qText" style="font-size:1.55rem"></div>
+      <div class="msg hint coach" id="pl_coach"></div>
+    </div>
+    <div class="card">
+      <div class="sech"><b id="pl_tTitle">Table of values</b>
+        <span class="row">
+          <label class="tog"><input type="checkbox" id="pl_oWork"> Show working rows</label>
+          <label class="tog"><input type="checkbox" id="pl_oCalc"> I will calculate the values</label>
+        </span>
+      </div>
+      <div class="tblwrap" id="pl_tHost"></div>
+      <p class="msg" id="pl_tMsg" style="margin-top:4px"></p>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Grid and graph</b><span class="lbl">Click a grid point to plot it · click it again to remove it</span></div>
+      <div class="row grid-ctl">
+        <span class="lbl">x from</span><input type="number" id="pl_gX0" step="1" aria-label="x minimum">
+        <span class="lbl">to</span><input type="number" id="pl_gX1" step="1" aria-label="x maximum">
+        <span class="lbl">1 square =</span>
+        <select id="pl_gXs" aria-label="x scale"><option>0.5</option><option>1</option><option>2</option><option>5</option></select>
+        <span class="sep"></span>
+        <span class="lbl">y from</span><input type="number" id="pl_gY0" step="1" aria-label="y minimum">
+        <span class="lbl">to</span><input type="number" id="pl_gY1" step="1" aria-label="y maximum">
+        <span class="lbl">1 square =</span>
+        <select id="pl_gYs" aria-label="y scale"><option>1</option><option>2</option><option>5</option><option>10</option></select>
+        <button class="btn" id="pl_bSuggest">Suggested grid</button>
+      </div>
+      <svg class="fig clk" id="pl_gSvg" viewBox="0 0 640 480" role="img" aria-label="Graph grid. Click to plot points."></svg>
+      <div class="status"><span>Pointer: <b id="pl_read">move over the grid</b></span><span id="pl_cnt"></span></div>
+      <div class="legend"><span><i style="background:#2b8a3e"></i>point of the first line</span><span id="pl_lgL" hidden><i style="background:#e8590c"></i>point of the second line</span><span><i style="background:#e03131"></i>not in a table</span></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn pri" id="pl_bLine">Draw the line</button>
+        <button class="btn" id="pl_bClear">Clear plot</button>
+        <label class="tog"><input type="checkbox" id="pl_oLab" checked> Label points</label>
+      </div>
+      <p class="msg" id="pl_gMsg"></p>
+    </div>
+    <div class="card" id="pl_lCard" hidden>
+      <div class="sech"><b id="pl_lTitle">Table for the second line</b></div>
+      <div class="tblwrap" id="pl_lHost"></div>
+      <div class="row" style="margin-top:6px"><button class="btn pri" id="pl_bLine2">Draw the second line</button></div>
+      <p class="msg" id="pl_lMsg"></p>
+    </div>
+    <div class="card ans emb-hide" id="pl_ans">
+      <div class="sech"><b id="pl_aTitle">Read the solution from your graph</b></div>
+      <div class="row">
+        <span class="lbl">x =</span><input type="number" id="pl_aX" step="any" aria-label="x value">
+        <span class="lbl" id="pl_aYl">y =</span><input type="number" id="pl_aY" step="any" aria-label="y value">
+        <label class="tog" id="pl_aNoneW"><input type="checkbox" id="pl_aNone"> The lines are parallel: no solution</label>
+        <button class="btn pri" id="pl_bChk">Check</button>
+      </div>
+      <p class="msg" id="pl_aMsg"></p>
+    </div>
+  </section>
+
+  <!-- ===== Gradient from two points ===== -->
+  <section class="panel" data-panel="two" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Point A</span><input type="number" id="pX1" min="-100" max="100" value="1"><input type="number" id="pY1" min="-100" max="100" value="2">
+        <span class="lbl">Point B</span><input type="number" id="pX2" min="-100" max="100" value="4"><input type="number" id="pY2" min="-100" max="100" value="8">
+        <span class="lbl">Gradients</span>
+        <select id="tKind" aria-label="Kind of gradient"><option value="mix">Mixed</option><option value="pos">Positive</option><option value="neg">Negative</option><option value="frac">Not whole numbers</option></select>
+        <button class="btn pri" id="pNew">New points</button></div>
+      <svg class="fig" id="tSvg" viewBox="0 0 440 440" style="max-width:520px;margin:10px auto" role="img" aria-label="Line through two points"></svg>
+      <div class="big" id="tEq"></div>
+      <p class="msg hint" id="tMsg"></p>
+    </div>
+    <div class="card ans emb-hide">
+      <div class="sech"><b>Your working</b><span class="row"><label class="tog qans"><input type="checkbox" id="tTri" checked> Show rise and run on the graph</label></span></div>
+      <div class="pt" id="tPts"></div>
+      <div class="work" aria-label="gradient equals rise over run, equals y2 minus y1 over x2 minus x1">
+        <span class="nm">gradient&nbsp;=</span>
+        <span class="frac"><input type="text" id="tRise" placeholder="rise" aria-label="rise (change in y)" autocomplete="off"><span class="bar"></span><input type="text" id="tRun" placeholder="run" aria-label="run (change in x)" autocomplete="off"></span>
+        <span class="op">=</span>
+        <span class="frac f-formula"><span>y₂ − y₁</span><span class="bar"></span><span>x₂ − x₁</span></span>
+        <span class="op">=</span>
+        <span class="frac f-sub" id="tSub"><span>…</span><span class="bar"></span><span>…</span></span>
+        <span class="op">=</span>
+        <input type="text" id="tGrad" aria-label="gradient" placeholder="m" autocomplete="off">
+      </div>
+      <div class="note">rise = change in y · run = change in x · (x₁, y₁) is point A and (x₂, y₂) is point B. A fraction such as 3/2 or a decimal is fine.</div>
+      <div class="eqrow">
+        <span class="lbl">Then</span><span class="lbl">y =</span><input type="text" id="tM" aria-label="gradient m" autocomplete="off" placeholder="m"><span class="lbl">x +</span><input type="text" id="tC" aria-label="constant c" autocomplete="off" placeholder="c">
+        <button class="btn pri" id="tChk">Check my working</button>
+        <button class="btn" id="tShow">Show the working</button>
+      </div>
+      <p class="msg" id="tRes"></p>
+      <div class="wk" id="tWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Find the equation ===== -->
+  <section class="panel" data-panel="find" hidden>
+    <div class="card emb-hide">
+      <div class="row">
+        <button class="btn pri" id="fd_bNew">New line</button>
+        <span class="lbl" style="margin-left:6px">Gradients</span>
+        <select id="fd_selG" aria-label="Kind of gradient">
+          <option value="mix" selected>Mixed</option>
+          <option value="int">Whole numbers</option>
+          <option value="frac">Not whole numbers (e.g. 3/2)</option>
+        </select>
+        <span class="lbl" style="margin-left:6px">Pick two points on the line, then find its gradient and equation</span>
+      </div>
+      <details class="own"><summary>Set up my own line</summary>
+        <div class="row" style="margin-top:8px">
+          <span class="lbl">y =</span><input type="text" id="fd_sm" value="2" aria-label="m"><span class="lbl">x +</span><input type="text" id="fd_sc" value="-1" aria-label="c">
+          <button class="btn" id="fd_bSet">Use this</button>
+        </div>
+        <p class="msg" id="fd_setMsg" style="margin-top:4px"></p>
+      </details>
+    </div>
+    <div class="card">
+      <div class="qtype">Find the equation of the line</div>
+      <div class="msg hint coach" id="fd_coach"></div>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Grid and graph</b><span class="lbl">Click two points on the line to place A and B</span></div>
+      <div class="row grid-ctl">
+        <span class="lbl">x from</span><input type="number" id="fd_gX0" step="1" aria-label="x minimum">
+        <span class="lbl">to</span><input type="number" id="fd_gX1" step="1" aria-label="x maximum">
+        <span class="lbl">1 square =</span>
+        <select id="fd_gXs" aria-label="x scale"><option>0.5</option><option>1</option><option>2</option><option>5</option></select>
+        <span class="sep"></span>
+        <span class="lbl">y from</span><input type="number" id="fd_gY0" step="1" aria-label="y minimum">
+        <span class="lbl">to</span><input type="number" id="fd_gY1" step="1" aria-label="y maximum">
+        <span class="lbl">1 square =</span>
+        <select id="fd_gYs" aria-label="y scale"><option>1</option><option>2</option><option>5</option><option>10</option></select>
+        <button class="btn" id="fd_bSuggest">Reset grid</button>
+      </div>
+      <svg class="fig clk" id="fd_svg" viewBox="0 0 640 480" role="img" aria-label="A line on a grid. Click two points on the line."></svg>
+      <div class="status"><span>Pointer: <b id="fd_read">move over the grid</b></span></div>
+      <div class="msg" id="fd_info" style="margin-top:6px"></div>
+      <div class="legend"><span><i style="background:#1c7ed6"></i>your points A and B</span><span><i style="background:#2f9e55"></i>rise and run</span></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="fd_bHint">Hint</button>
+        <button class="btn" id="fd_bReset">Clear my points</button>
+        <button class="btn" id="fd_bShow">Show the answer</button>
+      </div>
+      <p class="msg hint" id="fd_hint" hidden></p>
+    </div>
+    <div class="card ans emb-hide">
+      <div class="sech"><b>Gradient of the line</b></div>
+      <div class="pt" id="fd_pts"></div>
+      <div class="work">
+        <span class="nm">gradient&nbsp;=</span>
+        <span class="frac"><input type="text" id="fd_rise" placeholder="rise" aria-label="rise (change in y)" autocomplete="off"><span class="bar"></span><input type="text" id="fd_run" placeholder="run" aria-label="run (change in x)" autocomplete="off"></span>
+        <span class="op">=</span>
+        <span class="frac f-formula"><span>y₂ − y₁</span><span class="bar"></span><span>x₂ − x₁</span></span>
+        <span class="op">=</span>
+        <span class="frac f-sub" id="fd_sub"><span>…</span><span class="bar"></span><span>…</span></span>
+        <span class="op">=</span>
+        <input type="text" id="fd_grad" aria-label="gradient" placeholder="m" autocomplete="off">
+        <button class="btn pri" id="fd_bGrad" style="margin-left:6px">Check gradient</button>
+      </div>
+      <p class="msg" id="fd_gMsg"></p>
+    </div>
+    <div class="card ans emb-hide">
+      <div class="sech"><b>Equation of the line</b></div>
+      <div class="eqrow">
+        <span class="lbl">y =</span><input type="text" id="fd_eM" aria-label="gradient m" autocomplete="off"><span class="lbl">x +</span><input type="text" id="fd_eC" aria-label="constant c" autocomplete="off">
+        <button class="btn pri" id="fd_bEq">Check equation</button>
+      </div>
+      <div class="note">Hint: c is the y-intercept, where the line crosses the y-axis. Or put one point into y = mx + c.</div>
+      <p class="msg" id="fd_eMsg"></p>
+    </div>
+  </section>
+
+  <!-- ===== Parallel & perpendicular ===== -->
+  <section class="panel" data-panel="par" hidden>
+    <div class="card emb-hide">
+      <div class="row">
+        <span class="lbl">Question</span>
+        <select id="pp_selK" aria-label="Parallel or perpendicular"><option value="mix">Mixed</option><option value="par">Parallel</option><option value="perp">Perpendicular</option></select>
+        <button class="btn pri" id="pp_bNew">New question</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="qtype emb-hide" id="pp_qType"></div>
+      <div class="big emb-hide" id="pp_qText" style="font-size:1.4rem"></div>
+      <svg class="fig" id="pp_svg" viewBox="0 0 440 440" style="max-width:520px;margin:10px auto" role="img" aria-label="A line and a point"></svg>
+      <div class="legend" style="justify-content:center"><span><i style="background:#d6336c"></i>the given line</span><span><i style="background:#212529"></i>the point P</span><span id="pp_lgNew"><i style="background:#2f9e55"></i>your line (shown when correct)</span></div>
+    </div>
+    <div class="card ans emb-hide">
+      <div class="sech"><b>Work it out in steps</b></div>
+      <div class="steps" id="pp_steps"></div>
+      <div class="eqrow">
+        <span class="lbl">Step 1 · gradient of the given line, m₁ =</span><input type="text" id="pp_g1" autocomplete="off" aria-label="gradient of the given line">
+      </div>
+      <div class="eqrow">
+        <span class="lbl">Step 2 · gradient of your line, m₂ =</span><input type="text" id="pp_m" autocomplete="off" aria-label="gradient of your line">
+      </div>
+      <div class="eqrow">
+        <span class="lbl">Step 3 · put P into y = m₂x + c, so c =</span><input type="text" id="pp_c" autocomplete="off" aria-label="the constant c">
+      </div>
+      <div class="eqrow"><button class="btn pri" id="pp_bChk">Check my working</button><button class="btn" id="pp_bShow">Show the working</button></div>
+      <p class="msg" id="pp_res"></p>
+      <div class="wk" id="pp_work" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Distance & midpoint ===== -->
+  <section class="panel" data-panel="dm" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Point A</span><input type="number" id="dX1" min="-100" max="100" value="-3"><input type="number" id="dY1" min="-100" max="100" value="-2">
+        <span class="lbl">Point B</span><input type="number" id="dX2" min="-100" max="100" value="5"><input type="number" id="dY2" min="-100" max="100" value="4">
+        <button class="btn pri" id="dNew">New points</button></div>
+      <svg class="fig" id="dSvg" viewBox="0 0 440 440" style="max-width:520px;margin:10px auto" role="img" aria-label="Distance and midpoint of two points"></svg>
+      <div class="legend" style="justify-content:center"><span><i style="background:#4c9aff"></i>points A and B</span><span><i style="background:#ff922b"></i>midpoint M</span><span><i style="background:#2f9e55"></i>horizontal and vertical differences</span></div>
+      <div class="big" id="dEq" style="font-size:1.15rem"></div>
+      <p class="msg hint" id="dMsg"></p>
+    </div>
+    <div class="card rv">
+      <div class="sech"><b>Step by step</b><span class="row"><label class="tog"><input type="checkbox" id="dWorkOn" checked> Show the working</label></span></div>
+      <div class="wk" id="dWork"></div>
+    </div>
+    <div class="card ans emb-hide">
+      <div class="row"><select id="dK" aria-label="What to find"><option value="d">Distance AB</option><option value="mx">Midpoint x</option><option value="my">Midpoint y</option><option value="g">Gradient of AB</option></select><input type="text" id="dAns" aria-label="Your answer" autocomplete="off"><button class="btn pri" id="dChk">Check</button><span class="msg" id="dRes" style="margin:0"></span></div>
+      <p class="note" id="dFmt"></p>
+    </div>
+  </section>
+
+  <!-- ===== Free plot ===== -->
+  <section class="panel" data-panel="free" hidden>
+    <div class="card">
+      <div class="sech"><b>Equations of lines</b>
+        <span class="row"><span class="lbl">Examples</span>
+          <select id="fp_ex" aria-label="Example equations">
+            <option value="">Choose…</option>
+            <option>y = 2x + 1</option>
+            <option>y = −x + 4</option>
+            <option>y = x/2 − 3</option>
+            <option>3x + 2y = 6</option>
+            <option>y − 1 = 2(x − 3)</option>
+            <option>x = 3</option>
+            <option>y = −2</option>
+          </select>
+        </span>
+      </div>
+      <div id="fp_rows"></div>
+      <div class="fp-add">
+        <button class="btn" id="fp_bAdd">+ Add equation</button>
+        <button class="btn" id="fp_bReset">Reset all</button>
+      </div>
+      <details class="fp-help"><summary>How to type equations</summary>
+        <p style="margin-top:6px">Any straight line works, in any form: <code>y = 2x + 1</code>, <code>y = x/2 - 3</code>, <code>3x + 2y = 6</code>, <code>y - 1 = 2(x - 3)</code>. Type <code>x = 3</code> for a vertical line or <code>y = 2</code> for a horizontal line. Use <code>*</code> or no sign to multiply, <code>/</code> to divide.</p>
+      </details>
+    </div>
+    <div class="card">
+      <div class="sech"><b>Grid and graph</b><span class="lbl">Click the grid to mark a point · click it again to remove it</span></div>
+      <div class="row grid-ctl">
+        <span class="lbl">x from</span><input type="number" id="fp_gX0" step="1" aria-label="x minimum">
+        <span class="lbl">to</span><input type="number" id="fp_gX1" step="1" aria-label="x maximum">
+        <span class="lbl">1 square =</span>
+        <select id="fp_gXs" aria-label="x scale"><option>0.5</option><option>1</option><option>2</option><option>5</option><option>10</option></select>
+        <span class="sep"></span>
+        <span class="lbl">y from</span><input type="number" id="fp_gY0" step="1" aria-label="y minimum">
+        <span class="lbl">to</span><input type="number" id="fp_gY1" step="1" aria-label="y maximum">
+        <span class="lbl">1 square =</span>
+        <select id="fp_gYs" aria-label="y scale"><option>0.5</option><option>1</option><option>2</option><option>5</option><option>10</option></select>
+        <button class="btn" id="fp_bFit">Reset grid</button>
+      </div>
+      <svg class="fig clk" id="fp_svg" viewBox="0 0 640 480" role="img" aria-label="Graph of the lines you typed. Click to mark points."></svg>
+      <div class="status"><span>Pointer: <b id="fp_read">move over the grid</b></span></div>
+      <div class="fp-tg">
+        <label class="tog qans"><input type="checkbox" id="fp_tYint" checked> y-intercept</label>
+        <label class="tog qans"><input type="checkbox" id="fp_tXint" checked> x-intercept</label>
+        <label class="tog qans"><input type="checkbox" id="fp_tTri"> Gradient triangle</label>
+        <label class="tog qans"><input type="checkbox" id="fp_tInt" checked> Where lines meet</label>
+        <label class="tog"><input type="checkbox" id="fp_tTbl"> Table of values</label>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="fp_bClear">Clear my marked points</button></div>
+      <p class="msg" id="fp_info" style="margin-top:8px"></p>
+      <div id="fp_marks"></div>
+    </div>
+    <div class="card" id="fp_tblCard" hidden>
+      <div class="sech"><b>Table of values</b></div>
+      <div class="row">
+        <span class="lbl">For</span><select id="fp_tSel" aria-label="Equation for the table"></select>
+        <span class="lbl">x from</span><input type="number" id="fp_tx0" step="any" value="-3">
+        <span class="lbl">to</span><input type="number" id="fp_tx1" step="any" value="3">
+        <span class="lbl">step</span><input type="number" id="fp_tst" step="any" value="1" min="0.1">
+      </div>
+      <div class="tblwrap" id="fp_tHost" style="margin-top:8px"></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+/* ================= shared helpers and the grid ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,sg=MT.sg,MINUS=MT.MINUS;
+var LG=window.LG={};
+LG.pick=function(a){return a[Math.floor(Math.random()*a.length)];};
+LG.gcd=function(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a;};
+LG.eq=function(p,q){return Math.abs(p-q)<1e-6;};
+LG.r4=function(n){return Math.round(n*1e4)/1e4;};
+LG.msg=function(id,t,c){var e=$(id);e.textContent=t;e.className='msg'+(c?' '+c:'');};
+/* reads 3, -2.5, 3/4, −3/4 ; returns null when it is not a number */
+LG.num=function(v){
+  var s=String(v).replace(/\s/g,'').replace(/[−–]/g,'-'),f=/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(s);
+  if(f){var d=parseFloat(f[2]);return d===0?null:parseFloat(f[1])/d;}
+  return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):null;
+};
+/* an answer typed as v matches the expected value e (decimals get a little slack when e is not whole) */
+LG.same=function(v,e,raw){
+  if(v===null)return false;
+  var frac=String(raw).indexOf('/')>=0,tol=(!frac&&!Number.isInteger(e))?0.006:1e-9;
+  return Math.abs(v-e)<=tol+1e-9;
+};
+/* 1.5 -> "3/2", 2 -> "2", -0.5 -> "−1/2" */
+LG.frac=function(x){
+  if(Math.abs(x-Math.round(x))<1e-9)return sg(Math.round(x));
+  for(var d=2;d<=12;d++){var n=x*d;if(Math.abs(n-Math.round(n))<1e-7){n=Math.round(n);return (n<0?MINUS:'')+Math.abs(n)+'/'+d;}}
+  return sg(LG.r4(x));
+};
+LG.term=function(c,v,first){
+  if(Math.abs(c)<1e-9)return '';
+  var ab=Math.abs(c),s=LG.frac(ab),sl=s.indexOf('/'),body;
+  if(!v)body=s;
+  else if(Math.abs(ab-1)<1e-9)body=v;
+  else if(sl>=0)body=(s.slice(0,sl)==='1'?'':s.slice(0,sl))+v+'/'+s.slice(sl+1);
+  else body=s+v;
+  return first?((c<0?MINUS:'')+body):((c<0?' '+MINUS+' ':' + ')+body);
+};
+LG.lineStr=function(m,c){var o=LG.term(m,'x',true);o+=LG.term(c,'',o==='');return o||'0';};
+LG.eqStr=function(m,c){return 'y = '+LG.lineStr(m,c);};
+LG.pt=function(x,y){return '('+LG.frac(x)+', '+LG.frac(y)+')';};
+/* a sub-expression in brackets when it is negative: used when substituting */
+LG.br=function(v){return v<0?'('+LG.frac(v)+')':LG.frac(v);};
+/* m x + c with x replaced by a number: "2 × (−3) + 1" */
+LG.sub=function(m,c,x){return (m===0?'':LG.br(m)+' × '+LG.br(x))+(c===0?(m===0?'0':''):(m===0?LG.frac(c):(c<0?' '+MINUS+' '+LG.frac(-c):' + '+LG.frac(c))));};
+
+/* ---- a coordinate grid drawn into an <svg> ---- */
+LG.Grid=function(o){
+  var g={svg:o.svg,VW:o.VW,VH:o.VH,ML:o.ML,MR:o.MR,MT:o.MT,MB:o.MB,G:o.G,minor:o.minor!==false,lab:o.lab||1,id:o.id||('c'+Math.random().toString(36).slice(2,7))};
+  g.PW=g.VW-g.ML-g.MR;g.PH=g.VH-g.MT-g.MB;
+  var SUB={'0.5':5,'1':5,'2':2,'5':5,'10':5};
+  g.sub=function(s){return g.minor?(SUB[String(s)]||5):1;};
+  g.mx=function(){return g.G.xs/g.sub(g.G.xs);};
+  g.my=function(){return g.G.ys/g.sub(g.G.ys);};
+  g.X=function(x){return g.ML+(x-g.G.xmin)/(g.G.xmax-g.G.xmin)*g.PW;};
+  g.Y=function(y){return g.MT+(g.G.ymax-y)/(g.G.ymax-g.G.ymin)*g.PH;};
+  g.snap=function(v,m){return Number((Math.round(v/m)*m).toFixed(6));};
+  g.ev=function(e){
+    var r=g.svg.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*g.VW,sy=(e.clientY-r.top)/r.height*g.VH;
+    if(sx<g.ML||sx>g.ML+g.PW||sy<g.MT||sy>g.MT+g.PH)return null;
+    var x=g.G.xmin+(sx-g.ML)/g.PW*(g.G.xmax-g.G.xmin),y=g.G.ymax-(sy-g.MT)/g.PH*(g.G.ymax-g.G.ymin);
+    return g.snapMajor?{x:g.snap(x,g.G.xs),y:g.snap(y,g.G.ys)}:{x:g.snap(x,g.mx()),y:g.snap(y,g.my())};
+  };
+  g.inside=function(x,y){var G=g.G;return x>=G.xmin-1e-9&&x<=G.xmax+1e-9&&y>=G.ymin-1e-9&&y<=G.ymax+1e-9;};
+  /* clears the svg and draws the grid, axes and numbers; returns a clipped group to draw graphs into */
+  g.base=function(){
+    var svg=g.svg,G=g.G,ML=g.ML,MT0=g.MT,PW=g.PW,PH=g.PH;MT.clear(svg);
+    var defs=el('defs',{}),cp=el('clipPath',{id:g.id+'clip'});cp.appendChild(el('rect',{x:ML,y:MT0,width:PW,height:PH}));defs.appendChild(cp);svg.appendChild(defs);
+    svg.appendChild(el('rect',{x:ML,y:MT0,width:PW,height:PH,fill:'#fff'}));
+    var mx=g.mx(),my=g.my(),sx=g.sub(G.xs),sy=g.sub(G.ys),i,v;
+    var i0=Math.ceil(G.xmin/mx-1e-9),i1=Math.floor(G.xmax/mx+1e-9),j0=Math.ceil(G.ymin/my-1e-9),j1=Math.floor(G.ymax/my+1e-9);
+    var showMinor=(i1-i0)+(j1-j0)<=260,grid=el('g',{});
+    for(i=i0;i<=i1;i++){var maj=((i%sx)+sx)%sx===0;if(!maj&&!showMinor)continue;v=Number((i*mx).toFixed(6));
+      grid.appendChild(el('line',{x1:g.X(v),y1:MT0,x2:g.X(v),y2:MT0+PH,stroke:maj?'#bfc3a4':'#e6e8d6','stroke-width':maj?1.2:.7}));}
+    for(i=j0;i<=j1;i++){var majy=((i%sy)+sy)%sy===0;if(!majy&&!showMinor)continue;v=Number((i*my).toFixed(6));
+      grid.appendChild(el('line',{x1:ML,y1:g.Y(v),x2:ML+PW,y2:g.Y(v),stroke:majy?'#bfc3a4':'#e6e8d6','stroke-width':majy?1.2:.7}));}
+    svg.appendChild(grid);
+    var ax0=G.xmin<=0&&G.xmax>=0,ay0=G.ymin<=0&&G.ymax>=0,xAxisY=ay0?g.Y(0):MT0+PH,yAxisX=ax0?g.X(0):ML;
+    svg.appendChild(el('line',{x1:ML,y1:xAxisY,x2:ML+PW,y2:xAxisY,stroke:'#302e20','stroke-width':2}));
+    svg.appendChild(el('line',{x1:yAxisX,y1:MT0,x2:yAxisX,y2:MT0+PH,stroke:'#302e20','stroke-width':2}));
+    var kx=0;for(i=i0;i<=i1;i++){if(((i%sx)+sx)%sx!==0)continue;kx++;v=Number((i*mx).toFixed(6));if(v===0||kx%g.lab)continue;
+      svg.appendChild(el('text',{x:g.X(v),y:xAxisY+14,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#52563e'},sg(v)));}
+    var ky=0;for(i=j0;i<=j1;i++){if(((i%sy)+sy)%sy!==0)continue;ky++;v=Number((i*my).toFixed(6));if(v===0||ky%g.lab)continue;
+      svg.appendChild(el('text',{x:yAxisX-5,y:g.Y(v)+4,'text-anchor':'end','font-size':11,'font-weight':700,fill:'#52563e'},sg(v)));}
+    if(ax0&&ay0)svg.appendChild(el('text',{x:yAxisX-5,y:xAxisY+14,'text-anchor':'end','font-size':11,'font-weight':700,fill:'#52563e'},'0'));
+    svg.appendChild(el('text',{x:ML+PW-4,y:xAxisY-6,'text-anchor':'end','font-size':14,'font-style':'italic','font-weight':800,fill:'#302e20'},'x'));
+    svg.appendChild(el('text',{x:yAxisX+8,y:MT0+13,'font-size':14,'font-style':'italic','font-weight':800,fill:'#302e20'},'y'));
+    svg.appendChild(el('rect',{x:ML,y:MT0,width:PW,height:PH,fill:'none',stroke:'#9aa07f','stroke-width':1}));
+    g.clip=el('g',{'clip-path':'url(#'+g.id+'clip)'});svg.appendChild(g.clip);
+    return g.clip;
+  };
+  g.line=function(m,c,col,w,dash,cl){(cl||g.clip).appendChild(el('line',{x1:g.X(g.G.xmin),y1:g.Y(m*g.G.xmin+c),x2:g.X(g.G.xmax),y2:g.Y(m*g.G.xmax+c),stroke:col||'#d6336c','stroke-width':w||3,'stroke-linecap':'round','stroke-dasharray':dash||''}));};
+  g.vline=function(x,col,w,dash,cl){(cl||g.clip).appendChild(el('line',{x1:g.X(x),y1:g.Y(g.G.ymin),x2:g.X(x),y2:g.Y(g.G.ymax),stroke:col||'#d6336c','stroke-width':w||3,'stroke-dasharray':dash||''}));};
+  g.seg=function(x1,y1,x2,y2,col,w,dash,cl){(cl||g.clip).appendChild(el('line',{x1:g.X(x1),y1:g.Y(y1),x2:g.X(x2),y2:g.Y(y2),stroke:col,'stroke-width':w||2,'stroke-dasharray':dash||'','stroke-linecap':'round'}));};
+  g.dot=function(x,y,col,r,cl){(cl||g.clip).appendChild(el('circle',{cx:g.X(x),cy:g.Y(y),r:r||6,fill:col,stroke:'#fff','stroke-width':2}));};
+  g.ring=function(x,y,col,r,cl){(cl||g.clip).appendChild(el('circle',{cx:g.X(x),cy:g.Y(y),r:r||8,fill:'none',stroke:col,'stroke-width':3}));};
+  /* a label next to a point; flips to the left when near the right edge */
+  g.lbl=function(x,y,txt,col,dx,dy,cl){
+    var cx=g.X(x),cy=g.Y(y),right=cx<g.ML+g.PW-90,anchor=right?'start':'end';
+    (cl||g.clip).appendChild(el('text',{x:cx+(dx==null?9:(right?dx:-dx)),y:cy+(dy==null?-9:dy),'text-anchor':anchor,'font-size':12.5,'font-weight':800,fill:col||'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3.5},txt));
+  };
+  g.text=function(px,py,txt,col,anchor,size,cl){(cl||g.clip).appendChild(el('text',{x:px,y:py,'text-anchor':anchor||'middle','font-size':size||13,'font-weight':800,fill:col||'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3.5},txt));};
+  /* a right-angled "rise and run" triangle between two points */
+  g.tri=function(x1,y1,x2,y2,col,showLab){
+    var c=g.clip;
+    c.appendChild(el('polyline',{points:g.X(x1)+','+g.Y(y1)+' '+g.X(x2)+','+g.Y(y1)+' '+g.X(x2)+','+g.Y(y2),fill:'none',stroke:col||'#2f9e55','stroke-width':3,'stroke-dasharray':'6 4'}));
+    if(showLab){
+      var run=x2-x1,rise=y2-y1;
+      g.text((g.X(x1)+g.X(x2))/2,g.Y(y1)+(rise>=0?17:-8),'run '+LG.frac(run),col||'#2f9e55','middle',13);
+      g.text(g.X(x2)+(run>=0?7:-7),(g.Y(y1)+g.Y(y2))/2+4,'rise '+LG.frac(rise),col||'#2f9e55',run>=0?'start':'end',13);
+    }
+  };
+  g.hover=null;
+  g.addHover=function(){g.hover=el('circle',{cx:-20,cy:-20,r:7,fill:'rgba(92,124,250,.15)',stroke:'#5c7cfa','stroke-width':2,'pointer-events':'none'});g.svg.appendChild(g.hover);};
+  g.moveHover=function(p){if(!g.hover)return;g.hover.setAttribute('cx',p?g.X(p.x):-20);g.hover.setAttribute('cy',p?g.Y(p.y):-20);};
+  /* wires the pointer read-out and clicks */
+  g.listen=function(readId,onClick){
+    g.svg.addEventListener('mousemove',function(e){var p=g.ev(e);g.moveHover(p);if(readId)$(readId).textContent=p?'('+sg(p.x)+', '+sg(p.y)+')':'move over the grid';});
+    g.svg.addEventListener('mouseleave',function(){g.moveHover(null);if(readId)$(readId).textContent='move over the grid';});
+    if(onClick)g.svg.addEventListener('click',function(e){var p=g.ev(e);if(!p)return;onClick(p);var q=g.ev(e);g.moveHover(q);});
+  };
+  return g;
+};
+/* the fixed 20 x 20 grid used by the small figures */
+LG.fixed=function(svgId){
+  return new LG.Grid({svg:$(svgId),VW:440,VH:440,ML:30,MR:12,MT:12,MB:26,G:{xmin:-10,xmax:10,ymin:-10,ymax:10,xs:1,ys:1},minor:false,lab:2,id:svgId});
+};
+/* inside a question the working stays hidden until the student presses "Show the working" */
+LG.inQ=function(){return !!MT.qp();};
+LG.showAns=function(){return !LG.inQ()||document.body.classList.contains('mt-reveal');};
+LG.onReveal=[];
+document.addEventListener('mt-reveal',function(){LG.onReveal.forEach(function(f){f();});});
+/* a square grid centred on the origin that is big enough for the numbers (flat list of coordinates) */
+LG.fitFixed=function(g,coords){
+  var mx=0;coords.forEach(function(v){mx=Math.max(mx,Math.abs(v));});
+  var R=10,Rs=[10,12,15,20,25,30,40,50,60,80,100,150,200];for(var i=0;i<Rs.length;i++){if(mx+1<=Rs[i]){R=Rs[i];break;}R=Rs[i];}
+  var step=R<=12?1:R<=25?2:R<=60?5:R<=120?10:25,maj=2*R/step;
+  g.G={xmin:-R,xmax:R,ymin:-R,ymax:R,xs:step,ys:step};g.lab=maj<=12?1:2;
+};
+/* grid inputs (x from/to, scale, y from/to, scale) for a grid object g, with prefix pre */
+LG.gridCtl=function(g,pre,msgId,redraw){
+  function put(){var G=g.G;$(pre+'gX0').value=G.xmin;$(pre+'gX1').value=G.xmax;$(pre+'gY0').value=G.ymin;$(pre+'gY1').value=G.ymax;$(pre+'gXs').value=String(G.xs);$(pre+'gYs').value=String(G.ys);}
+  function read(){
+    var x0=LG.num($(pre+'gX0').value),x1=LG.num($(pre+'gX1').value),y0=LG.num($(pre+'gY0').value),y1=LG.num($(pre+'gY1').value),xs=+$(pre+'gXs').value,ys=+$(pre+'gYs').value;
+    if(x0===null||x1===null||y0===null||y1===null||x1-x0<2||y1-y0<2||x1-x0>60||y1-y0>80){if(msgId)LG.msg(msgId,'Choose a grid at least 2 units wide and tall (and not enormous).','warn');put();return;}
+    g.G={xmin:x0,xmax:x1,ymin:y0,ymax:y1,xs:xs,ys:ys};if(msgId)LG.msg(msgId,'');redraw();
+  }
+  ['gX0','gX1','gY0','gY1','gXs','gYs'].forEach(function(k){$(pre+k).onchange=read;});
+  return {put:put};
+};
+})();
+
+/* ================= Explore y = mx + c ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,sg=MT.sg,MINUS=MT.MINUS,LG=window.LG;
+var g=LG.fixed('gSvg');
+function second(m,c){
+  var mode=$('gCmp').value,c2=+$('gC2').value;
+  if(mode==='none')return null;
+  if(mode==='par')return {m:m,c:c2,kind:mode};
+  if(mode==='perp')return m===0?{vert:true,x:c2,kind:mode}:{m:-1/m,c:c2,kind:mode};
+  return {m:+$('gM2').value,c:c2,kind:mode};
+}
+/* run for the gradient triangle: whole rise, kept on the grid */
+function triangle(m,c){
+  var run=Number.isInteger(m)?(Math.abs(m)>3?1:2):2,rise=m*run,x0,best=null;
+  for(var k=1;k<=21&&best===null;k++){
+    [k,-k-run].forEach(function(x){if(best!==null)return;var y0=m*x+c,y1=y0+rise;if(x>=-10&&x+run<=10&&Math.abs(y0)<=9&&Math.abs(y1)<=9)best=x;});
+  }
+  return best===null?null:{x0:best,run:run,rise:rise};
+}
+function labX(m,c,side){for(var x=8;x>=1;x--){if(Math.abs(m*x*side+c)<=8.5)return x*side;}return 0;}
+function draw(){
+  var m=+$('mR').value,c=+$('cR').value,mode=$('gCmp').value,s=second(m,c);
+  $('mT').textContent=m;$('cT').textContent=c;$('gC2t').textContent=$('gC2').value;$('gM2t').textContent=$('gM2').value;
+  $('gM2w').hidden=mode!=='own';$('gC2w').hidden=mode==='none';
+  g.base();
+  if(s){if(s.vert)g.vline(s.x,'#1c7ed6',3);else g.line(s.m,s.c,'#1c7ed6',3);}
+  g.line(m,c,'#d6336c',3);
+  if(s&&!s.vert){var l2=labX(s.m,s.c,-1);g.lbl(l2,s.m*l2+s.c,'L₂','#1c7ed6',6,-8);}
+  if(s&&s.vert)g.lbl(s.x,8.5,'L₂','#1c7ed6',6,0);
+  var l1=labX(m,c,1);g.lbl(l1,m*l1+c,'L₁','#d6336c',6,-8);
+  var tri=$('gTri').checked&&LG.showAns()&&m!==0?triangle(m,c):null;
+  if(tri)g.tri(tri.x0,m*tri.x0+c,tri.x0+tri.run,m*tri.x0+c+tri.rise,'#2f9e55',true);
+  if($('gInt').checked&&LG.showAns()){
+    g.dot(0,c,'#ff922b',6);g.lbl(0,c,'(0, '+LG.frac(c)+')','#c2570a',10,-10);
+    if(m!==0){var xi=-c/m;if(Math.abs(xi)<=10&&Math.abs(c)<=10){g.dot(xi,0,'#4c9aff',6);g.lbl(xi,0,'('+LG.frac(xi)+', 0)','#1c6fb8',10,20);}}
+  }
+  $('gEq').textContent=LG.eqStr(m,c)+(s?'     L₂: '+(s.vert?'x = '+sg(s.x):LG.eqStr(s.m,s.c)):'');
+  /* facts */
+  var xi2=m===0?null:-c/m,h=[];
+  h.push('<b>Gradient '+sg(m)+':</b> '+(m>0?'the line goes <b>up</b> as x increases':m<0?'the line goes <b>down</b> as x increases':'the line is <b>flat</b> (horizontal)')+(m!==0?(Math.abs(m)>1?', steeper than 45°.':Math.abs(m)===1?', exactly 45°.':', gentler than 45°.'):'.'));
+  if(tri)h.push('Gradient = '+FR('rise','run')+' = '+FR(sg(tri.rise),tri.run)+' = '+sg(m)+'. Every 1 step right, the line moves '+(m>=0?'up ':'down ')+Math.abs(m)+'.');
+  else if(m!==0)h.push('Every 1 step right, the line moves '+(m>=0?'up ':'down ')+Math.abs(m)+'.');
+  h.push('<b>y-intercept:</b> the line crosses the y-axis where x = 0, at (0, '+sg(c)+').');
+  h.push('<b>x-intercept:</b> '+(m===0?(c===0?'the line IS the x-axis.':'a horizontal line never crosses the x-axis (unless c = 0).'):'where y = 0: 0 = '+LG.lineStr(m,c)+', so x = '+LG.frac(xi2)+', at ('+LG.frac(xi2)+', 0).'));
+  if(m!==0){var ac=MT.round(Math.atan(Math.abs(m))*180/Math.PI,1);h.push('<b>Angle with the x-axis:</b> tan θ = '+Math.abs(m)+', so the line is '+ac+'° from the x-axis'+(m<0?', leaning backwards: measured from the positive x-axis it is 180° '+MINUS+' '+ac+'° = '+MT.round(180-ac,1)+'°.':'.'));}
+  if(s){
+    if(s.vert)h.push('<b>L₁ and L₂:</b> L₁ is horizontal, so a perpendicular line is vertical, x = '+sg(s.x)+'. Its gradient is undefined.');
+    else{
+      var prod=m*s.m;
+      if(LG.eq(m,s.m))h.push('<b>Parallel:</b> L₁ and L₂ have the same gradient, m₁ = m₂ = '+LG.frac(m)+'. They never meet'+(LG.eq(c,s.c)?' (here they are the same line).':'.'));
+      else if(LG.eq(prod,-1))h.push('<b>Perpendicular:</b> m₁ × m₂ = '+LG.br(m)+' × '+LG.br(s.m)+' = '+MINUS+'1. The gradient of a perpendicular line is the negative reciprocal: '+MINUS+''+FR(1,LG.br(m))+' = '+LG.frac(s.m)+'.');
+      else{var xx=(s.c-c)/(m-s.m),yy=m*xx+c;h.push('<b>Neither parallel nor perpendicular:</b> m₁ = '+LG.frac(m)+', m₂ = '+LG.frac(s.m)+', and m₁ × m₂ = '+LG.frac(prod)+'. The lines meet at '+LG.pt(xx,yy)+'.');}
+    }
+  }
+  $('gMsg').innerHTML=h.join('<br>');
+  tableDraw(m,c);
+}
+function tableDraw(m,c){
+  $('gTblCard').hidden=!$('gTbl').checked;if(!$('gTbl').checked)return;
+  var xs=[-3,-2,-1,0,1,2,3],t='<table class="vt"><tr class="rx"><th class="rl">x</th>'+xs.map(function(x){return '<td>'+sg(x)+'</td>';}).join('')+'</tr>';
+  if(m!==0)t+='<tr><th class="rl">'+(LG.term(m,'x',true))+'</th>'+xs.map(function(x){return '<td>'+LG.frac(m*x)+'</td>';}).join('')+'</tr>';
+  if(c!==0&&m!==0)t+='<tr><th class="rl">+ '+(c<0?MINUS+' '+(-c):c)+'</th>'+xs.map(function(){return '<td>'+sg(c)+'</td>';}).join('')+'</tr>';
+  t+='<tr class="ry"><th class="rl">y</th>'+xs.map(function(x){return '<td>'+LG.frac(m*x+c)+'</td>';}).join('')+'</tr></table>';
+  $('gTblHost').innerHTML=t;
+}
+['mR','cR','gM2','gC2'].forEach(function(i){$(i).oninput=draw;});
+['gTri','gInt','gTbl','gCmp'].forEach(function(i){$(i).onchange=draw;});
+LG.exploreDraw=draw;LG.onReveal.push(draw);
+draw();
+})();
+</script>
+<script>
+/* ================= Plot & solve (Types 1-3) ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sgn=MT.sg,MINUS=MT.MINUS,LG=window.LG,pick=LG.pick,eq=LG.eq,msg=LG.msg,num=LG.num;
+function coefLbl(c,v){return LG.term(c,v,true);}
+
+/* ---------- question generator ----------
+   Type 1: mx + c = 0 (the line meets the x-axis); Type 2: mx + c = d (a horizontal line);
+   Type 3: two lines (simultaneous equations). The meeting point is chosen first, so it is whole. */
+function fy(q,x){return q.m*x+q.c;}
+function gy(q,x){return q.m2*x+q.c2;}
+function genQ(typeSel,outSel){
+  for(var tries=0;tries<2000;tries++){
+    var type=typeSel==='mix'?ri(1,3):+typeSel;
+    var none=type===3&&(outSel==='none'?true:outSel==='roots'?false:Math.random()<0.2);
+    var m=pick([-3,-2,-1,1,2,3]),x0=ri(-5,5),y0=0,c,m2=0,c2=0,d=0;
+    if(type===1){if(x0===0)continue;c=-m*x0;}
+    else if(type===2){d=pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]);c=d-m*x0;m2=0;c2=d;y0=d;}
+    else{
+      y0=ri(-6,6);c=y0-m*x0;
+      if(none){m2=m;c2=c+pick([-4,-3,-2,2,3,4]);}
+      else{do{m2=pick([-3,-2,-1,1,2,3]);}while(m2===m);c2=y0-m2*x0;}
+    }
+    if(Math.abs(c)>10||Math.abs(c2)>10)continue;
+    var c0=none?0:Math.round(x0/2),xs=[],x;
+    for(x=c0-2;x<=c0+2;x++)xs.push(x);
+    var q={type:type,m:m,c:c,m2:m2,c2:c2,d:d,none:none,x0:x0,y0:y0,xs:xs,lo:xs[0],hi:xs[4]};
+    var bad=false;xs.forEach(function(x){if(Math.abs(fy(q,x))>22)bad=true;});
+    if(bad)continue;
+    if(type>1){
+      var cand=xs.filter(function(x){return none||x!==x0;});
+      q.lxs=[cand[0],cand[Math.floor(cand.length/2)],cand[cand.length-1]];
+      if(q.lxs.some(function(x){return Math.abs(gy(q,x))>22;}))continue;
+    }
+    return q;
+  }
+}
+function lineWords(q){return q.type===2?'y = '+sgn(q.d):'y = '+LG.lineStr(q.m2,q.c2);}
+
+/* ---------- state ---------- */
+var Q,pts,lineDrawn,line2Drawn,solved,typed,cells;
+var g=new LG.Grid({svg:$('pl_gSvg'),VW:640,VH:480,ML:46,MR:16,MT:14,MB:32,G:{xmin:-8,xmax:8,ymin:-8,ymax:8,xs:1,ys:1},id:'pl'});
+function suggest(q){
+  var ymn=0,ymx=0,x,xmn=q.lo,xmx=q.hi;
+  for(x=q.lo;x<=q.hi;x++){var y=fy(q,x);ymn=Math.min(ymn,y);ymx=Math.max(ymx,y);}
+  if(q.type>1)q.lxs.forEach(function(x){var y=gy(q,x);ymn=Math.min(ymn,y);ymx=Math.max(ymx,y);});
+  if(q.type===1||q.type===2||(!q.none&&q.type===3)){xmn=Math.min(xmn,q.x0);xmx=Math.max(xmx,q.x0);}
+  var span=ymx-ymn+2,st=span<=14?1:span<=28?2:5;
+  return {xs:1,ys:st,xmin:Math.floor(Math.min(xmn,0))-1,xmax:Math.ceil(Math.max(xmx,0))+1,ymin:Math.floor((ymn-1)/st)*st,ymax:Math.ceil((ymx+1)/st)*st};
+}
+var gc=LG.gridCtl(g,'pl_','pl_gMsg',function(){drawGraph();status();});
+
+/* ---------- tables ---------- */
+function cmp(rec){var v=num(rec.inp.value);if(rec.inp.value.trim()==='')return null;return v!==null&&eq(v,rec.exp);}
+function makeCell(kind,k,x,exp){
+  var key=kind+'|'+k+'|'+x,inp=document.createElement('input');
+  inp.type='text';inp.autocomplete='off';inp.setAttribute('aria-label',k+' when x = '+x);inp.value=typed[key]||'';
+  var rec={key:key,exp:exp,inp:inp};cells[kind].push(rec);
+  if(cmp(rec)===true)inp.className='ok';
+  inp.oninput=function(){typed[key]=inp.value;inp.className=cmp(rec)===true?'ok':'';status();};
+  inp.onchange=function(){var r=cmp(rec);inp.className=r===true?'ok':r===false?'bad':'';status();};
+  return inp;
+}
+function buildTable(host,kind,xs,rows){
+  host.innerHTML='';cells[kind]=[];
+  var t=document.createElement('table');t.className='vt';
+  rows.forEach(function(r){
+    var tr=t.insertRow();tr.className=r.cls||'';
+    var th=document.createElement('th');th.className='rl';th.textContent=r.label;tr.appendChild(th);
+    xs.forEach(function(x,i){var td=tr.insertCell();if(r.edit)td.appendChild(makeCell(kind,r.k,x,r.vals[i]));else td.textContent=sgn(r.vals[i]);});
+  });
+  host.appendChild(t);
+}
+function rowsFor(xs,m,c,fn,work,calc){
+  function v(f){return xs.map(f);}
+  var rows=[{k:'x',label:'x',vals:xs,cls:'rx'}];
+  if(work&&m!==0&&m!==1)rows.push({k:'mx',label:coefLbl(m,'x'),vals:v(function(x){return m*x;}),edit:calc});
+  if(work&&c!==0&&m!==0)rows.push({k:'c',label:'constant',vals:v(function(){return c;})});
+  rows.push({k:'y',label:'y',vals:v(fn),edit:calc,cls:'ry'});
+  return rows;
+}
+function renderTables(){
+  var work=$('pl_oWork').checked,calc=$('pl_oCalc').checked;
+  $('pl_tTitle').textContent='Table of values for  y = '+LG.lineStr(Q.m,Q.c);
+  buildTable($('pl_tHost'),'A',Q.xs,rowsFor(Q.xs,Q.m,Q.c,function(x){return fy(Q,x);},work,calc));
+  if(Q.type>1){
+    $('pl_lTitle').textContent='Table of values for the second line  '+lineWords(Q);
+    buildTable($('pl_lHost'),'B',Q.lxs,rowsFor(Q.lxs,Q.m2,Q.c2,function(x){return gy(Q,x);},work,calc));
+  }
+}
+
+/* ---------- graph ---------- */
+function ptStatus(pt){
+  if(Q.xs.some(function(x){return eq(x,pt.x)&&eq(fy(Q,x),pt.y);}))return 'c';
+  if(Q.type>1&&lineDrawn&&Q.lxs.some(function(x){return eq(x,pt.x)&&eq(gy(Q,x),pt.y);}))return 'l';
+  return 'w';
+}
+function plotted(kind){
+  var xs=kind==='A'?Q.xs:Q.lxs,fn=kind==='A'?fy:gy;
+  return xs.filter(function(x){return pts.some(function(p){return eq(p.x,x)&&eq(p.y,fn(Q,x));});}).length;
+}
+function wrongCount(){return pts.filter(function(p){return ptStatus(p)==='w';}).length;}
+function drawGraph(){
+  var clip=g.base(),G=g.G;
+  if(lineDrawn)g.line(Q.m,Q.c,'#d6336c',3);
+  if(line2Drawn){if(Q.type===2)g.line(0,Q.d,'#e8590c',3);else g.line(Q.m2,Q.c2,'#e8590c',3);}
+  if(solved&&!Q.none){
+    var yy=Q.type===1?0:Q.y0;
+    g.seg(Q.x0,yy,Q.x0,Math.max(G.ymin,Math.min(G.ymax,0)),'#7048e8',1.6,'5 4');
+    if(Q.type===3)g.seg(Q.x0,yy,Math.max(G.xmin,Math.min(G.xmax,0)),yy,'#7048e8',1.6,'5 4');
+    g.ring(Q.x0,yy,'#7048e8',8);
+  }
+  pts.forEach(function(pt){
+    if(!g.inside(pt.x,pt.y))return;
+    var st=ptStatus(pt),cx=g.X(pt.x),cy=g.Y(pt.y);
+    if(st==='w')g.svg.appendChild(el('path',{d:'M'+(cx-6)+' '+(cy-6)+'L'+(cx+6)+' '+(cy+6)+'M'+(cx+6)+' '+(cy-6)+'L'+(cx-6)+' '+(cy+6),stroke:'#e03131','stroke-width':3,'stroke-linecap':'round'}));
+    else g.svg.appendChild(el('circle',{cx:cx,cy:cy,r:5.5,fill:st==='c'?'#2b8a3e':'#e8590c',stroke:'#fff','stroke-width':1.8}));
+    if($('pl_oLab').checked){
+      var right=cx<g.ML+g.PW-70;
+      g.svg.appendChild(el('text',{x:cx+(right?8:-8),y:cy-8,'text-anchor':right?'start':'end','font-size':10.5,'font-weight':800,fill:st==='w'?'#c92a2a':'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3},'('+sgn(pt.x)+', '+sgn(pt.y)+')'));
+    }
+  });
+  g.addHover();
+}
+g.listen('pl_read',function(p){
+  var k=-1;pts.forEach(function(q,i){if(eq(q.x,p.x)&&eq(q.y,p.y))k=i;});
+  if(k>=0)pts.splice(k,1);else pts.push(p);
+  msg('pl_gMsg','');msg('pl_lMsg','');drawGraph();status();
+});
+
+/* ---------- progress and coaching ---------- */
+function tableDone(kind){if(!$('pl_oCalc').checked)return true;return (cells[kind]||[]).every(function(r){return cmp(r)===true;});}
+function status(){
+  var N=Q.xs.length,n=plotted('A'),w=wrongCount(),txt='Points of the first line plotted: <b>'+n+' of '+N+'</b>';
+  if(Q.type>1&&lineDrawn)txt+=' &nbsp; Second line: <b>'+plotted('B')+' of '+Q.lxs.length+'</b>';
+  if(w)txt+=' &nbsp; <span style="color:#c92a2a">'+w+' point'+(w>1?'s':'')+' not in a table</span>';
+  var hid=pts.filter(function(p){return !g.inside(p.x,p.y);}).length;
+  if(hid)txt+=' &nbsp; <span style="color:#a76b00">'+hid+' outside the grid</span>';
+  $('pl_cnt').innerHTML=txt;
+  if($('pl_oCalc').checked){var ok=cells.A.filter(function(r){return cmp(r)===true;}).length;msg('pl_tMsg',ok+' of '+cells.A.length+' cells correct'+(ok===cells.A.length?' ✔':''),ok===cells.A.length?'ok':'');}else msg('pl_tMsg','');
+  if(Q.type>1&&$('pl_oCalc').checked&&cells.B.length){var ok2=cells.B.filter(function(r){return cmp(r)===true;}).length;msg('pl_lMsg',ok2+' of '+cells.B.length+' cells correct'+(ok2===cells.B.length?' ✔':''),ok2===cells.B.length?'ok':'');}
+  coach();
+}
+function meaning(){
+  if(Q.type===1)return 'The solution of <b>'+LG.lineStr(Q.m,Q.c)+' = 0</b> is the x-coordinate where the line <b>y = '+LG.lineStr(Q.m,Q.c)+'</b> meets the x-axis (where y = 0).';
+  if(Q.type===2)return 'The solution of <b>'+LG.lineStr(Q.m,Q.c)+' = '+sgn(Q.d)+'</b> is the x-coordinate where the line <b>y = '+LG.lineStr(Q.m,Q.c)+'</b> meets the horizontal line <b>y = '+sgn(Q.d)+'</b>.';
+  return 'The solution of the pair of equations is the point <b>(x, y)</b> where the two lines meet: both equations are true at that point only.';
+}
+function solutionText(){
+  var A=LG.lineStr(Q.m,Q.c);
+  if(Q.type===1)return 'x = '+sgn(Q.x0)+'. Check by algebra: '+A+' = 0 &nbsp;→&nbsp; '+LG.term(Q.m,'x',true)+' = '+sgn(-Q.c)+' &nbsp;→&nbsp; x = '+FR(sgn(-Q.c),LG.br(Q.m))+' = '+sgn(Q.x0)+'.';
+  if(Q.type===2)return 'x = '+sgn(Q.x0)+'. Check by algebra: '+A+' = '+sgn(Q.d)+' &nbsp;→&nbsp; '+LG.term(Q.m,'x',true)+' = '+sgn(Q.d-Q.c)+' &nbsp;→&nbsp; x = '+FR(sgn(Q.d-Q.c),LG.br(Q.m))+' = '+sgn(Q.x0)+'.';
+  if(Q.none)return 'The lines never meet, so there is no solution. Both have gradient '+sgn(Q.m)+' but different y-intercepts ('+sgn(Q.c)+' and '+sgn(Q.c2)+'): parallel lines.';
+  return 'x = '+sgn(Q.x0)+', y = '+sgn(Q.y0)+'. Check by algebra: '+LG.lineStr(Q.m,Q.c)+' = '+LG.lineStr(Q.m2,Q.c2)+' &nbsp;→&nbsp; '+LG.term(Q.m-Q.m2,'x',true)+' = '+sgn(Q.c2-Q.c)+' &nbsp;→&nbsp; x = '+sgn(Q.x0)+'; then y = '+LG.sub(Q.m,Q.c,Q.x0)+' = '+sgn(Q.y0)+'.';
+}
+function coach(){
+  var N=Q.type<=1?4:5,cur,html,eqn='y = '+LG.lineStr(Q.m,Q.c),allA=plotted('A')===Q.xs.length;
+  if(solved){cur=N+1;html='<b>Well done.</b> '+solutionText();}
+  else if(!tableDone('A')){cur=1;html='<b>Step 1 &middot; Complete the table.</b> Put each value of x into <b>'+eqn+'</b>. Tick “Show working rows” to do it one part at a time (multiply by '+LG.frac(Q.m)+', then add '+sgn(Q.c)+').';}
+  else if(!allA){var ys=Q.xs.map(function(x){return fy(Q,x);});cur=2;html='<b>Step 2 &middot; Plot the points.</b> Set the grid so every x and y in the table fits (y goes from '+Math.min.apply(null,ys)+' to '+Math.max.apply(null,ys)+'). Then click each point (x, y) on the grid.';}
+  else if(!lineDrawn){cur=3;html='<b>Step 3 &middot; Draw the line.</b> All '+Q.xs.length+' points are plotted and they lie in a straight line. Press “Draw the line” to draw the straight line through them (all the way across the grid).';}
+  else if(Q.type===0){cur=N+1;html='<b>Graph drawn.</b> Your line passes through every point of the table.';}
+  else if(Q.type===1){cur=4;html='<b>Step 4 &middot; Read the solution.</b> '+meaning()+' Read the x-coordinate where your line crosses the x-axis.';}
+  else if(!line2Drawn){cur=4;html='<b>Step 4 &middot; Add the second line.</b> '+meaning()+' '+(Q.type===2?'The line y = '+sgn(Q.d)+' is horizontal: complete its table, plot its points, then press “Draw the second line”.':'Complete its table, plot its points, then press “Draw the second line”.');}
+  else{cur=N;html='<b>Step '+N+' &middot; Read the solution.</b> '+meaning()+(Q.type===3?' Read the x- and y-coordinates of the crossing point, or tick “parallel” if the lines never meet.':' Read the x-coordinate of the crossing point.');}
+  var dots='';for(var i=1;i<=N;i++)dots+='<span class="dot'+(i<cur?' done':i===cur?' now':'')+'">'+(i<cur?'✓':i)+'</span>';
+  $('pl_coach').innerHTML='<div class="dots">'+dots+'</div>'+html;
+}
+
+/* ---------- actions ---------- */
+function newQ(){setQ(genQ($('pl_selType').value,$('pl_selOut').value));}
+/* a question's own line: draw-only ("complete the table and draw the graph") */
+function customQ(o){
+  var xs=[],lo,hi,x;
+  if(o.xs&&o.xs.length>=3){xs=o.xs.map(Number).filter(isFinite).sort(function(a,b){return a-b;});xs=xs.filter(function(v,k){return k===0||v!==xs[k-1];});}
+  else{lo=Math.ceil(o.lo);hi=Math.floor(o.hi);if(!(hi>lo))return null;if(hi-lo>14)hi=lo+14;for(x=lo;x<=hi;x++)xs.push(x);}
+  if(xs.length<3||xs.length>16)return null;
+  lo=xs[0];hi=xs[xs.length-1];
+  var two=o.m2!=null,q={type:two?3:0,m:o.m,c:o.c,m2:two?o.m2:0,c2:two?o.c2:0,d:0,none:false,x0:0,y0:0,xs:xs,lo:lo,hi:hi};
+  q.lxs=[xs[0],xs[Math.floor(xs.length/2)],xs[xs.length-1]];
+  if(two){if(eq(o.m,o.m2))q.none=true;else{q.x0=(o.c2-o.c)/(o.m-o.m2);q.y0=o.m*q.x0+o.c;}}
+  else q.none=true;
+  return q;
+}
+function setQ(q0){
+  Q=q0;pts=[];lineDrawn=false;line2Drawn=false;solved=false;typed={};cells={A:[],B:[]};
+  g.G=suggest(Q);gc.put();
+  $('pl_aX').value='';$('pl_aY').value='';$('pl_aNone').checked=false;msg('pl_aMsg','');msg('pl_gMsg','');msg('pl_lMsg','');
+  var t=Q.type,eqn=LG.lineStr(Q.m,Q.c);
+  if(t===0){$('pl_qType').textContent='Draw the graph';$('pl_qText').textContent='Draw the graph of  y = '+eqn+'  for  '+Q.lo+' ≤ x ≤ '+Q.hi+'.';}
+  else if(t===1){$('pl_qType').textContent='Type 1 · mx + c = 0';$('pl_qText').textContent='Solve  '+eqn+' = 0  by drawing the graph of  y = '+eqn+'.';}
+  else if(t===2){$('pl_qType').textContent='Type 2 · mx + c = d';$('pl_qText').textContent='Solve  '+eqn+' = '+sgn(Q.d)+'  by a graphical method.';}
+  else{$('pl_qType').textContent='Type 3 · simultaneous equations';$('pl_qText').textContent='Solve  y = '+eqn+'  and  y = '+LG.lineStr(Q.m2,Q.c2)+'  by drawing both lines.';}
+  $('pl_ans').hidden=t===0;
+  $('pl_aYl').hidden=t!==3;$('pl_aY').hidden=t!==3;$('pl_aNoneW').hidden=t!==3;
+  $('pl_aTitle').textContent=t===3?'Read the solution (x, y) from your graph':'Read the solution from your graph';
+  $('pl_lCard').hidden=true;$('pl_lgL').hidden=t<=1;$('pl_bLine').textContent='Draw the line';
+  renderTables();drawGraph();status();
+}
+$('pl_bNew').onclick=newQ;$('pl_selType').onchange=newQ;$('pl_selOut').onchange=newQ;
+$('pl_oWork').onchange=function(){renderTables();status();};
+$('pl_oCalc').onchange=function(){renderTables();status();};
+$('pl_oLab').onchange=drawGraph;
+$('pl_bSuggest').onclick=function(){g.G=suggest(Q);gc.put();msg('pl_gMsg','');drawGraph();status();};
+$('pl_bClear').onclick=function(){pts=[];lineDrawn=false;line2Drawn=false;solved=false;$('pl_lCard').hidden=true;msg('pl_gMsg','');msg('pl_aMsg','');drawGraph();status();};
+$('pl_bLine').onclick=function(){
+  var N=Q.xs.length,n=plotted('A');
+  if(n<N){msg('pl_gMsg','Plot all '+N+' table points first: '+(N-n)+' to go.','warn');return;}
+  if(wrongCount()){msg('pl_gMsg','Remove the red ✕ points first: they are not in the table.','warn');return;}
+  lineDrawn=true;msg('pl_gMsg','');if(Q.type>1)$('pl_lCard').hidden=false;drawGraph();status();
+};
+$('pl_bLine2').onclick=function(){
+  var N=Q.lxs.length,n=plotted('B');
+  if(n<N){msg('pl_lMsg','Plot all '+N+' points of the second line first (on the grid above): '+(N-n)+' to go.','warn');return;}
+  if(wrongCount()){msg('pl_lMsg','Remove the red ✕ points first: they are not in either table.','warn');return;}
+  line2Drawn=true;msg('pl_lMsg','Second line drawn.','ok');drawGraph();status();
+};
+$('pl_bChk').onclick=function(){
+  if(!lineDrawn){msg('pl_aMsg','Draw the line first.','warn');return;}
+  if(Q.type>1&&!line2Drawn){msg('pl_aMsg','Draw the second line first: the solution is where the two lines meet.','warn');return;}
+  var none=$('pl_aNone').checked,x=num($('pl_aX').value),y=num($('pl_aY').value),ok=false;
+  if(Q.none){
+    if(none)ok=true;else{msg('pl_aMsg','Look at the graph again: do the two lines ever meet? Compare their gradients.','warn');return;}
+  }else{
+    if(none){msg('pl_aMsg','The lines do meet. Look for the crossing point.','warn');return;}
+    if(x===null||(Q.type===3&&y===null)){msg('pl_aMsg',Q.type===3?'Type both the x-value and the y-value of the crossing point.':'Type the x-value where the lines meet.','warn');return;}
+    var okx=Math.abs(x-Q.x0)<0.05,oky=Q.type!==3||Math.abs(y-Q.y0)<0.05;
+    if(okx&&oky)ok=true;
+    else if(Q.type===3&&okx){msg('pl_aMsg','x is right. Now read the y-coordinate of the same point on the y-axis.','warn');return;}
+    else if(Q.type===3&&oky){msg('pl_aMsg','y is right. Now read the x-coordinate of the same point on the x-axis.','warn');return;}
+    else{msg('pl_aMsg','Not yet. Go straight down (or up) from the crossing point to the x-axis and read the x-value.','warn');return;}
+  }
+  if(ok){solved=true;drawGraph();status();$('pl_aMsg').className='msg ok';$('pl_aMsg').innerHTML='Correct! '+solutionText();}
+};
+window.__PL={setCustom:function(o){var q=customQ(o);if(q)setQ(q);},g:g,state:function(){return {Q:Q,pts:pts};},newQ:newQ};
+newQ();
+(function(){var qp=MT.qp();if(qp&&qp.tab==='plot'&&qp.m!=null){var q=customQ(qp);if(q){$('pl_oCalc').checked=true;$('pl_oWork').checked=Number.isInteger(qp.m)&&Number.isInteger(qp.c)&&(qp.m2==null||(Number.isInteger(qp.m2)&&Number.isInteger(qp.c2)));setQ(q);}}})();
+})();
+</script>
+<script>
+/* ================= Gradient from two points ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS,LG=window.LG,msg=LG.msg,num=LG.num,pick=LG.pick;
+var g=LG.fixed('tSvg');
+function P(){return [Math.round(MT.num('pX1',-100,100,1)),Math.round(MT.num('pY1',-100,100,2)),Math.round(MT.num('pX2',-100,100,4)),Math.round(MT.num('pY2',-100,100,8))];}
+var shown=false;
+function mark(id,ok){$(id).className=ok===null?'':ok?'ok':'bad';}
+function clearMarks(){['tRise','tRun','tGrad','tM','tC'].forEach(function(i){mark(i,null);});}
+function tDraw(keepWork){
+  var v=P(),x1=v[0],y1=v[1],x2=v[2],y2=v[3];LG.fitFixed(g,v);g.base();
+  $('tPts').textContent='A ('+sg(x1)+', '+sg(y1)+')   B ('+sg(x2)+', '+sg(y2)+')';
+  if(!keepWork){shown=false;$('tWork').hidden=true;msg('tRes','');clearMarks();}
+  var dx=x2-x1,dy=y2-y1;
+  $('tSub').innerHTML='<span>'+LG.br(y2)+' − '+LG.br(y1)+'</span><span class="bar"></span><span>'+LG.br(x2)+' − '+LG.br(x1)+'</span>';
+  if(x1===x2){
+    g.vline(x1,'#d6336c',3);
+    [[x1,y1,'A'],[x2,y2,'B']].forEach(function(p){g.dot(p[0],p[1],'#4c9aff',6);g.lbl(p[0],p[1],p[2],'#1c6fb8');});
+    $('tEq').textContent=y1===y2?'Choose two different points.':'x = '+sg(x1);
+    $('tMsg').textContent=y1===y2?'A and B are the same point, so there is no line.':'The line is vertical, so the run is 0 and the gradient is undefined. Its equation is x = '+sg(x1)+'.';
+    return;
+  }
+  var m=dy/dx,c=y1-m*x1;
+  g.line(m,c,'#d6336c',3);
+  if($('tTri').checked&&LG.showAns())g.tri(x1,y1,x2,y2,'#2f9e55',true);
+  [[x1,y1,'A'],[x2,y2,'B']].forEach(function(p){g.dot(p[0],p[1],'#4c9aff',6);g.lbl(p[0],p[1],p[2]+' ('+sg(p[0])+', '+sg(p[1])+')','#1c6fb8');});
+  $('tEq').innerHTML='Gradient = '+FR('rise','run')+' = '+FR('y₂ − y₁','x₂ − x₁');
+  $('tMsg').textContent='Type your own two points, or press New points. Fill in the rise and the run, then the gradient, then the equation y = mx + c.';
+  if(shown)showWork();
+}
+function showWork(){
+  var v=P(),x1=v[0],y1=v[1],x2=v[2],y2=v[3],dx=x2-x1,dy=y2-y1;shown=true;
+  if(dx===0){$('tWork').innerHTML='<div>The two points have the same x-value ('+sg(x1)+'), so the line is vertical: run = 0, and the gradient is undefined. The equation is <b>x = '+sg(x1)+'</b>.</div>';$('tWork').hidden=false;return;}
+  var m=dy/dx,c=y1-m*x1,h=[];
+  h.push('<div><b>Step 1 · rise and run.</b> rise = y₂ − y₁ = '+LG.br(y2)+' − '+LG.br(y1)+' = <b>'+sg(dy)+'</b>; run = x₂ − x₁ = '+LG.br(x2)+' − '+LG.br(x1)+' = <b>'+sg(dx)+'</b>.</div>');
+  h.push('<div><b>Step 2 · gradient.</b> m = '+FR('rise','run')+' = '+FR(sg(dy),LG.br(dx))+' = <b>'+LG.frac(m)+'</b>'+(Math.abs(dy)%Math.abs(dx)&&LG.gcd(dy,dx)>1?' (cancel the common factor '+LG.gcd(dy,dx)+')':'')+'. '+(m>0?'Positive: the line goes up to the right.':m<0?'Negative: the line goes down to the right.':'Zero: the line is horizontal.')+'</div>');
+  h.push('<div><b>Step 3 · find c.</b> Put point A ('+sg(x1)+', '+sg(y1)+') into y = mx + c: '+sg(y1)+' = '+(m===0?'0':LG.br(m)+' × '+LG.br(x1))+' + c, so c = '+sg(y1)+(m===0?'':' − ('+LG.frac(m*x1)+')')+' = <b>'+LG.frac(c)+'</b>.</div>');
+  h.push('<div><b>Step 4 · the equation.</b> y = '+LG.lineStr(m,c).replace(/^$/,'0')+(m===0&&c===0?'':'')+'. Check with point B: '+LG.sub(m,c,x2)+' = '+LG.frac(m*x2+c)+' = '+sg(y2)+' ✓</div>');
+  $('tWork').innerHTML=h.join('');$('tWork').hidden=false;
+  g.lbl(x1===x2?x1:(x2>x1?x2:x1),Math.max(y1,y2),LG.eqStr(m,c),'#d6336c',12,-24);
+}
+['pX1','pY1','pX2','pY2'].forEach(function(i){$(i).oninput=function(){tDraw(false);};});
+$('tTri').onchange=function(){tDraw(true);};
+$('tShow').onclick=function(){showWork();tDraw(true);};
+$('pNew').onclick=function(){
+  var kind=$('tKind').value,list=kind==='pos'?[1,2,3,[1,2],[3,2],[2,3]]:kind==='neg'?[-1,-2,-3,[-1,2],[-3,2],[-2,3]]:kind==='frac'?[[1,2],[-1,2],[3,2],[-3,2],[2,3],[-2,3],[1,3],[-1,3]]:[1,2,3,-1,-2,-3,0,[1,2],[-1,2],[3,2],[-3,2],[2,3],[-2,3]];
+  for(var t=0;t<300;t++){
+    var it=pick(list),p=Array.isArray(it)?it[0]:it,q=Array.isArray(it)?it[1]:1,k=ri(1,3),dx=q*k,dy=p*k;
+    if(Math.abs(dx)>10||Math.abs(dy)>14)continue;
+    var x1=ri(-9,9-dx),y1=ri(-9,9),y2=y1+dy,x2=x1+dx;
+    if(Math.abs(y2)>9||x2>9||x1<-9)continue;
+    if(Math.random()<0.35){var tx=x1,ty=y1;x1=x2;y1=y2;x2=tx;y2=ty;}
+    $('pX1').value=x1;$('pY1').value=y1;$('pX2').value=x2;$('pY2').value=y2;break;
+  }
+  ['tRise','tRun','tGrad','tM','tC'].forEach(function(i){$(i).value='';});tDraw(false);
+};
+$('tChk').onclick=function(){
+  var v=P(),x1=v[0],y1=v[1],x2=v[2],y2=v[3],dx=x2-x1,dy=y2-y1,r=$('tRes');
+  if(dx===0){msg('tRes','The line is vertical: the run is 0, so there is no gradient. Press “Show the working”.','warn');return;}
+  var m=dy/dx,c=y1-m*x1,bad=[],any=false,allOk=true;
+  function chk(id,exp,label,hint){
+    var raw=$(id).value;if(raw.trim()===''){mark(id,null);allOk=false;return;}
+    any=true;var ok=LG.same(num(raw),exp,raw);mark(id,ok);if(!ok){bad.push(hint);allOk=false;}
+  }
+  chk('tRise',dy,'rise','The rise is y₂ − y₁ = '+LG.br(y2)+' − '+LG.br(y1)+'. Take A from B, in that order.');
+  chk('tRun',dx,'run','The run is x₂ − x₁ = '+LG.br(x2)+' − '+LG.br(x1)+'. Use the same order as the rise.');
+  chk('tGrad',m,'gradient','The gradient is '+FR('rise','run')+' = '+FR(sg(dy),LG.br(dx))+'. Simplify it, or type it as a fraction.');
+  chk('tM',m,'m','The m in y = mx + c is the gradient.');
+  chk('tC',c,'c','Put point A into y = mx + c and solve for c: c = y₁ − m × x₁ = '+sg(y1)+' − '+LG.br(m)+' × '+LG.br(x1)+'.');
+  if(!any){msg('tRes','Fill in at least the rise and the run first.','warn');return;}
+  if(bad.length){msg('tRes','Not yet. '+bad[0],'warn');return;}
+  if(allOk){r.className='msg ok';r.textContent='Correct! The line is '+LG.eqStr(m,c)+'.';shown=true;showWork();tDraw(true);}
+  else msg('tRes','So far so good. Keep going: the empty boxes are still to do.','ok');
+};
+LG.twoDraw=function(){tDraw(false);};LG.onReveal.push(function(){tDraw(true);});
+tDraw(false);
+})();
+
+/* ================= Find the equation from a graph ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS,LG=window.LG,msg=LG.msg,num=LG.num,pick=LG.pick,eq=LG.eq;
+var g=new LG.Grid({svg:$('fd_svg'),VW:640,VH:480,ML:46,MR:16,MT:14,MB:32,G:{xmin:-10,xmax:10,ymin:-10,ymax:10,xs:1,ys:1},id:'fd'});
+g.snapMajor=true;
+var Q,pts=[],gradOk=false,eqOk=false,shown=false,hintN=0;
+var DEF={xmin:-10,xmax:10,ymin:-10,ymax:10,xs:1,ys:1};
+var gc=LG.gridCtl(g,'fd_','fd_info',function(){draw();});
+function onLine(p){return eq(p.y,Q.m*p.x+Q.c);}
+function newQ(){
+  var kind=$('fd_selG').value,ints=[-3,-2,-1,1,2,3],fr=[1/2,-1/2,3/2,-3/2,2/3,-2/3,1/3,-1/3,3/4,-3/4];
+  var m=kind==='int'?pick(ints):kind==='frac'?pick(fr):(Math.random()<0.55?pick(ints):pick(fr));
+  setLine(m,ri(-6,6));
+}
+function setLine(m,c){
+  Q={m:m,c:c};pts=[];gradOk=false;eqOk=false;shown=false;hintN=0;
+  g.G={xmin:DEF.xmin,xmax:DEF.xmax,ymin:DEF.ymin,ymax:DEF.ymax,xs:1,ys:1};gc.put();
+  ['fd_rise','fd_run','fd_grad','fd_eM','fd_eC'].forEach(function(i){$(i).value='';$(i).className='';});
+  msg('fd_gMsg','');msg('fd_eMsg','');$('fd_hint').hidden=true;
+  draw();
+}
+function draw(){
+  g.base();
+  var col=shown?'#2f9e55':'#1c7ed6';
+  g.line(Q.m,Q.c,col,3.5);
+  if(shown){g.dot(0,Q.c,'#ff922b',6);g.lbl(0,Q.c,'(0, '+LG.frac(Q.c)+')','#c2570a',10,-10);}
+  if(pts.length===2&&pts[0].x!==pts[1].x)g.tri(pts[0].x,pts[0].y,pts[1].x,pts[1].y,'#2f9e55',true);
+  pts.forEach(function(p,i){
+    var on=onLine(p);
+    g.dot(p.x,p.y,on?'#0b5ed7':'#e03131',6.5);
+    g.lbl(p.x,p.y,'ABC'.charAt(i)+' ('+sg(p.x)+', '+sg(p.y)+')',on?'#0b5ed7':'#c92a2a',10,-10);
+  });
+  g.addHover();
+  info();coach();
+}
+function info(){
+  var A=pts[0],B=pts[1],t=A?'A ('+sg(A.x)+', '+sg(A.y)+')':'A: not placed',pb=B?'B ('+sg(B.x)+', '+sg(B.y)+')':'B: not placed';
+  $('fd_pts').textContent=t+'    '+pb;
+  if(A&&B){$('fd_sub').innerHTML='<span>'+LG.br(B.y)+' − '+LG.br(A.y)+'</span><span class="bar"></span><span>'+LG.br(B.x)+' − '+LG.br(A.x)+'</span>';}
+  else $('fd_sub').innerHTML='<span>…</span><span class="bar"></span><span>…</span>';
+  var m='';
+  if(A&&!onLine(A))m+='A is not on the line: move it to a point where the line crosses a corner of the grid. ';
+  if(B&&!onLine(B))m+='B is not on the line: move it to a point where the line crosses a corner of the grid. ';
+  if(A&&B&&A.x===B.x&&onLine(A)&&onLine(B))m+='A and B must have different x-values.';
+  msg('fd_info',m,m?'warn':'');
+}
+function coach(){
+  var N=4,cur,html,A=pts[0],B=pts[1],both=A&&B&&onLine(A)&&onLine(B)&&A.x!==B.x;
+  if(eqOk){cur=N+1;html='<b>Well done.</b> The line is <b>'+LG.eqStr(Q.m,Q.c)+'</b>.';}
+  else if(!both){cur=1;html='<b>Step 1 &middot; Choose two points on the line.</b> Click two points where the line passes exactly through corners of the grid, one far from the other. They become A and B.';}
+  else if(!gradOk){cur=2;html='<b>Step 2 &middot; Find the gradient.</b> From A to B, how far does the line go <b>up or down (rise)</b> and how far <b>across (run)</b>? The gradient is '+FR('rise','run')+'. Fill in the boxes below.';}
+  else{cur=3;html='<b>Step 3 &middot; Find the equation.</b> The gradient is m = '+LG.frac(Q.m)+'. Now find c, the y-intercept (where the line crosses the y-axis), and write y = mx + c.';}
+  var dots='';for(var i=1;i<=N;i++)dots+='<span class="dot'+(i<cur?' done':i===cur?' now':'')+'">'+(i<cur?'✓':i)+'</span>';
+  $('fd_coach').innerHTML='<div class="dots">'+dots+'</div>'+html;
+}
+g.listen('fd_read',function(p){
+  var k=-1;pts.forEach(function(q,i){if(eq(q.x,p.x)&&eq(q.y,p.y))k=i;});
+  if(k>=0)pts.splice(k,1);else if(pts.length<2)pts.push(p);else pts=[p];
+  gradOk=false;msg('fd_gMsg','');draw();
+});
+$('fd_bNew').onclick=newQ;$('fd_selG').onchange=newQ;
+$('fd_bSuggest').onclick=function(){g.G={xmin:DEF.xmin,xmax:DEF.xmax,ymin:DEF.ymin,ymax:DEF.ymax,xs:1,ys:1};gc.put();draw();};
+$('fd_bReset').onclick=function(){pts=[];gradOk=false;msg('fd_gMsg','');draw();};
+$('fd_bSet').onclick=function(){
+  var m=num($('fd_sm').value),c=num($('fd_sc').value);
+  if(m===null||c===null||Math.abs(m)>8||Math.abs(c)>12){msg('fd_setMsg','Type numbers (a fraction such as 3/2 is fine). Gradient between −8 and 8, intercept between −12 and 12.','warn');return;}
+  msg('fd_setMsg','');setLine(m,c);
+};
+$('fd_bHint').onclick=function(){
+  var hs=['Look for places where the line goes exactly through a corner of the grid. A and B should be two such points, as far apart as you can.',
+    'rise = the change in y from A to B (up is positive, down is negative). run = the change in x from A to B (right is positive). Use the same order for both.',
+    'Gradient = '+FR('rise','run')+'. A line that goes down to the right has a negative gradient.',
+    'c is the y-intercept: the y-value where the line crosses the y-axis (x = 0).'];
+  var h=$('fd_hint');h.hidden=false;h.textContent=hs[Math.min(hintN,hs.length-1)];hintN++;
+};
+$('fd_bShow').onclick=function(){
+  shown=true;gradOk=true;eqOk=false;draw();
+  var q=1,d;for(d=1;d<=12;d++){if(eq(Q.m*d,Math.round(Q.m*d))){q=d;break;}}
+  var t='Answer: <b>'+LG.eqStr(Q.m,Q.c)+'</b>. The gradient is '+LG.frac(Q.m)+': '+(Q.m===0?'the line is flat':'for every '+q+' across, the line goes '+(Q.m>=0?'up ':'down ')+Math.abs(Math.round(Q.m*q)))+'. It crosses the y-axis at (0, '+LG.frac(Q.c)+'), so c = '+LG.frac(Q.c)+'.';
+  var h=$('fd_hint');h.hidden=false;h.innerHTML=t;
+};
+$('fd_bGrad').onclick=function(){
+  var A=pts[0],B=pts[1];
+  if(!(A&&B)){msg('fd_gMsg','Click two points on the line first (A and B).','warn');return;}
+  if(!onLine(A)||!onLine(B)){msg('fd_gMsg','Both A and B must be on the line. Move the red one.','warn');return;}
+  if(A.x===B.x){msg('fd_gMsg','A and B need different x-values.','warn');return;}
+  var dy=B.y-A.y,dx=B.x-A.x,rr=$('fd_rise').value,ru=$('fd_run').value,gr=$('fd_grad').value,ok=true,bad='';
+  function mk(id,good){$(id).className=good?'ok':'bad';if(!good)ok=false;}
+  if(rr.trim()===''||ru.trim()===''||gr.trim()===''){msg('fd_gMsg','Fill in the rise, the run and the gradient.','warn');return;}
+  var okr=LG.same(num(rr),dy,rr),oku=LG.same(num(ru),dx,ru),okg=LG.same(num(gr),Q.m,gr);
+  mk('fd_rise',okr);mk('fd_run',oku);mk('fd_grad',okg);
+  if(!okr)bad='The rise is the change in y from A to B: '+LG.br(B.y)+' − '+LG.br(A.y)+'.';
+  else if(!oku)bad='The run is the change in x from A to B: '+LG.br(B.x)+' − '+LG.br(A.x)+'.';
+  else if(!okg)bad='The gradient is '+FR('rise','run')+' = '+FR(sg(dy),LG.br(dx))+'. Simplify it, or type it as a fraction.';
+  if(ok){gradOk=true;msg('fd_gMsg','Correct! The gradient is '+LG.frac(Q.m)+'.','ok');coach();}else msg('fd_gMsg','Not yet. '+bad,'warn');
+};
+$('fd_bEq').onclick=function(){
+  var rm=$('fd_eM').value,rc=$('fd_eC').value;
+  if(rm.trim()===''||rc.trim()===''){msg('fd_eMsg','Fill both boxes.','warn');return;}
+  var okm=LG.same(num(rm),Q.m,rm),okc=LG.same(num(rc),Q.c,rc);
+  $('fd_eM').className=okm?'ok':'bad';$('fd_eC').className=okc?'ok':'bad';
+  if(okm&&okc){eqOk=true;shown=true;draw();msg('fd_eMsg','','ok');$('fd_eMsg').className='msg ok';$('fd_eMsg').textContent='Correct! '+LG.eqStr(Q.m,Q.c);}
+  else if(!okc&&okm)msg('fd_eMsg','The gradient is right. Check c: where does the line cross the y-axis?','warn');
+  else if(!okm&&okc)msg('fd_eMsg','c is right. Check the gradient: '+FR('rise','run')+'.','warn');
+  else msg('fd_eMsg','Not yet. First find the gradient ('+FR('rise','run')+'), then the y-intercept c.','warn');
+};
+window.__FD={set:function(m,c){setLine(m,c);},state:function(){return {Q:Q,pts:pts};}};
+LG.findSet=setLine;
+newQ();
+})();
+</script>
+<script>
+/* ================= Parallel & perpendicular ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS,LG=window.LG,msg=LG.msg,num=LG.num,pick=LG.pick,eq=LG.eq;
+var g=LG.fixed('pp_svg');
+var Q,st;
+function denom(m){for(var d=1;d<=12;d++){if(eq(m*d,Math.round(m*d)))return d;}return 1;}
+function newQ(){
+  var kindSel=$('pp_selK').value,kind=kindSel==='mix'?pick(['par','perp']):kindSel;
+  for(var t=0;t<500;t++){
+    var mt=pick([1,2,3,-1,-2,-3,1/2,-1/2,3/2,-3/2,2/3,-2/3,1/3,-1/3]),q=denom(mt),ct=ri(-6,6),px=q*ri(-3,3),py=mt*px+ct;
+    var m1=kind==='par'?mt:-1/mt,c1=ri(-6,6);
+    if(Math.abs(px)>8||Math.abs(py)>8)continue;
+    if(kind==='par'&&c1===ct)continue;
+    if(kind==='perp'&&denom(m1)>3)continue;
+    if(Math.abs(m1)>4)continue;
+    Q={kind:kind,m1:m1,c1:c1,mt:mt,ct:ct,px:px,py:py};break;
+  }
+  st={g1:false,m:false,c:false,solved:false};
+  ['pp_g1','pp_m','pp_c'].forEach(function(i){$(i).value='';$(i).className='';});
+  msg('pp_res','');$('pp_work').hidden=true;
+  var par=kind==='par';
+  $('pp_qType').textContent=par?'Parallel lines':'Perpendicular lines';
+  $('pp_qText').textContent='The line L has equation y = '+LG.lineStr(Q.m1,Q.c1)+'. Find the equation of the line through P('+sg(Q.px)+', '+sg(Q.py)+') that is '+(par?'parallel':'perpendicular')+' to L.';
+  draw();
+}
+function draw(){
+  g.base();
+  g.line(Q.m1,Q.c1,'#d6336c',3);
+  var lx=pickX(Q.m1,Q.c1);g.lbl(lx,Q.m1*lx+Q.c1,'L','#d6336c',6,-8);
+  if(st.solved){g.line(Q.mt,Q.ct,'#2f9e55',3.5,'8 5');var l2=pickX(Q.mt,Q.ct,-1);g.lbl(l2,Q.mt*l2+Q.ct,'new line','#2f9e55',6,-8);}
+  g.dot(Q.px,Q.py,'#212529',6.5);g.lbl(Q.px,Q.py,'P ('+sg(Q.px)+', '+sg(Q.py)+')','#212529',10,-10);
+  steps();
+}
+function pickX(m,c,side){var s=side||1,x;for(x=7;x>=-7;x--){var xx=s*x;if(Math.abs(m*xx+c)<=8.5)return xx;}return 0;}
+function steps(){
+  var par=Q.kind==='par',s=[
+    ['Step 1','Read the gradient of L from y = mx + c: m₁ is the number in front of x.',st.g1],
+    ['Step 2',par?'Parallel lines have the same gradient, so m₂ = m₁.':'Perpendicular lines: m₁ × m₂ = '+MINUS+'1. So m₂ is the negative reciprocal of m₁ (flip it, change its sign).',st.m],
+    ['Step 3','Put the point P into y = m₂x + c and solve for c.',st.c]
+  ],cur=!st.g1?0:!st.m?1:!st.c?2:3,h='';
+  s.forEach(function(r,i){h+='<div class="'+(r[2]?'done':i===cur?'cur':'')+'"><b>'+r[0]+(r[2]?' ✓':'')+'.</b> '+r[1]+'</div>';});
+  h+='<div class="'+(st.solved?'done':cur===3?'cur':'')+'"><b>Step 4'+(st.solved?' ✓':'')+'.</b> Write the equation y = m₂x + c.'+(st.solved?' <b>y = '+LG.lineStr(Q.mt,Q.ct)+'</b>':'')+'</div>';
+  $('pp_steps').innerHTML=h;
+}
+function workText(){
+  var par=Q.kind==='par',h=[];
+  h.push('<div><b>Step 1.</b> L is y = '+LG.lineStr(Q.m1,Q.c1)+', so m₁ = <b>'+LG.frac(Q.m1)+'</b>.</div>');
+  h.push('<div><b>Step 2.</b> '+(par?'Parallel, so m₂ = m₁ = <b>'+LG.frac(Q.mt)+'</b>.':'Perpendicular, so m₁ × m₂ = '+MINUS+'1. m₂ = '+MINUS+''+FR(1,LG.br(Q.m1))+' = <b>'+LG.frac(Q.mt)+'</b>. (Check: '+LG.br(Q.m1)+' × '+LG.br(Q.mt)+' = '+MINUS+'1 ✓)')+'</div>');
+  h.push('<div><b>Step 3.</b> y = '+LG.term(Q.mt,'x',true)+' + c passes through P('+sg(Q.px)+', '+sg(Q.py)+'): '+sg(Q.py)+' = '+LG.br(Q.mt)+' × '+LG.br(Q.px)+' + c, so '+sg(Q.py)+' = '+LG.frac(Q.mt*Q.px)+' + c, and c = '+sg(Q.py)+' − '+LG.br(Q.mt*Q.px)+' = <b>'+LG.frac(Q.ct)+'</b>.</div>');
+  h.push('<div><b>Step 4.</b> The line is <b>y = '+LG.lineStr(Q.mt,Q.ct)+'</b>.</div>');
+  return h.join('');
+}
+$('pp_bNew').onclick=newQ;$('pp_selK').onchange=newQ;
+$('pp_bShow').onclick=function(){$('pp_work').innerHTML=workText();$('pp_work').hidden=false;};
+$('pp_bChk').onclick=function(){
+  var rg=$('pp_g1').value,rm=$('pp_m').value,rc=$('pp_c').value,par=Q.kind==='par',bad=[],any=false;
+  function chk(id,key,exp,hint){
+    var raw=$(id).value;if(raw.trim()===''){$(id).className='';st[key]=false;return;}
+    any=true;var ok=LG.same(num(raw),exp,raw);$(id).className=ok?'ok':'bad';st[key]=ok;if(!ok)bad.push(hint);
+  }
+  chk('pp_g1','g1',Q.m1,'m₁ is the gradient of L: the number multiplying x in y = '+LG.lineStr(Q.m1,Q.c1)+'.');
+  chk('pp_m','m',Q.mt,par?'Parallel lines have equal gradients, so m₂ = m₁.':'For perpendicular lines m₁ × m₂ = '+MINUS+'1. Flip m₁ upside down and change its sign.');
+  chk('pp_c','c',Q.ct,'Put P('+sg(Q.px)+', '+sg(Q.py)+') into y = m₂x + c. Use your m₂: '+sg(Q.py)+' = m₂ × '+LG.br(Q.px)+' + c, then solve for c.');
+  if(!any){msg('pp_res','Fill in at least step 1.','warn');return;}
+  st.solved=st.g1&&st.m&&st.c;
+  if(bad.length)msg('pp_res','Not yet. '+bad[0],'warn');
+  else if(st.solved){msg('pp_res','');$('pp_res').className='msg ok';$('pp_res').innerHTML='Correct! The line is <b>y = '+LG.lineStr(Q.mt,Q.ct)+'</b>.';}
+  else msg('pp_res','Good so far. Keep going with the empty boxes.','ok');
+  draw();
+};
+LG.parSet=function(o){
+  var par=o.kind!=='perp',mt=par?o.m1:-1/o.m1;
+  Q={kind:par?'par':'perp',m1:o.m1,c1:o.c1,mt:mt,ct:o.py-mt*o.px,px:o.px,py:o.py};
+  st={g1:false,m:false,c:false,solved:false};$('pp_lgNew').hidden=true;draw();
+};
+newQ();
+})();
+
+/* ================= Distance & midpoint ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS,LG=window.LG,msg=LG.msg,pick=LG.pick;
+var g=LG.fixed('dSvg');
+function V(){return [Math.round(MT.num('dX1',-100,100,-3)),Math.round(MT.num('dY1',-100,100,-2)),Math.round(MT.num('dX2',-100,100,5)),Math.round(MT.num('dY2',-100,100,4))];}
+/* sqrt(n) as a surd: 52 -> {a:2,b:13} */
+function surd(n){var a=1,b=n,f;for(f=Math.floor(Math.sqrt(n));f>1;f--){if(n%(f*f)===0){a=f;b=n/(f*f);break;}}return {a:a,b:b};}
+function surdStr(n){var r=surd(n);if(r.b===1)return ''+r.a;return (r.a===1?'':r.a)+'√'+r.b;}
+function dDraw(){
+  var v=V(),x1=v[0],y1=v[1],x2=v[2],y2=v[3],dx=x2-x1,dy=y2-y1,d2=dx*dx+dy*dy,dist=Math.sqrt(d2),mx=(x1+x2)/2,my=(y1+y2)/2;
+  LG.fitFixed(g,v);g.base();var SA=LG.showAns();
+  if(SA&&dx!==0&&dy!==0)g.tri(x1,y1,x2,y2,'#2f9e55',false);
+  else if(SA&&dx!==0)g.seg(x1,y1,x2,y1,'#2f9e55',3,'6 4');
+  if(SA&&dx!==0)g.text((g.X(x1)+g.X(x2))/2,g.Y(y1)+(dy>=0?18:-8),'Δx = '+sg(dx),'#2f9e55');
+  if(SA&&dy!==0)g.text(g.X(x2)+(dx>=0?8:-8),(g.Y(y1)+g.Y(y2))/2+4,'Δy = '+sg(dy),'#2f9e55',dx>=0?'start':'end');
+  g.seg(x1,y1,x2,y2,'#d6336c',3);
+  [[x1,y1,'A'],[x2,y2,'B']].forEach(function(p){g.dot(p[0],p[1],'#4c9aff',6);g.lbl(p[0],p[1],p[2]+' ('+sg(p[0])+', '+sg(p[1])+')','#1c6fb8');});
+  if(SA){g.dot(mx,my,'#ff922b',6);g.lbl(mx,my,'M ('+LG.frac(mx)+', '+LG.frac(my)+')','#c2570a',10,18);}
+  $('dEq').textContent='AB = '+(d2===0?'0':'√'+d2+(surd(d2).b===1?'':' = '+surdStr(d2))+' ≈ '+MT.round(dist,2))+'    M = '+LG.pt(mx,my);
+  $('dMsg').textContent='The distance is the hypotenuse of a right-angled triangle: Pythagoras with the horizontal and vertical differences. The midpoint is the average of the x-values and the average of the y-values.';
+  work(x1,y1,x2,y2);
+  $('dRes').textContent='';$('dRes').className='msg';fmtNote();
+}
+function work(x1,y1,x2,y2){
+  var h=$('dWork');h.hidden=!$('dWorkOn').checked;if(h.hidden)return;
+  var dx=x2-x1,dy=y2-y1,d2=dx*dx+dy*dy,s=surd(d2),rows=[];
+  rows.push('<div><b>Differences.</b> Δx = x₂ − x₁ = '+LG.br(x2)+' − '+LG.br(x1)+' = <b>'+sg(dx)+'</b> &nbsp; Δy = y₂ − y₁ = '+LG.br(y2)+' − '+LG.br(y1)+' = <b>'+sg(dy)+'</b></div>');
+  rows.push('<div><b>Distance.</b> AB² = Δx² + Δy² = '+LG.br(dx)+'² + '+LG.br(dy)+'² = '+(dx*dx)+' + '+(dy*dy)+' = '+d2+'<br>AB = √'+d2+(d2===0?' = 0':(s.b===1?' = <b>'+s.a+'</b>':(s.a>1?' = <b>'+s.a+'√'+s.b+'</b> ≈ '+MT.round(Math.sqrt(d2),2):' ≈ <b>'+MT.round(Math.sqrt(d2),2)+'</b> (it does not simplify)')))+'</div>');
+  rows.push('<div><b>Midpoint.</b> M = ('+FR('x₁ + x₂',2)+' , '+FR('y₁ + y₂',2)+') = ('+FR(LG.br(x1)+' + '+LG.br(x2),2)+' , '+FR(LG.br(y1)+' + '+LG.br(y2),2)+') = ('+FR(sg(x1+x2),2)+' , '+FR(sg(y1+y2),2)+') = <b>'+LG.pt((x1+x2)/2,(y1+y2)/2)+'</b></div>');
+  rows.push('<div><b>Gradient of AB.</b> '+(dx===0?'Δx = 0, so AB is vertical and the gradient is undefined.':FR('Δy','Δx')+' = '+FR(sg(dy),LG.br(dx))+' = <b>'+LG.frac(dy/dx)+'</b>')+'</div>');
+  h.innerHTML=rows.join('');
+}
+function fmtNote(){
+  var k=$('dK').value;
+  $('dFmt').textContent=k==='d'?'Give the distance as a decimal (2 d.p.) or as a surd such as 2√13 or √52.':k==='g'?'Give the gradient as a whole number, a fraction such as 3/4, or a decimal.':'Give a whole number, a fraction such as 5/2, or a decimal.';
+}
+['dX1','dY1','dX2','dY2'].forEach(function(i){$(i).oninput=dDraw;});
+$('dWorkOn').onchange=dDraw;
+$('dK').onchange=function(){fmtNote();$('dRes').textContent='';};
+$('dNew').onclick=function(){
+  for(var t=0;t<200;t++){
+    var x1,y1,x2,y2;
+    if(Math.random()<0.4){var tr=pick([[3,4],[4,3],[6,8],[8,6]]);x1=ri(-9,0);y1=ri(-9,0);x2=x1+tr[0]*(Math.random()<.5?1:1);y2=y1+tr[1];if(Math.random()<.5){y1=-y1;y2=-y2;}}
+    else{x1=ri(-8,8);y1=ri(-8,8);x2=ri(-8,8);y2=ri(-8,8);}
+    if(Math.abs(x1)>9||Math.abs(x2)>9||Math.abs(y1)>9||Math.abs(y2)>9||(x1===x2&&y1===y2))continue;
+    $('dX1').value=x1;$('dY1').value=y1;$('dX2').value=x2;$('dY2').value=y2;break;
+  }
+  $('dAns').value='';$('dK').value=['d','mx','my','g'][ri(0,3)];dDraw();
+};
+/* answers: numbers, fractions, or surds like 2√13 */
+function parse(raw){
+  var s=raw.replace(/\s/g,'').replace(/[−–]/g,'-').replace(/sqrt\(?(\d+)\)?/gi,'√$1'),m=/^(\d*\.?\d*)√(\d+)$/.exec(s);
+  if(m)return (m[1]===''?1:parseFloat(m[1]))*Math.sqrt(parseInt(m[2],10));
+  return LG.num(s);
+}
+$('dChk').onclick=function(){
+  var v=V(),dx=v[2]-v[0],dy=v[3]-v[1],k=$('dK').value,r=$('dRes'),raw=$('dAns').value;
+  if(raw.trim()===''){msg('dRes','Type your answer first.','warn');return;}
+  var a=k==='d'?Math.sqrt(dx*dx+dy*dy):k==='mx'?(v[0]+v[2])/2:k==='my'?(v[1]+v[3])/2:null;
+  if(k==='g'&&dx===0){msg('dRes','Points A and B are in a vertical line: the gradient is undefined. Type "undefined" or choose another question.','warn');if(/undef/i.test(raw)){r.className='msg ok';r.textContent='Correct! The line is vertical, so the gradient is undefined.';}return;}
+  if(k==='g')a=dy/dx;
+  var x=parse(raw);
+  if(x===null){msg('dRes','Type a number, a fraction (like 3/4) or a surd (like 2√13).','warn');return;}
+  var tol=k==='d'?(/√/.test(raw)||/sqrt/i.test(raw)?1e-9:0.0051):(raw.indexOf('/')>=0?1e-9:0.0051);
+  if(Math.abs(x-a)<=tol+1e-9){r.className='msg ok';r.textContent='Correct! '+(k==='d'?'AB = '+(surd(dx*dx+dy*dy).b===1?'':surdStr(dx*dx+dy*dy)+' ≈ ')+MT.round(a,2):LG.frac(a));}
+  else msg('dRes',k==='d'?'Not yet. Distance = √(Δx² + Δy²), where Δx = x₂ − x₁ and Δy = y₂ − y₁.':k==='g'?'Not yet. Gradient = '+FR('Δy','Δx')+' = '+FR('y₂ − y₁','x₂ − x₁')+'.':'Not yet. Add the two values and divide by 2.','warn');
+};
+LG.dmDraw=dDraw;LG.onReveal.push(dDraw);
+dDraw();
+})();
+</script>
+<script>
+/* ================= Free plot ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,sg=MT.sg,MINUS=MT.MINUS,LG=window.LG,eq=LG.eq;
+var PAL=['#d6336c','#1c7ed6','#2f9e55','#e8590c','#7048e8','#0c8599'];
+var g=new LG.Grid({svg:$('fp_svg'),VW:640,VH:480,ML:46,MR:16,MT:14,MB:32,G:{xmin:-10,xmax:10,ymin:-10,ymax:10,xs:1,ys:1},id:'fp'});
+var rows=[],colCount=0,marks=[];
+
+/* ---------- reading an equation in x and y ---------- */
+function normalise(s){return s.replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/²/g,'^2').replace(/\s+/g,'').toLowerCase();}
+function tokenize(s){
+  var out=[],i=0,m;
+  while(i<s.length){
+    var rest=s.slice(i);
+    if((m=rest.match(/^(\d+\.?\d*|\.\d+)/))){out.push({t:'n',v:parseFloat(m[1])});i+=m[1].length;}
+    else if(/^[-+*\/^()]/.test(rest)){out.push({t:'op',v:rest.charAt(0)});i++;}
+    else if(rest.charAt(0)==='x'){out.push({t:'x'});i++;}
+    else if(rest.charAt(0)==='y'){out.push({t:'y'});i++;}
+    else if(/^[a-z]/.test(rest))throw 'I do not know “'+rest.match(/^[a-z]+/)[0]+'”. Use only x and y.';
+    else throw 'I cannot read “'+rest.charAt(0)+'”.';
+  }
+  return out;
+}
+function parseExpr(str){
+  var toks=tokenize(str),i=0;
+  function pk(){return toks[i];}
+  function isOp(t,v){return t&&t.t==='op'&&t.v===v;}
+  function startsFactor(t){return t&&(t.t==='x'||t.t==='y'||t.t==='n'||isOp(t,'('));}
+  function expr(){
+    var f=term();
+    while(isOp(pk(),'+')||isOp(pk(),'-')){var op=toks[i++].v,h=term();f=(function(f,h,op){return op==='+'?function(x,y){return f(x,y)+h(x,y);}:function(x,y){return f(x,y)-h(x,y);};})(f,h,op);}
+    return f;
+  }
+  function term(){
+    var f=unary();
+    for(;;){
+      var t=pk();if(!t)break;
+      if(isOp(t,'*')||isOp(t,'/')){i++;var h=unary();f=(function(f,h,op){return op==='*'?function(x,y){return f(x,y)*h(x,y);}:function(x,y){return f(x,y)/h(x,y);};})(f,h,t.v);}
+      else if(t.t==='x'||t.t==='y'||isOp(t,'(')){var k=power();f=(function(f,k){return function(x,y){return f(x,y)*k(x,y);};})(f,k);}
+      else break;
+    }
+    return f;
+  }
+  function unary(){
+    if(isOp(pk(),'-')){i++;var h=unary();return function(x,y){return -h(x,y);};}
+    if(isOp(pk(),'+')){i++;return unary();}
+    return power();
+  }
+  function power(){
+    var b=atom();
+    if(isOp(pk(),'^')){i++;var e=unary();return function(x,y){return Math.pow(b(x,y),e(x,y));};}
+    return b;
+  }
+  function atom(){
+    var t=toks[i++];
+    if(!t)throw 'The expression ends too soon.';
+    if(t.t==='n'){var v=t.v;return function(){return v;};}
+    if(t.t==='x')return function(x){return x;};
+    if(t.t==='y')return function(x,y){return y;};
+    if(isOp(t,'(')){var f=expr();if(!isOp(toks[i],')'))throw 'A bracket is not closed.';i++;return f;}
+    throw 'Check the expression near “'+(t.v||'')+'”.';
+  }
+  var f=expr();
+  if(i<toks.length){
+    if(toks[i].t==='n')throw 'Two numbers side by side: use * to multiply.';
+    throw 'Check the expression near “'+(toks[i].v||toks[i].t)+'”.';
+  }
+  return f;
+}
+/* returns {kind:'f',m,c} or {kind:'v',k} or null for an empty box; throws a message otherwise */
+function compile(src){
+  var s=normalise(src);if(s==='')return null;
+  var parts=s.split('=');
+  if(parts.length!==2||parts[0]===''||parts[1]==='')throw 'Write an equation with one = sign, e.g. y = 2x + 1.';
+  var L=parseExpr(parts[0]),R=parseExpr(parts[1]);
+  function F(x,y){return L(x,y)-R(x,y);}
+  var C=F(0,0),A=F(1,0)-C,B=F(0,1)-C;
+  if(![A,B,C].every(isFinite))throw 'That is not a straight line (it divides by x or y, or by zero). Only linear equations, please.';
+  var ok=[[2,3],[-1.5,4],[5,-2],[0.7,-3.1]].every(function(p){var v=F(p[0],p[1]),e=A*p[0]+B*p[1]+C;return isFinite(v)&&Math.abs(v-e)<1e-7*(1+Math.abs(e));});
+  if(!ok)throw 'That is not a straight line (it has a curve in it). Only linear equations, please.';
+  if(Math.abs(A)<1e-9&&Math.abs(B)<1e-9)throw 'x and y both cancel, so this is not the equation of a line.';
+  if(Math.abs(B)<1e-9)return {kind:'v',k:-C/A};
+  return {kind:'f',m:-A/B,c:-C/B};
+}
+
+/* ---------- rows ---------- */
+function mkRow(text){return {text:text||'',col:PAL[colCount++%PAL.length],kind:null,err:''};}
+function recompute(r){
+  r.kind=null;r.err='';
+  try{var c=compile(r.text);if(c){r.kind=c.kind;r.m=c.m;r.c=c.c;r.k=c.k;}}catch(e){r.err=typeof e==='string'?e:'I cannot read that equation.';}
+}
+function nm(i){return 'L'+(i+1);}
+function stText(r){
+  if(r.err)return r.err;
+  if(r.kind==='f'){
+    var s='y = '+LG.lineStr(r.m,r.c).replace(/^$/,'0')+'  ·  gradient '+LG.frac(r.m)+'  ·  y-intercept (0, '+LG.frac(r.c)+')';
+    s+=r.m===0?'  ·  never crosses the x-axis':'  ·  x-intercept ('+LG.frac(-r.c/r.m)+', 0)';
+    return s;
+  }
+  if(r.kind==='v')return 'vertical line x = '+LG.frac(r.k)+'  ·  gradient undefined  ·  x-intercept ('+LG.frac(r.k)+', 0)';
+  return '';
+}
+function renderRows(){
+  var host=$('fp_rows');host.innerHTML='';
+  rows.forEach(function(r,i){
+    var d=document.createElement('div');d.className='fp-row';
+    var sw=document.createElement('span');sw.className='sw';sw.style.background=r.col;d.appendChild(sw);
+    var lb=document.createElement('b');lb.textContent=nm(i);d.appendChild(lb);
+    var inp=document.createElement('input');inp.type='text';inp.value=r.text;inp.placeholder='e.g. y = 2x + 1  or  3x + 2y = 6';inp.setAttribute('aria-label','Equation '+(i+1));inp.autocomplete='off';d.appendChild(inp);
+    var x=document.createElement('button');x.type='button';x.className='btn x';x.textContent='✕';x.setAttribute('aria-label','Remove equation '+(i+1));x.onclick=function(){rows.splice(i,1);renderRows();redraw();fillTableSel();};d.appendChild(x);
+    var st=document.createElement('div');st.className='st';st.style.flexBasis='100%';d.appendChild(st);
+    function upd(){st.textContent=stText(r);st.className='st'+(r.err?'':' good');}
+    inp.oninput=function(){r.text=inp.value;recompute(r);upd();redraw();fillTableSel();};
+    upd();host.appendChild(d);
+  });
+}
+function addRow(text){
+  if(rows.length>=6){LG.msg('fp_info','Up to 6 equations at a time.','warn');return;}
+  var r=mkRow(text);recompute(r);rows.push(r);renderRows();redraw();fillTableSel();
+}
+function lines(){return rows.filter(function(r){return r.kind;});}
+
+/* ---------- drawing ---------- */
+function rise(r){
+  var m=r.m,q=1,d;for(d=1;d<=12;d++){if(eq(m*d,Math.round(m*d))){q=d;break;}}
+  var run=q,rs=Math.round(m*q),G=g.G,span=G.xmax-G.xmin;
+  while(run<span/10&&run*2<=span/3){run*=2;rs*=2;}
+  var xs=[Math.round((G.xmin+G.xmax)/2-run/2)];
+  for(var k=1;k<40;k++){xs.push(xs[0]+k);xs.push(xs[0]-k);}
+  for(var i=0;i<xs.length;i++){var x0=xs[i],y0=r.m*x0+r.c;if(x0>=G.xmin&&x0+run<=G.xmax&&y0>=G.ymin&&y0+rs<=G.ymax&&y0+rs>=G.ymin&&y0<=G.ymax)return {x0:x0,y0:y0,run:run,rise:rs};}
+  return null;
+}
+function redraw(){
+  g.base();var G=g.G,L=lines();
+  L.forEach(function(r){
+    var idx=rows.indexOf(r);
+    if(r.kind==='f')g.line(r.m,r.c,r.col,3);else g.vline(r.k,r.col,3);
+    /* label near the right end */
+    if(r.kind==='f'){var lx=G.xmax-(G.xmax-G.xmin)*0.12,ly=r.m*lx+r.c;if(ly>G.ymin&&ly<G.ymax)g.lbl(lx,ly,nm(idx),r.col,4,-8);}
+    else g.lbl(r.k,G.ymax-(G.ymax-G.ymin)*0.05,nm(idx),r.col,6,0);
+    if($('fp_tTri').checked&&LG.showAns()&&r.kind==='f'&&r.m!==0){var t=rise(r);if(t)g.tri(t.x0,t.y0,t.x0+t.run,t.y0+t.rise,r.col,true);}
+    if($('fp_tYint').checked&&LG.showAns()&&r.kind==='f'&&g.inside(0,r.c)){g.dot(0,r.c,r.col,5.5);g.lbl(0,r.c,'(0, '+LG.frac(r.c)+')',r.col,9,-9);}
+    if($('fp_tXint').checked&&LG.showAns()){
+      if(r.kind==='f'&&r.m!==0){var xi=-r.c/r.m;if(g.inside(xi,0)){g.dot(xi,0,r.col,5.5);g.lbl(xi,0,'('+LG.frac(xi)+', 0)',r.col,9,18);}}
+      else if(r.kind==='v'&&g.inside(r.k,0)){g.dot(r.k,0,r.col,5.5);g.lbl(r.k,0,'('+LG.frac(r.k)+', 0)',r.col,9,18);}
+    }
+  });
+  var meets=[];
+  if($('fp_tInt').checked&&LG.showAns())L.forEach(function(a,i){L.forEach(function(b,j){if(j<=i)return;var p=meet(a,b);if(p){meets.push({p:p,a:rows.indexOf(a),b:rows.indexOf(b)});if(g.inside(p.x,p.y)){g.ring(p.x,p.y,'#212529',8);g.lbl(p.x,p.y,LG.pt(p.x,p.y),'#212529',11,-11);}}});});
+  marks.forEach(function(p){
+    if(!g.inside(p.x,p.y))return;
+    g.svg.appendChild(el('circle',{cx:g.X(p.x),cy:g.Y(p.y),r:5.5,fill:'#5c7cfa',stroke:'#fff','stroke-width':1.8}));
+    var right=g.X(p.x)<g.ML+g.PW-70;
+    g.svg.appendChild(el('text',{x:g.X(p.x)+(right?8:-8),y:g.Y(p.y)-8,'text-anchor':right?'start':'end','font-size':10.5,'font-weight':800,fill:'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3},'('+LG.frac(p.x)+', '+LG.frac(p.y)+')'));
+  });
+  g.addHover();
+  /* text under the graph */
+  var t=[];
+  meets.forEach(function(m){t.push('<b>'+nm(m.a)+' and '+nm(m.b)+'</b> meet at <b>'+LG.pt(m.p.x,m.p.y)+'</b>'+(g.inside(m.p.x,m.p.y)?'.':' (outside the grid: change the grid to see it).'));});
+  if($('fp_tInt').checked&&LG.showAns())L.forEach(function(a,i){L.forEach(function(b,j){if(j<=i)return;if(!meet(a,b))t.push('<b>'+nm(rows.indexOf(a))+' and '+nm(rows.indexOf(b))+'</b> '+(same(a,b)?'are the same line.':'are <b>parallel</b>: same gradient, so they never meet.'));});});
+  /* gradient comparison for perpendicular pairs */
+  L.forEach(function(a,i){L.forEach(function(b,j){if(j<=i)return;if(a.kind==='f'&&b.kind==='f'&&a.m!==0&&eq(a.m*b.m,-1))t.push('<b>'+nm(rows.indexOf(a))+' and '+nm(rows.indexOf(b))+'</b> are <b>perpendicular</b>: '+LG.br(a.m)+' × '+LG.br(b.m)+' = '+MINUS+'1.');
+    if(a.kind==='f'&&b.kind==='v'&&a.m===0||a.kind==='v'&&b.kind==='f'&&b.m===0)t.push('<b>'+nm(rows.indexOf(a))+' and '+nm(rows.indexOf(b))+'</b> are <b>perpendicular</b> (one horizontal, one vertical).');});});
+  if(marks.length)t.push('Marked points: '+marks.map(function(p){var on=[];L.forEach(function(r){if(r.kind==='f'?eq(r.m*p.x+r.c,p.y):eq(r.k,p.x))on.push(nm(rows.indexOf(r)));});return LG.pt(p.x,p.y)+(on.length?' (on '+on.join(' and ')+')':'');}).join(', '));
+  $('fp_marks').innerHTML=t.join('<br>');
+  tableDraw();
+}
+function same(a,b){return a.kind===b.kind&&(a.kind==='v'?eq(a.k,b.k):eq(a.m,b.m)&&eq(a.c,b.c));}
+function meet(a,b){
+  if(a.kind==='v'&&b.kind==='v')return null;
+  if(a.kind==='v')return {x:a.k,y:b.m*a.k+b.c};
+  if(b.kind==='v')return {x:b.k,y:a.m*b.k+a.c};
+  if(eq(a.m,b.m))return null;
+  var x=(b.c-a.c)/(a.m-b.m);return {x:x,y:a.m*x+a.c};
+}
+g.listen('fp_read',function(p){
+  var k=-1;marks.forEach(function(q,i){if(eq(q.x,p.x)&&eq(q.y,p.y))k=i;});
+  if(k>=0)marks.splice(k,1);else marks.push(p);redraw();
+});
+LG.gridCtl(g,'fp_','fp_info',redraw);
+function putGrid(){var G=g.G;$('fp_gX0').value=G.xmin;$('fp_gX1').value=G.xmax;$('fp_gY0').value=G.ymin;$('fp_gY1').value=G.ymax;$('fp_gXs').value=String(G.xs);$('fp_gYs').value=String(G.ys);}
+$('fp_bFit').onclick=function(){g.G={xmin:-10,xmax:10,ymin:-10,ymax:10,xs:1,ys:1};putGrid();redraw();};
+$('fp_bClear').onclick=function(){marks=[];redraw();};
+$('fp_bAdd').onclick=function(){addRow('');};
+$('fp_bReset').onclick=function(){rows=[];colCount=0;marks=[];addRow('y = 2x + 1');};
+$('fp_ex').onchange=function(){var v=$('fp_ex').value;if(!v)return;
+  var empty=rows.filter(function(r){return r.text.trim()==='';})[0];
+  if(empty){empty.text=v;recompute(empty);renderRows();redraw();fillTableSel();}else addRow(v);$('fp_ex').value='';};
+['fp_tYint','fp_tXint','fp_tTri','fp_tInt'].forEach(function(i){$(i).onchange=redraw;});
+$('fp_tTbl').onchange=function(){$('fp_tblCard').hidden=!$('fp_tTbl').checked;tableDraw();};
+
+/* ---------- table of values ---------- */
+function fillTableSel(){
+  var sel=$('fp_tSel'),old=sel.value;sel.innerHTML='';
+  rows.forEach(function(r,i){if(r.kind==='f'){var o=document.createElement('option');o.value=i;o.textContent=nm(i)+':  y = '+LG.lineStr(r.m,r.c);sel.appendChild(o);}});
+  if(old&&[].some.call(sel.options,function(o){return o.value===old;}))sel.value=old;
+  tableDraw();
+}
+function tableDraw(){
+  if(!$('fp_tTbl').checked)return;
+  var host=$('fp_tHost'),r=rows[+$('fp_tSel').value];host.innerHTML='';
+  if(!r||r.kind!=='f'){host.textContent='Add an equation of the form y = mx + c to see its table.';return;}
+  var x0=parseFloat($('fp_tx0').value),x1=parseFloat($('fp_tx1').value),st=parseFloat($('fp_tst').value);
+  if(!isFinite(x0)||!isFinite(x1)||!isFinite(st)||st<=0||x1<x0){host.textContent='Choose x from, to and a step above zero.';return;}
+  var xs=[],x;for(x=x0;x<=x1+1e-9&&xs.length<25;x+=st)xs.push(Math.round(x*1e6)/1e6);
+  var t='<table class="vt"><tr class="rx"><th class="rl">x</th>'+xs.map(function(x){return '<td>'+LG.frac(x)+'</td>';}).join('')+'</tr>';
+  if(r.m!==0)t+='<tr><th class="rl">'+LG.term(r.m,'x',true)+'</th>'+xs.map(function(x){return '<td>'+LG.frac(r.m*x)+'</td>';}).join('')+'</tr>';
+  if(r.c!==0&&r.m!==0)t+='<tr><th class="rl">'+(r.c<0?MINUS+' ':'+ ')+LG.frac(Math.abs(r.c))+'</th>'+xs.map(function(){return '<td>'+LG.frac(r.c)+'</td>';}).join('')+'</tr>';
+  t+='<tr class="ry"><th class="rl">y</th>'+xs.map(function(x){return '<td>'+LG.frac(r.m*x+r.c)+'</td>';}).join('')+'</tr></table>';
+  host.innerHTML=t;
+}
+['fp_tSel','fp_tx0','fp_tx1','fp_tst'].forEach(function(i){$(i).onchange=tableDraw;$(i).oninput=tableDraw;});
+/* a grid that shows every line's intercepts and crossings */
+function fitGrid(){
+  var L=lines(),X=[0],Y=[0];
+  L.forEach(function(r){if(r.kind==='f'){Y.push(r.c);if(r.m!==0)X.push(-r.c/r.m);}else X.push(r.k);});
+  L.forEach(function(a,i){L.forEach(function(b,j){if(j<=i)return;var p=meet(a,b);if(p){X.push(p.x);Y.push(p.y);}});});
+  function axis(V){
+    var lo=Math.min.apply(null,V),hi=Math.max.apply(null,V),pad=Math.max(2,(hi-lo)*0.2);lo-=pad;hi+=pad;
+    if(hi-lo<10){var mid=(hi+lo)/2;lo=mid-5;hi=mid+5;}
+    var span=hi-lo,st=span<=14?1:span<=28?2:span<=70?5:10;
+    return {lo:Math.floor(lo/st)*st,hi:Math.ceil(hi/st)*st,st:st};
+  }
+  var ax=axis(X),ay=axis(Y);
+  g.G={xmin:ax.lo,xmax:ax.hi,ymin:ay.lo,ymax:ay.hi,xs:ax.st,ys:ay.st};putGrid();
+}
+LG.freeSet=function(list){
+  rows=[];colCount=0;marks=[];
+  list.slice(0,6).forEach(function(t){var r=mkRow(t);recompute(r);rows.push(r);});
+  renderRows();fitGrid();redraw();fillTableSel();
+};
+LG.onReveal.push(redraw);
+putGrid();addRow('y = 2x + 1');
+})();
+
+/* ================= start-up: questions that embed a tab, and tabs ================= */
+(function(){
+'use strict';
+var $=MT.$;
+MT.onQ=function(q){
+  if(q.tab==='slope'){$('mR').value=q.m;$('cR').value=q.c;LG.exploreDraw();}
+  else if(q.tab==='two'){$('pX1').value=q.x1;$('pY1').value=q.y1;$('pX2').value=q.x2;$('pY2').value=q.y2;LG.twoDraw();}
+  else if(q.tab==='dm'){$('dX1').value=q.x1;$('dY1').value=q.y1;$('dX2').value=q.x2;$('dY2').value=q.y2;LG.dmDraw();}
+  else if(q.tab==='find'&&q.m!=null){LG.findSet(+q.m,+q.c);}
+  else if(q.tab==='free'&&q.rows){LG.freeSet(q.rows);}
+  else if(q.tab==='par'&&q.m1!=null){LG.parSet(q);}
+};
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

@@ -1,0 +1,2608 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Algebra Tiles — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fffdf7;--ink:#302e20;--muted:#52563e;--card:#fffefa;--line:#d8dac5;--worked:#385943;--worked-bg:#eef2de;--gold:#a76b00;--gold-bg:#fff7d9;--good:#256536;--good-bg:#E6F7EA;--bad:#9b2c2c;--bad-bg:#fdecec;--soft:0 1px 2px rgba(46,44,63,.05),0 10px 30px rgba(46,44,63,.08);
+--px2:#4c9aff;--px:#3ec28f;--p1:#ffd43b;--nx2:#ff8787;--nx:#f06595;--n1:#ff922b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:20px 14px 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.homebtn{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px 13px;font-weight:700;font-size:.88rem;color:var(--ink);text-decoration:none;box-shadow:var(--soft)}
+.homebtn:hover{border-color:var(--worked)}
+h1{font-weight:800;font-size:1.35rem;letter-spacing:-.01em}
+.tabs{display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer;color:var(--ink)}
+.tab[aria-selected=true]{background:var(--worked);color:#fff;border-color:var(--worked)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--soft);margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--worked)}
+.btn.pri{background:var(--worked);color:#fff;border-color:var(--worked)}
+.btn.sm{padding:4px 9px;font-size:.82rem}
+.btn:focus-visible,.tab:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #5C7CFA;outline-offset:1px}
+.lbl{font-weight:800;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+select,input[type=number]{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:9px;padding:5px 8px;background:#fff;color:var(--ink)}
+input[type=number]{width:64px}
+.eqtxt{font-size:1.6rem;font-weight:800;text-align:center;margin:4px 0 10px;min-height:2.2rem}
+.opsbar{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fffefa}
+.wk{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fffefa}
+.wk .wkh{font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.wk .wkr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) minmax(0,1.3fr);gap:0 12px;align-items:baseline;padding:5px 0;border-top:1px dashed var(--line);font-size:1.1rem;font-weight:800}
+.wk .wkh+.wkr{border-top:0}
+.wk .wl{text-align:right}.wk .wsg{text-align:center;color:var(--muted)}.wk .wr{text-align:left}
+.wk .wkn{font-size:.82rem;font-weight:700;color:var(--muted)}
+.wk .wkr.one{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.wk .wkr.one .wl{text-align:left}
+.wk.q .wkr{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) minmax(0,1.3fr)}
+.wk .weq{font-weight:900;color:#2b6a3a}
+.wk .wkr.last{background:var(--good-bg);border-radius:8px;padding-left:8px;padding-right:8px}
+.wk .wkr.last .wkn{color:var(--good)}
+@media(max-width:640px){.wk.q .wkr{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}.wk .wkr{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);font-size:1rem}.wk .wkr .wkn{grid-column:1/-1;text-align:left;padding-top:1px}.wk .wkr.one{grid-template-columns:minmax(0,1fr)}}
+.mat{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+.side{border:2px dashed var(--line);border-radius:14px;background:#fff;min-height:150px;padding:10px;display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;align-items:flex-start}
+.side .empty{color:#8a8d78;font-weight:700;margin:auto}
+.eqsign{font-size:2.2rem;font-weight:900;align-self:center;color:var(--muted)}
+.t{border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.95rem;color:rgba(0,0,0,.65);border:2px solid rgba(0,0,0,.22);flex:0 0 auto;padding:0;font-family:inherit}
+.t.x{width:30px;height:90px}
+.t.u{width:30px;height:30px}
+.t.pos.x{background:var(--px)}.t.neg.x{background:repeating-linear-gradient(45deg,var(--nx),var(--nx) 6px,#faa2c1 6px,#faa2c1 12px)}
+.t.pos.u{background:var(--p1)}.t.neg.u{background:repeating-linear-gradient(45deg,var(--n1),var(--n1) 5px,#ffc078 5px,#ffc078 10px)}
+button.t{cursor:pointer}button.t:hover{filter:brightness(.92)}
+.pcol{display:flex;flex-direction:column;gap:3px}
+.t.pos.x2{background:var(--px2)}.t.neg.x2{background:repeating-linear-gradient(45deg,var(--nx2),var(--nx2) 6px,#ffc9c9 6px,#ffc9c9 12px)}
+.st.x2{width:60px;height:60px}.st.x{width:20px;height:60px;font-size:.75rem}.st.u{width:20px;height:20px;font-size:.62rem}
+.sgrp{display:inline-flex;align-items:center;gap:6px;border:2px solid #6c757d;border-radius:12px;padding:5px 8px;background:#f4f5ee;cursor:pointer;font:inherit}
+.sgrp .copies{display:flex;flex-wrap:wrap;gap:6px;max-width:640px}.sgrp .gnote{font-size:.75rem;font-weight:800;color:#6c757d;align-self:center}
+.sgrp:hover{border-color:#7048e8}.sgrp .mult{font-weight:900;font-size:1.05rem}
+.sgrp .inner{display:flex;gap:4px;align-items:flex-start;border-left:3px solid #6c757d;border-right:3px solid #6c757d;border-radius:8px;padding:2px 6px;min-height:24px}
+.t.pos.y{background:#9775fa}.t.neg.y{background:repeating-linear-gradient(45deg,#cc5de8,#cc5de8 6px,#eebefa 6px,#eebefa 12px)}
+.st.y{width:20px;height:48px;font-size:.75rem}
+.zp{outline:3px solid #7048e8;outline-offset:1px}
+.msg{min-height:1.6em;font-weight:700;margin-top:10px}
+.msg.ok{color:var(--good);background:var(--good-bg);padding:8px 12px;border-radius:10px}
+.msg.warn{color:var(--bad);}
+.msg.hint{color:var(--gold);background:var(--gold-bg);padding:8px 12px;border-radius:10px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-weight:700;font-size:.85rem;color:var(--muted);align-items:center;margin-top:6px}
+.legend .t{display:inline-flex;vertical-align:middle;margin-right:5px;width:22px;height:22px;font-size:.8rem}
+.legend .t.big{width:22px;height:22px}
+details summary{cursor:pointer;font-weight:800;color:var(--worked)}
+.buildrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.fgrid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:760px){.fgrid{grid-template-columns:1fr 1fr}}
+.pool{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;min-height:60px}
+.big-expr{font-size:1.55rem;font-weight:800}
+svg text{font-family:'Nunito',system-ui,sans-serif}
+.edgebtns{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.stat{font-weight:700;color:var(--muted);font-size:.9rem;margin-top:6px}
+@media(max-width:560px){.mat{grid-template-columns:1fr;} .eqsign{text-align:center}}
+.panel[hidden]{display:none}
+/* ---- Multiply terms (area model) ---- */
+.mu-in{flex:1;min-width:170px;font:inherit;font-weight:700;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff;color:var(--ink)}
+.mu-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.mu-chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 11px;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer;color:var(--ink)}
+.mu-chip:hover{border-color:var(--worked)}
+.mu-guide{background:var(--gold-bg);border:1px solid #e8d48a;border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.mu-steps{display:flex;gap:6px;margin-bottom:6px}
+.mu-steps span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:900;border:1px solid #c9b46a;background:#fff;color:#7a6420}
+.mu-steps span.done{background:#2f7d3c;border-color:#2f7d3c;color:#fff}
+.mu-steps span.cur{background:#a76b00;border-color:#a76b00;color:#fff}
+.mu-stage{border:2px dashed var(--line);border-radius:14px;background:#fff;padding:14px;min-height:150px;overflow:hidden}
+.mu-scaler{transform-origin:top left}
+.mu-rect{display:grid;width:max-content;align-items:stretch;justify-items:stretch}
+.mu-ch,.mu-rh{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.05rem;color:var(--ink)}
+.mu-ch{border-bottom:3px solid var(--worked);padding:2px 4px 3px;margin:0 2px}
+.mu-rh{border-right:3px solid var(--worked);padding:2px 8px 2px 4px;margin:2px 0}
+.mu-corner{display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900;color:var(--muted)}
+.mu-cell{border:2px dashed #c9cdb0;border-radius:4px;background:#fbfbf3;margin:2px;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font:inherit;color:#8a8d78;font-weight:800;font-size:.8rem}
+.mu-cell:hover:not(:disabled){border-color:var(--worked);background:#f3f7e6}
+.mu-cell.filled{border:2px solid transparent;background:none;cursor:default}
+.mu-cell:focus-visible{outline:3px solid #5C7CFA;outline-offset:1px}
+.mu-tg{display:grid}
+.mu-t{border:2px solid rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.9rem;color:rgba(0,0,0,.68);overflow:hidden;white-space:nowrap}
+.mu-t.mu-neg{background-image:repeating-linear-gradient(45deg,rgba(235,80,120,.6) 0 6px,rgba(255,255,255,.45) 6px 12px)}
+.mu-legend{display:flex;flex-wrap:wrap;gap:12px;margin:10px 2px 2px;font-size:.85rem;font-weight:700;align-items:center}
+.mu-legend i{display:inline-block;width:18px;height:18px;border-radius:4px;border:2px solid rgba(0,0,0,.25);vertical-align:-4px;margin-right:4px}
+.mu-legend i.mu-neg{background-image:repeating-linear-gradient(45deg,rgba(235,80,120,.6) 0 5px,rgba(255,255,255,.45) 5px 10px)}
+.mu-tray{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:12px;background:#fffefa}
+.mu-tray h4{font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.mu-trow{display:flex;gap:10px;align-items:center;padding:4px 0;border-top:1px dashed var(--line);font-weight:700}
+.mu-tray h4+.mu-trow{border-top:0}
+.mu-trow .mu-sw{width:34px;height:22px;flex:0 0 auto}
+.mu-sup{font-size:.7em;vertical-align:.45em}
+</style>
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="index.html">&larr; Home</a>
+    <h1>Algebra Tiles</h1>
+  </header>
+  <p style="color:var(--muted);font-weight:600">Move tiles to solve equations and build rectangles to factorise quadratics &mdash; just like a hands-on algebra-tile pad.</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tabEq" aria-selected="true" aria-controls="pEq">Solve equations</button>
+    <button class="tab" role="tab" id="tabIneq" aria-selected="false" aria-controls="pEq">Solve inequalities</button>
+    <button class="tab" role="tab" id="tabSim" aria-selected="false" aria-controls="pEq">Combined inequalities</button>
+    <button class="tab" role="tab" id="tabSimp" aria-selected="false" aria-controls="pSimp">Simplify expressions</button>
+    <button class="tab" role="tab" id="tabMul" aria-selected="false" aria-controls="pMul">Multiply terms</button>
+    <button class="tab" role="tab" id="tabQ" aria-selected="false" aria-controls="pQ">Simultaneous equations</button>
+    <button class="tab" role="tab" id="tabFac" aria-selected="false" aria-controls="pFac">Factorise quadratics</button>
+    <button class="tab" role="tab" id="tabGrp" aria-selected="false" aria-controls="pGrp">Factorise by grouping</button>
+    <button class="tab" role="tab" id="tabCts" aria-selected="false" aria-controls="pCts">Complete the square</button>
+  </div>
+
+  <!-- ===== SOLVE EQUATIONS ===== -->
+  <section class="panel" id="pEq">
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <span class="lbl">Level</span>
+        <select id="eqLevel" aria-label="Equation level">
+          <option value="1">1 · One step</option>
+          <option value="2" selected>2 · Two steps</option>
+          <option value="3">3 · x on both sides</option>
+          <option value="4">4 · Negative x (needs a flip)</option>
+          <option value="5">5 · Brackets (expand first)</option>
+        </select>
+        <button class="btn pri" id="eqNew">New problem</button>
+        <button class="btn" id="eqReset">Restart</button>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <span class="lbl" id="eqInLbl">Teacher: type an equation</span>
+        <input type="text" id="eqInput" placeholder="e.g. 2x + 3 = x + 7" aria-label="Type an equation in x" autocomplete="off" spellcheck="false" style="flex:1;min-width:170px;font:inherit;font-weight:700;border:1px solid var(--line);border-radius:9px;padding:6px 10px">
+        <span id="eqSyms" hidden style="display:none;gap:4px" aria-label="Insert inequality sign">
+          <button type="button" class="btn sm" data-sym="<" aria-label="less than" style="font-size:1rem">&lt;</button>
+          <button type="button" class="btn sm" data-sym="≤" aria-label="less than or equal to" style="font-size:1rem">≤</button>
+          <button type="button" class="btn sm" data-sym=">" aria-label="greater than" style="font-size:1rem">&gt;</button>
+          <button type="button" class="btn sm" data-sym="≥" aria-label="greater than or equal to" style="font-size:1rem">≥</button>
+        </span>
+        <button class="btn pri" id="eqShow">Show tiles</button>
+      </div>
+      <div id="eGuide" aria-live="polite" style="background:var(--gold-bg);border:1px solid #e8d48a;border-radius:12px;padding:10px 14px;margin-bottom:12px"></div>
+      <div id="ineqNote" hidden style="background:#eef2de;border:1px solid #c9d3a8;border-radius:10px;padding:7px 12px;margin-bottom:10px;font-weight:700;font-size:.9rem;color:#324a29">Same moves as equations — but <b>multiplying or dividing by a negative (flipping every tile) reverses the inequality sign</b>.</div>
+      <div id="simHead" hidden style="background:#eef3ff;border:1px solid #b9c8f0;border-radius:12px;padding:10px 14px;margin-bottom:10px">
+        <div style="font-weight:800;color:#2f4a8a;margin-bottom:4px">Find the range of x that satisfies <u>both</u> inequalities. Solve them one at a time, then combine the two limits.</div>
+        <div id="simList" aria-live="polite"></div>
+        <div class="row" style="margin-top:6px"><button class="btn pri sm" id="simNext" hidden></button></div>
+      </div>
+      <div class="eqtxt" id="eqText" aria-live="polite"></div>
+      <div class="mat" id="mat">
+        <div class="side" id="sideL" aria-label="Left side"></div>
+        <div class="eqsign" id="eqSign">=</div>
+        <div class="side" id="sideR" aria-label="Right side"></div>
+      </div>
+      <div class="legend">
+        <span><span class="t pos x" style="height:22px"></span>+x</span>
+        <span><span class="t neg x" style="height:22px"></span>&minus;x</span>
+        <span><span class="t pos u"></span>+1</span>
+        <span><span class="t neg u"></span>&minus;1</span>
+        <span>A <b>+</b> tile and a <b>&minus;</b> tile of the same kind make a <i>zero pair</i> (outlined purple).</span>
+      </div>
+      <div class="msg" id="eqMsg" aria-live="polite"></div>
+      <div id="nlineBox" style="display:none;max-width:520px;margin:8px auto 4px;background:#f1faf3;border:2px solid #2b8a3e;border-radius:12px;padding:8px 14px 6px">
+        <div id="nlineCap" style="font-weight:800;color:#1f6b31;text-align:center;font-size:.95rem"></div>
+        <svg id="nline" viewBox="0 0 400 82" width="100%" style="display:block;margin:2px auto 0" role="img" aria-label="Solution on a number line"></svg>
+      </div>
+      <div id="simComb" style="display:none;max-width:520px;margin:8px auto 4px;background:#f6f3ff;border:2px solid #7048e8;border-radius:12px;padding:8px 14px 8px">
+        <div id="simCombCap" style="font-weight:800;color:#4c2fb5;text-align:center;font-size:1rem"></div>
+        <svg id="simCombSvg" viewBox="0 0 400 134" width="100%" style="display:block;margin:2px auto 0" role="img" aria-label="Both inequalities and their overlap on one number line"></svg>
+        <div id="simCombInt" style="text-align:center;font-weight:700;color:#4c2fb5"></div>
+      </div>
+      <div class="opsbar">
+      <div class="row" style="margin-bottom:6px;gap:12px"><span class="lbl">Do the same to both sides</span><button class="btn sm" id="eqUndo">Undo</button></div>
+      <div class="row">
+        <button class="btn sm" id="expBtn">Expand brackets</button>
+        <span style="margin-left:10px">Add:</span>
+        <button class="btn sm" data-both="xp">+x</button>
+        <button class="btn sm" data-both="xn">&minus;x</button>
+        <button class="btn sm" data-both="up">+1</button>
+        <button class="btn sm" data-both="un">&minus;1</button>
+        <span style="margin-left:10px">Then:</span>
+        <button class="btn sm" id="zpBtn">Remove zero pairs</button>
+        <span style="margin-left:10px">Divide both sides by</span>
+        <select id="divN" aria-label="Number to divide both sides by"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option></select>
+        <button class="btn sm" id="divBtn">&divide; Divide</button>
+        <button class="btn sm" id="flipBtn">Flip every tile (&times;&minus;1)</button>
+        <button class="btn sm" id="hintBtn" style="margin-left:auto">Hint</button>
+      </div>
+      </div>
+      <div class="wk" id="eqWork" aria-label="Working so far"></div>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>Set up my own equation</summary>
+        <p style="color:var(--muted);font-size:.9rem;margin-top:6px">Add tiles to one side to build any equation. (Clicking a tile removes it.) Then solve with the buttons above.</p>
+        <div class="buildrow"><span class="lbl" style="min-width:42px">Left</span>
+          <button class="btn sm" data-add="L:xp">+x</button><button class="btn sm" data-add="L:xn">&minus;x</button><button class="btn sm" data-add="L:up">+1</button><button class="btn sm" data-add="L:un">&minus;1</button></div>
+        <div class="buildrow"><span class="lbl" style="min-width:42px">Right</span>
+          <button class="btn sm" data-add="R:xp">+x</button><button class="btn sm" data-add="R:xn">&minus;x</button><button class="btn sm" data-add="R:up">+1</button><button class="btn sm" data-add="R:un">&minus;1</button></div>
+        <div class="buildrow"><button class="btn sm" id="clearBtn">Clear mat</button></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===== FACTORISE ===== -->
+  <section class="panel" id="pFac" hidden>
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <span class="lbl">Level</span>
+        <select id="fLevel" aria-label="Factorising level">
+          <option value="1">1 · x² + bx + c  (e.g. x² + 5x + 6)</option>
+          <option value="2">2 · x² − bx + c  (e.g. x² − 7x + 12)</option>
+          <option value="3" selected>3 · x² + bx − c or x² − bx − c  (e.g. x² + 2x − 15)</option>
+          <option value="4">4 · ax² + bx + c  (e.g. 2x² + 7x + 3)</option>
+          <option value="5">5 · ax² ± bx ± c, any signs  (e.g. 3x² − 5x − 2)</option>
+        </select>
+        <button class="btn pri" id="fNew">New quadratic</button>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <span class="lbl">Teacher: type a quadratic</span>
+        <input type="text" id="qInput" placeholder="e.g. x^2 + 5x + 6" aria-label="Type a quadratic in x" autocomplete="off" spellcheck="false" style="flex:1;min-width:170px;font:inherit;font-weight:700;border:1px solid var(--line);border-radius:9px;padding:6px 10px">
+        <button class="btn pri" id="fSet">Show tiles</button>
+      </div>
+      <div class="big-expr" id="fTarget" style="text-align:center;margin:8px 0">Factorise:</div>
+      <div class="msg warn" id="fNotice" role="alert" style="display:none;background:var(--bad-bg);padding:8px 12px;border-radius:10px"></div>
+      <div class="lbl">Target tiles (after cancelling zero pairs)</div>
+      <div class="pool" id="fPool" style="margin:6px 0 4px"></div>
+    </div>
+
+    <div class="card">
+      <div id="fGuide" aria-live="polite" style="background:var(--gold-bg);border:1px solid #e8d48a;border-radius:12px;padding:10px 14px;margin-bottom:12px"></div>
+      <p style="color:var(--muted);font-weight:600;margin-bottom:8px">Build the two edges of a rectangle. The area tiles inside must match the target tiles &mdash; the edges are the factors!</p>
+      <div class="fgrid">
+        <div>
+          <div class="lbl" style="margin-bottom:5px">Top edge (width)</div>
+          <div class="edgebtns" id="topBtns">
+            <button class="btn sm" data-e="top:x:1">+x</button><button class="btn sm" data-e="top:x:-1">&minus;x</button>
+            <button class="btn sm" data-e="top:u:1">+1</button><button class="btn sm" data-e="top:u:-1">&minus;1</button>
+            <button class="btn sm" data-e="top:r:0">clear</button>
+          </div>
+          <div class="lbl" style="margin:12px 0 5px">Left edge (height)</div>
+          <div class="edgebtns" id="leftBtns">
+            <button class="btn sm" data-e="left:x:1">+x</button><button class="btn sm" data-e="left:x:-1">&minus;x</button>
+            <button class="btn sm" data-e="left:u:1">+1</button><button class="btn sm" data-e="left:u:-1">&minus;1</button>
+            <button class="btn sm" data-e="left:r:0">clear</button>
+          </div>
+          <div class="stat" id="fStat" style="margin-top:14px"></div>
+          <div class="row" style="margin-top:10px"><button class="btn sm" id="fHint">Hint</button></div>
+          <div class="legend">
+            <span><span class="t pos x" style="height:22px"></span>x / x²</span>
+            <span>Blue &middot; green &middot; yellow = positive</span>
+            <span>Pink / orange / red stripes = negative</span>
+          </div>
+        </div>
+        <div style="overflow-x:auto"><svg id="rect" width="100%" role="img" aria-label="Area model rectangle"></svg></div>
+      </div>
+      <div class="msg" id="fMsg" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ===== COMPLETE THE SQUARE ===== -->
+  <section class="panel" id="pCts" hidden>
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn pri" id="cNew">New quadratic</button>
+        <span class="lbl" style="margin-left:6px">Teacher: type one</span>
+        <input type="text" id="cInput" placeholder="e.g. x^2 + 6x + 5" aria-label="Type a quadratic with x squared coefficient 1" autocomplete="off" spellcheck="false" style="flex:1;min-width:170px;font:inherit;font-weight:700;border:1px solid var(--line);border-radius:9px;padding:6px 10px">
+        <button class="btn" id="cSet">Show tiles</button>
+      </div>
+      <div class="big-expr" id="cTarget" style="text-align:center;margin:8px 0">Complete the square:</div>
+      <div class="lbl">The starting tiles</div>
+      <div class="pool" id="cStart" style="margin:6px 0 10px"></div>
+      <div class="msg warn" id="cNotice" role="alert" style="display:none;background:var(--bad-bg);padding:8px 12px;border-radius:10px"></div>
+      <label style="font-weight:700;font-size:.9rem"><input type="checkbox" id="cSolve"> Also solve it as an equation (= 0)</label>
+    </div>
+
+    <div class="card">
+      <p style="color:var(--muted);font-weight:600;margin-bottom:8px">Goal: use the starting tiles above to build a <b>perfect square</b>. Put the x&sup2; tile in the top-left, then follow the coach below.</p>
+      <div id="cGuide" aria-live="polite" style="background:var(--gold-bg);border:1px solid #e8d48a;border-radius:12px;padding:10px 14px;margin-bottom:12px"></div>
+      <div class="fgrid">
+        <div>
+          <div class="lbl" style="margin-bottom:5px">Step 1 &middot; Share the x tiles equally: half to the right of x&sup2;, half below it</div>
+          <div class="pool" id="cPool" style="margin-bottom:6px"></div>
+          <div class="edgebtns">
+            <button class="btn sm" id="cRight">Move one to the right &rarr;</button>
+            <button class="btn sm" id="cDown">Move one to the bottom &darr;</button>
+            <button class="btn sm" id="cReset">Reset</button>
+          </div>
+          <div class="lbl" style="margin:14px 0 5px">Step 2 &middot; Fill the empty corner with unit tiles (the corner is a square)</div>
+          <div class="edgebtns">Click empty squares, or add
+            <input type="number" id="cN" value="1" min="1" max="49" aria-label="Number of unit tiles to add">
+            <button class="btn sm" id="cAdd">Add tiles</button>
+            <button class="btn sm" id="cClear">Clear corner</button>
+          </div>
+          <div class="lbl" style="margin:14px 0 5px">Step 3 &middot; Balance: the corner used extra unit tiles</div>
+          <div id="cStep3" style="opacity:.45">
+            <div class="edgebtns">Constant left over after balancing: <input type="number" id="cLeft" aria-label="Constant left over"> <button class="btn sm" id="cCheck">Check</button></div>
+            <div style="font-weight:700;font-size:.85rem;color:var(--muted);margin-top:6px" id="cLeftLbl"></div>
+            <div class="pool" id="cLeftTiles" style="margin:3px 0 0;min-height:10px"></div>
+          </div>
+          <div class="row" style="margin-top:12px"><button class="btn sm" id="cHint">Hint</button></div>
+        </div>
+        <div>
+          <div style="overflow-x:auto"><svg id="cSvg" width="100%" role="img" aria-label="Completing the square model"></svg></div>
+        </div>
+      </div>
+      <div class="msg" id="cMsg" aria-live="polite"></div>
+      <div id="cResult" style="font-size:1.15rem;font-weight:800;margin-top:6px"></div>
+    </div>
+  </section>
+
+  <!-- ===== FACTORISE BY GROUPING ===== -->
+  <section class="panel" id="pGrp" hidden>
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <span class="lbl">Level</span>
+        <select id="gLevel" aria-label="Factorising level">
+          <option value="1">1 · Common factor, numbers (6x + 9)</option>
+          <option value="2">2 · Common factor, letters (6x² + 9x)</option>
+          <option value="3" selected>3 · Grouping, positive (2ab + 3b + 8a + 12)</option>
+          <option value="4">4 · Grouping with negatives (8xz − 4x + 10yz − 5y)</option>
+          <option value="5">5 · Harder grouping (terms mixed up)</option>
+        </select>
+        <button class="btn pri" id="gNew">New expression</button>
+        <button class="btn" id="gReset">Restart</button>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <span class="lbl">Teacher: type an expression</span>
+        <input type="text" id="gInput" placeholder="e.g. 2ab + 3b + 8a + 12" aria-label="Type an expression with 2 or 4 terms" autocomplete="off" spellcheck="false" style="flex:1;min-width:170px;font:inherit;font-weight:700;border:1px solid var(--line);border-radius:9px;padding:6px 10px">
+        <button type="button" class="btn sm" data-ins="gInput:²" aria-label="insert squared sign" style="font-size:1rem">x²</button>
+        <button class="btn pri" id="gShow">Show terms</button>
+      </div>
+      <div class="big-expr" id="gExpr" style="text-align:center;margin:8px 0"></div>
+      <div id="gGuide" aria-live="polite" style="background:var(--gold-bg);border:1px solid #e8d48a;border-radius:12px;padding:10px 14px;margin-bottom:12px"></div>
+      <div class="fgrid">
+        <div>
+          <div class="lbl" style="margin-bottom:6px">Terms &mdash; click one, then click an empty square</div>
+          <div class="pool" id="gPool" style="margin-bottom:8px;gap:8px"></div>
+          <div class="row"><button class="btn sm" id="gHint">Hint</button></div>
+        </div>
+        <div style="overflow-x:auto"><div id="gGrid" role="group" aria-label="Rectangle of terms"></div></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <span class="lbl">My factorised form</span>
+        <input type="text" id="gAns" placeholder="e.g. (2a + 3)(b + 4)" aria-label="Type the factorised form" autocomplete="off" spellcheck="false" style="flex:1;min-width:170px;font:inherit;font-weight:700;border:1px solid var(--line);border-radius:9px;padding:6px 10px">
+        <button type="button" class="btn sm" data-ins="gAns:²" aria-label="insert squared sign" style="font-size:1rem">x²</button>
+        <button class="btn pri" id="gCheck">Check</button>
+      </div>
+      <div class="msg" id="gMsg" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ===== SIMPLIFY EXPRESSIONS ===== -->
+  <section class="panel" id="pSimp" hidden>
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <span class="lbl">Level</span>
+        <select id="sLevel" aria-label="Simplifying level">
+          <option value="1">1 · Collect like terms (5x − 2x + 3 − 7)</option>
+          <option value="2" selected>2 · With x² terms</option>
+          <option value="3">3 · Brackets with x: 3(x + 2) − 2(x − 4)</option>
+          <option value="4">4 · Brackets with x²: 2(x² − 3x + 7) − 3(2x² + 7x − 8)</option>
+        </select>
+        <button class="btn pri" id="sNew">New expression</button>
+        <button class="btn" id="sReset">Restart</button>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <span class="lbl">Teacher: type an expression</span>
+        <input type="text" id="sInput" placeholder="e.g. 2(x^2 - 3x + 7) - 3(2x^2 + 7x - 8)" aria-label="Type an expression in x" autocomplete="off" spellcheck="false" style="flex:1;min-width:170px;font:inherit;font-weight:700;border:1px solid var(--line);border-radius:9px;padding:6px 10px">
+        <button type="button" class="btn sm" data-ins="sInput:²" aria-label="insert squared sign" style="font-size:1rem">x²</button>
+        <button class="btn pri" id="sShow">Show tiles</button>
+      </div>
+      <div id="sGuide" aria-live="polite" style="background:var(--gold-bg);border:1px solid #e8d48a;border-radius:12px;padding:10px 14px;margin-bottom:12px"></div>
+      <div class="eqtxt" id="sExpr" aria-live="polite"></div>
+      <div class="side" id="sMat" aria-label="Expression tiles" style="min-height:130px"></div>
+      <div class="legend">
+        <span><span class="t pos x2" style="width:22px;height:22px"></span>x²</span>
+        <span><span class="t pos x" style="height:22px"></span>x</span>
+        <span><span class="t pos u"></span>1</span>
+        <span>Pink / orange stripes are negative. A + tile with a &minus; tile of the same kind is a <i>zero pair</i> (outlined purple).</span>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn sm" id="sExpand">Expand brackets</button>
+        <button class="btn sm" id="sZp">Remove zero pairs</button>
+        <button class="btn sm" id="sUndo">Undo</button>
+        <button class="btn sm" id="sHint" style="margin-left:auto">Hint</button>
+      </div>
+      <div class="wk" id="sWork" aria-label="Working so far"></div>
+      <div class="row" style="margin-top:12px">
+        <span class="lbl">My simplified answer</span>
+        <input type="text" id="sAns" placeholder="e.g. 4x² − 6x + 11" aria-label="Type the simplified expression" autocomplete="off" spellcheck="false" style="flex:1;min-width:170px;font:inherit;font-weight:700;border:1px solid var(--line);border-radius:9px;padding:6px 10px">
+        <button type="button" class="btn sm" data-ins="sAns:²" aria-label="insert squared sign" style="font-size:1rem">x²</button>
+        <button class="btn pri" id="sCheck">Check</button>
+      </div>
+      <div class="msg" id="sMsg" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ===== MULTIPLY TERMS ===== -->
+  <section class="panel" id="pMul" hidden>
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <span class="lbl">Teacher: type a product</span>
+        <input type="text" id="mulInput" class="mu-in" value="(x + 2)(x + 3)" placeholder="e.g. (a + 2)(b + 3) or 3a × 2b" aria-label="Type a product of two sides" autocomplete="off" spellcheck="false">
+        <button type="button" class="btn sm" data-ins="mulInput:×" aria-label="insert times sign" style="font-size:1rem">×</button>
+        <button class="btn pri" id="mulShow">Show rectangle</button>
+      </div>
+      <div class="mu-chips" id="mulChips"></div>
+      <div class="mu-guide" aria-live="polite"><div class="mu-steps" id="mulSteps"></div><div id="mulGuide"></div></div>
+      <div class="eqtxt" id="mulExpr" aria-live="polite"></div>
+      <div class="mu-stage" id="mulStage"><div class="mu-scaler" id="mulScaler"></div></div>
+      <div class="mu-legend" id="mulLegend"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn pri" id="mulFill">Fill all cells</button>
+        <button class="btn pri" id="mulCollect" disabled>Collect like terms</button>
+        <button class="btn" id="mulRestart">Restart</button>
+      </div>
+      <div class="mu-tray" id="mulTray" hidden></div>
+      <div class="wk" id="mulWk" aria-label="Working so far" hidden></div>
+      <div class="row" style="margin-top:12px">
+        <span class="lbl">My expanded answer</span>
+        <input type="text" id="mulAns" class="mu-in" placeholder="e.g. ab + 3a + 2b + 6" aria-label="Type the expanded expression" autocomplete="off" spellcheck="false">
+        <button type="button" class="btn sm" data-ins="mulAns:²" aria-label="insert squared sign" style="font-size:1rem">x²</button>
+        <button class="btn pri" id="mulCheck">Check</button>
+      </div>
+      <div class="msg" id="mulMsg" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ===== SIMULTANEOUS EQUATIONS ===== -->
+  <section class="panel" id="pQ" hidden>
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <span class="lbl">Level</span>
+        <select id="qLevel" aria-label="Simultaneous equations level">
+          <option value="1">1 · Add or subtract straight away</option>
+          <option value="2" selected>2 · Multiply one equation first</option>
+          <option value="3">3 · Multiply both equations</option>
+          <option value="4">4 · Negative numbers</option>
+          <option value="5">5 · Substitution (a letter on its own)</option>
+        </select>
+        <button class="btn pri" id="qNew">New problem</button>
+        <button class="btn" id="qReset">Restart</button>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <span class="lbl">Teacher: type two equations</span>
+        <input type="text" id="qIn1" placeholder="e.g. 2x + 3y = 12" aria-label="Type equation 1" autocomplete="off" spellcheck="false" style="flex:1;min-width:130px;font:inherit;font-weight:700;border:1px solid var(--line);border-radius:9px;padding:6px 10px">
+        <input type="text" id="qIn2" placeholder="e.g. x + y = 5" aria-label="Type equation 2" autocomplete="off" spellcheck="false" style="flex:1;min-width:130px;font:inherit;font-weight:700;border:1px solid var(--line);border-radius:9px;padding:6px 10px">
+        <button class="btn pri" id="qShow">Show tiles</button>
+      </div>
+      <div id="qGuide" aria-live="polite" style="background:var(--gold-bg);border:1px solid #e8d48a;border-radius:12px;padding:10px 14px;margin-bottom:12px"></div>
+      <div id="qEqs"></div>
+      <div class="legend">
+        <span><span class="t pos x" style="height:22px"></span>x</span>
+        <span><span class="t pos y" style="height:22px"></span>y</span>
+        <span><span class="t pos u"></span>1</span>
+        <span>Stripes are negative. A + tile with a &minus; tile of the same kind is a <i>zero pair</i> (outlined purple).</span>
+      </div>
+      <div class="row" id="qOpsHead" style="margin-top:12px;gap:12px;border-top:1px solid var(--line);padding-top:10px"><span class="lbl">Combine the equations</span><button class="btn sm" id="qUndo">Undo</button></div>
+      <div id="qOps" style="margin-top:8px"></div>
+      <div class="msg" id="qMsg" aria-live="polite"></div>
+      <div id="qSol" style="font-weight:800;font-size:1.1rem;color:#2b8a3e"></div>
+      <div class="wk q" id="qWorkBox" aria-label="Working so far"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* Any one-letter variable on the tiles. The tiles model x, so a question about m (or n, t, p ...) is
+   read as x and shown back as that letter: typed text is translated letter -> x when the page reads
+   an input, and every "x" the tool writes on screen is shown as the letter. Two-variable tabs
+   (grouping, simultaneous equations) already take their own letters and are left alone. */
+(function(){
+  var VARL=null,SETUP={eqInput:1,qInput:1,cInput:1,sInput:1},ANS={sAns:1},busy=false;
+  var desc=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  if(!desc||!desc.get)return;
+  function letters(v){var s=String(v).toLowerCase().replace(/[^a-z]/g,'').split(''),o=[];s.forEach(function(c){if(o.indexOf(c)<0)o.push(c);});return o;}
+  Object.defineProperty(HTMLInputElement.prototype,'value',{configurable:true,enumerable:desc.enumerable,
+    set:function(v){if(VARL&&typeof v==='string'&&this.id&&(SETUP[this.id]||ANS[this.id]))v=fix(v);desc.set.call(this,v);},
+    get:function(){
+      var v=desc.get.call(this);
+      if(!this.id||!(SETUP[this.id]||ANS[this.id]))return v;
+      var L=letters(v);
+      if(SETUP[this.id]&&L.length===1&&L[0]!=='x'&&L[0]!==VARL){VARL=L[0];window.__tileVar=VARL;swap(document.body);}
+      if(VARL&&L.length&&L.every(function(c){return c===VARL;}))return v.replace(new RegExp(VARL,'gi'),'x');
+      return v;}});
+  /* typing (not the tool echoing a value back) is what switches the letter, including back to x */
+  document.addEventListener('input',function(e){var t=e.target;if(!t||!SETUP[t.id])return;var L=letters(desc.get.call(t));if(L.length===1){var nv=L[0]==='x'?null:L[0];if(nv!==VARL){VARL=nv;window.__tileVar=VARL;}}},true);
+  var RE=/(^|[^A-Za-z])x(?![A-Za-z])/g;
+  function fix(s){return s.replace(RE,function(m,p){return p+VARL;});}
+  function swap(root){
+    if(!VARL||busy||!root)return;busy=true;
+    try{
+      var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,list=[];
+      while((n=w.nextNode())){var pn=n.parentNode;if(pn&&(pn.nodeName==='SCRIPT'||pn.nodeName==='STYLE'||pn.nodeName==='TEXTAREA'||(pn.closest&&pn.closest('#pMul'))))continue;if(RE.test(n.nodeValue))list.push(n);RE.lastIndex=0;}
+      list.forEach(function(t){t.nodeValue=fix(t.nodeValue);});
+      var els=root.querySelectorAll?root.querySelectorAll('[placeholder],[aria-label],[title]'):[];
+      [].forEach.call(els,function(e){if(e.closest&&e.closest('#pMul'))return;['placeholder','aria-label','title'].forEach(function(a){var v=e.getAttribute(a);if(v&&RE.test(v))e.setAttribute(a,fix(v));RE.lastIndex=0;});});
+    }finally{busy=false;}
+  }
+  function start(){
+    new MutationObserver(function(ms){if(!VARL)return;ms.forEach(function(m){
+      if(m.type==='characterData')swap(m.target.parentNode);
+      else[].forEach.call(m.addedNodes,function(a){swap(a.nodeType===1?a:a.parentNode);});});
+    }).observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+
+<script>
+(function(){
+'use strict';
+/* ---------- helpers ---------- */
+function $(id){return document.getElementById(id);}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function sg(n){return n<0?'−':'+';}
+function term(c,v,first){ // coefficient c on variable v ('' for constant)
+  if(c===0)return '';
+  var a=Math.abs(c),body=(v&&a===1)?v:(a+v);
+  if(first)return (c<0?'−':'')+body;
+  return ' '+sg(c)+' '+body;
+}
+function poly(terms){ // [[c,v],...]
+  var s='',first=true;
+  terms.forEach(function(t){var x=term(t[0],t[1],first);if(x){s+=x;first=false;}});
+  return s||'0';
+}
+
+/* ---------- tabs ---------- */
+function showTab(which){
+  var T={q:['tabQ','pQ'],simp:['tabSimp','pSimp'],mul:['tabMul','pMul'],eq:['tabEq','pEq'],ineq:['tabIneq','pEq'],sim:['tabSim','pEq'],fac:['tabFac','pFac'],grp:['tabGrp','pGrp'],cts:['tabCts','pCts']};
+  Object.keys(T).forEach(function(k){$(T[k][0]).setAttribute('aria-selected',k===which);$(T[k][1]).hidden=T[which][1]!==T[k][1];});
+  if(which==='eq'||which==='ineq'||which==='sim')setMode(which);
+  if(which==='mul')muRender();
+}
+function setMode(m){
+  if(eq)store[mode]={eq:eq,orig:orig,history:history,work:work,workHist:workHist,sim:sim};
+  mode=m;
+  if(store[m]){eq=store[m].eq;orig=store[m].orig;history=store[m].history;work=store[m].work||[];workHist=store[m].workHist||[];sim=store[m].sim||null;renderEq();renderWork();}
+  else newEq();
+  var q=m==='ineq'||m==='sim';
+  $('eqInLbl').textContent=m==='sim'?'Teacher: type two inequalities':q?'Teacher: type an inequality':'Teacher: type an equation';
+  $('eqInput').placeholder=m==='sim'?'e.g. 3x − 1 > 5 and 2x + 3 ≤ 13':q?'e.g. 2x + 3 < x + 7':'e.g. 2x + 3 = x + 7';
+  $('eqInput').value='';
+  $('ineqNote').hidden=!q;
+  $('eqSyms').style.display=q?'inline-flex':'none';
+  $('flipBtn').innerHTML=q?'Flip every tile (×−1, reverses the sign)':'Flip every tile (×−1)';
+  setMsg($('eqMsg'),'Goal: get one x tile alone on one side.');
+  eGuide(checkSolved());
+}
+$('tabEq').onclick=function(){showTab('eq');};
+$('tabIneq').onclick=function(){showTab('ineq');};
+$('tabSim').onclick=function(){showTab('sim');};
+$('tabFac').onclick=function(){showTab('fac');};
+$('tabQ').onclick=function(){showTab('q');};
+$('tabSimp').onclick=function(){showTab('simp');};
+$('tabMul').onclick=function(){showTab('mul');};
+$('tabGrp').onclick=function(){showTab('grp');};
+$('tabCts').onclick=function(){showTab('cts');};
+/* embed mode (?embed=1&tabs=eq,ineq&q=...): used by topic apps; hides Home and unlisted tabs.
+   Runs after the rest of the script has loaded (setMode and the Show buttons are defined further down). */
+setTimeout(function(){
+  var p=new URLSearchParams(location.search);
+  if(p.get('embed')!=='1')return;
+  var h=document.querySelector('header .homebtn');if(h)h.style.display='none';
+  if(p.get('q')){var hd=document.querySelector('header');if(hd){hd.style.display='none';var lp=hd.nextElementSibling;if(lp&&lp.tagName==='P')lp.style.display='none';}}
+  var ids={q:'tabQ',simp:'tabSimp',mul:'tabMul',eq:'tabEq',ineq:'tabIneq',sim:'tabSim',fac:'tabFac',grp:'tabGrp',cts:'tabCts'};
+  var want=(p.get('tabs')||'').split(',').filter(function(k){return ids[k];});
+  if(!want.length)return;
+  Object.keys(ids).forEach(function(k){if(want.indexOf(k)<0)$(ids[k]).style.display='none';});
+  if(want.length===1)document.querySelector('.tabs').style.display='none';
+  var q=(p.get('q')||'').trim(),q2=(p.get('q2')||'').trim();
+  if(!q)return showTab(want[0]);
+  function ok(k){return want.indexOf(k)>=0;}
+  var tab=want[0],isIneq=/<|>/.test(q),hasEq=/=/.test(q)&&!isIneq,quad=/\^2|x2/.test(q);
+  if(q2&&ok('q'))tab='q';
+  else if(ok('mul')&&!isIneq&&!hasEq&&muFits(q,ok('simp')))tab='mul';
+  else if(isIneq&&ok('ineq'))tab='ineq';
+  else if(hasEq&&/=\s*0\s*$/.test(q)&&quad&&(ok('fac')||ok('cts')))tab=ok('fac')?'fac':'cts';
+  else if(hasEq&&ok('eq'))tab='eq';
+  else if(!hasEq&&!isIneq){
+    var vars=(q.match(/[a-z]/gi)||[]).filter(function(c,i,a){return a.indexOf(c)===i;});
+    if(ok('grp')&&vars.length>=2)tab='grp';else if(ok('fac')&&quad)tab='fac';else if(ok('simp'))tab='simp';else if(ok('cts')&&quad)tab='cts';
+  }
+  showTab(tab);
+  var map={eq:['eqInput','eqShow'],ineq:['eqInput','eqShow'],fac:['qInput','fSet'],cts:['cInput','cSet'],grp:['gInput','gShow'],simp:['sInput','sShow'],mul:['mulInput','mulShow'],q:['qIn1','qShow']};
+  var m=map[tab];if(!m)return;
+  var text=q;if((tab==='fac'||tab==='cts')&&/=\s*0\s*$/.test(text))text=text.replace(/=\s*0\s*$/,'').trim();
+  /* the Show/Set buttons are wired later in this script, so click them after it finishes loading */
+  setTimeout(function(){try{
+    if(tab==='q'){$('qIn1').value=q;$('qIn2').value=q2;}else $(m[0]).value=text;
+    $(m[1]).click();
+  }catch(err){}},60);
+},0);
+
+/* ================== SOLVE EQUATIONS ================== */
+var eq,orig,history=[],mode='eq',store={},sim=null;
+/* ---- Working: one line per manipulation, with the rule used ---- */
+var work=[],workHist=[];
+function wkEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function wkNow(note){return {l:eSideText(eq.L),s:eq.sign,r:eSideText(eq.R),n:note};}
+function wkStart(note){work=[wkNow(note||'Start')];renderWork();}
+function wkResult(note){work.push(wkNow(note));renderWork();}
+/* repeated adds of the same kind are merged into one term: x + 3 − 1 − 1 becomes x + 3 − 2 */
+function wkOpsText(ops){
+  return ops.map(function(o){
+    if(!o.n)return '';
+    var a=Math.abs(o.n),body=o.k==='x'?(a===1?'x':a+'x'):''+a;
+    return ' '+(o.n<0?'−':'+')+' '+body;
+  }).join('');
+}
+function wkNoteFor(kind,sgn,run){
+  return 'Add '+(sgn<0?'−':'+')+(kind==='x'?(run===1?'x':run+'x'):run)+' to both sides';
+}
+function wkAddOp(kind,sgn,note){
+  var p=work[work.length-1]||wkNow('Start'),bl=p.ops?p.bl:p.l,br=p.ops?p.br:p.r,ops=p.ops?JSON.parse(JSON.stringify(p.ops)):[];
+  var o=ops.filter(function(q){return q.k===kind;})[0];
+  if(!o){o={k:kind,n:0};ops.push(o);}
+  o.n+=sgn;
+  var t=wkOpsText(ops);
+  if(p.ops&&p.last&&p.last.k===kind&&p.last.s===sgn){   /* same action again: keep one line and change its number */
+    p.ops=ops;p.l=bl+t;p.r=br+t;p.last.run++;p.n=wkNoteFor(kind,sgn,p.last.run);renderWork();return;
+  }
+  work.push({l:bl+t,s:p.s,r:br+t,n:note,ops:ops,bl:bl,br:br,last:{k:kind,s:sgn,run:1}});renderWork();
+}
+function wkAdd(k){
+  var D={xp:['+x',1],xn:['−x',1],up:['+1',1],un:['−1',1]}[k],kind=k.charAt(0),sgn=k.charAt(1)==='p'?1:-1;
+  wkAddOp(kind,sgn,'Add '+D[0]+' to both sides');
+  if(!hasZP(eq.L)&&!hasZP(eq.R))wkResult('Simplify');   /* nothing to cancel, so tidy the arithmetic straight away */
+}
+function renderWork(){
+  var el=$('eqWork');if(!el)return;
+  var info=null;try{info=solveInfo();}catch(e){}
+  var h='<div class="wkh">Working</div>';
+  work.forEach(function(w,i){
+    var last=i===work.length-1&&i>0&&info,note=w.n+(last?'  ✔ solved':'');
+    h+='<div class="wkr'+(last?' last':'')+'"><span class="wl">'+wkEsc(w.l)+'</span><span class="wsg">'+wkEsc(w.s)+'</span><span class="wr">'+wkEsc(w.r)+'</span><span class="wkn">'+wkEsc(note)+'</span></div>';
+  });
+  el.innerHTML=h;
+}
+function revSign(sn){return {'<':'>','>':'<','≤':'≥','≥':'≤','=':'='}[sn];}
+function blank(){return {xp:0,xn:0,up:0,un:0,below:{x:'n',u:'n'},groups:[]};}
+function hasGroups(){return (eq.L.groups||[]).length>0||(eq.R.groups||[]).length>0;}
+function needExpand(){setMsg($('eqMsg'),'Expand the brackets first (click a bracket twice, or press Expand brackets).','warn');}
+function eAddKind(sd,kind,n){
+  var sign=n>0?'p':'n',opp=n>0?'n':'p',key=kind+sign;
+  for(var i=0;i<Math.abs(n);i++){if(sd[kind+opp]>0&&sd[key]===0)sd.below[kind]=sign;sd[key]++;}
+}
+function eExpandGroup(name,gi){
+  var sd=eq[name],g=sd.groups[gi];
+  eAddKind(sd,'x',g.m*g.inner.x);eAddKind(sd,'u',g.m*g.inner.u);
+  sd.groups.splice(gi,1);
+}
+function eSideText(sd){
+  var s=poly(lin(sd));if(s==='0'&&(sd.groups||[]).length)s='';
+  (sd.groups||[]).forEach(function(g){
+    var a=Math.abs(g.m),body=(a===1?'':a)+'('+sInnerStr(g.inner)+')';
+    if(!s)s=(g.m<0?'−':'')+body;else s+=' '+(g.m<0?'−':'+')+' '+body;
+  });
+  return s||'0';
+}
+function genBrackets(){
+  var nz=function(a,b){var q=0;while(!q)q=ri(a,b);return q;};
+  for(var t=0;t<500;t++){
+    var L=blank(),R=blank();
+    var kL=ri(0,6)*(Math.random()<.5?1:-1);
+    var gL=[{m:(Math.random()<.5?-1:1)*ri(2,5),inner:{x2:0,x:ri(1,2),u:nz(-5,5)}}];
+    var gR=[{m:ri(2,5),inner:{x2:0,x:1,u:nz(-5,5)}},{m:-ri(2,4),inner:{x2:0,x:1,u:nz(-5,5)}}];
+    var kR=0;
+    if(Math.random()<.35){gR.pop();kR=ri(0,6)*(Math.random()<.5?1:-1);}
+    var A=0,B=kL,C=0,D=kR;
+    gL.forEach(function(g){A+=g.m*g.inner.x;B+=g.m*g.inner.u;});
+    gR.forEach(function(g){C+=g.m*g.inner.x;D+=g.m*g.inner.u;});
+    if(A===C||(D-B)%(A-C))continue;
+    var sol=(D-B)/(A-C);
+    if(sol===0||Math.abs(sol)>8)continue;
+    if(kL>0)L.up=kL;else L.un=-kL;
+    if(kR>0)R.up=kR;else R.un=-kR;
+    L.groups=gL;R.groups=gR;
+    return {L:L,R:R};
+  }
+  return genEq(2);
+}
+function fractionResult(n){
+  var L=eq.L,R=eq.R,Lx=L.xp-L.xn,Lu=L.up-L.un,Rx=R.xp-R.xn,Ru=R.up-R.un,X,U,rel;
+  if(hasZP(L)||hasZP(R))return null;
+  if(Lx!==0&&Rx===0&&Lu===0){X=Lx;U=Ru;rel=eq.sign;}
+  else if(Rx!==0&&Lx===0&&Ru===0){X=Rx;U=Lu;rel=revSign(eq.sign);}
+  else return null;
+  if(Math.abs(X)!==n)return null;
+  if(eq.sign!=='='&&X<0)return null;
+  var g=gcdI(U,X),num=U/g,den=X/g;
+  if(den<0){num=-num;den=-den;}
+  if(den===1)return null;
+  var f=(num<0?'−':'')+Math.abs(num)+'/'+den;
+  return '✔ Solved: x '+rel+' '+f+'. The tiles cannot be shared into '+n+' whole groups, so the answer is a fraction ('+(U<0?'−':'')+Math.abs(U)+' ÷ '+X+' in lowest terms).';
+}
+
+/* bump a tile count; if it makes a zero pair, the added tile is the one drawn below */
+function addTile(side,key){
+  var kind=key.charAt(0),sign=key.charAt(1),opp=kind+(sign==='p'?'n':'p');
+  if(side[opp]>0&&side[key]===0)side.below[kind]=sign;
+  side[key]++;
+}
+function copy(s){return JSON.parse(JSON.stringify(s));}
+function setMsg(el,txt,cls){el.className='msg'+(cls?' '+cls:'');el.textContent=txt;}
+function lin(side){return [[side.xp-side.xn,'x'],[side.up-side.un,'']];}
+
+function genEq(level){
+  var s,a,b,c,L=blank(),R=blank();
+  function put(side,xc,uc){if(xc>=0)side.xp=xc;else side.xn=-xc;if(uc>=0)side.up=uc;else side.un=-uc;}
+  if(level===1){
+    s=ri(1,9);b=ri(1,8);
+    if(Math.random()<.5){put(L,1,b);put(R,0,s+b);}else{put(L,1,-b);put(R,0,s-b);}
+  }else if(level===2){
+    s=ri(1,6);a=ri(2,4);b=ri(1,6)*(Math.random()<.5?1:-1);c=a*s+b;
+    if(c<=0){b=-b;c=a*s+b;}
+    put(L,a,b);put(R,0,c);
+  }else if(level===5){
+    var g5=genBrackets();L=g5.L;R=g5.R;
+  }else if(level===4){
+    s=ri(1,6);a=ri(2,4);b=ri(1,8);c=-a*s+b;
+    put(L,-a,b);put(R,0,c);
+  }else{
+    s=ri(1,5);var cc=ri(1,3),aa=cc+ri(1,3);b=ri(0,6);var d=b+(aa-cc)*s;
+    put(L,aa,b);put(R,cc,d);
+  }
+  return {L:L,R:R};
+}
+function newEq(){
+  if(mode==='sim'){simNew();return;}
+  eq=genEq(+$('eqLevel').value);eq.sign=mode==='ineq'?['<','≤','>','≥'][ri(0,3)]:'=';orig=copy(eq);history=[];workHist=[];
+  setMsg($('eqMsg'),'Goal: get one x tile alone on one side.');renderEq();wkStart('Start');
+}
+function push(){history.push(copy(eq));workHist.push(copy(work));if(history.length>60){history.shift();workHist.shift();}}
+
+function tileEl(kind,sign,side,idx,zp){
+  var b=document.createElement('button');
+  b.type='button';b.className='t '+(kind==='x'?'x ':'u ')+(sign>0?'pos':'neg')+(zp?' zp':'');
+  b.textContent=sign>0?(kind==='x'?'x':'1'):'−'+(kind==='x'?'x':'1');
+  b.setAttribute('aria-label',(sign>0?'positive ':'negative ')+(kind==='x'?'x tile':'unit tile')+'. Click to remove');
+  b.dataset.side=side;b.dataset.k=kind+(sign>0?'p':'n');
+  return b;
+}
+function drawSide(el,s,name){
+  el.innerHTML='';
+  var any=false;
+  ['x','u'].forEach(function(kind){
+    var pk=kind+'p',nk=kind+'n',pairs=Math.min(s[pk],s[nk]),belowSign=s.below[kind],i;
+    for(i=0;i<pairs;i++){
+      var col=document.createElement('div');col.className='pcol';
+      var top=belowSign==='n'?1:-1;
+      col.appendChild(tileEl(kind,top,name,i,true));
+      col.appendChild(tileEl(kind,-top,name,i,true));
+      el.appendChild(col);any=true;
+    }
+    [[1,pk],[-1,nk]].forEach(function(d){
+      for(i=pairs;i<s[d[1]];i++){el.appendChild(tileEl(kind,d[0],name,i,false));any=true;}
+    });
+  });
+  (s.groups||[]).forEach(function(g,gi){
+    var b=groupBtn(g,['x','u'],function(){
+      push();unsolved();
+      if(!g.shown&&!singleTerm(g,['x','u'])){g.shown=true;setMsg($('eqMsg'),'Showing all '+Math.abs(g.m)+' copies of the bracket'+(g.m<0?' as opposite tiles':'')+'. Click it again to release the tiles.');}
+      else{eExpandGroup(name,gi);setMsg($('eqMsg'),'Released the tiles from the bracket.');renderEq();wkResult('Expand the bracket');return;}
+      renderEq();
+    });
+    el.appendChild(b);any=true;
+  });
+  if(!any){var e=document.createElement('span');e.className='empty';e.textContent='(empty = 0)';el.appendChild(e);}
+}
+function coachDots(step,n){
+  var d='';for(var i=1;i<=n;i++)d+='<span style="display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;margin-right:5px;font-weight:800;font-size:.8rem;'+(i<step?'background:#2b8a3e;color:#fff':i===step?'background:#a76b00;color:#fff':'background:#fff;border:1px solid #d8dac5;color:#8a8d78')+'">'+i+'</span>';
+  return '<div style="margin-bottom:6px">'+d+'</div>';
+}
+function sideDesc(sd){
+  var parts=[];
+  [['xp','+x'],['xn','−x'],['up','+1'],['un','−1']].forEach(function(d){if(sd[d[0]])parts.push(sd[d[0]]+' × '+d[1]);});
+  (sd.groups||[]).forEach(function(g){parts.push((g.m<0?'−':'')+Math.abs(g.m)+' × ('+sInnerStr(g.inner)+')');});
+  return parts.length?parts.join(', '):'nothing';
+}
+function eGuide(solved){
+  var L=eq.L,R=eq.R,Lx=L.xp-L.xn,Lu=L.up-L.un,Rx=R.xp-R.xn,Ru=R.up-R.un,step,html;
+  var intro='<div style="font-size:.85rem;color:var(--muted);font-weight:700;margin-bottom:4px">Tiles now — Left: '+sideDesc(L)+' &nbsp;|&nbsp; Right: '+sideDesc(R)+'</div>';
+  if(solved){
+    var inf=solveInfo(),v=inf.v,vs=v<0?'−'+(-v):v;
+    step=5;html=eq.sign==='='?'<b>Step 5 &middot; Check your answer.</b> One x tile matches '+vs+' unit tile'+(Math.abs(v)===1?'':'s')+', so <b>x = '+vs+'</b>. Put this value back into the starting equation — do both sides give the same number?':'<b>Step 5 &middot; Read and check the answer.</b> x is alone, so the answer is <b>x '+inf.rel+' '+vs+'</b>. The number line shows every value that works. Test one value from the shaded side in the starting inequality — is it true? A value from the other side should not be.';
+  }else if(hasGroups()){
+    step=1;html='<b>Step 1 &middot; Expand the brackets.</b> A bracket with a number in front is that many copies of the tiles inside. Multiply every tile inside by the number outside \u2014 a <b>negative</b> number gives the <b>opposite</b> tiles. Click a bracket once to see all its copies, and again to release the tiles (or press <b>Expand brackets</b>), then cancel any zero pairs.';
+  }else if(hasZP(L)||hasZP(R)){
+    step=3;html='<b>Step 3 &middot; Cancel the zero pairs.</b> A +tile and a −tile of the same kind (outlined in purple) make zero. Press <b>Remove zero pairs</b>.';
+  }else if(Lx!==0&&Rx!==0){
+    step=2;html='<b>Step 2 &middot; Gather the x tiles.</b> There are x tiles on both sides, but we want them on one side only. Under “Do the same to both sides”, add the <b>opposite</b> of the smaller group of x tiles to each side, then remove the zero pairs.';
+  }else if(Lx===0&&Rx===0){
+    step=1;html='<b>Step 1 &middot; Read the '+(eq.sign==='='?'equation':'inequality')+'.</b> There are no x tiles on the mat. Press <b>New problem</b> or type one above.';
+  }else{
+    var X=Lx!==0?Lx:Rx,U=Lx!==0?Lu:Ru;
+    if(U!==0){
+      step=3;html='<b>Step 3 &middot; Clear the unit tiles from the x side.</b> The x tiles share their side with '+(U>0?'+1':'−1')+' tiles. Add the <b>opposite</b> kind ('+(U>0?'−1':'+1')+') to <b>both</b> sides, one at a time, until only x tiles remain on that side. Then remove the zero pairs.';
+    }else if(X<0){
+      step=4;html='<b>Step 4 &middot; Flip.</b> The x tiles are negative. Press <b>Flip every tile</b> so the x tile becomes positive.'+(eq.sign==='='?'':' <b>Watch the sign:</b> flipping is multiplying both sides by −1, so the inequality sign reverses ('+eq.sign+' becomes '+revSign(eq.sign)+').')+'';
+    }else if(X>1){
+      step=4;html='<b>Step 4 &middot; Share equally.</b> '+X+' x tiles are equal to the tiles on the other side. <b>Divide both sides by '+X+'</b>: each side is shared into '+X+' equal groups and one group is kept, which shows what a single x is worth.'+(eq.sign==='='?'':' Dividing by a positive number keeps the inequality sign the same.');
+    }else{step=4;html='<b>Step 4 &middot; Almost there.</b> Make sure the other side has only unit tiles.';}
+  }
+  $('eGuide').innerHTML=coachDots(step,5)+intro+html;
+}
+function renderEq(){
+  drawSide($('sideL'),eq.L,'L');drawSide($('sideR'),eq.R,'R');
+  $('eqSign').textContent=eq.sign;
+  $('eqText').textContent=eSideText(eq.L)+'  '+eq.sign+'  '+eSideText(eq.R);
+  var solved=checkSolved();
+  if(!solved||eq.sign==='='){$('nline').innerHTML='';$('nlineBox').style.display='none';}
+  eGuide(solved);
+  simUpdate(solved);
+}
+function hasZP(s){return (s.xp&&s.xn)||(s.up&&s.un);}
+function solveInfo(){
+  if(hasGroups()||hasZP(eq.L)||hasZP(eq.R))return null;
+  var Lx=eq.L.xp-eq.L.xn,Lu=eq.L.up-eq.L.un,Rx=eq.R.xp-eq.R.xn,Ru=eq.R.up-eq.R.un;
+  if(Lx===1&&Lu===0&&Rx===0)return {v:Ru,rel:eq.sign};
+  if(Rx===1&&Ru===0&&Lx===0)return {v:Lu,rel:revSign(eq.sign)};
+  return null;
+}
+function drawNumberLine(v,rel){
+  var svg=$('nline'),NS='http://www.w3.org/2000/svg',h='',lo=v-6,x=function(n){return 20+(n-lo)*(360/12);};
+  var right=(rel==='>'||rel==='≥'),closed=rel.length>0&&(rel==='≤'||rel==='≥'),col='#2b8a3e';
+  h+='<line x1="10" y1="54" x2="390" y2="54" stroke="#52563e" stroke-width="2"/>';
+  for(var n=lo;n<=v+6;n++){h+='<line x1="'+x(n)+'" y1="49" x2="'+x(n)+'" y2="59" stroke="#52563e" stroke-width="1.5"/><text x="'+x(n)+'" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#52563e">'+(n<0?'−'+(-n):n)+'</text>';}
+  var xe=right?392:8;
+  h+='<line x1="'+x(v)+'" y1="24" x2="'+x(v)+'" y2="54" stroke="'+col+'" stroke-width="1.5" stroke-dasharray="3 3"/>';
+  h+='<line x1="'+x(v)+'" y1="24" x2="'+xe+'" y2="24" stroke="'+col+'" stroke-width="5" stroke-linecap="round"/>';
+  h+='<path d="M'+xe+' 24 l'+(right?-9:9)+' -6 l0 12 z" fill="'+col+'"/>';
+  h+='<circle cx="'+x(v)+'" cy="24" r="7" fill="'+(closed?col:'#fffdf7')+'" stroke="'+col+'" stroke-width="3"/>';
+  svg.innerHTML=h;
+  var vs=v<0?'−'+(-v):''+v;
+  $('nlineCap').textContent='Solution on the number line:  x '+rel+' '+vs+'  ('+(closed?'closed dot: '+vs+' is included':'open dot: '+vs+' is not included')+')';
+  $('nlineBox').style.display='block';
+}
+function checkSolved(){
+  var info=solveInfo();
+  if(!info)return false;
+  var v=info.v,o=orig,isIneq=eq.sign!=='=';
+  var val=function(sd,t){return t*(sd.xp-sd.xn)+(sd.up-sd.un)+(sd.groups||[]).reduce(function(a,g){return a+g.m*(g.inner.x*t+g.inner.u);},0);};
+  var vs=v<0?'−'+(-v):''+v;
+  if(!isIneq){
+    var ok=val(o.L,v)===val(o.R,v);
+    setMsg($('eqMsg'),'✔ Solved: x = '+vs+(ok?'.  Check: substitute x = '+vs+' into the starting equation and both sides agree.':'.'),'ok');
+    return true;
+  }
+  var t=(info.rel==='>'||info.rel==='≥')?v+1:v-1,lv=val(o.L,t),rv=val(o.R,t);
+  var holds={'<':lv<rv,'≤':lv<=rv,'>':lv>rv,'≥':lv>=rv}[o.sign];
+  var f=function(n){return n<0?'−'+(-n):''+n;};
+  setMsg($('eqMsg'),'✔ Solved: x '+info.rel+' '+vs+'.  Check: try x = '+f(t)+' in the starting inequality: '+f(lv)+' '+o.sign+' '+f(rv)+' is '+(holds?'true ✔':'false ✘')+'.','ok');
+  drawNumberLine(v,info.rel);
+  return true;
+}
+function unsolved(){var m=$('eqMsg');if(m.classList.contains('ok'))setMsg(m,'');}
+
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(t.closest&&t.closest('#pEq')){
+    var tile=t.closest('button.t');
+    if(tile&&tile.dataset.side){push();eq[tile.dataset.side][tile.dataset.k]--;orig=copy(eq);unsolved();renderEq();wkStart('Start (changed)');return;}
+  }
+});
+document.querySelectorAll('[data-both]').forEach(function(b){
+  b.onclick=function(){if(hasGroups()){needExpand();return;}push();var k=b.dataset.both;addTile(eq.L,k);addTile(eq.R,k);unsolved();
+    setMsg($('eqMsg'),'Added the same tile to both sides.');renderEq();wkAdd(k);};
+});
+document.querySelectorAll('[data-add]').forEach(function(b){
+  b.onclick=function(){var p=b.dataset.add.split(':');
+    if(eq[p[0]][p[1]]>=30)return;push();addTile(eq[p[0]],p[1]);orig=copy(eq);unsolved();renderEq();wkStart('Start (changed)');};
+});
+$('clearBtn').onclick=function(){push();eq={L:blank(),R:blank(),sign:eq.sign};orig=copy(eq);renderEq();wkStart('Start (changed)');};
+$('zpBtn').onclick=function(){
+  if(hasGroups()){needExpand();return;}
+  push();var n=0;
+  ['L','R'].forEach(function(k){var s=eq[k];
+    var m=Math.min(s.xp,s.xn);s.xp-=m;s.xn-=m;n+=m;
+    m=Math.min(s.up,s.un);s.up-=m;s.un-=m;n+=m;});
+  if(!n){history.pop();workHist.pop();setMsg($('eqMsg'),'No zero pairs to remove.','warn');return;}
+  unsolved();setMsg($('eqMsg'),'Removed '+n+' zero pair'+(n>1?'s':'')+'.');renderEq();wkResult('Remove the zero pairs');
+};
+$('expBtn').onclick=function(){
+  if(!hasGroups()){setMsg($('eqMsg'),'There are no brackets to expand.','warn');return;}
+  push();['L','R'].forEach(function(k){while(eq[k].groups.length)eExpandGroup(k,0);});
+  unsolved();setMsg($('eqMsg'),'Expanded every bracket: each tile inside was multiplied by the number outside.');renderEq();wkResult('Expand the brackets');
+};
+$('flipBtn').onclick=function(){
+  if(hasGroups()){needExpand();return;}
+  push();['L','R'].forEach(function(k){var s=eq[k],t=s.xp;s.xp=s.xn;s.xn=t;t=s.up;s.up=s.un;s.un=t;s.below.x=s.below.x==='n'?'p':'n';s.below.u=s.below.u==='n'?'p':'n';});
+  var rs=eq.sign!=='=';if(rs)eq.sign=revSign(eq.sign);
+  unsolved();setMsg($('eqMsg'),rs?'Every tile flipped (× −1), so the inequality sign reversed: it is now '+eq.sign+'.':'Every tile flipped to its opposite on both sides.');renderEq();wkResult('Multiply both sides by −1'+(rs?' (the sign reverses)':''));
+};
+$('divBtn').onclick=function(){
+  if(hasGroups()){needExpand();return;}
+  var n=+$('divN').value;
+  if(hasZP(eq.L)||hasZP(eq.R)){setMsg($('eqMsg'),'Remove the zero pairs first.','warn');return;}
+  var bad=['L','R'].some(function(k){var s=eq[k];return s.xp%n||s.xn%n||s.up%n||s.un%n;});
+  if(bad){
+    var fr=fractionResult(n);
+    if(fr){setMsg($('eqMsg'),fr,'ok');return;}
+    setMsg($('eqMsg'),'The tiles can’t be divided evenly by '+n+'. Try a different number or another step.','warn');return;
+  }
+  push();['L','R'].forEach(function(k){var s=eq[k];s.xp/=n;s.xn/=n;s.up/=n;s.un/=n;});
+  unsolved();setMsg($('eqMsg'),'Divided both sides by '+n+' (each side shared into '+n+' equal groups, keeping one).'+(eq.sign==='='?'':' The sign stays '+eq.sign+' because n is positive.'));renderEq();wkResult('Divide both sides by '+n+(eq.sign==='='?'':' (the sign stays)'));
+};
+$('hintBtn').onclick=function(){
+  var m=$('eqMsg');
+  if(m.classList.contains('ok'))return;
+  var L=eq.L,R=eq.R,txt;
+  if(hasGroups())txt='Expand the brackets first: click a bracket. A negative number in front flips the tiles inside.';
+  else if(hasZP(L)||hasZP(R))txt='There are zero pairs — remove them.';
+  else if(L.xp+L.xn>0&&R.xp+R.xn>0)txt='x tiles are on both sides. Add the opposite of the smaller group of x tiles to both sides.';
+  else if((R.xp+R.xn>0)&&(L.xp+L.xn===0))txt='The x tiles are on the right. That’s fine — clear the unit tiles from that side next.';
+  else if((L.xp+L.xn>0&&(L.up+L.un>0)))txt='Unit tiles are sitting with the x tiles. Add the opposite unit tiles to both sides to cancel them.';
+  else if(L.xn>0||R.xn>0)txt='The x tiles are negative. Flip every tile.';
+  else if(L.xp>1||R.xp>1)txt='Several x tiles share the side. Divide both sides by the number of x tiles.';
+  else txt='Keep going — do the same thing to both sides.';
+  setMsg(m,txt,'hint');
+};
+/* parse "2x + 3 = x - 7" into tiles, one tile group per written term */
+function parseSide(str){
+  var t=normExpr(str),groups=[];
+  var rest=t.replace(/([+-]?)(\d*)\(([^()]*)\)/g,function(all,sg,dg,inner){
+    var p=parseExpr(inner),g={m:(sg==='-'?-1:1)*(dg===''?1:parseInt(dg,10)),inner:{x2:0,x:0,u:0}};
+    for(var k in p){var mn=p[k].m,ks=Object.keys(mn);
+      if(!ks.length)g.inner.u+=p[k].c;else if(ks.length===1&&mn.x===1)g.inner.x+=p[k].c;else throw 'Brackets here can hold x and numbers only (no x\u00b2).';}
+    groups.push(g);return '';
+  });
+  if(/[()]/.test(rest))throw 'Brackets must be multiplied by a number, like 3(x + 2).';
+  var side;
+  if(!rest){if(!groups.length)throw 'One side is empty. Type 0 if you mean zero.';side=blank();}
+  else side=parseLoose(rest);
+  side.groups=groups;
+  return side;
+}
+function parseLoose(str){
+  var t=str.replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/\*/g,'').toLowerCase();
+  if(!t)throw 'One side is empty. Type 0 if you mean zero.';
+  if(/[^0-9x+\-]/.test(t))throw 'Only numbers, x, + and − are allowed (e.g. 2x + 3 = x + 7).';
+  var side=blank(),first={};
+  if(!/^[+-]?(\d+x?|x)([+-](\d+x?|x))*$/.test(t))throw 'Could not read “'+str.trim()+'”. Check the + and − signs.';
+  var terms=t.match(/[+-]?[^+-]+/g)||[];
+  terms.forEach(function(tm){
+    var neg=tm.charAt(0)==='-',body=tm.replace(/^[+-]/,''),isX=body.slice(-1)==='x',num=body.replace('x','');
+    var c=num===''?1:parseInt(num,10);
+    if(!isX&&num==='')throw 'Could not read “'+str.trim()+'”.';
+    var key=(isX?'x':'u')+(neg?'n':'p');
+    var kd=key.charAt(0),sn=key.charAt(1);
+    if(!first[kd]){first[kd]=sn;side.below[kd]=sn==='p'?'n':'p';}
+    side[key]+=c;
+  });
+  return side;
+}
+function showTyped(){
+  if(mode==='sim')return simTyped();
+  var v=$('eqInput').value.replace(/<=/g,'≤').replace(/>=/g,'≥').replace(/=</g,'≤').replace(/=>/g,'≥'),parts=v.split(/(≤|≥|<|>|=)/);
+  try{
+    var want=mode==='ineq'?'one of < ≤ > ≥':'one = sign';
+    if(parts.length!==3)throw 'Type '+(mode==='ineq'?'an inequality':'an equation')+' with '+want+', e.g. '+(mode==='ineq'?'2x + 3 < x + 7.':'2x + 3 = x + 7.');
+    var op=parts[1];
+    if(mode==='ineq'&&op==='=')throw 'This tab needs an inequality sign (<, ≤, > or ≥). Use the Solve equations tab for =.';
+    if(mode==='eq'&&op!=='=')throw 'This tab is for equations (=). Use the Solve inequalities tab for '+op+'.';
+    var L=parseSide(parts[0]),R=parseSide(parts[2]);
+    [L,R].forEach(function(s){for(var k in s)if(s[k]>30)throw 'That is more than 30 tiles of one kind on a side — try smaller numbers.';});
+    push();eq={L:L,R:R,sign:op};orig=copy(eq);
+    setMsg($('eqMsg'),(mode==='ineq'?'Inequality':'Equation')+' set up. Now solve it with tiles.');renderEq();wkStart('Start');
+  }catch(err){setMsg($('eqMsg'),String(err),'warn');}
+}
+document.querySelectorAll('[data-sym]').forEach(function(b){
+  b.onclick=function(){
+    var inp=$('eqInput'),a=inp.selectionStart==null?inp.value.length:inp.selectionStart,z=inp.selectionEnd==null?a:inp.selectionEnd,sym=b.dataset.sym;
+    inp.value=inp.value.slice(0,a)+' '+sym+' '+inp.value.slice(z);
+    var pos=a+sym.length+2;inp.focus();inp.setSelectionRange(pos,pos);
+  };
+});
+$('eqShow').onclick=showTyped;
+$('eqInput').addEventListener('keydown',function(e){if(e.key==='Enter')showTyped();});
+$('eqNew').onclick=newEq;
+$('eqLevel').onchange=newEq;
+$('eqReset').onclick=function(){eq=copy(orig);history=[];workHist=[];setMsg($('eqMsg'),'Back to the start.');renderEq();wkStart('Start');};
+$('eqUndo').onclick=function(){if(history.length){eq=history.pop();work=workHist.pop()||work;unsolved();setMsg($('eqMsg'),'');renderEq();renderWork();}};
+
+/* ================== COMBINED (SIMULTANEOUS) INEQUALITIES ==================
+   Two inequalities in x. Solve each with tiles to find one limit of the range of x,
+   then show both limits and their overlap on a single number line.            */
+function fmtN(n){return n<0?'−'+(-n):''+n;}
+/* an inequality (tiles) whose answer is exactly  x rel v ; retries until no pile of tiles is too big */
+function genIneqFor(v,rel,lvl){
+  var best;
+  for(var t=0;t<60;t++){
+    best=genIneqOnce(v,rel,lvl);
+    if(![best.L,best.R].some(function(s){return Math.max(s.xp,s.xn,s.up,s.un)>24;}))break;
+  }
+  return best;
+}
+function genIneqOnce(v,rel,lvl){
+  var L=blank(),R=blank(),a,b,sign=rel,sgn=function(){return Math.random()<.5?1:-1;};
+  function put(side,xc,uc){if(xc>=0)side.xp=xc;else side.xn=-xc;if(uc>=0)side.up=uc;else side.un=-uc;}
+  if(lvl===1){b=ri(1,8)*sgn();put(L,1,b);put(R,0,v+b);}
+  else if(lvl===3){var cc=ri(1,3),aa=cc+ri(1,3);b=ri(0,6);put(L,aa,b);put(R,cc,b+(aa-cc)*v);}
+  else if(lvl===4){a=ri(2,4);b=ri(1,8);put(L,-a,b);put(R,0,-a*v+b);sign=revSign(rel);}
+  else if(lvl===5){
+    var m=sgn()*ri(2,4),k=0;while(!k)k=ri(-5,5);
+    L.groups=[{m:m,inner:{x2:0,x:1,u:k}}];put(R,0,m*(v+k));sign=m>0?rel:revSign(rel);
+  }else{a=ri(2,4);b=ri(1,6)*sgn();put(L,a,b);put(R,0,a*v+b);}
+  return {L:L,R:R,sign:sign};
+}
+function genPair(){
+  var lvl=+$('eqLevel').value,lo=ri(-4,3),hi=lo+ri(2,6),
+      relLo=['>','≥'][ri(0,1)],relHi=['<','≤'][ri(0,1)],
+      a=genIneqFor(lo,relLo,lvl),b=genIneqFor(hi,relHi,lvl);
+  return Math.random()<.5?[a,b]:[b,a];
+}
+function simSet(list){
+  sim={parts:list.map(function(p){return {L:p.L,R:p.R,sign:p.sign,res:null};}),idx:0};
+  simLoad(0);
+}
+function simNew(){simSet(genPair());}
+function simLoad(i){
+  sim.idx=i;var p=sim.parts[i];
+  eq={L:copy(p.L),R:copy(p.R),sign:p.sign};orig=copy(eq);history=[];workHist=[];
+  setMsg($('eqMsg'),'Inequality '+(i+1)+' of 2. Goal: get one x tile alone on one side.');
+  renderEq();wkStart('Start inequality '+(i+1));
+}
+function parseIneqStr(str){
+  var v=str.replace(/<=/g,'≤').replace(/>=/g,'≥').replace(/=</g,'≤').replace(/=>/g,'≥'),parts=v.split(/(≤|≥|<|>|=)/);
+  if(parts.length!==3||parts[1]==='=')throw 'Each part needs one inequality sign (<, ≤, > or ≥), e.g. 3x − 1 > 5.';
+  var L=parseSide(parts[0]),R=parseSide(parts[2]);
+  [L,R].forEach(function(s){for(var k in s)if(s[k]>30)throw 'That is more than 30 tiles of one kind on a side — try smaller numbers.';});
+  return {L:L,R:R,sign:parts[1]};
+}
+function simTyped(){
+  try{
+    var bits=$('eqInput').value.split(/\s+and\s+|\s*[,;&]\s*/i).filter(function(s){return s.trim();});
+    if(bits.length!==2)throw 'Type two inequalities separated by “and”, e.g. 3x − 1 > 5 and 2x + 3 ≤ 13.';
+    simSet(bits.map(parseIneqStr));
+  }catch(err){setMsg($('eqMsg'),String(err),'warn');}
+}
+/* intersection of two rays x rel v */
+function simCombine(res){
+  var lo=null,hi=null;
+  res.forEach(function(r){
+    var closed=r.rel==='≥'||r.rel==='≤';
+    if(r.rel==='>'||r.rel==='≥'){if(!lo||r.v>lo.v||(r.v===lo.v&&!closed))lo={v:r.v,closed:closed};}
+    else if(!hi||r.v<hi.v||(r.v===hi.v&&!closed))hi={v:r.v,closed:closed};
+  });
+  var empty=!!(lo&&hi&&(lo.v>hi.v||(lo.v===hi.v&&!(lo.closed&&hi.closed))));
+  return {lo:lo,hi:hi,empty:empty};
+}
+function simText(c){
+  if(c.empty)return 'no value of x satisfies both';
+  if(c.lo&&c.hi){
+    if(c.lo.v===c.hi.v)return 'x = '+fmtN(c.lo.v);
+    return fmtN(c.lo.v)+(c.lo.closed?' ≤ ':' < ')+'x'+(c.hi.closed?' ≤ ':' < ')+fmtN(c.hi.v);
+  }
+  if(c.lo)return 'x '+(c.lo.closed?'≥':'>')+' '+fmtN(c.lo.v);
+  return 'x '+(c.hi.closed?'≤':'<')+' '+fmtN(c.hi.v);
+}
+function drawCombined(res){
+  var c=simCombine(res),vs=res.map(function(r){return r.v;}),tmin=Math.min.apply(null,vs)-3,tmax=Math.max.apply(null,vs)+3,i;
+  while(tmax-tmin<8){tmin--;tmax++;}
+  var span=tmax-tmin,X=function(n){return 20+(n-tmin)*(360/span);},AY=106,h='',cols=['#1c7ed6','#e03131'],rowY=[36,70],step=span>16?2:1;
+  var x1=c.lo?X(c.lo.v):10,x2=c.hi?X(c.hi.v):390;
+  if(!c.empty)h+='<rect x="'+x1+'" y="14" width="'+(x2-x1)+'" height="'+(AY-14)+'" fill="#2b8a3e" opacity=".14"/>';
+  h+='<line x1="10" y1="'+AY+'" x2="390" y2="'+AY+'" stroke="#52563e" stroke-width="2"/>';
+  for(i=tmin;i<=tmax;i++){h+='<line x1="'+X(i)+'" y1="'+(AY-5)+'" x2="'+X(i)+'" y2="'+(AY+5)+'" stroke="#52563e" stroke-width="1.5"/>';
+    if((i-tmin)%step===0)h+='<text x="'+X(i)+'" y="'+(AY+19)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#52563e">'+fmtN(i)+'</text>';}
+  res.forEach(function(r,k){
+    var right=r.rel==='>'||r.rel==='≥',closed=r.rel==='≥'||r.rel==='≤',col=cols[k],y=rowY[k],xe=right?392:8;
+    h+='<line x1="'+X(r.v)+'" y1="'+y+'" x2="'+X(r.v)+'" y2="'+AY+'" stroke="'+col+'" stroke-width="1.5" stroke-dasharray="3 3"/>';
+    h+='<line x1="'+X(r.v)+'" y1="'+y+'" x2="'+xe+'" y2="'+y+'" stroke="'+col+'" stroke-width="4" stroke-linecap="round"/>';
+    h+='<path d="M'+xe+' '+y+' l'+(right?-9:9)+' -6 l0 12 z" fill="'+col+'"/>';
+    h+='<circle cx="'+X(r.v)+'" cy="'+y+'" r="6.5" fill="'+(closed?col:'#fffdf7')+'" stroke="'+col+'" stroke-width="3"/>';
+    h+='<text x="'+(X(r.v)+(right?-10:10))+'" y="'+(y-9)+'" text-anchor="'+(right?'end':'start')+'" font-size="13" font-weight="800" fill="'+col+'">x '+r.rel+' '+fmtN(r.v)+'</text>';
+  });
+  if(!c.empty){
+    var g='#2b8a3e';
+    h+='<line x1="'+Math.max(x1,10)+'" y1="'+AY+'" x2="'+Math.min(x2,390)+'" y2="'+AY+'" stroke="'+g+'" stroke-width="6" stroke-linecap="round"/>';
+    if(!c.lo)h+='<path d="M8 '+AY+' l9 -6 l0 12 z" fill="'+g+'"/>';
+    if(!c.hi)h+='<path d="M392 '+AY+' l-9 -6 l0 12 z" fill="'+g+'"/>';
+    [c.lo,c.hi].forEach(function(e){if(e)h+='<circle cx="'+X(e.v)+'" cy="'+AY+'" r="6.5" fill="'+(e.closed?g:'#fffdf7')+'" stroke="'+g+'" stroke-width="3"/>';});
+  }
+  $('simCombSvg').innerHTML=h;
+  $('simCombCap').textContent='Combined range of x:  '+simText(c);
+  var ints=[];
+  if(c.lo&&c.hi&&!c.empty)for(i=Math.ceil(c.lo.v);i<=Math.floor(c.hi.v);i++)if((c.lo.closed?i>=c.lo.v:i>c.lo.v)&&(c.hi.closed?i<=c.hi.v:i<c.hi.v))ints.push(i);
+  $('simCombInt').textContent=c.empty?'The two limits do not overlap, so there is no solution.':(c.lo&&c.hi?(ints.length?'Integer values of x: '+ints.map(fmtN).join(', '):'There are no integer values of x in this range.'):'The shaded green part is where both inequalities are true.');
+}
+function simUpdate(solved){
+  var head=$('simHead'),cb=$('simComb');
+  if(mode!=='sim'||!sim){head.hidden=true;cb.style.display='none';return;}
+  head.hidden=false;
+  var inf=solved?solveInfo():null,p=sim.parts[sim.idx];
+  p.res=(inf&&eq.sign!=='=')?{rel:inf.rel,v:inf.v}:null;
+  var html='';
+  sim.parts.forEach(function(q,i){
+    var st=q.res?'<span style="color:#1f6b31">&rarr; x '+q.res.rel+' '+fmtN(q.res.v)+' ✔</span>':(i===sim.idx?'<span style="color:#a76b00">&larr; solve this one now</span>':'<span style="color:#8a8d78">(do this one next)</span>');
+    html+='<div style="font-size:1.05rem;margin:2px 0"><b>'+['①','②'][i]+'</b> <b>'+wkEsc(eSideText(q.L)+'  '+q.sign+'  '+eSideText(q.R))+'</b> &nbsp; '+st+'</div>';
+  });
+  $('simList').innerHTML=html;
+  var nx=$('simNext');
+  nx.hidden=!(sim.idx===0&&p.res);
+  if(!nx.hidden)nx.textContent='Next: solve inequality ② →';
+  if(sim.idx===1&&sim.parts[0].res&&sim.parts[1].res){drawCombined([sim.parts[0].res,sim.parts[1].res]);cb.style.display='block';}
+  else cb.style.display='none';
+}
+$('simNext').onclick=function(){simLoad(1);};
+
+/* ================== FACTORISE ================== */
+var target={a:1,b:5,c:6},edge={top:{x:0,u:0},left:{x:0,u:0}},answer=null;
+var XW=52,UW=22; // pixel length of an x edge and a unit edge
+
+function findFactors(a,b,c){
+  for(var p=1;p<=Math.abs(a);p++){ if(a%p)continue; var r=a/p;
+    for(var q=-60;q<=60;q++){ if(q===0)continue;
+      if(c%q)continue; var s=c/q;
+      if(p*s+q*r===b)return {p:p,q:q,r:r,s:s};}}
+  return null;
+}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a;}
+function newQuad(){
+  var lv=+$('fLevel').value,p,q,r=1,s,a,b,c,pick=function(n){return ri(1,n)*(Math.random()<.5?1:-1);};
+  for(var tries=0;tries<300;tries++){
+    p=lv>=4?ri(2,3):1;
+    var n=lv>=4?5:6;
+    if(lv===1||lv===4){q=ri(1,n);s=ri(1,n);}
+    else if(lv===2){q=-ri(1,n);s=-ri(1,n);}
+    else if(lv===3){q=ri(1,n);s=-ri(1,n);if(Math.random()<.5){var t=q;q=s;s=t;}}
+    else{q=pick(n);s=pick(n);}
+    a=p*r;b=p*s+q*r;c=q*s;
+    if(lv===3&&q+s===0)continue;
+    if(lv>=4&&(b===0||gcd(gcd(a,b),c)>1))continue;
+    break;
+  }
+  setTarget(a,b,c);
+}
+function setTarget(a,b,c){
+  target={a:a,b:b,c:c};answer=findFactors(a,b,c);
+  edge={top:{x:0,u:0},left:{x:0,u:0}};
+  $('qInput').value=poly([[a,'x^2'],[b,'x'],[c,'']]);
+  $('fTarget').textContent='Factorise:  '+poly([[a,'x²'],[b,'x'],[c,'']]);
+  drawPool();setMsg($('fMsg'),'');
+  var n=$('fNotice'),big=answer&&(Math.abs(answer.p)>4||Math.abs(answer.r)>4||Math.abs(answer.q)>15||Math.abs(answer.s)>15);
+  n.style.display=(answer&&!big)?'none':'block';
+  n.textContent=!answer?'⚠ This quadratic cannot be factorised this way: no rectangle of whole-number tiles matches it.':big?'⚠ The factors are too large to build with the tiles here.':'';
+  drawRect();
+}
+function miniTile(kind,neg){
+  var d=document.createElement('div');
+  d.className='t '+(neg?'neg':'pos');
+  if(kind==='x2'){d.style.width='54px';d.style.height='54px';d.style.background=neg?'repeating-linear-gradient(45deg,var(--nx2),var(--nx2) 6px,#ffc9c9 6px,#ffc9c9 12px)':'var(--px2)';d.textContent=(neg?'−':'')+'x²';}
+  else if(kind==='x'){d.style.width='54px';d.style.height='22px';d.style.background=neg?'repeating-linear-gradient(45deg,var(--nx),var(--nx) 6px,#faa2c1 6px,#faa2c1 12px)':'var(--px)';d.textContent=(neg?'−':'')+'x';}
+  else{d.style.width='22px';d.style.height='22px';d.style.fontSize='.75rem';d.style.background=neg?'repeating-linear-gradient(45deg,var(--n1),var(--n1) 5px,#ffc078 5px,#ffc078 10px)':'var(--p1)';d.textContent=neg?'−1':'1';}
+  return d;
+}
+function drawPool(){
+  var P=$('fPool');P.innerHTML='';
+  [['x2',target.a],['x',target.b],['u',target.c]].forEach(function(d){
+    for(var i=0;i<Math.abs(d[1]);i++)P.appendChild(miniTile(d[0],d[1]<0));
+  });
+}
+function prod(){ // net coefficients of the current rectangle
+  var T=edge.top,Lf=edge.left;
+  return {a:T.x*Lf.x,b:T.x*Lf.u+T.u*Lf.x,c:T.u*Lf.u};
+}
+function edgeExpr(e){return poly([[e.x,'x'],[e.u,'']]);}
+
+/* edge label in the style of Multiply terms: plain text with a coloured line (the tile colour) */
+function edgeLab(el,top,a,b,len,fill,txt,fs){
+  // top: label above the strip, a=x start, b=y of the strip edge ; left: a=x of the strip edge, b=y start
+  if(top){
+    el('text',{x:a+len/2,y:b-9,'text-anchor':'middle','font-size':fs||14,'font-weight':900,fill:'#302e20'},txt);
+    el('line',{x1:a+2,y1:b-4,x2:a+len-2,y2:b-4,stroke:fill,'stroke-width':3.5,'stroke-linecap':'round'});
+  }else{
+    el('text',{x:a-17,y:b+len/2+5,'text-anchor':'middle','font-size':fs||14,'font-weight':900,fill:'#302e20'},txt);
+    el('line',{x1:a-4,y1:b+2,x2:a-4,y2:b+len-2,stroke:fill,'stroke-width':3.5,'stroke-linecap':'round'});
+  }
+}
+function drawRect(){
+  var svg=$('rect'),T=edge.top,Lf=edge.left,NS='http://www.w3.org/2000/svg';
+  svg.innerHTML='';
+  var cols=[],rows=[],i;
+  for(i=0;i<Math.abs(T.x);i++)cols.push({k:'x',s:T.x>0?1:-1,w:XW});
+  for(i=0;i<Math.abs(T.u);i++)cols.push({k:'u',s:T.u>0?1:-1,w:UW});
+  for(i=0;i<Math.abs(Lf.x);i++)rows.push({k:'x',s:Lf.x>0?1:-1,w:XW});
+  for(i=0;i<Math.abs(Lf.u);i++)rows.push({k:'u',s:Lf.u>0?1:-1,w:UW});
+  var M=40,tw=cols.reduce(function(a,c){return a+c.w;},0),th=rows.reduce(function(a,c){return a+c.w;},0);
+  var W=Math.max(tw+M+20,260),H=Math.max(th+M+20,170);
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.style.maxWidth=W*1.4+'px';svg.style.height='auto';
+  function el(n,at,txt){var e=document.createElementNS(NS,n);for(var k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;}
+  var FILL={'x2+':'#4c9aff','x+':'#3ec28f','u+':'#ffd43b','x2-':'#ff8787','x-':'#f06595','u-':'#ff922b'};
+  var x0=M,y0=M,cx=x0;
+  // edge labels
+  cols.forEach(function(c){
+    edgeLab(el,true,cx,y0,c.w,FILL[c.k+(c.s>0?'+':'-')],(c.s<0?'−':'')+(c.k==='x'?'x':'1'));cx+=c.w;
+  });
+  var cy=y0;
+  rows.forEach(function(r){
+    edgeLab(el,false,x0,cy,r.w,FILL[r.k+(r.s>0?'+':'-')],(r.s<0?'−':'')+(r.k==='x'?'x':'1'));cy+=r.w;
+  });
+  // cells
+  cy=y0;var xPos=[],xNeg=[];
+  rows.forEach(function(r){
+    cx=x0;
+    cols.forEach(function(c){
+      var kind=(c.k==='x'&&r.k==='x')?'x2':(c.k==='u'&&r.k==='u')?'u':'x',s=c.s*r.s;
+      el('rect',{x:cx+1,y:cy+1,width:c.w-2,height:r.w-2,rx:3,fill:FILL[(kind==='x2'?'x2':kind)+(s>0?'+':'-')],stroke:'rgba(0,0,0,.28)','stroke-width':1.5});
+      var lab=(s<0?'−':'')+(kind==='x2'?'x²':kind==='x'?'x':'1');
+      if(c.w>=UW&&r.w>=UW)el('text',{x:cx+c.w/2,y:cy+r.w/2+4,'text-anchor':'middle','font-size':kind==='u'?10:12,'font-weight':800,fill:'rgba(0,0,0,.65)'},lab);
+      if(kind==='x')(s>0?xPos:xNeg).push({x:cx+1,y:cy+1,w:c.w-2,h:r.w-2});
+      cx+=c.w;
+    });
+    cy+=r.w;
+  });
+  // highlight zero pairs: a +x tile and a -x tile cancel
+  var zpairs=Math.min(xPos.length,xNeg.length);
+  xPos.slice(0,zpairs).concat(xNeg.slice(0,zpairs)).forEach(function(b){
+    el('rect',{x:b.x-1,y:b.y-1,width:b.w+2,height:b.h+2,rx:4,fill:'none',stroke:'#7048e8','stroke-width':3.5});
+  });
+  if(!cols.length||!rows.length){
+    el('text',{x:W/2,y:H/2+(rows.length?0:20),'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#8a8d78'},'Add tiles to both edges to fill the rectangle');
+  }
+  // stats + check
+  var pr=prod(),tg=target;
+  var st=$('fStat');
+  st.innerHTML='Top: <b>'+edgeExpr(T)+'</b> &nbsp; Left: <b>'+edgeExpr(Lf)+'</b><br>Rectangle area: <b>'+poly([[pr.a,'x²'],[pr.b,'x'],[pr.c,'']])+'</b>';
+  if(zpairs){var left=xPos.length-xNeg.length;
+    st.innerHTML+='<br><span style="color:#5f3dc4">Purple outline: '+zpairs+' zero pair'+(zpairs>1?'s':'')+' (+x and −x cancel), leaving '+(left?Math.abs(left)+(left<0?' negative':' positive')+' x tile'+(Math.abs(left)>1?'s':''):'no x tiles')+'.</span>';}
+  fGuide();
+  var m=$('fMsg');
+  if(pr.a===tg.a&&pr.b===tg.b&&pr.c===tg.c&&(T.x||T.u)&&(Lf.x||Lf.u)){
+    setMsg(m,'✔ It matches!  '+poly([[tg.a,'x²'],[tg.b,'x'],[tg.c,'']])+'  =  ('+edgeExpr(T)+')('+edgeExpr(Lf)+')'+extraNote(T,Lf),'ok');
+  }
+}
+function fGuide(){
+  var a=target.a,b=target.b,c=target.c,T=edge.top,Lf=edge.left,pr=prod(),step,html;
+  var sn=function(n){return n<0?'−'+(-n):''+n;};
+  var empty=!(T.x||T.u||Lf.x||Lf.u);
+  var matched=pr.a===a&&pr.b===b&&pr.c===c&&(T.x||T.u)&&(Lf.x||Lf.u);
+  if(!answer){
+    step=1;html='<b>Step 1 &middot; Look at the target tiles.</b> This quadratic cannot be factorised this way: no whole-number tiles make a rectangle with exactly these tiles. Try a different quadratic.';
+  }else if(matched){
+    step=5;html='<b>Step 5 &middot; Read the factors.</b> The top edge is <b>('+edgeExpr(T)+')</b> and the left edge is <b>('+edgeExpr(Lf)+')</b>. The rectangle’s area is the product, so <b>'+poly([[a,'x²'],[b,'x'],[c,'']])+' = ('+edgeExpr(T)+')('+edgeExpr(Lf)+')</b>.';
+  }else if(empty){
+    step=1;html='<b>Step 1 &middot; Look at the target tiles.</b> You must fill a rectangle with exactly '+a+' x² tile'+(a>1?'s':'')+', '+(b===0?'no x tiles':Math.abs(b)+' '+(b<0?'negative ':'')+'x tile'+(Math.abs(b)>1?'s':''))+' and '+(c===0?'no unit tiles':Math.abs(c)+' '+(c<0?'negative ':'')+'unit tile'+(Math.abs(c)>1?'s':''))+'. The two edges of the rectangle are the factors. Start with the x tiles on the edges (Step 2).';
+  }else if(pr.a!==a){
+    step=2;html='<b>Step 2 &middot; Frame the x² tiles.</b> An x² tile appears where an x on the top edge meets an x on the left edge. You need '+a+' x² tile'+(a>1?'s':'')+', so (x tiles on top) × (x tiles on the left) must be '+a+'. Right now the rectangle has '+pr.a+'.';
+  }else if(pr.c!==c){
+    step=3;html='<b>Step 3 &middot; Choose the unit tiles.</b> Unit tiles in the rectangle come from (units on top) × (units on the left). You need '+sn(c)+' ('+(c===0?'leave one edge without unit tiles':c<0?'one edge must be negative and the other positive':'both edges the same sign')+'). Right now the rectangle has '+sn(pr.c)+'. Which whole numbers multiply to '+sn(c)+'?';
+  }else{
+    step=4;html='<b>Step 4 &middot; Check the x tiles.</b> The middle x tiles come from x × units on both edges and they add together (a +x and a −x make a purple-outlined zero pair). You need a total of '+sn(b)+' x tile'+(Math.abs(b)===1?'':'s')+' but have '+sn(pr.b)+'. Try a different pair of numbers that still multiplies to '+sn(c)+', or change a sign.';
+  }
+  $('fGuide').innerHTML=coachDots(step,5)+html;
+}
+function extraNote(T,Lf){
+  // explain zero pairs for mixed-sign middle terms
+  var parts=[T.x*Lf.u,T.u*Lf.x].filter(function(n){return n;});
+  if(parts.length===2&&parts[0]*parts[1]<0)return '  (The x-tiles of opposite colour cancel as zero pairs: '+parts.join(' and ').replace(/-/g,'−')+' make '+String(parts[0]+parts[1]).replace('-','−')+'.)';
+  return '';
+}
+document.querySelectorAll('[data-e]').forEach(function(b){
+  b.onclick=function(){
+    var p=b.dataset.e.split(':'),e=edge[p[0]];
+    if(p[1]==='r'){e.x=0;e.u=0;}
+    else{var v=e[p[1]]+ +p[2];if(Math.abs(v)>(p[1]==='x'?4:15))return;e[p[1]]=v;}
+    setMsg($('fMsg'),'');drawRect();
+  };
+});
+$('fNew').onclick=newQuad;
+$('fLevel').onchange=newQuad;
+function parseQuad(str){
+  var t=str.replace(/[−–—]/g,'-').replace(/²/g,'^2').replace(/\s+/g,'').replace(/\*/g,'').toLowerCase().replace(/=0$/,'');
+  if(!t)throw 'Type a quadratic such as x^2 + 5x + 6.';
+  if(/[^0-9x+\-^]/.test(t))throw 'Only numbers, x, x^2, + and − are allowed (whole-number coefficients).';
+  if(!/^[+-]?(\d*x(\^2)?|\d+)([+-](\d*x(\^2)?|\d+))*$/.test(t))throw 'Could not read “'+str.trim()+'”. Write it like 2x^2 - 7x + 3.';
+  var q={a:0,b:0,c:0};
+  (t.match(/[+-]?[^+-]+/g)||[]).forEach(function(tm){
+    var neg=tm.charAt(0)==='-',body=tm.replace(/^[+-]/,''),m=body.match(/^(\d*)(x(\^2)?)?$/),c=m[1]===''?1:parseInt(m[1],10);
+    if(neg)c=-c;
+    if(!m[2])q.c+=c;else if(m[3])q.a+=c;else q.b+=c;
+  });
+  return q;
+}
+$('fSet').onclick=function(){
+  try{
+    var q=parseQuad($('qInput').value),a=q.a,b=q.b,c=q.c;
+    if(!a)throw 'That has no x² term, so it isn’t a quadratic.';
+    if(a<0){a=-a;b=-b;c=-c;}
+    if(a>4||Math.abs(b)>20||Math.abs(c)>40)throw 'Too large to show as tiles. Use x² coefficient up to 4, |x coefficient| up to 20 and |constant| up to 40.';
+    setTarget(a,b,c);
+  }catch(err){setMsg($('fMsg'),String(err),'warn');}
+};
+$('qInput').addEventListener('keydown',function(e){if(e.key==='Enter')$('fSet').click();});
+$('fHint').onclick=function(){
+  var a=target.a,b=target.b,c=target.c,m=$('fMsg');
+  if(!answer){setMsg(m,'Hint: no two whole numbers have the right sum and product, so this one doesn’t factorise.','hint');return;}
+  var ac=a*c;
+  setMsg(m,'Hint: find two numbers that multiply to '+(ac<0?'−'+(-ac):ac)+' (a×c) and add to '+(b<0?'−'+(-b):b)+' (the x-tile count). Those split the middle x tiles into a rectangle.','hint');
+};
+
+
+/* ================== COMPLETE THE SQUARE ================== */
+var cq={b:6,c:5},cs={r:0,d:0,filled:{},ok:false};
+var CX=64,CU=26;
+function cH(){return Math.abs(cq.b)/2;}
+function cNewQ(){
+  var b=2*ri(1,6)*(Math.random()<.5?1:-1),c=ri(-8,18);
+  cSetQ(b,c);
+}
+function cLock(on){$('cStep3').style.opacity=on?1:.45;}
+function cSetQ(b,c){
+  cq={b:b,c:c};cs={r:0,d:0,filled:{},ok:false};
+  $('cInput').value=poly([[1,'x^2'],[b,'x'],[c,'']]);
+  $('cTarget').textContent='Complete the square:  '+poly([[1,'x²'],[b,'x'],[c,'']]);
+  $('cLeft').value='';$('cResult').textContent='';
+  setMsg($('cMsg'),'');cLock(false);cStart();cDraw();
+}
+function cTiles(el,kind,n,neg){el.innerHTML='';for(var i=0;i<n;i++)el.appendChild(miniTile(kind,neg));}
+function cStart(){
+  var st=$('cStart'),h=cH();st.innerHTML='';
+  st.appendChild(miniTile('x2',false));
+  for(var i=0;i<Math.abs(cq.b);i++)st.appendChild(miniTile('x',cq.b<0));
+  for(i=0;i<Math.abs(cq.c);i++)st.appendChild(miniTile('u',cq.c<0));
+  $('cLeftLbl').textContent='';$('cLeftTiles').innerHTML='';
+}
+function cGuide(){
+  var g=$('cGuide'),b=cq.b,h=cH(),ab=Math.abs(b),sg=b<0?'−':'+',nm=b<0?'negative ':'',
+      rem=ab-cs.r-cs.d,c=cq.c,want=c-h*h,step,html;
+  var cStr=function(n){return n<0?'−'+(-n):''+n;};
+  if(cs.done){
+    step=4;
+    html='<b>Step 4 &middot; Write the result.</b> The perfect square is (x '+sg+' '+h+')². The tiles left over are '+cStr(want)+'. So <b>x² '+sg+' '+ab+'x '+(c<0?'−':'+')+' '+Math.abs(c)+' = (x '+sg+' '+h+')² '+(want<0?'−':'+')+' '+Math.abs(want)+'</b>.'+($('cSolve').checked?' Now solve: move the leftover to the other side, then take the square root of both sides.':'');
+  }else if(cs.ok){
+    step=3;
+    html='<b>Step 3 &middot; Balance and count what is left.</b> We borrowed '+h*h+' unit tiles for the corner, so '+h*h+' negative tiles (−1) are placed on the right to pay them back. Beside them are your original '+cStr(c)+' constant tile'+(Math.abs(c)===1?'':'s')+'. '+(c>0?'A +1 and a −1 make a <b>zero pair</b> — the darkened tiles cancel. ':'Tiles of the same sign do not cancel. ')+'Count the tiles that remain and type the total in the box.';
+  }else if(rem>0){
+    step=1;
+    html=(cs.r+cs.d===0?'<b>Step 1 &middot; Start building a square.</b> The x² tile is the top-left corner. Your '+ab+' '+nm+'x tiles must be shared <b>equally</b>: half ('+h+') go to the right of x² and half ('+h+') go below it, because a square has equal sides.':'<b>Step 1 &middot; Keep sharing.</b> The tiles along the top and left edges show the side length. Right: '+cs.r+' &nbsp; Below: '+cs.d+' &nbsp; Still to place: '+rem+'. Aim for '+h+' on each side (half of '+ab+').');
+  }else if(cs.r!==cs.d||cs.r!==h){
+    step=1;
+    html='<b>Step 1 &middot; Check the sharing.</b> The right side has '+cs.r+' tiles and the bottom has '+cs.d+'. A square needs equal sides — press Reset and share '+ab+' tiles equally.';
+  }else{
+    var n=cCount();
+    step=2;
+    html='<b>Step 2 &middot; Fill the corner.</b> The big square now has sides x '+sg+' '+h+', but its bottom-right corner is empty. The corner is '+h+' by '+h+', so it needs unit tiles. Click each dashed square (or type how many to add). Every time you fill one, a −1 appears on the right — we must pay back what we borrow. Filled: '+n+' of '+h*h+'.';
+  }
+  var dots='';for(var i=1;i<=4;i++)dots+='<span style="display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;margin-right:5px;font-weight:800;font-size:.8rem;'+(i<step?'background:#2b8a3e;color:#fff':i===step?'background:#a76b00;color:#fff':'background:#fff;border:1px solid #d8dac5;color:#8a8d78')+'">'+i+'</span>';
+  g.innerHTML='<div style="margin-bottom:6px">'+dots+'</div>'+html;
+}
+function cDraw(){
+  var h=cH(),sgn=cq.b<0?-1:1,pool=$('cPool'),i,j;
+  pool.innerHTML='';
+  var rem=Math.abs(cq.b)-cs.r-cs.d;
+  for(i=0;i<rem;i++){var t=document.createElement('div');t.className='t '+(sgn>0?'pos':'neg');t.style.cssText='width:54px;height:22px;background:'+(sgn>0?'var(--px)':'repeating-linear-gradient(45deg,var(--nx),var(--nx) 6px,#faa2c1 6px,#faa2c1 12px)');t.textContent=(sgn<0?'−':'')+'x';pool.appendChild(t);}
+  if(!rem){var e=document.createElement('span');e.style.cssText='color:#8a8d78;font-weight:700';e.textContent='(all shared out)';pool.appendChild(e);}
+  var svg=$('cSvg'),NS='http://www.w3.org/2000/svg';svg.innerHTML='';
+  var X0=50,Y0=54; // room above and left of the square for the edge-length tiles
+  var W=Math.max(X0+CX+Math.max(cs.r,1)*CU+30,230),H=Math.max(Y0+CX+Math.max(cs.d,1)*CU+30,170+Y0-20);
+  var hasC=cs.r>0&&cs.d>0,TS=20,cCols=Math.max(cs.r,5)*CU/TS|0,cRows=Math.ceil(Math.abs(cq.c)/cCols),cBlockH=cRows*(TS+2)+22,gridY=Math.max(Y0+CX,Y0+cBlockH+4);
+  if(hasC){W=X0+CX+cs.r*CU+28+Math.max(cCols*TS,160)+12;H=Math.max(H,gridY+cs.d*CU+14);}
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.style.maxWidth=W*1.5+'px';svg.style.height='auto';
+  function el(n,at,txt){var e=document.createElementNS(NS,n);for(var k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;}
+  var xf=sgn>0?'#3ec28f':'#f06595';
+  // edge lengths in the Multiply-terms style: x, then one unit label per x-strip
+  var uf=sgn>0?'#ffd43b':'#ff922b',ul=(sgn<0?'−':'')+'1',EH=18;
+  edgeLab(el,true,X0,Y0,CX,'#3ec28f','x');
+  edgeLab(el,false,X0,Y0,CX,'#3ec28f','x');
+  for(i=0;i<cs.r;i++)edgeLab(el,true,X0+CX+i*CU,Y0,CU,uf,ul);
+  for(j=0;j<cs.d;j++)edgeLab(el,false,X0,Y0+CX+j*CU,CU,uf,ul);
+  el('rect',{x:X0+1,y:Y0+1,width:CX-2,height:CX-2,rx:3,fill:'#4c9aff',stroke:'rgba(0,0,0,.28)','stroke-width':1.5});
+  el('text',{x:X0+CX/2,y:Y0+CX/2+5,'text-anchor':'middle','font-size':14,'font-weight':800,fill:'rgba(0,0,0,.65)'},'x²');
+  for(i=0;i<cs.r;i++){
+    el('rect',{x:X0+CX+i*CU+1,y:Y0+1,width:CU-2,height:CX-2,rx:3,fill:xf,stroke:'rgba(0,0,0,.28)','stroke-width':1.5});
+    el('text',{x:X0+CX+i*CU+CU/2,y:Y0+CX/2+4,'text-anchor':'middle','font-size':12,'font-weight':800,fill:'rgba(0,0,0,.65)'},(sgn<0?'−':'')+'x');
+  }
+  for(j=0;j<cs.d;j++){
+    el('rect',{x:X0+1,y:Y0+CX+j*CU+1,width:CX-2,height:CU-2,rx:3,fill:xf,stroke:'rgba(0,0,0,.28)','stroke-width':1.5});
+    el('text',{x:X0+CX/2,y:Y0+CX+j*CU+CU/2+4,'text-anchor':'middle','font-size':12,'font-weight':800,fill:'rgba(0,0,0,.65)'},(sgn<0?'−':'')+'x');
+  }
+  for(i=0;i<cs.r;i++)for(j=0;j<cs.d;j++){
+    var f=!!cs.filled[i+','+j];
+    var c=el('rect',{x:X0+CX+i*CU+1,y:Y0+CX+j*CU+1,width:CU-2,height:CU-2,rx:3,fill:f?'#ffd43b':'#fffdf7',stroke:f?'rgba(0,0,0,.28)':'#9aa07f','stroke-width':1.5,'stroke-dasharray':f?'':'4 3',style:'cursor:pointer'});
+    (function(key){c.addEventListener('click',function(){if(cs.filled[key])delete cs.filled[key];else cs.filled[key]=1;cAfter();});})(i+','+j);
+    if(f)el('text',{x:X0+CX+i*CU+CU/2,y:Y0+CX+j*CU+CU/2+4,'text-anchor':'middle','font-size':10,'font-weight':800,fill:'rgba(0,0,0,.65)','pointer-events':'none'},'1');
+  }
+  if(hasC){
+    var gx=X0+CX+cs.r*CU+28,cv=cq.c,filledN=cCount(),pairs=cs.ok?Math.min(cv>0?cv:0,cs.d*cs.r):0,idx=0,n,k;
+    el('text',{x:gx,y:Y0+10,'font-size':11,'font-weight':800,fill:'#52563e'},'Original constant ('+(cv<0?'−':'')+Math.abs(cv)+')');
+    for(n=0;n<Math.abs(cv);n++){
+      var zp=n<pairs,cxp=gx+(n%cCols)*TS,cyp=Y0+16+Math.floor(n/cCols)*(TS+2);
+      el('rect',{x:cxp+1,y:cyp,width:TS-2,height:TS-2,rx:3,fill:cv>0?(zp?'#e0a800':'#ffd43b'):'#ff922b',stroke:zp?'#7048e8':'rgba(0,0,0,.28)','stroke-width':zp?3:1.2});
+      el('text',{x:cxp+TS/2,y:cyp+TS/2+3,'text-anchor':'middle','font-size':9,'font-weight':800,fill:'rgba(0,0,0,.7)'},(cv<0?'−':'')+'1');
+    }
+    el('text',{x:gx,y:gridY-4,'font-size':11,'font-weight':800,fill:'#52563e'},'Balance: −'+cs.r*cs.d);
+    for(var j2=0;j2<cs.d;j2++)for(var i2=0;i2<cs.r;i2++){
+      if(!cs.filled[i2+','+j2])continue;
+      var zp2=idx<pairs;idx++;
+      var bx=gx+i2*CU,by=gridY+j2*CU;
+      el('rect',{x:bx+1,y:by+1,width:CU-2,height:CU-2,rx:3,fill:zp2?'#d9480f':'#ff922b',stroke:zp2?'#7048e8':'rgba(0,0,0,.28)','stroke-width':zp2?3:1.5});
+      el('text',{x:bx+CU/2,y:by+CU/2+4,'text-anchor':'middle','font-size':10,'font-weight':800,fill:zp2?'#fff':'rgba(0,0,0,.7)'},'−1');
+    }
+    if(cs.ok){
+      var left=cv-cs.r*cs.d;
+      el('text',{x:gx,y:Math.min(H-2,gridY+cs.d*CU+13),'font-size':11,'font-weight':800,fill:'#5f3dc4'},pairs?pairs+' zero pair'+(pairs>1?'s':'')+' (darkened) cancel':'No zero pairs');
+    }
+  }
+  if(cs.ok){
+    el('rect',{x:X0-2,y:Y0-2,width:CX+cs.r*CU+4,height:CX+cs.d*CU+4,rx:5,fill:'none',stroke:'#2b8a3e','stroke-width':3});
+    el('text',{x:X0+(CX+cs.r*CU)/2,y:Y0-EH-12,'text-anchor':'middle','font-size':12,'font-weight':800,fill:'#2b8a3e'},'Side = x '+(sgn<0?'−':'+')+' '+h);
+    var lt=el('text',{x:12,y:Y0+(CX+cs.d*CU)/2,'text-anchor':'middle','font-size':12,'font-weight':800,fill:'#2b8a3e'},'Side = x '+(sgn<0?'−':'+')+' '+h);
+    lt.setAttribute('transform','rotate(-90 12 '+(Y0+(CX+cs.d*CU)/2)+')');
+  }
+  cGuide();
+}
+function cCount(){return Object.keys(cs.filled).length;}
+function cAfter(){
+  var h=cH(),m=$('cMsg'),rem=Math.abs(cq.b)-cs.r-cs.d,sg=cq.b<0?'−':'+';
+  cs.ok=false;cs.done=false;
+  if(rem===0&&cs.r===cs.d&&cs.r===h&&cCount()===h*h){
+    cs.ok=true;cLock(true);
+    setMsg(m,'✔ A perfect square! Each side is x '+sg+' '+h+', so these tiles make (x '+sg+' '+h+')². But you added '+h*h+' unit tiles that weren’t in the original — now do step 3.','ok');
+  }else{
+    cLock(false);
+    if(rem===0&&cs.r!==cs.d)setMsg(m,'The two sides must be equal so the corner is a square. Reset and share the x tiles equally.','warn');
+    else if(m.classList.contains('ok'))setMsg(m,'');
+  }
+  cs.done=false;cDraw();
+}
+$('cRight').onclick=function(){if(Math.abs(cq.b)-cs.r-cs.d>0){cs.r++;cs.filled={};cAfter();}};
+$('cDown').onclick=function(){if(Math.abs(cq.b)-cs.r-cs.d>0){cs.d++;cs.filled={};cAfter();}};
+$('cReset').onclick=function(){cs={r:0,d:0,filled:{},ok:false};$('cResult').textContent='';setMsg($('cMsg'),'');cLock(false);cDraw();};
+$('cClear').onclick=function(){cs.filled={};cs.ok=false;cs.done=false;$('cResult').textContent='';setMsg($('cMsg'),'');cLock(false);cDraw();};
+$('cAdd').onclick=function(){
+  var n=Math.max(0,Math.trunc(+$('cN').value)),i,j;
+  if(!cs.r||!cs.d){setMsg($('cMsg'),'Share the x tiles first so the corner appears.','warn');return;}
+  for(j=0;j<cs.d&&n>0;j++)for(i=0;i<cs.r&&n>0;i++)if(!cs.filled[i+','+j]){cs.filled[i+','+j]=1;n--;}
+  cAfter();
+};
+$('cCheck').onclick=function(){
+  if(!cs.ok){setMsg($('cMsg'),'Finish the perfect square first.','warn');return;}
+  var h=cH(),want=cq.c-h*h,v=$('cLeft').value,sg=cq.b<0?'−':'+';
+  if(v===''||Math.trunc(+v)!==want){setMsg($('cMsg'),'Not quite. You added '+h*h+' extra unit tiles, so take '+h*h+' away from the original constant.','warn');return;}
+  var out='x² '+sg+' '+Math.abs(cq.b)+'x '+(cq.c<0?'−':'+')+' '+Math.abs(cq.c)+'  =  (x '+sg+' '+h+')²'+(want?' '+(want<0?'−':'+')+' '+Math.abs(want):'');
+  if($('cSolve').checked){
+    var k=h*h-cq.c,root=cq.b<0?h:-h;
+    if(k<0)out+='\n(x '+sg+' '+h+')² = '+(k<0?'−'+(-k):k)+' has no real solution.';
+    else{
+      var sq=Math.round(Math.sqrt(k));
+      out+='\n(x '+sg+' '+h+')² = '+k+'  →  x = '+(root<0?'−'+(-root):root)+(k===0?'  (one repeated solution)':' ± '+(sq*sq===k?sq+'  →  x = '+(root+sq)+' or x = '+(root-sq):'√'+k));
+    }
+  }
+  $('cResult').style.whiteSpace='pre-line';$('cResult').textContent=out.replace(/= -/g,'= −');
+  $('cLeftLbl').textContent=want===0?'Nothing left over.':'Left over:';
+  cTiles($('cLeftTiles'),'u',Math.abs(want),want<0);
+  cs.done=true;cGuide();
+  setMsg($('cMsg'),'✔ Completed the square.','ok');
+};
+$('cHint').onclick=function(){
+  setMsg($('cMsg'),'Hint: half of the '+Math.abs(cq.b)+' x tiles go on each side. The corner is a square with that many tiles along each side — how many unit tiles fill it?','hint');
+};
+$('cNew').onclick=cNewQ;
+$('cSolve').onchange=function(){$('cResult').textContent='';};
+$('cSet').onclick=function(){
+  var n=$('cNotice');n.style.display='none';
+  try{
+    var q=parseQuad($('cInput').value);
+    if(q.a!==1)throw 'Completing the square here needs x² with coefficient 1. Divide through (or factor out) first.';
+    if(q.b===0)throw 'There is no x term — it is already a square plus a constant.';
+    if(q.b%2){n.style.display='block';n.textContent='⚠ The x coefficient is odd, so the x tiles can’t be shared into whole tiles. Use an even number for this tile method.';return;}
+    if(Math.abs(q.b)>12||Math.abs(q.c)>60)throw 'Too large to show. Use |x coefficient| up to 12 and |constant| up to 60.';
+    cSetQ(q.b,q.c);
+  }catch(err){n.style.display='block';n.textContent=String(err);}
+};
+$('cInput').addEventListener('keydown',function(e){if(e.key==='Enter')$('cSet').click();});
+
+
+/* ================== ALGEBRA ENGINE (letters, powers, brackets) ================== */
+function gcdI(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a;}
+function mkey(m){return Object.keys(m).filter(function(v){return m[v]>0;}).sort().map(function(v){return v+m[v];}).join('');}
+function pclean(p){for(var k in p)if(p[k].c===0)delete p[k];return p;}
+function pconst(n){var p={};if(n)p['']={c:n,m:{}};return p;}
+function pvar(v){var m={};m[v]=1;var p={};p[mkey(m)]={c:1,m:m};return p;}
+function pmul(p,q){
+  var r={},a,b,v;
+  for(a in p)for(b in q){
+    var m={},A=p[a],B=q[b];
+    for(v in A.m)m[v]=(m[v]||0)+A.m[v];
+    for(v in B.m)m[v]=(m[v]||0)+B.m[v];
+    var k=mkey(m);if(!r[k])r[k]={c:0,m:m};r[k].c+=A.c*B.c;
+  }
+  return pclean(r);
+}
+function padd(p,q,s){
+  var r={},k;
+  for(k in p)r[k]={c:p[k].c,m:p[k].m};
+  for(k in q){if(!r[k])r[k]={c:0,m:q[k].m};r[k].c+=s*q[k].c;}
+  return pclean(r);
+}
+function ppow(p,n){var r=pconst(1);for(var i=0;i<n;i++)r=pmul(r,p);return r;}
+function peq(p,q){return Object.keys(padd(p,q,-1)).length===0;}
+function normExpr(str){
+  return str.replace(/[−–—]/g,'-').replace(/²/g,'^2').replace(/³/g,'^3').replace(/\s+/g,'').replace(/[*×·]/g,'').toLowerCase();
+}
+function parseExpr(str){
+  var t=normExpr(str),i=0;
+  if(!t)throw 'Type an expression first.';
+  if(/[^0-9a-z+\-^()]/.test(t))throw 'Only numbers, letters, + − ^ and brackets are allowed.';
+  function peek(){return t.charAt(i);}
+  function near(){return '“'+t.slice(i,i+6)+'”';}
+  function sum(){
+    var s=1;if(peek()==='+'||peek()==='-'){s=peek()==='-'?-1:1;i++;}
+    var p=padd({},term(),s);
+    while(peek()==='+'||peek()==='-'){var s2=peek()==='-'?-1:1;i++;p=padd(p,term(),s2);}
+    return p;
+  }
+  function term(){
+    var p=pconst(1),n=0;
+    while(i<t.length&&/[0-9a-z(]/.test(peek())){p=pmul(p,factor());n++;}
+    if(!n)throw 'Could not read the expression near '+near()+'.';
+    return p;
+  }
+  function factor(){
+    var c=peek(),f,j;
+    if(/[0-9]/.test(c)){j=i;while(/[0-9]/.test(peek()))i++;return pconst(parseInt(t.slice(j,i),10));}
+    if(/[a-z]/.test(c)){i++;f=pvar(c);}
+    else{i++;f=sum();if(peek()!==')')throw 'A bracket is not closed.';i++;}
+    if(peek()==='^'){i++;j=i;while(/[0-9]/.test(peek()))i++;if(i===j)throw 'Missing exponent after ^.';var e=parseInt(t.slice(j,i),10);if(e>6)throw 'Powers up to 6 only.';f=ppow(f,e);}
+    return f;
+  }
+  var p=sum();
+  if(i<t.length)throw 'Could not read the expression near '+near()+'.';
+  return p;
+}
+/* monomials: {c:int, m:{letter:power}} */
+function mo(c,vars){var m={};(vars||'').split('').forEach(function(v){m[v]=(m[v]||0)+1;});return {c:c,m:m};}
+function mmul(a,b){var m={},v;for(v in a.m)m[v]=a.m[v];for(v in b.m)m[v]=(m[v]||0)+b.m[v];return {c:a.c*b.c,m:m};}
+function mdiv(a,b){
+  if(b.c===0||a.c%b.c)return null;
+  var m={},v;for(v in a.m)m[v]=a.m[v];
+  for(v in b.m){if(!(m[v]>=b.m[v]))return null;m[v]-=b.m[v];if(!m[v])delete m[v];}
+  return {c:a.c/b.c,m:m};
+}
+function mgcf(a,b){
+  var m={},v;for(v in a.m)if(b.m[v])m[v]=Math.min(a.m[v],b.m[v]);
+  var g=gcdI(a.c,b.c);return {c:(a.c<0&&b.c<0)?-g:g,m:m};
+}
+function mstr(mn,first){
+  var body=Object.keys(mn.m).sort().map(function(v){var e=mn.m[v];return v+(e>1?(e===2?'²':e===3?'³':'^'+e):'');}).join('');
+  var a=Math.abs(mn.c),core=((body&&a===1)?'':''+a)+body;
+  if(first)return (mn.c<0?'−':'')+core;
+  return ' '+(mn.c<0?'−':'+')+' '+core;
+}
+function sumStr(monos){return monos.map(function(x,i){return mstr(x,i===0);}).join('');}
+function splitTerms(str){
+  var t=normExpr(str);
+  if(!t)throw 'Type an expression first.';
+  if(/[()]/.test(t))throw 'Type the expression without brackets — the grid will help you find them.';
+  var parts=t.match(/[+-]?[^+-]+/g)||[];
+  return parts.map(function(s){
+    var p=parseExpr(s),ks=Object.keys(p);
+    if(ks.length!==1)throw 'Could not read the term “'+s+'”.';
+    return {c:p[ks[0]].c,m:p[ks[0]].m};
+  });
+}
+
+/* ================== FACTORISE BY GROUPING ================== */
+var gs={terms:[],cells:[],R:2,C:2,sel:null,done:false,orig:{}};
+var LETTERS='abcdpqrxyz';
+function pickLetters(n){var a=LETTERS.split(''),r=[];while(r.length<n){r.push(a.splice(ri(0,a.length-1),1)[0]);}return r;}
+function sgnRand(){return Math.random()<.5?1:-1;}
+function coprime(a,b){return gcdI(a,b)===1;}
+function genGroup(level){
+  var v=pickLetters(4),r0,r1,c0,c1,order,cells;
+  for(var tries=0;tries<200;tries++){
+    if(level===1){
+      var g=ri(2,6);r0=mo(g,'');c0=mo(ri(1,4),v[0]);c1=mo(sgnRand()*ri(1,6),'');
+      if(!coprime(c0.c,c1.c))continue;
+      return {terms:[mmul(r0,c0),mmul(r0,c1)],R:1,C:2};
+    }
+    if(level===2){
+      r0=mo(ri(2,4),v[0]);c0=mo(ri(1,4),Math.random()<.5?v[0]:v[1]);c1=mo(sgnRand()*ri(1,6),'');
+      if(!coprime(c0.c,c1.c)||!coprime(r0.c,gcdI(c0.c,c1.c)))continue;
+      return {terms:[mmul(r0,c0),mmul(r0,c1)],R:1,C:2};
+    }
+    if(level===3){
+      r0=mo(ri(1,4),v[0]);r1=mo(ri(1,5),'');c0=mo(1,v[1]);c1=mo(ri(1,6),'');
+      cells=[mmul(r0,c0),mmul(r0,c1),mmul(r1,c0),mmul(r1,c1)];
+      order=[cells[0],cells[2],cells[1],cells[3]];
+    }else if(level===4){
+      r0=mo(ri(2,5),v[0]);r1=mo(ri(2,5),v[1]);c0=mo(ri(1,3),v[2]);c1=mo(-ri(1,3),'');
+      cells=[mmul(r0,c0),mmul(r0,c1),mmul(r1,c0),mmul(r1,c1)];
+      order=cells.slice();
+    }else{
+      if(Math.random()<.5){
+        r0=mo(sgnRand()*ri(1,7),v[0]);r1=mo(sgnRand()*ri(1,5),v[1]);c0=mo(ri(1,4),v[2]);c1=mo(sgnRand()*ri(1,6),v[3]);
+        if(r0.c<0&&r1.c<0){r0.c=-r0.c;r1.c=-r1.c;}
+      }else{
+        r0=mo(ri(2,6),v[0]);r1=mo(1,v[1]);c0=mo(1,v[0]);c1=mo(-ri(1,4),v[2]);
+      }
+      cells=[mmul(r0,c0),mmul(r0,c1),mmul(r1,c0),mmul(r1,c1)];
+      order=cells.slice();
+      for(var i=order.length-1;i>0;i--){var j=ri(0,i),t=order[i];order[i]=order[j];order[j]=t;}
+    }
+    var keys={};cells.forEach(function(x){keys[mkey(x.m)]=1;});
+    if(Object.keys(keys).length<4)continue;
+    return {terms:order,R:2,C:2};
+  }
+  return {terms:[mo(6,'x'),mo(9,'')],R:1,C:2};
+}
+function gSetTerms(terms,R,C){
+  gs={terms:terms,cells:[],R:R,C:C,sel:null,done:false,orig:{},edge:{l:['',''],t:['','']},ok:{l:[false,false],t:[false,false]},sgn:null,sig:''};
+  for(var i=0;i<R*C;i++)gs.cells.push(null);
+  var p={};terms.forEach(function(t){p=padd(p,(function(){var q={};q[mkey(t.m)]={c:t.c,m:t.m};return q;})(),1);});
+  gs.orig=p;
+  $('gExpr').textContent=sumStr(terms);
+  $('gAns').value='';setMsg($('gMsg'),'');
+  gDraw();
+}
+function gNewProblem(){var g=genGroup(+$('gLevel').value);gSetTerms(g.terms,g.R,g.C);}
+function gArrange(){
+  var cs=gs.cells.map(function(i){return i==null?null:gs.terms[i];});
+  if(cs.some(function(x){return !x;}))return null;
+  var r0=mgcf(cs[0],cs[1]),c0=mdiv(cs[0],r0),c1=mdiv(cs[1],r0);
+  if(gs.R===1)return {ok:true,left:[r0],top:[c0,c1]};
+  var r1=mdiv(cs[2],c0);
+  if(!r1)return {ok:false};
+  var chk=mmul(r1,c1);
+  if(mkey(chk.m)!==mkey(cs[3].m)||chk.c!==cs[3].c)return {ok:false};
+  return {ok:true,left:[r0,r1],top:[c0,c1]};
+}
+function chipStyle(t){return t.c<0?'background:#ffe0e0;border:2px solid #ff6b6b;':'background:#dbe9ff;border:2px solid #4c9aff;';}
+function monoPoly(mn,sg){var q={};q[mkey(mn.m)]={c:mn.c*sg,m:mn.m};return q;}
+function gExpected(kind,idx,arr){var e=kind==='l'?arr.left[idx]:arr.top[idx];return {c:e.c*(gs.sgn||1),m:e.m};}
+function gEdgeRight(kind,idx,arr){
+  var txt=gs.edge[kind][idx];
+  if(!txt.trim())return false;
+  var p;try{p=parseExpr(txt);}catch(e){return false;}
+  var exp=kind==='l'?arr.left[idx]:arr.top[idx];
+  if(kind==='l'&&gs.sgn==null){
+    if(peq(p,monoPoly(exp,1))){gs.sgn=1;return true;}
+    if(peq(p,monoPoly(exp,-1))){gs.sgn=-1;return true;}
+    return false;
+  }
+  return peq(p,monoPoly(exp,gs.sgn||1));
+}
+function gLeftDone(){var n=gs.R;for(var i=0;i<n;i++)if(!gs.ok.l[i])return false;return true;}
+function gTopDone(){for(var j=0;j<gs.C;j++)if(!gs.ok.t[j])return false;return true;}
+function gEdgeCell(kind,idx,enabled,arr){
+  var d=document.createElement('div');
+  d.style.cssText='display:flex;align-items:center;justify-content:center;min-height:44px';
+  if(gs.ok[kind][idx]){
+    var sp=document.createElement('span');sp.style.cssText='font-weight:900;font-size:1.15rem;color:#2b8a3e';
+    sp.textContent=mstr(gExpected(kind,idx,arr),true);d.appendChild(sp);return d;
+  }
+  var inp=document.createElement('input');inp.type='text';inp.value=gs.edge[kind][idx];inp.disabled=!enabled;
+  inp.setAttribute('aria-label',kind==='l'?'Common height of row '+(idx+1):'Length of column '+(idx+1));
+  inp.autocomplete='off';inp.spellcheck=false;inp.dataset.edge=kind+idx;
+  inp.style.cssText='width:80px;text-align:center;font:inherit;font-weight:800;font-size:1.05rem;border:2px solid '+(enabled?'#4c9aff':'#d8dac5')+';border-radius:9px;padding:5px 4px;background:'+(enabled?'#fff':'#f1f1ea');
+  inp.addEventListener('input',function(){
+    gs.edge[kind][idx]=inp.value;
+    if(gEdgeRight(kind,idx,arr)){gs.ok[kind][idx]=true;setMsg($('gMsg'),'');gDraw();gFocusNext();}
+  });
+  inp.addEventListener('change',function(){
+    if(inp.value.trim()&&!gs.ok[kind][idx])setMsg($('gMsg'),kind==='l'?'Not yet. The common height is the biggest number and letters that divide <both> terms in this row.'.replace('<both>','both'):'Not yet. Each term is height × length, so length = term ÷ height.','warn');
+  });
+  d.appendChild(inp);return d;
+}
+function gFocusNext(){var el=document.querySelector('#gGrid input:not(:disabled)');if(el)el.focus();}
+function gDraw(){
+  var pool=$('gPool'),grid=$('gGrid'),arr=gArrange(),placed={};
+  var sig=gs.cells.join(',');
+  if(sig!==gs.sig){gs.sig=sig;gs.edge={l:['',''],t:['','']};gs.ok={l:[false,false],t:[false,false]};gs.sgn=null;}
+  gs.cells.forEach(function(i){if(i!=null)placed[i]=1;});
+  pool.innerHTML='';
+  gs.terms.forEach(function(t,i){
+    if(placed[i])return;
+    var b=document.createElement('button');b.type='button';b.textContent=mstr(t,true);
+    b.style.cssText=chipStyle(t)+'border-radius:10px;padding:8px 14px;font:inherit;font-weight:900;font-size:1.1rem;cursor:pointer;color:#302e20'+(gs.sel===i?';outline:3px solid #7048e8':'');
+    b.onclick=function(){gs.sel=gs.sel===i?null:i;gDraw();};
+    pool.appendChild(b);
+  });
+  if(!pool.children.length){var e=document.createElement('span');e.style.cssText='color:#8a8d78;font-weight:700';e.textContent='(all terms placed)';pool.appendChild(e);}
+  grid.innerHTML='';
+  grid.style.cssText='display:grid;gap:6px;align-items:stretch;grid-template-columns:100px repeat('+gs.C+',minmax(90px,130px));width:max-content;max-width:100%';
+  function cap(txt){var d=document.createElement('div');d.style.cssText='display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.72rem;color:#52563e;text-align:center;line-height:1.1';d.textContent=txt;return d;}
+  var ok=arr&&arr.ok,leftDone=ok&&gLeftDone();
+  grid.appendChild(cap(ok?'height ↓   length →':''));
+  for(var j=0;j<gs.C;j++)grid.appendChild(ok?gEdgeCell('t',j,leftDone,arr):cap(''));
+  for(var r=0;r<gs.R;r++){
+    grid.appendChild(ok?gEdgeCell('l',r,true,arr):cap(''));
+    for(var c=0;c<gs.C;c++)(function(idx){
+      var ti=gs.cells[idx],b=document.createElement('button');b.type='button';
+      var base='min-height:70px;border-radius:12px;font:inherit;font-weight:900;font-size:1.25rem;cursor:pointer;color:#302e20;';
+      if(ti==null){b.style.cssText=base+'background:#fffdf7;border:2px dashed #9aa07f;';b.setAttribute('aria-label','empty square');}
+      else{b.textContent=mstr(gs.terms[ti],true);b.style.cssText=base+chipStyle(gs.terms[ti])+(ok?'box-shadow:0 0 0 3px #2b8a3e;':'');}
+      b.onclick=function(){
+        if(ti==null){if(gs.sel==null)return;gs.cells[idx]=gs.sel;gs.sel=null;}
+        else{gs.cells[idx]=gs.sel!=null?gs.sel:null;gs.sel=null;}
+        $('gMsg').className='msg';$('gMsg').textContent='';
+        gDraw();
+      };
+      grid.appendChild(b);
+    })(r*gs.C+c);
+  }
+  gGuide(arr);
+}
+function gGuide(arr){
+  var n=gs.terms.length,placedN=gs.cells.filter(function(x){return x!=null;}).length,step,html;
+  var two=gs.R===1;
+  if(gs.done){
+    step=6;html='<b>Step 6 &middot; Check by expanding.</b> Multiplying the two brackets gives every cell of the rectangle again, so the product equals the starting expression.';
+  }else if(arr&&arr.ok){
+    if(!gLeftDone()){
+      step=3;html='<b>Step 3 &middot; Find the common height.</b> '+(two?'Both terms are shared by the same height. What is the biggest number and letters that divide <b>both</b> terms? Type it in the blank on the left.':'Look along each row: what is the biggest number and letters that divide <b>both</b> terms in that row? That is the <b>height</b> of the row — type it in the blank on the left of the row.');
+    }else if(!gTopDone()){
+      step=4;html='<b>Step 4 &middot; Calculate the lengths.</b> Each term is <b>height × length</b>, so <b>length = term ÷ height</b>. Fill in the blank above each column.';
+    }else{
+      step=5;html='<b>Step 5 &middot; Write the factorised form.</b> The rectangle’s area is '+(two?'height × (length + length)':'(height + height) × (length + length)')+'. Use the green edges to write the factors as a product of brackets, then press Check.';
+    }
+  }else if(placedN===n){
+    step=2;html='<b>Step 2 &middot; These squares do not make a rectangle.</b> In a rectangle, the two terms in each row must share a common factor, and so must the two terms in each column. Click a square to take its term back and try swapping terms.';
+  }else if(placedN===0){
+    step=1;html=two?'<b>Step 1 &middot; Look for the common factor.</b> Both terms can be shared out by the same number or letter. Click each term and place it in a square of the row.':'<b>Step 1 &middot; Look at the four terms.</b> Which pairs of terms share a number or a letter? Group them so every row and every column has a common factor. Click a term, then click a square to place it.';
+  }else{
+    step=2;html='<b>Step 2 &middot; Fill the rectangle.</b> Terms placed: '+placedN+' of '+n+'. '+(two?'':'Put terms that share a factor in the same row <b>and</b> terms that share a factor in the same column.');
+  }
+  $('gGuide').innerHTML=coachDots(step,6)+html;
+}
+function gHint(){
+  var m=$('gMsg'),pairs=[];
+  for(var i=0;i<gs.terms.length;i++)for(var j=i+1;j<gs.terms.length;j++){
+    var g=mgcf(gs.terms[i],gs.terms[j]);if(g.c!==1||Object.keys(g.m).length)pairs.push(mstr(gs.terms[i],true)+' &amp; '+mstr(gs.terms[j],true)+' share '+mstr({c:Math.abs(g.c),m:g.m},true));
+  }
+  var arr=gArrange();
+  var txt=arr&&arr.ok?(!gLeftDone()?'Hint: for each row, find the biggest number that goes into both coefficients, and any letters that both terms contain.':!gTopDone()?'Hint: divide each term by the height of its row \u2014 divide the numbers, and cancel the shared letters.':'Hint: the factors are the sum of the heights and the sum of the lengths.'):'Terms that share a factor: '+(pairs.length?pairs.join('; '):'none — this expression may not factorise this way')+'. Put sharing pairs side by side, and make columns share factors too.';
+  m.className='msg hint';m.innerHTML=txt;
+}
+function topLevelSum(s){var d=0;for(var i=0;i<s.length;i++){var c=s.charAt(i);if(c==='(')d++;else if(c===')')d--;else if(d===0&&(c==='+'||c==='-')&&i>0)return true;}return false;}
+function gCheck(){
+  var m=$('gMsg'),raw=$('gAns').value;
+  try{
+    var s=normExpr(raw);
+    if(!s)throw 'Type your factorised form first, for example (2a + 3)(b + 4).';
+    if(s.indexOf('(')<0)throw 'Write it as a product with brackets, like (…)(…).';
+    var p=parseExpr(raw);
+    if(!peq(p,gs.orig))throw 'Not quite — when you expand your answer it does not match the starting expression. Check the signs and numbers.';
+    if(topLevelSum(s))throw 'That is equal, but it is still a sum of parts. Take out the common bracket so the whole thing is a product.';
+    var inner=s.match(/\(([^()]*)\)/g)||[],bad=null;
+    inner.forEach(function(b){
+      var ts=splitTerms(b.slice(1,-1));
+      if(ts.length>1){var g=ts.reduce(function(a,t){return mgcf(a,t);});if(Math.abs(g.c)!==1||Object.keys(g.m).length)bad=b;}
+    });
+    if(bad)throw 'Equal, but not fully factorised: the bracket '+bad+' still has a common factor you can take out.';
+    gs.done=true;
+    setMsg(m,'✔ Correct: '+sumStr(gs.terms)+'  =  '+raw.trim()+'.','ok');
+    gDraw();
+  }catch(err){setMsg(m,String(err),'warn');}
+}
+$('gNew').onclick=gNewProblem;
+$('gLevel').onchange=gNewProblem;
+$('gReset').onclick=function(){gSetTerms(gs.terms,gs.R,gs.C);};
+$('gHint').onclick=gHint;
+$('gCheck').onclick=gCheck;
+$('gAns').addEventListener('keydown',function(e){if(e.key==='Enter')gCheck();});
+$('gShow').onclick=function(){
+  try{
+    var ts=splitTerms($('gInput').value);
+    if(ts.length!==2&&ts.length!==4)throw 'This tab needs an expression with 2 terms (common factor) or 4 terms (grouping).';
+    var keys={};ts.forEach(function(t){keys[mkey(t.m)]=1;});
+    if(Object.keys(keys).length<ts.length)throw 'Two terms are alike — simplify first, then factorise.';
+    gSetTerms(ts,ts.length===2?1:2,2);
+  }catch(err){setMsg($('gMsg'),String(err),'warn');}
+};
+$('gInput').addEventListener('keydown',function(e){if(e.key==='Enter')$('gShow').click();});
+document.querySelectorAll('[data-ins]').forEach(function(b){
+  b.onclick=function(){
+    var d=b.dataset.ins.split(':'),inp=$(d[0]),a=inp.selectionStart==null?inp.value.length:inp.selectionStart,z=inp.selectionEnd==null?a:inp.selectionEnd;
+    inp.value=inp.value.slice(0,a)+d[1]+inp.value.slice(z);inp.focus();inp.setSelectionRange(a+d[1].length,a+d[1].length);
+  };
+});
+
+
+/* ================== SIMPLIFY EXPRESSIONS ================== */
+var ss=null,sHist=[],KINDS=['x2','x','u'],KV={x2:'x²',x:'x',u:''};
+function sBlank(){return {x2p:0,x2n:0,xp:0,xn:0,up:0,un:0,below:{x2:'n',x:'n',u:'n'},groups:[]};}
+function sNet(k){return ss[k+'p']-ss[k+'n'];}
+function sAdd(kind,n){ // add n (signed) tiles of a kind, noting which tile goes below a zero pair
+  var sign=n>0?'p':'n',opp=n>0?'n':'p',key=kind+sign;
+  for(var i=0;i<Math.abs(n);i++){
+    if(ss[kind+opp]>0&&ss[key]===0)ss.below[kind]=sign;
+    ss[key]++;
+  }
+}
+function sHasZP(){return KINDS.some(function(k){return ss[k+'p']&&ss[k+'n'];});}
+function sPoly(st){
+  var p={};
+  function add(mono,c){if(!c)return;var q={};q[mkey(mono)]={c:c,m:mono};p=padd(p,q,1);}
+  add({x:2},st.x2p-st.x2n);add({x:1},st.xp-st.xn);add({},st.up-st.un);
+  st.groups.forEach(function(g){add({x:2},g.m*g.inner.x2);add({x:1},g.m*g.inner.x);add({},g.m*g.inner.u);});
+  return p;
+}
+function sInnerStr(inn){
+  var ms=[];
+  KINDS.forEach(function(k){if(inn[k])ms.push({c:inn[k],m:k==='x2'?{x:2}:k==='x'?{x:1}:{}});});
+  return sumStr(ms)||'0';
+}
+function sText(st){
+  var ms=[];
+  KINDS.forEach(function(k){
+    var m=k==='x2'?{x:2}:k==='x'?{x:1}:{};
+    if(st[k+'p'])ms.push({c:st[k+'p'],m:m});
+    if(st[k+'n'])ms.push({c:-st[k+'n'],m:m});
+  });
+  var s=sumStr(ms);
+  st.groups.forEach(function(g){
+    var a=Math.abs(g.m),body=(a===1?'':a)+'('+sInnerStr(g.inner)+')';
+    if(!s)s=(g.m<0?'−':'')+body;else s+=' '+(g.m<0?'−':'+')+' '+body;
+  });
+  return s||'0';
+}
+function singleTerm(g,kinds){return kinds.filter(function(k){return g.inner[k];}).length<=1;}
+function groupBtn(g,kinds,onClick){
+  var b=document.createElement('button');b.type='button';b.className='sgrp';
+  var copies=Math.abs(g.m);
+  b.setAttribute('aria-label',(g.shown?'Group showing '+copies+' copies. Click to release the tiles':'Bracket multiplied by '+g.m+'. Click to show all the tiles'));
+  var mult=document.createElement('span');mult.className='mult';mult.textContent=(g.m<0?'−':'')+copies+' ×';
+  var wrap=document.createElement('div');wrap.className='copies';
+  function copy(sg){
+    var inner=document.createElement('div');inner.className='inner';
+    kinds.forEach(function(k){var n=g.inner[k];for(var i=0;i<Math.abs(n);i++)inner.appendChild(sTile(k,(n>0?1:-1)*sg,false));});
+    return inner;
+  }
+  if(!g.shown)wrap.appendChild(copy(1));
+  else for(var c=0;c<copies;c++)wrap.appendChild(copy(g.m<0?-1:1));
+  if(!g.shown)b.appendChild(mult);
+  b.appendChild(wrap);
+  if(g.shown&&g.m<0){var note=document.createElement('span');note.className='gnote';note.textContent='(opposite tiles)';b.appendChild(note);}
+  b.onclick=onClick;
+  return b;
+}
+function sTile(kind,sign,zp){
+  var d=document.createElement('div');
+  d.className='t st '+kind+' '+(sign>0?'pos':'neg')+(zp?' zp':'');
+  d.textContent=(sign<0?'−':'')+(kind==='x2'?'x²':kind==='x'?'x':kind==='y'?'y':'1');
+  return d;
+}
+function sDraw(){
+  var mat=$('sMat'),any=false;
+  mat.innerHTML='';
+  KINDS.forEach(function(k){
+    var P=ss[k+'p'],N=ss[k+'n'],pairs=Math.min(P,N),top=ss.below[k]==='n'?1:-1,i;
+    for(i=0;i<pairs;i++){
+      var col=document.createElement('div');col.className='pcol';
+      col.appendChild(sTile(k,top,true));col.appendChild(sTile(k,-top,true));
+      mat.appendChild(col);any=true;
+    }
+    for(i=pairs;i<P;i++){mat.appendChild(sTile(k,1,false));any=true;}
+    for(i=pairs;i<N;i++){mat.appendChild(sTile(k,-1,false));any=true;}
+  });
+  ss.groups.forEach(function(g,gi){
+    var b=groupBtn(g,KINDS,function(){
+      sPush();
+      if(!g.shown&&!singleTerm(g,KINDS)){g.shown=true;sRender('Showing all '+Math.abs(g.m)+' copies of the bracket'+(g.m<0?' as opposite tiles':'')+'. Click it again to release the tiles.');}
+      else{sExpandGroup(gi);sRender('Released the tiles from the bracket.');sWkResult('Expand the bracket');}
+    });
+    mat.appendChild(b);any=true;
+  });
+  if(!any){var e=document.createElement('span');e.className='empty';e.textContent='(empty = 0)';mat.appendChild(e);}
+}
+function sExpandGroup(gi){
+  var g=ss.groups[gi];
+  KINDS.forEach(function(k){sAdd(k,g.m*g.inner[k]);});
+  ss.groups.splice(gi,1);
+}
+var sWork=[],sWorkHist=[];
+function sPush(){sHist.push(JSON.parse(JSON.stringify(ss)));sWorkHist.push(JSON.parse(JSON.stringify(sWork)));if(sHist.length>60){sHist.shift();sWorkHist.shift();}}
+function sWkStart(){sWork=[{l:sText(ss),n:'Start'}];sRenderWork();}
+function sWkResult(note){sWork.push({l:sText(ss),n:note});sRenderWork();}
+function sRenderWork(){
+  var el=$('sWork');if(!el)return;
+  var h='<div class="wkh">Working</div>';
+  sWork.forEach(function(w,i){
+    var last=i===sWork.length-1&&i>0&&ss&&ss.done;
+    h+='<div class="wkr one'+(last?' last':'')+'"><span class="wl">'+(i?'= ':'')+wkEsc(w.l)+'</span><span class="wkn">'+wkEsc(w.n+(last?'  ✔ simplified':''))+'</span></div>';
+  });
+  el.innerHTML=h;
+}
+function sGuide(){
+  var step,html,done=ss.done;
+  var cnt=function(k){var n=sNet(k);return n===0?'none':Math.abs(n)+(n<0?' negative':' positive');};
+  if(done){step=4;html='<b>Step 4 &middot; Done.</b> The simplified expression is the tiles you have left. Expanding and collecting like terms never changes the value of the expression.';}
+  else if(ss.groups.length){
+    step=1;html='<b>Step 1 &middot; Expand the brackets.</b> A bracket with a number in front is that many copies of the tiles inside. Multiply every tile inside by the number outside — a <b>negative</b> number gives the <b>opposite</b> tiles. Click a bracket once to see all its copies, and again to release the tiles \u2014 or press <b>Expand brackets</b>.';
+  }else if(sHasZP()){
+    step=2;html='<b>Step 2 &middot; Collect like terms.</b> Like terms are tiles of the same kind: x², x, or unit tiles. A + tile and a − tile of the same kind make a <b>zero pair</b> (stacked and outlined in purple). Press <b>Remove zero pairs</b>.';
+  }else{
+    step=3;html='<b>Step 3 &middot; Count what is left.</b> Look at each kind of tile — x² tiles: '+cnt('x2')+'; x tiles: '+cnt('x')+'; unit tiles: '+cnt('u')+'. Type the simplified expression in the box and press Check.';
+  }
+  $('sGuide').innerHTML=coachDots(step,4)+html;
+}
+function sRender(msg){
+  sDraw();
+  $('sExpr').textContent=sText(ss);
+  if(msg!==undefined)setMsg($('sMsg'),msg);
+  sGuide();
+}
+function sSet(st){ss=st;ss.done=false;ss.orig=sPoly(st);sHist=[];sWorkHist=[];$('sAns').value='';sRender('');sWkStart();}
+function sGen(level){
+  var st=sBlank(),nz=function(a,b){var q=0;while(!q)q=ri(a,b);return q;};
+  function put(k,n){if(n>0)st[k+'p']=n;else if(n<0)st[k+'n']=-n;}
+  function grp(m,x2,x,u){st.groups.push({m:m,inner:{x2:x2,x:x,u:u}});}
+  if(level===1){st.xp=ri(2,7);st.xn=ri(1,5);st.up=ri(1,8);st.un=ri(1,8);}
+  else if(level===2){st.x2p=ri(1,5);st.x2n=ri(1,3);st.xp=ri(1,6);st.xn=ri(1,6);st.up=ri(1,7);st.un=ri(1,7);}
+  else if(level===3){
+    put('u',ri(0,5)*(Math.random()<.5?1:-1));
+    grp(ri(2,5),0,ri(1,2),nz(-5,5));
+    grp(-ri(2,4),0,1,nz(-5,5));
+  }else{
+    grp(ri(2,5),ri(1,3),nz(-4,4),nz(-8,8));
+    grp((Math.random()<.5?-1:1)*ri(2,5),ri(1,3),nz(-4,4),nz(-8,8));
+  }
+  return st;
+}
+function sParse(str){
+  var t=normExpr(str);
+  if(!t)throw 'Type an expression first.';
+  if(/[^0-9x+\-^()]/.test(t))throw 'This tab uses the letter x only (numbers, x, x², + − and brackets).';
+  var st=sBlank(),first={},re=/([+-]?)(\d*)\(([^()]*)\)/g,m,rest=t;
+  var groups=[];
+  rest=t.replace(re,function(all,sg,dg,inner){
+    var mult=(sg==='-'?-1:1)*(dg===''?1:parseInt(dg,10)),p=parseExpr(inner),g={m:mult,inner:{x2:0,x:0,u:0}};
+    for(var k in p){var mn=p[k].m,c=p[k].c;
+      if(!Object.keys(mn).length)g.inner.u+=c;else if(mn.x===1&&Object.keys(mn).length===1)g.inner.x+=c;else if(mn.x===2&&Object.keys(mn).length===1)g.inner.x2+=c;else throw 'Brackets here can hold x², x and numbers only.';}
+    groups.push(g);return '';
+  });
+  if(/[()]/.test(rest))throw 'Brackets must be multiplied by a number, like 3(x + 2).';
+  if(rest){
+    splitTerms(rest).forEach(function(mn){
+      var k=!Object.keys(mn.m).length?'u':(mn.m.x===1&&Object.keys(mn.m).length===1)?'x':(mn.m.x===2&&Object.keys(mn.m).length===1)?'x2':null;
+      if(!k)throw 'Terms can be x², x or numbers only.';
+      var sign=mn.c<0?'n':'p';
+      if(!first[k]){first[k]=sign;st.below[k]=sign==='p'?'n':'p';}
+      st[k+sign]+=Math.abs(mn.c);
+    });
+  }
+  st.groups=groups;
+  if(!rest&&!groups.length)throw 'Could not read that expression.';
+  KINDS.forEach(function(k){if(st[k+'p']>30||st[k+'n']>30)throw 'That is more than 30 tiles of one kind — try smaller numbers.';});
+  return st;
+}
+$('sNew').onclick=function(){sSet(sGen(+$('sLevel').value));};
+$('sLevel').onchange=$('sNew').onclick;
+$('sShow').onclick=function(){try{sSet(sParse($('sInput').value));setMsg($('sMsg'),'Expression set up. Now simplify it with the tiles.');}catch(err){setMsg($('sMsg'),String(err),'warn');}};
+$('sInput').addEventListener('keydown',function(e){if(e.key==='Enter')$('sShow').click();});
+$('sReset').onclick=function(){if(sHist.length){ss=sHist[0];sHist=[];}sWorkHist=[];ss.done=false;$('sAns').value='';sRender('Back to the start.');sWkStart();};
+$('sUndo').onclick=function(){if(sHist.length){ss=sHist.pop();sWork=sWorkHist.pop()||sWork;ss.done=false;sRender('');sRenderWork();}};
+$('sExpand').onclick=function(){
+  if(!ss.groups.length){setMsg($('sMsg'),'There are no brackets to expand.','warn');return;}
+  sPush();while(ss.groups.length)sExpandGroup(0);ss.done=false;sRender('Expanded every bracket: each tile inside was multiplied by the number outside.');sWkResult('Expand the brackets');
+};
+$('sZp').onclick=function(){
+  if(ss.groups.length){setMsg($('sMsg'),'Expand the brackets first.','warn');return;}
+  var n=0;sPush();
+  KINDS.forEach(function(k){var m=Math.min(ss[k+'p'],ss[k+'n']);ss[k+'p']-=m;ss[k+'n']-=m;n+=m;});
+  if(!n){sHist.pop();sWorkHist.pop();setMsg($('sMsg'),'No zero pairs to remove.','warn');return;}
+  ss.done=false;sRender('Removed '+n+' zero pair'+(n>1?'s':'')+'.');sWkResult('Remove the zero pairs (collect like terms)');
+};
+$('sHint').onclick=function(){
+  var m=$('sMsg');
+  var t=ss.groups.length?'Click a bracket to expand it. A negative number in front flips the tiles inside.':sHasZP()?'Find tiles of the same kind with opposite colours — they cancel.':'Count the tiles of each kind that are left, remembering that striped tiles are negative.';
+  m.className='msg hint';m.textContent=t;
+};
+$('sCheck').onclick=function(){
+  var m=$('sMsg'),raw=$('sAns').value;
+  try{
+    var t=normExpr(raw);
+    if(!t)throw 'Type your simplified expression first.';
+    if(/[()]/.test(t))throw 'Write the answer without brackets (expand fully).';
+    if(t==='0'){ /* every tile cancels: nothing is left */
+      if(!peq({},ss.orig))throw 'Not quite — your answer is not equal to the starting expression. Count the tiles of each kind again.';
+      ss.done=true;setMsg(m,'✔ Simplified: 0. Every tile cancelled in a zero pair, so nothing is left.','ok');sGuide();sRenderWork();return;
+    }
+    var p=parseExpr(raw);
+    if(!peq(p,ss.orig))throw 'Not quite — your answer is not equal to the starting expression. Count the tiles of each kind again.';
+    var ts=splitTerms(raw),seen={},dup=false;
+    ts.forEach(function(x){var k=mkey(x.m);if(seen[k])dup=true;seen[k]=1;});
+    if(dup)throw 'Equal, but it still has like terms that can be combined.';
+    ss.done=true;setMsg(m,'✔ Simplified: '+sumStr(ts)+'.','ok');sGuide();sRenderWork();
+  }catch(err){setMsg(m,String(err),'warn');}
+};
+$('sAns').addEventListener('keydown',function(e){if(e.key==='Enter')$('sCheck').click();});
+
+
+/* ================== SIMULTANEOUS EQUATIONS ================== */
+var QK=['x','y','u'],qs=null;
+function qBlank(){return {xp:0,xn:0,yp:0,yn:0,up:0,un:0,below:{x:'n',y:'n',u:'n'},groups:[]};}
+function qHasGroups(l){return (l.L.groups||[]).length>0||(l.R.groups||[]).length>0;}
+function qFirstGroupLine(){for(var i=0;i<qs.lines.length;i++)if(qHasGroups(qs.lines[i]))return i;return -1;}
+function qNetInner(S){return {x:qNet(S,'x'),y:qNet(S,'y'),u:qNet(S,'u')};}
+function qGroupSide(pairs){
+  var R=qBlank();
+  pairs.forEach(function(pr){var inn=qNetInner(pr[1]);if(inn.x||inn.y||inn.u)R.groups.push({m:pr[0],inner:inn});});
+  return R;
+}
+function qNeedExpand(l,i){
+  if(!qHasGroups(l))return false;
+  setMsg($('qMsg'),'Expand the brackets in Equation '+(i+1)+' first: click each bracket twice (or press Expand brackets).','warn');
+  return true;
+}
+function qReleaseAll(l){
+  ['L','R'].forEach(function(k){
+    var S=l[k];(S.groups||[]).forEach(function(g){QK.forEach(function(q){qAdd(S,q,g.m*g.inner[q]);});});
+    S.groups=[];
+  });
+}
+function qCopy(o){return JSON.parse(JSON.stringify(o));}
+function qAdd(S,kind,n){
+  var sign=n>0?'p':'n',opp=n>0?'n':'p',key=kind+sign;
+  for(var i=0;i<Math.abs(n);i++){if(S[kind+opp]>0&&S[key]===0)S.below[kind]=sign;S[key]++;}
+}
+function qNet(S,k){return S[k+'p']-S[k+'n'];}
+function qHasZP(S){return QK.some(function(k){return S[k+'p']&&S[k+'n'];});}
+function qLineZP(l){return qHasZP(l.L)||qHasZP(l.R);}
+function qScale(S,n){var R=qBlank();QK.forEach(function(k){R[k+'p']=S[k+'p']*n;R[k+'n']=S[k+'n']*n;R.below[k]=S.below[k];});return R;}
+function qFlip(S){var R=qBlank();QK.forEach(function(k){R[k+'p']=S[k+'n'];R[k+'n']=S[k+'p'];R.below[k]=S.below[k]==='n'?'p':'n';});return R;}
+function qCombine(A,B,sub){
+  var R=qCopy(A),Bn=sub?qFlip(B):B;
+  QK.forEach(function(k){qAdd(R,k,Bn[k+'p']);qAdd(R,k,-Bn[k+'n']);});
+  return R;
+}
+function qInnerText(inn){
+  var ms=[];
+  [['x',{x:1}],['y',{y:1}],['u',{}]].forEach(function(d){if(inn[d[0]])ms.push({c:inn[d[0]],m:d[1]});});
+  return sumStr(ms)||'0';
+}
+function qSideText(S){
+  var ms=[];
+  [['x',{x:1}],['y',{y:1}],['u',{}]].forEach(function(d){var n=qNet(S,d[0]);if(n)ms.push({c:n,m:d[1]});});
+  var t=ms.length?sumStr(ms):'';
+  (S.groups||[]).forEach(function(g){
+    var a=Math.abs(g.m),body=(a===1?'':a)+'('+qInnerText(g.inner)+')';
+    if(!t)t=(g.m<0?'\u2212':'')+body;else t+=' '+(g.m<0?'\u2212':'+')+' '+body;
+  });
+  return t||'0';
+}
+function qLineText(l){return qSideText(l.L)+'  =  '+qSideText(l.R);}
+function qCoef(l,k){return qNet(l.L,k)-qNet(l.R,k);}
+function qSolvedInfo(l){
+  if(qHasGroups(l)||qLineZP(l))return null;
+  var n=function(S,k){return qNet(S,k);},r=null;
+  ['x','y'].forEach(function(v){
+    var o=v==='x'?'y':'x';
+    if(n(l.L,v)===1&&n(l.L,o)===0&&n(l.L,'u')===0&&n(l.R,v)===0&&n(l.R,o)===0)r={v:v,val:n(l.R,'u')};
+    else if(n(l.R,v)===1&&n(l.R,o)===0&&n(l.R,'u')===0&&n(l.L,v)===0&&n(l.L,o)===0)r={v:v,val:n(l.L,'u')};
+  });
+  return r;
+}
+function qSubstSource(l){
+  if(qHasGroups(l)||qLineZP(l))return null;
+  var found=null;
+  ['x','y'].forEach(function(v){
+    [['L','R'],['R','L']].forEach(function(sd){
+      if(found)return;
+      var A=l[sd[0]],B=l[sd[1]],o=v==='x'?'y':'x';
+      if(A[v+'p']===1&&A[v+'n']===0&&A[o+'p']===0&&A[o+'n']===0&&A.up===0&&A.un===0&&B[v+'p']===0&&B[v+'n']===0)found={v:v,inner:qNetInner(B)};
+    });
+  });
+  return found;
+}
+function qFindSol(){var sol={};qs.lines.forEach(function(l){var s=qSolvedInfo(l);if(s)sol[s.v]=s.val;});return sol;}
+function qSideFromCoef(a,b,c){
+  var L=qBlank(),R=qBlank();
+  qAdd(L,'x',a);qAdd(L,'y',b);qAdd(R,'u',c);
+  return {L:L,R:R};
+}
+function qGen(level){
+  if(level===5){
+    for(var t5=0;t5<300;t5++){
+      var X0=ri(1,6),Y0=ri(1,6),m=ri(1,3),k=Y0-m*X0,a=ri(1,4),b=ri(1,4),c=a*X0+b*Y0;
+      if(a+b*m===0||Math.abs(k)>10||k===0)continue;
+      var E1={L:qBlank(),R:qBlank()};
+      qAdd(E1.L,'y',1);qAdd(E1.R,'x',m);qAdd(E1.R,'u',k);
+      var E2=qSideFromCoef(a,b,c);
+      return Math.random()<.5?[E1,E2]:[E2,E1];
+    }
+  }
+  for(var t=0;t<500;t++){
+    var x0=ri(1,6),y0=ri(1,6),a1,b1,a2,b2,sg=function(){return Math.random()<.5?1:-1;};
+    if(level===4){x0=sg()*ri(1,5);y0=sg()*ri(1,5);}
+    if(level===1){
+      a1=ri(1,4);b1=ri(1,4);
+      if(Math.random()<.5){a2=ri(1,4);b2=sg()*b1;}else{b2=ri(1,4);a2=sg()*a1;}
+    }else if(level===2){
+      a1=ri(1,3);b1=ri(1,3);a2=ri(1,4);b2=b1*ri(2,3);
+      if(Math.random()<.5){var q=a1;a1=b1;b1=q;q=a2;a2=b2;b2=q;}
+    }else{
+      a1=ri(2,4);b1=ri(2,4);a2=ri(2,4);b2=ri(2,4);
+      if(level===4){if(Math.random()<.6)b2=-b2;if(Math.random()<.3)a2=-a2;}
+      if(a1===Math.abs(a2)||b1===Math.abs(b2)||a1%Math.abs(a2)===0||Math.abs(a2)%a1===0||b1%Math.abs(b2)===0||Math.abs(b2)%b1===0)continue;
+    }
+    if(a1*b2-a2*b1===0)continue;
+    var c1=a1*x0+b1*y0,c2=a2*x0+b2*y0;
+    if(level<4&&(c1<=0||c2<=0))continue;
+    if(Math.abs(c1)>40||Math.abs(c2)>40)continue;
+    return [qSideFromCoef(a1,b1,c1),qSideFromCoef(a2,b2,c2)];
+  }
+  return [qSideFromCoef(1,1,5),qSideFromCoef(1,-1,1)];
+}
+/* ---- Working log: one row per manipulation, across all the equations ---- */
+function qRowFor(i,note){
+  var l=qs.lines[i],row={k:i+1,l:qSideText(l.L),r:qSideText(l.R),n:note};
+  if(qSolvedInfo(l))row.solved=true;
+  return row;
+}
+function qLog(i,note){qs.work.push(qRowFor(i,note));qRenderWork();}
+function qLogAdd(i,bs,kind,sgn){
+  var p=qs.work[qs.work.length-1],same=p&&p.ops&&p.k===i+1;
+  var base=same?{l:p.bl,r:p.br,ops:JSON.parse(JSON.stringify(p.ops))}:{l:bs[0],r:bs[1],ops:[]};
+  var o=base.ops.filter(function(q){return q.k===kind;})[0];
+  if(!o){o={k:kind,n:0};base.ops.push(o);}
+  o.n+=sgn;
+  var t=wkOpsText(base.ops);
+  if(same&&p.last&&p.last.k===kind&&p.last.s===sgn){   /* same action again: one line, changing number */
+    p.ops=base.ops;p.l=base.l+t;p.r=base.r+t;p.last.run++;p.n=wkNoteFor(kind,sgn,p.last.run);
+  }else qs.work.push({k:i+1,l:base.l+t,r:base.r+t,n:wkNoteFor(kind,sgn,1),ops:base.ops,bl:base.l,br:base.r,last:{k:kind,s:sgn,run:1}});
+  qRenderWork();
+}
+function qRenderWork(){
+  var el=$('qWorkBox');if(!el||!qs||!qs.work)return;
+  var h='<div class="wkh">Working</div>';
+  qs.work.forEach(function(w){
+    h+='<div class="wkr'+(w.solved?' last':'')+'"><span class="weq">('+w.k+')</span><span class="wl">'+wkEsc(w.l)+'</span><span class="wsg">=</span><span class="wr">'+wkEsc(w.r)+'</span><span class="wkn">'+wkEsc(w.n+(w.solved?'  ✔ found':''))+'</span></div>';
+  });
+  el.innerHTML=h;
+}
+function qUndoAll(){
+  if(!qs.hist.length)return;
+  qs.lines=qs.hist.pop();qs.work=qs.workHist.pop()||qs.work;qs.logged=qs.lines.length;
+  qRender('');
+}
+function qSet(eqs){
+  qs={lines:eqs.map(function(e){return {L:e.L,R:e.R,src:''};}),orig:null,hist:[]};
+  qs.orig=qCopy(qs.lines);
+  qs.work=[];qs.lines.forEach(function(l,i){qs.work.push(qRowFor(i,'Start'));});qs.work0=qCopy(qs.work);qs.workHist=[];qs.logged=qs.lines.length;
+  $('qSol').textContent='';
+  qRender('Goal: find the values of x and y that make both equations true.');
+}
+function qPush(){qs.hist.push(qCopy(qs.lines));qs.workHist.push(qCopy(qs.work));if(qs.hist.length>60){qs.hist.shift();qs.workHist.shift();}}
+function qDrawSide(el,S,onGroup){
+  var any=false;
+  el.innerHTML='';
+  QK.forEach(function(k){
+    var P=S[k+'p'],N=S[k+'n'],pairs=Math.min(P,N),top=S.below[k]==='n'?1:-1,i;
+    for(i=0;i<pairs;i++){
+      var col=document.createElement('div');col.className='pcol';
+      col.appendChild(sTile(k,top,true));col.appendChild(sTile(k,-top,true));
+      el.appendChild(col);any=true;
+    }
+    for(i=pairs;i<P;i++){el.appendChild(sTile(k,1,false));any=true;}
+    for(i=pairs;i<N;i++){el.appendChild(sTile(k,-1,false));any=true;}
+  });
+  (S.groups||[]).forEach(function(g,gi){
+    el.appendChild(groupBtn(g,['x','y','u'],function(){if(onGroup)onGroup(gi);}));any=true;
+  });
+  if(!any){var e=document.createElement('span');e.className='empty';e.textContent='(0)';el.appendChild(e);}
+}
+function qBtn(txt,fn,cls){var b=document.createElement('button');b.type='button';b.className='btn sm'+(cls?' '+cls:'');b.innerHTML=txt;b.onclick=fn;return b;}
+function qSel(opts,val,label){
+  var s=document.createElement('select');s.setAttribute('aria-label',label);
+  opts.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];s.appendChild(op);});
+  if(val!=null)s.value=val;return s;
+}
+function qRender(msg){
+  var box=$('qEqs');box.innerHTML='';
+  qs.sol=qFindSol();
+  while(qs.logged<qs.lines.length){qs.work.push(qRowFor(qs.logged,qs.lines[qs.logged].src||'New equation'));qs.logged++;}
+  qs.lines.forEach(function(l,i){
+    var w=document.createElement('div');
+    w.style.cssText='border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:#fffefa';
+    var head=document.createElement('div');head.style.cssText='display:flex;gap:10px;align-items:baseline;flex-wrap:wrap';
+    head.innerHTML='<span class="lbl">Equation '+(i+1)+'</span>'+(l.src?'<span style="color:var(--muted);font-weight:700;font-size:.85rem">('+l.src+')</span>':'')+'<span style="font-weight:900;font-size:1.25rem">'+qLineText(l)+'</span>';
+    w.appendChild(head);
+    var mat=document.createElement('div');mat.className='mat';mat.style.marginTop='8px';
+    var a=document.createElement('div');a.className='side';a.style.minHeight='84px';
+    var sg=document.createElement('div');sg.className='eqsign';sg.textContent='=';
+    var b=document.createElement('div');b.className='side';b.style.minHeight='84px';
+    var onG=function(key){return function(gi){
+      var S=l[key],g=S.groups[gi];qPush();
+      if(!g.shown&&!singleTerm(g,QK)){g.shown=true;qRender('Showing all the tiles of this bracket'+(g.m<0?' as opposite tiles':'')+'. Click it again to release them.');}
+      else{QK.forEach(function(q){qAdd(S,q,g.m*g.inner[q]);});S.groups.splice(gi,1);qRender('Released the tiles from the bracket.');qLog(i,'Released the tiles from the bracket');}
+    };};
+    qDrawSide(a,l.L,onG('L'));qDrawSide(b,l.R,onG('R'));
+    mat.appendChild(a);mat.appendChild(sg);mat.appendChild(b);w.appendChild(mat);
+    var tb=document.createElement('div');tb.className='row';tb.style.marginTop='8px';
+    tb.appendChild(qBtn('Remove zero pairs',function(){
+      if(qNeedExpand(l,i))return;
+      qPush();var n=0;
+      ['L','R'].forEach(function(k){QK.forEach(function(q){var m=Math.min(l[k][q+'p'],l[k][q+'n']);l[k][q+'p']-=m;l[k][q+'n']-=m;n+=m;});});
+      if(!n){qs.hist.pop();qs.workHist.pop();setMsg($('qMsg'),'No zero pairs in Equation '+(i+1)+'.','warn');return;}
+      qRender('Removed '+n+' zero pair'+(n>1?'s':'')+' from Equation '+(i+1)+'.');
+      qLog(i,'Remove the zero pairs');
+    }));
+    tb.appendChild(qBtn('Undo',qUndoAll));
+    var dn=qSel([2,3,4,5,6,7,8,9,10,11,12].map(function(n){return [n,n];}),null,'Divide by');
+    tb.appendChild(document.createTextNode('Divide both sides by'));tb.appendChild(dn);
+    tb.appendChild(qBtn('&divide;',function(){
+      var n=+dn.value;
+      if(qNeedExpand(l,i))return;
+      if(qLineZP(l)){setMsg($('qMsg'),'Remove the zero pairs first.','warn');return;}
+      var bad=['L','R'].some(function(k){return QK.some(function(q){return l[k][q+'p']%n||l[k][q+'n']%n;});});
+      if(bad){setMsg($('qMsg'),'The tiles can’t be divided evenly by '+n+'.','warn');return;}
+      qPush();['L','R'].forEach(function(k){QK.forEach(function(q){l[k][q+'p']/=n;l[k][q+'n']/=n;});});
+      qRender('Divided both sides of Equation '+(i+1)+' by '+n+'.');qLog(i,'Divide both sides by '+n);
+    }));
+    tb.appendChild(qBtn('Flip every tile (×−1)',function(){
+      if(qNeedExpand(l,i))return;
+      qPush();l.L=qFlip(l.L);l.R=qFlip(l.R);qRender('Flipped every tile in Equation '+(i+1)+'.');qLog(i,'Flip every tile (× −1)');
+    }));
+    var mu=qSel([2,3,4,5,6,7,8,9].map(function(n){return [n,n];}),null,'Multiply by');
+    tb.appendChild(document.createTextNode('Multiply by'));tb.appendChild(mu);
+    tb.appendChild(qBtn('× → new equation',function(){
+      var n=+mu.value;
+      if(qNeedExpand(l,i))return;
+      qPush();
+      qs.lines.push({L:qGroupSide([[n,l.L]]),R:qGroupSide([[n,l.R]]),src:'Equation '+(i+1)+' × '+n});
+      qRender('Made Equation '+qs.lines.length+' by multiplying every tile in Equation '+(i+1)+' by '+n+'.');
+    }));
+    if(qHasGroups(l))tb.insertBefore(qBtn('Expand brackets',function(){qPush();qReleaseAll(l);qRender('Released every tile from the brackets in Equation '+(i+1)+'.');qLog(i,'Expand the brackets');},'pri'),tb.firstChild);
+    w.appendChild(tb);
+    var ab=document.createElement('div');ab.className='row';ab.style.marginTop='6px';
+    ab.appendChild(document.createTextNode('Add to both sides:'));
+    [['x','+x','xp'],['x','−x','xn'],['y','+y','yp'],['y','−y','yn'],['u','+1','up'],['u','−1','un']].forEach(function(d){
+      ab.appendChild(qBtn(d[1],function(){
+        if(qNeedExpand(l,i))return;
+        qPush();var key=d[2],kind=d[0],sign=key.charAt(1)==='p'?1:-1,bs=[qSideText(l.L),qSideText(l.R)];
+        qAdd(l.L,kind,sign);qAdd(l.R,kind,sign);qRender('Added '+d[1]+' to both sides of Equation '+(i+1)+'.');
+        qLogAdd(i,bs,kind,sign);if(!qLineZP(l))qLog(i,'Simplify');
+      }));
+    });
+    w.appendChild(ab);
+    box.appendChild(w);
+  });
+  qOps();
+  var solTxt=[];
+  if(qs.sol.x!==undefined)solTxt.push('x = '+qs.sol.x);
+  if(qs.sol.y!==undefined)solTxt.push('y = '+qs.sol.y);
+  $('qSol').textContent=solTxt.length?'✔ Found: '+solTxt.join(',  ').replace(/= -/g,'= −'):'';
+  if(qs.sol.x!==undefined&&qs.sol.y!==undefined)qFinal();
+  else if(msg!==undefined)setMsg($('qMsg'),msg);
+  qGuide();
+  qRenderWork();
+}
+function qOps(){
+  var box=$('qOps');box.innerHTML='';
+  var n=qs.lines.length,nums=[];for(var i=0;i<n;i++)nums.push([i,'Equation '+(i+1)]);
+  var r1=document.createElement('div');r1.className='row';
+  r1.appendChild(document.createTextNode('Combine:'));
+  var op=qSel([['add','Add'],['sub','Subtract'],['subst','Substitute']],null,'Add, subtract or substitute');
+  var a=qSel(nums,0,'First equation'),b=qSel(nums,Math.min(1,n-1),'Second equation');
+  r1.appendChild(op);r1.appendChild(a);
+  var mid=document.createTextNode(' with ');r1.appendChild(mid);
+  op.onchange=function(){mid.nodeValue=op.value==='subst'?' into ':' with ';};r1.appendChild(b);
+  r1.appendChild(qBtn('Make new equation',function(){
+    var ia=+a.value,ib=+b.value;
+    if(ia===ib){setMsg($('qMsg'),'Choose two different equations.','warn');return;}
+    if(op.value==='subst'){
+      var SA=qs.lines[ia],SB=qs.lines[ib];
+      if(qNeedExpand(SA,ia)||qNeedExpand(SB,ib))return;
+      var src=qSubstSource(SA);
+      if(!src){setMsg($('qMsg'),'To substitute, Equation '+(ia+1)+' needs one x tile or one y tile on its own on one side (and none of that letter on the other side). Use Add to both sides to rearrange it first.','warn');return;}
+      var v=src.v;
+      if(!SB[ 'L' ][v+'p']&&!SB.L[v+'n']&&!SB.R[v+'p']&&!SB.R[v+'n']){setMsg($('qMsg'),'Equation '+(ib+1)+' has no '+v+' tiles to replace.','warn');return;}
+      qPush();
+      var nl={L:qCopy(SB.L),R:qCopy(SB.R),src:'Equation '+(ib+1)+' with '+v+' replaced using Equation '+(ia+1)};
+      [nl.L,nl.R].forEach(function(S){
+        var m=S[v+'p']-S[v+'n'];S[v+'p']=0;S[v+'n']=0;
+        if(m&&(src.inner.x||src.inner.y||src.inner.u))S.groups.push({m:m,inner:qCopy(src.inner)});
+      });
+      qs.lines.push(nl);
+      qRender('Made Equation '+qs.lines.length+': every '+v+' tile in Equation '+(ib+1)+' was replaced by the bracket from Equation '+(ia+1)+' ('+v+' = '+qInnerText(src.inner)+').');
+      return;
+    }
+    var sub=op.value==='sub',A=qs.lines[ia],B=qs.lines[ib];
+    if(qNeedExpand(A,ia)||qNeedExpand(B,ib))return;
+    qPush();
+    qs.lines.push({L:qGroupSide([[1,A.L],[sub?-1:1,B.L]]),R:qGroupSide([[1,A.R],[sub?-1:1,B.R]]),src:'Equation '+(ia+1)+(sub?' − ':' + ')+'Equation '+(ib+1)});
+    qRender('Made Equation '+qs.lines.length+': '+(sub?'subtracted (added the opposite tiles of) Equation '+(ib+1)+' from':'added Equation '+(ib+1)+' to')+' Equation '+(ia+1)+'. Now look for zero pairs.');
+  },'pri'));
+  box.appendChild(r1);
+  var r2=document.createElement('div');r2.className='row';r2.style.marginTop='8px';
+  var vars=[];if(qs.sol.x!==undefined)vars.push(['x','x = '+qs.sol.x]);if(qs.sol.y!==undefined)vars.push(['y','y = '+qs.sol.y]);
+  r2.appendChild(document.createTextNode('Use a known value:'));
+  if(!vars.length){var t=document.createElement('span');t.style.cssText='color:#8a8d78;font-weight:700';t.textContent='(available once you have found x or y)';r2.appendChild(t);}
+  else{
+    var vs=qSel(vars,vars[0][0],'Known variable'),ln=qSel(nums,0,'Into which equation');
+    r2.appendChild(vs);r2.appendChild(document.createTextNode(' into '));r2.appendChild(ln);
+    r2.appendChild(qBtn('Make new equation',function(){
+      var v=vs.value,val=qs.sol[v],src=qs.lines[+ln.value];
+      if(qNeedExpand(src,+ln.value))return;
+      if(qNet(src.L,v)===0&&qNet(src.R,v)===0&&!src.L[v+'p']&&!src.L[v+'n']&&!src.R[v+'p']&&!src.R[v+'n']){setMsg($('qMsg'),'That equation has no '+v+' tiles to replace.','warn');return;}
+      qPush();
+      var nl={L:qCopy(src.L),R:qCopy(src.R),src:'Equation '+(+ln.value+1)+' with '+v+' = '+val};
+      [nl.L,nl.R].forEach(function(S){
+        var np=S[v+'p'],nn=S[v+'n'];S[v+'p']=0;S[v+'n']=0;
+        qAdd(S,'u',(np-nn)*val);
+      });
+      qs.lines.push(nl);
+      qRender('Made Equation '+qs.lines.length+': every '+v+' tile in Equation '+(+ln.value+1)+' was replaced by '+val+' unit tile'+(Math.abs(val)===1?'':'s')+'.');
+    },'pri'));
+  }
+  box.appendChild(r2);
+}
+function qFinal(){
+  var X=qs.sol.x,Y=qs.sol.y,parts=[],ok=true,f=function(n){return n<0?'−'+(-n):''+n;};
+  qs.orig.forEach(function(l,i){
+    var lv=qNet(l.L,'x')*X+qNet(l.L,'y')*Y+qNet(l.L,'u'),rv=qNet(l.R,'x')*X+qNet(l.R,'y')*Y+qNet(l.R,'u');
+    if(lv!==rv)ok=false;parts.push('Equation '+(i+1)+': '+f(lv)+' = '+f(rv)+(lv===rv?' ✔':' ✘'));
+  });
+  setMsg($('qMsg'),(ok?'✔ Solution: x = '+f(X)+', y = '+f(Y)+'. Check by substituting into the original equations — ':'These values do not fit the original equations — ')+parts.join('; ')+'.',ok?'ok':'warn');
+}
+function qGuide(){
+  var L=qs.lines,sol=qs.sol,nSol=Object.keys(sol).length,step,html;
+  var single=null,zpLine=-1,i,j,k;
+  for(i=0;i<L.length;i++)if(qLineZP(L[i]))zpLine=i;
+  for(i=L.length-1;i>=0;i--){
+    if(qSolvedInfo(L[i]))continue;
+    var vx=qCoef(L[i],'x')!==0,vy=qCoef(L[i],'y')!==0;
+    if(vx!==vy&&i>=2){single=i;break;}
+  }
+  var match=null;
+  for(i=0;i<L.length&&!match;i++)for(j=i+1;j<L.length&&!match;j++)['x','y'].forEach(function(v){
+    var a=qCoef(L[i],v),b=qCoef(L[j],v);
+    if(!match&&a!==0&&Math.abs(a)===Math.abs(b)&&qs.lines.length<=4)match={i:i,j:j,v:v,same:(a>0)===(b>0)};
+  });
+  var gl=qFirstGroupLine();
+  if(gl>=0){
+    step=3;html='<b>Step 3 &middot; Expand the brackets.</b> Equation '+(gl+1)+' is shown <b>unexpanded</b>: each bracket holds the tiles of one side of an equation. Click a bracket once to see all its tiles (a minus in front gives the <b>opposite</b> tiles), and click again to release them. Then look for zero pairs.';
+  }else if(nSol===2){step=6;html='<b>Step 6 &middot; Check.</b> You found both values. Substitute them into the <b>original</b> equations — both sides of each must be equal. The message below shows the check.';}
+  else if(zpLine>=0){step=3;html='<b>Step 3 &middot; Cancel the zero pairs.</b> In Equation '+(zpLine+1)+' a + tile and a − tile of the same kind (outlined purple) make zero. Press <b>Remove zero pairs</b> on that equation.';}
+  else if(single!==null){
+    step=nSol?5:4;
+    html='<b>Step '+step+' &middot; Solve Equation '+(single+1)+'.</b> It now has only one kind of letter. Get the letter tiles alone on one side (use <b>Add to both sides</b> to clear unit tiles from that side, then remove zero pairs), then <b>divide both sides</b> by the number of letter tiles. Flip if the letter tiles are negative.';
+  }else if(nSol===1){
+    var v=sol.x!==undefined?'x':'y';
+    step=5;html='<b>Step 5 &middot; Substitute.</b> You know '+v+' = '+sol[v]+'. Under <b>Substitute</b>, replace every '+v+' tile in one of the <b>original</b> equations by that many unit tiles. Then solve for the other letter.';
+  }else if(match){
+    step=L.length===2?1:3;
+    html='<b>Step '+step+' &middot; '+(L.length===2?'Read the equations.':'Combine.')+'</b> The '+match.v+' tiles match in Equation '+(match.i+1)+' and Equation '+(match.j+1)+'. '+(match.same?'They have the <b>same</b> colour, so <b>subtract</b> one equation from the other':'They have <b>opposite</b> colours, so <b>add</b> the equations')+' to make the '+match.v+' tiles cancel. Use <b>Combine</b> below.';
+  }else{
+    step=L.length===2?1:2;
+    html='<b>Step '+step+' &middot; '+(L.length===2?'Read the equations.':'Match the tiles.')+'</b> '+(L.length===2?'Look at the x tiles and y tiles in both equations. ':'')+'No letter has the same number of tiles in two equations yet. <b>Multiply</b> an equation (or both) so that one letter has the same number of tiles in two equations. Each “× → new equation” button makes a new line and keeps the original.';
+  }
+  if(step===1){
+    for(i=0;i<L.length;i++){var ss0=qSubstSource(L[i]);if(ss0){html+=' <b>Or substitute:</b> Equation '+(i+1)+' has a '+ss0.v+' tile on its own, so you can replace '+ss0.v+' in the other equation \u2014 choose <b>Substitute</b> under Combine.';break;}}
+  }
+  $('qGuide').innerHTML=coachDots(step,6)+html;
+}
+function qParseSide(str){
+  var t=normExpr(str);
+  var S=qBlank(),first={};
+  if(!t)throw 'One side is empty. Type 0 if you mean zero.';
+  if(/[()]/.test(t))throw 'Type each equation without brackets, e.g. 2x + 3y = 12.';
+  if(t==='0')return S;
+  splitTerms(t).forEach(function(mn){
+    var ks=Object.keys(mn.m),k;
+    if(!ks.length)k='u';else if(ks.length===1&&mn.m[ks[0]]===1&&(ks[0]==='x'||ks[0]==='y'))k=ks[0];
+    else throw 'Use only x, y and numbers (no powers or xy).';
+    var sign=mn.c<0?'n':'p';
+    if(!first[k]){first[k]=sign;S.below[k]=sign==='p'?'n':'p';}
+    S[k+sign]+=Math.abs(mn.c);
+  });
+  QK.forEach(function(k){if(S[k+'p']>20||S[k+'n']>20)throw 'More than 20 tiles of one kind — try smaller numbers.';});
+  return S;
+}
+function qParseEq(str,n){
+  var parts=str.split('=');
+  if(parts.length!==2)throw 'Equation '+n+': type one = sign, e.g. 2x + 3y = 12.';
+  return {L:qParseSide(parts[0]),R:qParseSide(parts[1])};
+}
+$('qNew').onclick=function(){qSet(qGen(+$('qLevel').value));};
+$('qLevel').onchange=$('qNew').onclick;
+$('qShow').onclick=function(){
+  try{qSet([qParseEq($('qIn1').value,1),qParseEq($('qIn2').value,2)]);setMsg($('qMsg'),'Equations set up. Now solve them with tiles.');}
+  catch(err){setMsg($('qMsg'),String(err),'warn');}
+};
+$('qIn1').addEventListener('keydown',function(e){if(e.key==='Enter')$('qShow').click();});
+$('qIn2').addEventListener('keydown',function(e){if(e.key==='Enter')$('qShow').click();});
+$('qReset').onclick=function(){qs.lines=qCopy(qs.orig);qs.hist=[];qs.workHist=[];qs.work=qCopy(qs.work0);qs.logged=qs.lines.length;qRender('Back to the start.');};
+$('qUndo').onclick=qUndoAll;
+
+/* ================== MULTIPLY TERMS (area model) ================== */
+/* Two sides of a product are the edges of a rectangle. Each cell holds the tiles for (top label) x (side label).
+   Sides are numbers and single letters (3a, x + 2). Different letters make a new kind of tile (ab). */
+var MU_EXAMPLES=['k × n','3a × 2b','(x + 2)(x + 3)','(a + 2)(b + 3)','(2x − 1)(x + 4)','2a × 3a'];
+function muKey(m){return Object.keys(m).sort().map(function(k){return k+m[k];}).join('');}
+function muAdd(p,q,s){var r={},k;for(k in p)r[k]={c:p[k].c,m:p[k].m};for(k in q){if(r[k])r[k]={c:r[k].c+s*q[k].c,m:q[k].m};else r[k]={c:s*q[k].c,m:q[k].m};if(!r[k].c)delete r[k];}return r;}
+function muMul(p,q){var r={};for(var a in p)for(var b in q){var m={},v;for(v in p[a].m)m[v]=p[a].m[v];for(v in q[b].m)m[v]=(m[v]||0)+q[b].m[v];var k=muKey(m),c=p[a].c*q[b].c;if(r[k]){r[k]={c:r[k].c+c,m:m};if(!r[k].c)delete r[k];}else r[k]={c:c,m:m};}return r;}
+function muNorm(s){return s.replace(/[−–—]/g,'-').replace(/²/g,'^2').replace(/³/g,'^3').replace(/[×·]/g,'*').replace(/\s+/g,'').toLowerCase();}
+function muParse(str){
+  var t=muNorm(str),i=0;
+  if(!t)throw 'Type something first.';
+  if(/[^0-9a-z+\-*^()]/.test(t))throw 'Use numbers, letters, + − × and brackets only.';
+  function pk(){return t.charAt(i);}
+  function sum(){var s=1;if(pk()==='+'||pk()==='-'){s=pk()==='-'?-1:1;i++;}var p=muAdd({},term(),s);while(pk()==='+'||pk()==='-'){var s2=pk()==='-'?-1:1;i++;p=muAdd(p,term(),s2);}return p;}
+  function term(){var p={'':{c:1,m:{}}},n=0;while(i<t.length&&/[0-9a-z(*]/.test(pk())){if(pk()==='*'){i++;continue;}p=muMul(p,factor());n++;}if(!n)throw 'Could not read “'+t.slice(i,i+6)+'”.';return p;}
+  function factor(){var c=pk(),f,j;
+    if(/[0-9]/.test(c)){j=i;while(/[0-9]/.test(pk()))i++;return {'':{c:parseInt(t.slice(j,i),10),m:{}}};}
+    if(/[a-z]/.test(c)){i++;var m={};m[c]=1;f={};f[muKey(m)]={c:1,m:m};}
+    else{i++;f=sum();if(pk()!==')')throw 'A bracket is not closed.';i++;}
+    if(pk()==='^'){i++;j=i;while(/[0-9]/.test(pk()))i++;if(i===j)throw 'Missing exponent after ^.';var e=parseInt(t.slice(j,i),10);if(e>4)throw 'Powers up to 4 only.';var r={'':{c:1,m:{}}};for(var n=0;n<e;n++)r=muMul(r,f);f=r;}
+    return f;}
+  var p=sum();if(i<t.length)throw 'Could not read “'+t.slice(i,i+6)+'”.';return p;
+}
+function muDeg(m){var d=0;for(var k in m)d+=m[k];return d;}
+function muSup(m){var o='';Object.keys(m).sort().forEach(function(k){o+=k+(m[k]>1?'<span class="mu-sup">'+m[k]+'</span>':'');});return o;}
+function muTermHTML(c,m,first){var v=muSup(m),a=Math.abs(c),body=(a===1&&v)?v:String(a)+v;if(first)return (c<0?'−':'')+body;return (c<0?' − ':' + ')+body;}
+function muMaxPow(m){var x=0;for(var k in m)x=Math.max(x,m[k]);return x;}
+function muSideHTML(T){return T.map(function(t,i){var m={};if(t.v)m[t.v]=1;return muTermHTML(t.c,m,i===0);}).join('');}
+function muPolyHTML(p){var L=Object.keys(p).map(function(k){return p[k];}).sort(function(a,b){return muDeg(b.m)-muDeg(a.m)||muMaxPow(b.m)-muMaxPow(a.m)||muKey(a.m).localeCompare(muKey(b.m));});if(!L.length)return '0';return L.map(function(x,i){return muTermHTML(x.c,x.m,i===0);}).join('');}
+function muPolyText(p){var d=document.createElement('div');d.innerHTML=muPolyHTML(p).replace(/<span class="mu-sup">(\d)<\/span>/g,function(a,n){return '²³⁴'.charAt(n-2);});return d.textContent;}
+function muSplitSides(src){
+  var t=muNorm(src),d=0,items=[],cur='',k,ch;
+  for(k=0;k<t.length;k++){ch=t.charAt(k);
+    if(d===0&&ch==='('&&cur){items.push(cur);cur='';}
+    if(ch==='(')d++;
+    if(d===0&&(ch==='+'||ch==='-')&&cur!=='')throw 'Type a product of two sides, for example (a + 2)(b + 3) or 3a × 2b.';
+    if(d===0&&ch==='*'){if(cur)items.push(cur);cur='';continue;}
+    cur+=ch;
+    if(ch===')')d--;
+    if(d===0&&ch===')'){items.push(cur);cur='';}}
+  if(cur)items.push(cur);
+  if(d!==0)throw 'A bracket is not closed.';
+  if(items.length!==2)throw 'Multiply exactly two sides, for example (x + 2)(x + 3) or k × n.';
+  return items;
+}
+function muSideTerms(s){
+  var p=muParse(s),out=[];
+  Object.keys(p).forEach(function(k){var m=p[k].m,ks=Object.keys(m);
+    if(ks.length>1||(ks.length===1&&m[ks[0]]!==1))throw 'Each side must be made of numbers and single letters, like 3a or x + 2.';
+    out.push({c:p[k].c,v:ks[0]||''});});
+  if(!out.length)throw 'A side cannot be zero.';
+  return out;
+}
+/* does this tab model the question? When Simplify can do it (a number times a bracket in one letter) it keeps that job. */
+function muFits(q,simpOK){try{var s=muSplitSides(q),A=muSideTerms(s[0]),B=muSideTerms(s[1]);
+  if(simpOK){var num=function(T){return T.every(function(t){return t.v==='';});},L={};A.concat(B).forEach(function(t){if(t.v)L[t.v]=1;});
+    if((num(A)||num(B))&&Object.keys(L).length<=1)return false;}
+  return true;}catch(e){return false;}}
+var MU_LEN={unit:26},MU_COL=['#3ec28f','#15aabf','#94d82d'],muLetters=[],mu=null;
+function muLenOf(v){return v===''?MU_LEN.unit:MU_LEN[v];}
+function muColour(m){var ks=Object.keys(m);if(!ks.length)return '#ffd43b';
+  if(ks.length===1){var i=muLetters.indexOf(ks[0]);return m[ks[0]]===2?(i===0?'#4c9aff':'#5c7cfa'):MU_COL[i%3];}
+  return '#9775fa';}
+function muLabel(m){var ks=Object.keys(m).sort();if(!ks.length)return '1';return ks.map(function(k){return k+(m[k]>1?'²':'');}).join('');}
+function muSide(t){var a=Math.abs(t.c),s=(t.c<0?'−':'');if(t.v==='')return s+a;return s+(a===1?'':a)+t.v;}
+function muBuild(src){
+  var sides=muSplitSides(src),A=muSideTerms(sides[0]),B=muSideTerms(sides[1]);
+  muLetters=[];A.concat(B).forEach(function(t){if(t.v&&muLetters.indexOf(t.v)<0)muLetters.push(t.v);});
+  muLetters.forEach(function(l,i){MU_LEN[l]=[70,52,88][i%3];});
+  var p1=muParse(sides[0]),p2=muParse(sides[1]),f1=muSideHTML(A),f2=muSideHTML(B);
+  mu={A:A,B:B,prod:muMul(p1,p2),filled:{},collected:false,total:A.length*B.length,
+    work:[{h:(A.length===1&&B.length===1)?f1+' × '+f2:'('+f1+')('+f2+')',n:'Start'}]};
+}
+function muCell(c,r){var a=mu.A[c],b=mu.B[r],m={};[a.v,b.v].forEach(function(v){if(v)m[v]=(m[v]||0)+1;});
+  return {m:m,neg:(a.c<0)!==(b.c<0),nc:Math.abs(a.c),nr:Math.abs(b.c),w:muLenOf(a.v),h:muLenOf(b.v),coef:a.c*b.c};}
+function muRender(){
+  var sc=$('mulScaler');
+  if(!mu){sc.innerHTML='<div style="color:#8a8d78;font-weight:700;padding:30px 0;text-align:center">Type a product above and press Show rectangle.</div>';sc.style.transform='';sc.style.height='';$('mulLegend').innerHTML='';$('mulExpr').innerHTML='';return;}
+  var A=mu.A,B=mu.B,cols=A.map(function(t){return Math.abs(t.c)*muLenOf(t.v);}),rows=B.map(function(t){return Math.abs(t.c)*muLenOf(t.v);});
+  var rect=document.createElement('div');rect.className='mu-rect';
+  rect.style.gridTemplateColumns='auto '+cols.map(function(w){return (w+4)+'px';}).join(' ');
+  rect.style.gridTemplateRows='auto '+rows.map(function(h){return (h+4)+'px';}).join(' ');
+  var corner=document.createElement('div');corner.className='mu-corner';corner.textContent='×';rect.appendChild(corner);
+  A.forEach(function(t){var d=document.createElement('div');d.className='mu-ch';d.textContent=muSide(t);rect.appendChild(d);});
+  B.forEach(function(tb,r){
+    var rh=document.createElement('div');rh.className='mu-rh';rh.textContent=muSide(tb);rect.appendChild(rh);
+    A.forEach(function(ta,c){
+      var ci=muCell(c,r),idx=r*A.length+c,btn=document.createElement('button');btn.type='button';btn.className='mu-cell';
+      if(mu.filled[idx]){btn.classList.add('filled');btn.disabled=true;
+        var g=document.createElement('div');g.className='mu-tg';g.style.gridTemplateColumns='repeat('+ci.nc+','+ci.w+'px)';g.style.gridTemplateRows='repeat('+ci.nr+','+ci.h+'px)';
+        for(var q=0;q<ci.nc*ci.nr;q++){var t=document.createElement('div');t.className='mu-t'+(ci.neg?' mu-neg':'');t.style.backgroundColor=muColour(ci.m);t.textContent=(ci.neg?'−':'')+muLabel(ci.m);g.appendChild(t);}
+        btn.appendChild(g);btn.setAttribute('aria-label',muSide(ta)+' times '+muSide(tb)+' gives '+ci.coef+' '+muLabel(ci.m));
+      }else{btn.textContent='click';btn.setAttribute('aria-label','Fill the cell '+muSide(ta)+' times '+muSide(tb));}
+      btn.onclick=function(){muFillCell(idx);};
+      rect.appendChild(btn);
+    });
+  });
+  sc.innerHTML='';sc.appendChild(rect);
+  var avail=$('mulStage').clientWidth-30,w=rect.offsetWidth,s=(avail>0&&w>0)?Math.min(1,avail/w):1;
+  sc.style.transform=s<1?'scale('+s+')':'';sc.style.height=(rect.offsetHeight*s)+'px';
+  var seen={},lg='';
+  for(var r2=0;r2<B.length;r2++)for(var c2=0;c2<A.length;c2++){var cj=muCell(c2,r2),lab=muLabel(cj.m);if(!seen[lab]){seen[lab]=1;lg+='<span><i style="background:'+muColour(cj.m)+'"></i>'+lab+'</span>';}}
+  lg+='<span><i class="mu-neg" style="background-color:#fff"></i>negative tile</span>';
+  $('mulLegend').innerHTML=lg;
+  $('mulExpr').innerHTML=mu.work[0].h;
+}
+function muStage(){if(!mu)return 0;if(mu.collected)return 4;var n=Object.keys(mu.filled).length;if(n===mu.total)return 3;return n?2:1;}
+function muGuide(){
+  var st=muStage(),G={
+    0:'<b>Multiply terms.</b> Type a product, or pick an example. The two sides of the product become the two sides of a rectangle of tiles.',
+    1:'<b>Step 1 · Read the sides.</b> The top edge shows the first side and the left edge shows the second. Each number is that many strips of the letter (or of 1). Click a cell to build the tiles for it: multiply its two side labels.',
+    2:'<b>Step 2 · Fill every cell.</b> Each cell holds the tiles for (top label) × (side label). Two different letters make a new kind of tile, like <i>ab</i>. Keep going, or press Fill all cells.',
+    3:'<b>Step 3 · Collect like terms.</b> Tiles of the same kind add up, and a positive tile with a negative tile of the same kind makes a zero pair. Press Collect like terms.',
+    4:'<b>Step 4 · Write the answer.</b> Type the expanded expression using the tile totals, then press Check.'};
+  $('mulGuide').innerHTML=G[st];
+  var h='';for(var i=1;i<=4;i++)h+='<span class="'+(st>i||(st===4&&i===4)?'done':(st===i?'cur':''))+'">'+i+'</span>';
+  $('mulSteps').innerHTML=h;
+  $('mulFill').disabled=!mu||st>=3;$('mulCollect').disabled=!mu||st!==3;
+}
+function muWork(){
+  var wk=$('mulWk');if(!mu){wk.hidden=true;return;}wk.hidden=false;
+  wk.innerHTML='<div class="wkh">Working</div>'+mu.work.map(function(w){return '<div class="wkr one"><div class="wl">'+w.h+'</div><div class="wkn">'+w.n+'</div></div>';}).join('');
+}
+function muCellsPoly(){var o=[];for(var r=0;r<mu.B.length;r++)for(var c=0;c<mu.A.length;c++){var ci=muCell(c,r);o.push(muTermHTML(ci.coef,ci.m,o.length===0));}return o.join('');}
+function muFillCell(i){if(!mu||mu.filled[i])return;mu.filled[i]=1;muAfterFill();}
+function muAfterFill(){
+  if(Object.keys(mu.filled).length===mu.total&&mu.work.length===1)mu.work.push({h:muCellsPoly(),n:'Every cell filled: multiply the sides'});
+  muRender();muGuide();muWork();setMsg($('mulMsg'),'');
+}
+function muCollect(){
+  var groups={},order=[];
+  for(var r=0;r<mu.B.length;r++)for(var c=0;c<mu.A.length;c++){var ci=muCell(c,r),k=muKey(ci.m);
+    if(!groups[k]){groups[k]={m:ci.m,pos:0,neg:0};order.push(k);}
+    groups[k][ci.neg?'neg':'pos']+=ci.nc*ci.nr;}
+  order.sort(function(a,b){return muDeg(groups[b].m)-muDeg(groups[a].m)||a.localeCompare(b);});
+  var html='<h4>Tiles of the same kind</h4>';
+  order.forEach(function(k){var g=groups[k],net=g.pos-g.neg,z=Math.min(g.pos,g.neg),lab=muLabel(g.m),txt;
+    if(g.neg===0)txt='<b>'+g.pos+'</b> '+lab+' tile'+(g.pos===1?'':'s');
+    else if(g.pos===0)txt='<b>'+g.neg+'</b> negative '+lab+' tile'+(g.neg===1?'':'s');
+    else txt=g.pos+' positive and '+g.neg+' negative '+lab+' → <b>'+z+' zero pair'+(z===1?'':'s')+'</b> removed → <b>'+Math.abs(net)+(net<0?' negative':'')+'</b> '+lab+' tile'+(Math.abs(net)===1?'':'s');
+    html+='<div class="mu-trow"><span class="mu-sw mu-t'+(net<0?' mu-neg':'')+'" style="background-color:'+muColour(g.m)+'"></span><span>'+txt+'</span></div>';});
+  var t=$('mulTray');t.innerHTML=html;t.hidden=false;
+  mu.collected=true;mu.work.push({h:muPolyHTML(mu.prod),n:'Collect like terms'});
+  muGuide();muWork();muRender();
+}
+function muCheck(){
+  if(!mu){setMsg($('mulMsg'),'Show a rectangle first.','warn');return;}
+  var raw=$('mulAns').value;
+  try{
+    if(!raw.trim())throw 'Type your expanded answer first.';
+    if(/[()]/.test(raw))throw 'Write the answer without brackets: expand it fully.';
+    var p=muParse(raw);
+    if(Object.keys(muAdd(p,mu.prod,-1)).length)throw 'Not quite. Count the tiles of each kind again, and check the signs.';
+    var parts=muNorm(raw).replace(/-/g,'+-').split('+').filter(Boolean),seen={},dup=false;
+    parts.forEach(function(x){var q=muParse(x),k=Object.keys(q)[0];if(seen[k])dup=true;seen[k]=1;});
+    if(dup)throw 'Equal, but it still has like terms that can be combined.';
+    setMsg($('mulMsg'),'✔ Expanded: '+muPolyText(mu.prod)+'.','ok');
+  }catch(e){setMsg($('mulMsg'),String(e),'warn');}
+}
+function muShow(){
+  try{muBuild($('mulInput').value);}catch(e){mu=null;muRender();muGuide();muWork();$('mulTray').hidden=true;setMsg($('mulMsg'),String(e),'warn');return;}
+  $('mulTray').hidden=true;$('mulAns').value='';setMsg($('mulMsg'),'');muRender();muGuide();muWork();
+}
+$('mulShow').onclick=muShow;
+$('mulInput').addEventListener('keydown',function(e){if(e.key==='Enter')muShow();});
+$('mulFill').onclick=function(){if(!mu)return;for(var i=0;i<mu.total;i++)mu.filled[i]=1;muAfterFill();};
+$('mulCollect').onclick=muCollect;
+$('mulRestart').onclick=muShow;
+$('mulCheck').onclick=muCheck;
+$('mulAns').addEventListener('keydown',function(e){if(e.key==='Enter')muCheck();});
+MU_EXAMPLES.forEach(function(x){var b=document.createElement('button');b.type='button';b.className='mu-chip';b.textContent=x;b.onclick=function(){$('mulInput').value=x;muShow();};$('mulChips').appendChild(b);});
+window.addEventListener('resize',function(){if(mu&&!$('pMul').hidden)muRender();});
+
+/* ---------- init ---------- */
+newEq();
+newQuad();
+cNewQ();
+gNewProblem();
+sSet(sGen(2));
+qSet(qGen(2));
+muShow();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

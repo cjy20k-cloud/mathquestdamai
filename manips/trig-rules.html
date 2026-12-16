@@ -1,0 +1,909 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sine Rule, Cosine Rule &amp; Area — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<style>
+.row[hidden]{display:none}
+.wseg{display:inline-flex;gap:6px;flex-wrap:wrap}
+.wseg .btn.on,#wPart.on{background:#385943;color:#fff;border-color:#385943}
+.wseg .btn:disabled{opacity:.4;cursor:not-allowed}
+.wv{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:10px;align-items:center;margin-top:8px}
+.wkey{margin:0;padding-left:20px;line-height:1.55}
+body.mt-q:not(.mt-reveal) svg.fig text.wans{visibility:hidden}
+.wkey li{margin:4px 0}
+.awork{display:grid;gap:8px;margin:10px 0}
+.awork .st{display:flex;gap:10px;align-items:flex-start;background:#fffdf3;border:1px solid #e3dcb8;border-radius:12px;padding:8px 12px;line-height:1.55}
+.awork .n{flex:0 0 26px;height:26px;border-radius:50%;background:#385943;color:#fff;font-weight:900;display:grid;place-items:center;margin-top:1px}
+.awork .eq{display:block;margin-top:2px;font-weight:800;font-size:1.05rem}
+.awork .hh{color:#d6336c;font-weight:800}.awork .aa{color:#1c6fb8;font-weight:800}.awork .bb{color:#c2570a;font-weight:800}
+.awork .ob{background:#fff3cf;border-radius:8px;padding:4px 8px;display:block;margin-top:4px}
+@media(max-width:760px){.wv{grid-template-columns:1fr}#wCirc{max-width:320px;margin:0 auto}}
+</style>
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Sine Rule, Cosine Rule &amp; Area</h1>
+  </header>
+  <p class="lead">Use the sine rule, cosine rule and the area formula on any triangle; then work step by step: choose the rule, find a side or an angle with the sine rule, the cosine rule (including obtuse angles), the area of a triangle, and sin and cos of obtuse angles; and explore the sine and cosine graphs from 0° to 360°, with the unit circle beside them, then practise reading them.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="sine" aria-selected="false">Sine rule</button>
+    <button class="tab" role="tab" data-tab="cos" aria-selected="false">Cosine rule</button>
+    <button class="tab" role="tab" data-tab="area" aria-selected="false">Area of a triangle</button>
+    <button class="tab" role="tab" data-tab="rs" aria-selected="false">Sine rule (steps)</button>
+    <button class="tab" role="tab" data-tab="rc" aria-selected="false">Cosine rule (steps)</button>
+    <button class="tab" role="tab" data-tab="ra" aria-selected="false">Area (steps)</button>
+    <button class="tab" role="tab" data-tab="ro" aria-selected="false">Obtuse angles</button>
+    <button class="tab" role="tab" data-tab="wave" aria-selected="false">Sine &amp; cosine graphs</button>
+    <button class="tab" role="tab" data-tab="prac" aria-selected="false">Mixed practice</button>
+    <button class="tab" role="tab" data-tab="qprac" aria-selected="false">Practice by topic</button>
+  </div>
+  <section class="panel" data-panel="sine" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Angle A</span><input type="range" id="sA" min="20" max="100" value="50" aria-label="Angle A"><b id="sAt"></b>
+        <span class="lbl">Angle B</span><input type="range" id="sB" min="20" max="100" value="65" aria-label="Angle B"><b id="sBt"></b>
+        <span class="lbl">Side a</span><input type="range" id="sS" min="4" max="20" step="0.1" value="8" aria-label="Side a"><b id="sSt"></b></div>
+      <svg class="fig" id="sSvg" viewBox="0 0 900 340" role="img" aria-label="Triangle for the sine rule"></svg>
+      <table class="cmp" id="sTab" style="margin-top:10px"></table>
+      <p class="msg hint" id="sMsg"></p>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Practise the sine rule</b> <small>(calculator in degree mode)</small></div>
+      <div class="row"><span class="lbl">Problem</span><select id="spT" aria-label="Problem"><option value="mix">Mixed</option><option value="side">Find a side (two angles known)</option><option value="third">Find a side (third angle first)</option><option value="ang">Find an angle</option><option value="ratio">Find two sides from one pair</option></select><button class="btn pri" id="spNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="spQ"></div>
+      <svg class="fig" id="spSvg" viewBox="0 0 900 300" role="img" aria-label="Triangle for the question"></svg>
+      <div class="msg hint mt-facts" id="spMsg"></div>
+      <div class="msg hint mt-coach" id="spCoach"></div>
+      <div class="mt-steps" id="spSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="spChk">Check</button><button class="btn" id="spHint">Hint</button><button class="btn" id="spShow">Show the working</button></div>
+      <p class="msg" id="spRes"></p><div class="mt-wk" id="spWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="cos" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Side b</span><input type="range" id="cB" min="3" max="20" step="0.1" value="7" aria-label="Side b"><b id="cBt"></b>
+        <span class="lbl">Side c</span><input type="range" id="cC" min="3" max="20" step="0.1" value="9" aria-label="Side c"><b id="cCt"></b>
+        <span class="lbl">Angle A</span><input type="range" id="cA" min="20" max="150" value="60" aria-label="Angle A"><b id="cAt"></b></div>
+      <svg class="fig" id="cSvg" viewBox="0 0 900 340" role="img" aria-label="Triangle for the cosine rule"></svg>
+      <div class="big" id="cEq" style="font-size:1.2rem"></div>
+      <p class="msg hint" id="cMsg"></p>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Practise the cosine rule</b> <small>(calculator in degree mode)</small></div>
+      <div class="row"><span class="lbl">Problem</span><select id="cpT" aria-label="Problem"><option value="mix">Mixed</option><option value="side">Find a side</option><option value="obt">Find a side (obtuse angle)</option><option value="ang">Find an angle from three sides</option><option value="kind">Acute, right angle or obtuse?</option></select><button class="btn pri" id="cpNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="cpQ"></div>
+      <svg class="fig" id="cpSvg" viewBox="0 0 900 300" role="img" aria-label="Triangle for the question"></svg>
+      <div class="msg hint mt-facts" id="cpMsg"></div>
+      <div class="msg hint mt-coach" id="cpCoach"></div>
+      <div class="mt-steps" id="cpSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="cpChk">Check</button><button class="btn" id="cpHint">Hint</button><button class="btn" id="cpShow">Show the working</button></div>
+      <p class="msg" id="cpRes"></p><div class="mt-wk" id="cpWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="area" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Side a</span><input type="range" id="aA" min="3" max="20" step="0.1" value="8" aria-label="Side a"><b id="aAt"></b>
+        <span class="lbl">Side b</span><input type="range" id="aB" min="3" max="20" step="0.1" value="6" aria-label="Side b"><b id="aBt"></b>
+        <span class="lbl">Angle C between them</span><input type="range" id="aC" min="20" max="160" value="50" aria-label="Angle C"><b id="aCt"></b></div>
+      <svg class="fig" id="aSvg" viewBox="0 0 900 340" role="img" aria-label="Triangle area: base, height and the angle"></svg>
+      <div class="awork mt-rv" id="aWork"></div>
+      <div class="big" id="aEq" style="font-size:1.2rem"></div>
+      <p class="msg hint" id="aMsg"></p>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Practise the area of a triangle</b> <small>(calculator in degree mode)</small></div>
+      <div class="row"><span class="lbl">Problem</span><select id="arT" aria-label="Problem"><option value="mix">Mixed</option><option value="acute">Find the area (acute angle)</option><option value="obt">Find the area (obtuse angle)</option><option value="height">Find the height, then the area</option><option value="side">Find a side from the area</option><option value="angle">Find an angle from the area</option></select><button class="btn pri" id="arNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="arQ"></div>
+      <svg class="fig" id="arSvg" viewBox="0 0 900 300" role="img" aria-label="Triangle for the question"></svg>
+      <div class="msg hint mt-facts" id="arMsg"></div>
+      <div class="msg hint mt-coach" id="arCoach"></div>
+      <div class="mt-steps" id="arSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="arChk">Check</button><button class="btn" id="arHint">Hint</button><button class="btn" id="arShow">Show the working</button></div>
+      <p class="msg" id="arRes"></p><div class="mt-wk" id="arWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="rs" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="rsT" aria-label="Problem"><option value="mix">Mixed</option><option value="sb">Find a side (two angles known)</option><option value="sc">Find a side (third angle first)</option><option value="sa">Find an angle</option></select><button class="btn pri" id="rsNew">New triangle</button></div>
+      <div class="mt-qtext mt-hide" id="rsQ"></div>
+      <svg class="fig" id="rsSvg" viewBox="0 0 900 300" role="img" aria-label="Triangle"></svg>
+      <div class="msg hint mt-facts" id="rsMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b> <small>(calculator in degree mode)</small></div>
+      <div class="msg hint mt-coach" id="rsCoach"></div>
+      <div class="mt-steps" id="rsSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="rsChk">Check</button><button class="btn" id="rsHint">Hint</button><button class="btn" id="rsShow">Show the working</button></div>
+      <p class="msg" id="rsRes"></p><div class="mt-wk" id="rsWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="rc" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="rcT" aria-label="Problem"><option value="mix">Mixed</option><option value="side">Find a side</option><option value="obt">Find a side (obtuse angle)</option><option value="angle">Find an angle from three sides</option></select><button class="btn pri" id="rcNew">New triangle</button></div>
+      <div class="mt-qtext mt-hide" id="rcQ"></div>
+      <svg class="fig" id="rcSvg" viewBox="0 0 900 300" role="img" aria-label="Triangle"></svg>
+      <div class="msg hint mt-facts" id="rcMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b> <small>(calculator in degree mode)</small></div>
+      <div class="msg hint mt-coach" id="rcCoach"></div>
+      <div class="mt-steps" id="rcSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="rcChk">Check</button><button class="btn" id="rcHint">Hint</button><button class="btn" id="rcShow">Show the working</button></div>
+      <p class="msg" id="rcRes"></p><div class="mt-wk" id="rcWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="ra" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="raT" aria-label="Problem"><option value="mix">Mixed</option><option value="acute">Acute angle</option><option value="obtuse">Obtuse angle</option></select><button class="btn pri" id="raNew">New triangle</button></div>
+      <div class="mt-qtext mt-hide" id="raQ"></div>
+      <svg class="fig" id="raSvg" viewBox="0 0 900 300" role="img" aria-label="Triangle"></svg>
+      <div class="msg hint mt-facts" id="raMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b> <small>(calculator in degree mode)</small></div>
+      <div class="msg hint mt-coach" id="raCoach"></div>
+      <div class="mt-steps" id="raSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="raChk">Check</button><button class="btn" id="raHint">Hint</button><button class="btn" id="raShow">Show the working</button></div>
+      <p class="msg" id="raRes"></p><div class="mt-wk" id="raWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="ro" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="roT" aria-label="Problem"><option value="mix">Mixed</option><option value="sin">sin A = k: two angles</option><option value="cos">cos A = −k: one angle</option><option value="sup">Using 180° − x</option><option value="amb">Two possible angles in a triangle</option><option value="big">Largest angle of a triangle</option></select><button class="btn pri" id="roNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="roQ"></div>
+      <svg class="fig" id="roSvg" viewBox="0 0 900 300" role="img" aria-label="Triangle"></svg>
+      <div class="msg hint mt-facts" id="roMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b> <small>(calculator in degree mode)</small></div>
+      <div class="msg hint mt-coach" id="roCoach"></div>
+      <div class="mt-steps" id="roSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="roChk">Check</button><button class="btn" id="roHint">Hint</button><button class="btn" id="roShow">Show the working</button></div>
+      <p class="msg" id="roRes"></p><div class="mt-wk" id="roWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="wave" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Graph</span><span class="wseg" role="group" aria-label="Which graph"><button type="button" class="btn on" data-wf="sin" aria-pressed="true">Sine</button><button type="button" class="btn" data-wf="cos" aria-pressed="false">Cosine</button><button type="button" class="btn" data-wf="both" aria-pressed="false">Both</button></span>
+        <span class="lbl">Explore</span><span class="wseg" role="group" aria-label="What to explore"><button type="button" class="btn on" data-wm="ang" aria-pressed="true">Angle θ</button><button type="button" class="btn" data-wm="sol" aria-pressed="false">Solve sin x = k</button></span></div>
+      <div class="row" id="wAngRow"><span class="lbl">Angle θ</span><input type="range" id="wT" min="0" max="360" step="1" value="30" aria-label="Angle in degrees"><b id="wTt">30°</b><button type="button" class="btn" id="wPlay">▶ Play</button><button type="button" class="btn" id="wPart" aria-pressed="false">Show 180° − θ</button></div>
+      <div class="row" id="wChips"><span class="lbl">Jump to</span></div>
+      <div class="row" id="wSolRow" hidden><span class="lbl" id="wKl">sin x =</span><input type="range" id="wK" min="-1" max="1" step="0.01" value="0.5" aria-label="The value k"><b id="wKt">0.5</b></div>
+      <div class="wv"><svg class="fig" id="wCirc" viewBox="0 0 300 300" role="img" aria-label="Unit circle with a point at angle theta"></svg><svg class="fig" id="wGr" viewBox="0 0 620 300" role="img" aria-label="Graph of sine and cosine from 0 to 360 degrees"></svg></div>
+      <div class="big" id="wEq" style="font-size:1.1rem"></div>
+      <p class="msg hint" id="wMsg"></p>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>What to notice</b></div>
+      <ul class="wkey">
+        <li><b style="color:#1c6fb8">Sine:</b> starts at 0, rises to 1 at 90°, is back to 0 at 180° and then goes negative. It is symmetrical about 90°, so <b>sin (180° − x) = sin x</b>.</li>
+        <li><b style="color:#c2570a">Cosine:</b> starts at 1, is 0 at 90° and −1 at 180°. It is positive for acute angles and <b>negative for obtuse angles</b>. It turns upside down about 90°, so <b>cos (180° − x) = −cos x</b>.</li>
+        <li>On the unit circle (radius 1): <b>sin θ</b> is the height of the point and <b>cos θ</b> is how far it is to the right of the middle (negative on the left).</li>
+        <li>Between 0° and 180° (the yellow band, the only angles a triangle can have) <b>sin x = k</b> has TWO answers (one acute, one obtuse) but <b>cos x = k</b> has only ONE.</li>
+        <li>Both graphs repeat every 360°, and the highest and lowest values are 1 and −1.</li>
+      </ul>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Practise with the graphs</b> <small>(calculator in degree mode)</small></div>
+      <div class="row"><span class="lbl">Problem</span><select id="wpT" aria-label="Problem"><option value="mix">Mixed</option><option value="rd">Read a value from the graph</option><option value="sy">Symmetry: 180° − x</option><option value="ss">Solve sin x = k</option><option value="cs">Solve cos x = k</option></select><button class="btn pri" id="wpNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="wpQ"></div>
+      <svg class="fig" id="wpSvg" viewBox="0 0 620 300" role="img" aria-label="Graph for the question" style="max-width:720px;display:block;margin:0 auto"></svg>
+      <div class="msg hint mt-facts" id="wpMsg"></div>
+      <div class="msg hint mt-coach" id="wpCoach"></div>
+      <div class="mt-steps" id="wpSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="wpChk">Check</button><button class="btn" id="wpHint">Hint</button><button class="btn" id="wpShow">Show the working</button></div>
+      <p class="msg" id="wpRes"></p><div class="mt-wk" id="wpWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="prac" hidden>
+
+    <div class="card">
+      <div class="row"><button class="btn pri" id="pNew">New question</button></div>
+      <svg class="fig" id="pSvg" viewBox="0 0 900 300" role="img" aria-label="Triangle question"></svg>
+      <div class="big" id="pQ" style="font-size:1.15rem"></div>
+      <div class="row"><span class="lbl">Answer</span><input type="number" id="pAns" step="any"><span class="lbl" id="pU"></span><button class="btn pri" id="pChk">Check</button><button class="btn" id="pHint">Which rule?</button><span class="msg" id="pRes" style="margin:0"></span></div>
+      <p class="msg hint" id="pMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="qprac" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Topic</span><select id="qT" aria-label="Topic"><option value="mix">Mixed</option><option value="rs">Sine rule</option><option value="rc">Cosine rule</option><option value="ra">Area of a triangle</option><option value="ro">Obtuse angles</option></select><button class="btn pri" id="qNew">New question</button></div>
+      <div class="mt-qtext" id="qQ"></div>
+      <svg class="fig" id="qSvg" viewBox="0 0 900 300" role="img" aria-label="Figure"></svg>
+      <p class="mt-ask" id="qAsk"></p>
+      <div class="row" style="justify-content:center"><input type="number" id="qAns" step="any" style="width:150px" aria-label="Your answer"><button class="btn pri" id="qChk">Check</button><button class="btn" id="qHint">Hint</button><button class="btn" id="qShow">Show working</button></div>
+      <p class="msg" id="qRes"></p><div class="mt-wk" id="qWork" hidden></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS;
+
+var D=Math.PI/180;
+/* draw triangle with vertices A (left), B (right), C; given as side lengths a,b,c */
+function drawTri(svg,a,b,c,labs,x0,y0,maxW,maxH,hi){
+  var cosA=(b*b+c*c-a*a)/(2*b*c),Ar=Math.acos(Math.max(-1,Math.min(1,cosA))),Cx=b*Math.cos(Ar),Cy=b*Math.sin(Ar);
+  var u=Math.min(maxW/Math.max(c,Cx+0.01,c-Cx+0.01,c),maxH/Math.max(Cy,0.5),30);
+  var A=[x0,y0],B=[x0+c*u,y0],C=[x0+Cx*u,y0-Cy*u];
+  svg.appendChild(el('polygon',{points:A+' '+B+' '+C,fill:'#eef2de',stroke:'#385943','stroke-width':3}));
+  function t(p,x,y,s,col){svg.appendChild(el('text',{x:p[0]+x,y:p[1]+y,'text-anchor':'middle','font-size':17,'font-weight':900,fill:col||'#302e20'},s));}
+  t(A,-16,16,'A');t(B,16,16,'B');t(C,0,-10,'C');
+  t([(B[0]+C[0])/2,(B[1]+C[1])/2],18,-4,labs.a,'#1c6fb8');t([(A[0]+C[0])/2,(A[1]+C[1])/2],-18,-4,labs.b,'#c2570a');t([(A[0]+B[0])/2,y0],0,24,labs.c,'#2f9e55');
+  return {A:A,B:B,C:C};
+}
+function tri3(A,B,a){ /* from angles A,B (deg) and side a */
+  var C=180-A-B,k=a/Math.sin(A*D);return {a:a,b:k*Math.sin(B*D),c:k*Math.sin(C*D),C:C,k:k};
+}
+function sDraw(){
+  var A=+$('sA').value,B=+$('sB').value,a=+$('sS').value;if(A+B>170){B=170-A;$('sB').value=B;}
+  $('sAt').textContent=A+'°';$('sBt').textContent=B+'°';$('sSt').textContent=a;
+  var t=tri3(A,B,a),svg=$('sSvg');MT.clear(svg);
+  drawTri(svg,t.a,t.b,t.c,{a:'a = '+a,b:'b = '+MT.round(t.b,2),c:'c = '+MT.round(t.c,2)},120,300,420,230);
+  svg.appendChild(el('text',{x:640,y:90,'font-size':16,'font-weight':800},'A = '+A+'°, B = '+B+'°, C = '+MT.round(t.C,0)+'°'));
+  $('sTab').innerHTML='<tr><th>'+FR('a','sin A')+'</th><th>'+FR('b','sin B')+'</th><th>'+FR('c','sin C')+'</th></tr><tr><td>'+FR(a,MT.round(Math.sin(A*D),4))+' = '+MT.round(t.k,3)+'</td><td>'+FR(MT.round(t.b,2),MT.round(Math.sin(B*D),4))+' = '+MT.round(t.k,3)+'</td><td>'+FR(MT.round(t.c,2),MT.round(Math.sin(t.C*D),4))+' = '+MT.round(t.k,3)+'</td></tr>';
+  $('sMsg').textContent='The sine rule: a/sin A = b/sin B = c/sin C. Each side divided by the sine of its opposite angle gives the same number ('+MT.round(t.k,3)+'). Use it when you know a side and its opposite angle.';
+}
+['sA','sB','sS'].forEach(function(i){$(i).oninput=sDraw;});
+function cDraw(){
+  var b=+$('cB').value,c=+$('cC').value,A=+$('cA').value;$('cBt').textContent=b;$('cCt').textContent=c;$('cAt').textContent=A+'°';
+  var a2=b*b+c*c-2*b*c*Math.cos(A*D),a=Math.sqrt(a2),svg=$('cSvg');MT.clear(svg);
+  drawTri(svg,a,b,c,{a:'a = '+MT.round(a,2),b:'b = '+b,c:'c = '+c},120,300,460,230);
+  $('cEq').textContent='a² = '+b+'² + '+c+'² − 2(' +b+')('+c+')cos '+A+'° = '+MT.round(a2,2)+'  →  a = '+MT.round(a,2);
+  $('cMsg').textContent='The cosine rule: a² = b² + c² − 2bc cos A. When A = 90°, cos A = 0 and it becomes Pythagoras\' theorem. If A is obtuse, cos A is negative so a is longer. Use it when you know two sides and the angle between them (or all three sides).';
+}
+['cB','cC','cA'].forEach(function(i){$(i).oninput=cDraw;});
+function aDraw(){
+  var a=+$('aA').value,b=+$('aB').value,C=+$('aC').value;$('aAt').textContent=a;$('aBt').textContent=b;$('aCt').textContent=C+'°';
+  var svg=$('aSvg');MT.clear(svg);
+  var cr=Math.cos(C*D),sr=Math.sin(C*D),obt=C>90,h=a*sr,
+      /* base AC along the bottom (as in the textbook figure); B hangs above, D is where the height meets the line AC */
+      bx=b-a*cr,xmin=Math.min(0,bx),xmax=Math.max(b,bx),W=xmax-xmin,
+      u=Math.min(40,620/Math.max(W,1),195/Math.max(h,1)),y0=235,x0=100-xmin*u+((620-W*u)/2),
+      A=[x0,y0],Cp=[x0+b*u,y0],B=[x0+bx*u,y0-h*u],Dp=[B[0],y0],
+      blue='#1c6fb8',pink='#d6336c',orange='#c2570a';
+  function T(x,y,txt,o){o=o||{};svg.appendChild(el('text',{x:x,y:y,'text-anchor':o.a||'middle','font-size':o.s||16,'font-weight':o.w||900,fill:o.f||'#302e20'},txt));}
+  /* the base line, carried on to D when the height lands outside the triangle */
+  var lo=Math.min(A[0],Dp[0]),hi=Math.max(Cp[0],Dp[0]);
+  if(lo<A[0]-1)svg.appendChild(el('line',{x1:lo,y1:y0,x2:A[0],y2:y0,stroke:blue,'stroke-width':2.5,'stroke-dasharray':'7 5'}));
+  if(hi>Cp[0]+1)svg.appendChild(el('line',{x1:Cp[0],y1:y0,x2:hi,y2:y0,stroke:blue,'stroke-width':2.5,'stroke-dasharray':'7 5'}));
+  svg.appendChild(el('polygon',{points:A+' '+Cp+' '+B,fill:'#cfe8ff',stroke:blue,'stroke-width':3,'stroke-linejoin':'round'}));
+  /* the height BD and its right-angle mark */
+  if(h*u>6){
+    svg.appendChild(el('line',{x1:B[0],y1:B[1],x2:Dp[0],y2:y0,stroke:pink,'stroke-width':2.5,'stroke-dasharray':'6 4'}));
+    var dir=Dp[0]<Cp[0]?1:-1,q=11;
+    svg.appendChild(el('polyline',{points:(Dp[0]+dir*q)+','+y0+' '+(Dp[0]+dir*q)+','+(y0-q)+' '+Dp[0]+','+(y0-q),fill:'none',stroke:pink,'stroke-width':2}));
+  }
+  /* angle C at the vertex C; for an obtuse C also the acute angle 180° − C next to it */
+  var r1=34,r2=obt?52:0,mid=(180-C/2)*D;
+  svg.appendChild(el('path',{d:'M '+(Cp[0]-r1)+' '+y0+' A '+r1+' '+r1+' 0 0 1 '+(Cp[0]-r1*cr)+' '+(y0-r1*sr),fill:'none',stroke:pink,'stroke-width':2.5}));
+  T(Cp[0]+(r1+22)*Math.cos(mid)-(obt?10:0),y0-(r1+22)*Math.sin(mid)+5,'C = '+C+'°',{f:pink,s:15});
+  if(obt){
+    svg.appendChild(el('path',{d:'M '+(Cp[0]+r2)+' '+y0+' A '+r2+' '+r2+' 0 0 0 '+(Cp[0]-r2*cr)+' '+(y0-r2*sr),fill:'none',stroke:orange,'stroke-width':2.5}));
+    T(Dp[0]+16,y0-34,'180° − C = '+(180-C)+'°',{a:'start',f:orange,s:15});
+  }
+  /* vertex labels, then the side lengths */
+  T(A[0]-8,y0+24,'A');T(Cp[0],y0+24,'C');T(B[0]+(Dp[0]<Cp[0]?-1:1)*0,B[1]-12,'B');
+  if(h*u>6&&Math.abs(Dp[0]-Cp[0])>14&&Math.abs(Dp[0]-A[0])>14)T(Dp[0],y0+24,'D');
+  else if(h*u>6)T(Dp[0]+(Dp[0]>=Cp[0]?16:-16),y0+24,'D');
+  T((A[0]+Cp[0])/2,y0+44,'b = '+b,{f:orange});
+  var mx=(Cp[0]+B[0])/2,my=(y0+B[1])/2;T(mx+(obt?-12:14),my-4,'a = '+a,{a:obt?'end':'start',f:blue});
+  if(h*u>6)T(B[0]+(obt?12:-12),(y0+B[1])/2+5,'h = '+MT.round(h,2),{a:obt?'start':'end',f:pink});
+  T(450,y0+82,obt?'h = a sin(180° − C) = a sin C':'h = a sin C',{s:19,w:800});
+  /* the working, step by step */
+  var sn=MT.round(sr,4),hr=MT.round(h,2),Ar=0.5*a*b*sr,s180=MT.round(Math.sin((180-C)*D),4);
+  var st=[];
+  st.push('Take <span class="bb">b = AC</span> as the base. Draw the perpendicular from B down to the line AC'+(Dp[0]>Cp[0]+1||Dp[0]<A[0]-1?' (the dashed line carries AC on to D, because the foot of the perpendicular is outside the triangle)':'')+'. It meets that line at <b>D</b>, and the height is <span class="hh">h = BD</span>.');
+  if(Math.abs(C-90)<0.5)st.push('Here C = 90°, so BC is already the height: <span class="hh">h = a</span> = '+a+'.<span class="eq">h = a sin 90° = '+a+' × 1 = '+a+'</span>');
+  else if(!obt)st.push('In the right-angled triangle BCD, the angle at C is <b>C = '+C+'°</b> and BC = <span class="aa">a = '+a+'</span> is the hypotenuse. sin C = '+FR('opposite','hypotenuse')+' = '+FR('h','a')+', so<span class="eq">h = a sin C = '+a+' × sin '+C+'° = '+a+' × '+sn+' = '+hr+'</span>');
+  else st.push('C is obtuse, so the height falls <b>outside</b> the triangle. In the right-angled triangle BCD the angle at C is <b>180° − C = 180° − '+C+'° = '+(180-C)+'°</b>, and BC = <span class="aa">a = '+a+'</span> is the hypotenuse. sin(180° − C) = '+FR('h','a')+', so<span class="eq">h = a sin(180° − C) = '+a+' × sin '+(180-C)+'° = '+a+' × '+s180+' = '+hr+'</span><span class="ob">sin(180° − C) = sin C, so the same formula h = a sin C works for an obtuse angle.</span>');
+  st.push('Area of a triangle = ½ × base × height = ½ × b × h. Put h = a sin C in:<span class="eq">Area = ½ × b × a sin C = ½ ab sin C</span>');
+  st.push('Put in the numbers (sin '+C+'° = '+sn+'):<span class="eq">Area = ½ × '+a+' × '+b+' × '+sn+' = '+MT.round(Ar,2)+'</span>Check with the height: ½ × '+b+' × '+hr+' = '+MT.round(0.5*b*h,2)+'.');
+  $('aWork').innerHTML=st.map(function(t,i){return '<div class="st"><span class="n">'+(i+1)+'</span><div>'+t+'</div></div>';}).join('');
+  $('aEq').textContent='Area = ½ × '+a+' × '+b+' × sin '+C+'° = '+MT.round(Ar,2);
+  $('aMsg').textContent='Area = ½ ab sin C, where C is the angle BETWEEN sides a and b. The height is h = a sin C, so this is just ½ × base × height. It works for an obtuse C too, because sin(180° − C) = sin C.';
+}
+['aA','aB','aC'].forEach(function(i){$(i).oninput=aDraw;});
+var pq=null;
+function pNew(){
+  var k=ri(0,3),svg=$('pSvg');MT.clear(svg);var q,ans,u='',rule;
+  if(k===0){var A=ri(3,8)*10,B=ri(3,8)*10,a=ri(5,12),t=tri3(A,B,a);drawTri(svg,t.a,t.b,t.c,{a:'a = '+a,b:'b = ?',c:''},150,260,420,200);svg.appendChild(el('text',{x:620,y:100,'font-size':17,'font-weight':900},'A = '+A+'°,  B = '+B+'°'));q='Find side b.';ans=t.b;u='units';rule='Sine rule: b = '+FR('a sin B','sin A')+' = '+FR(a+' × sin '+B+'°','sin '+A+'°');}
+  else if(k===1){var b=ri(4,12),c=ri(4,12),A2=ri(3,12)*10,a=Math.sqrt(b*b+c*c-2*b*c*Math.cos(A2*D));drawTri(svg,a,b,c,{a:'a = ?',b:'b = '+b,c:'c = '+c},150,260,420,200);svg.appendChild(el('text',{x:620,y:100,'font-size':17,'font-weight':900},'A = '+A2+'°'));q='Find side a (2 d.p.).';ans=a;u='units';rule='Cosine rule: a² = b² + c² − 2bc cos A = '+b+'² + '+c+'² − 2(' +b+')('+c+')cos '+A2+'°';}
+  else if(k===2){var a3=ri(4,12),b3=ri(4,12),C3=ri(3,14)*10;var cc=Math.sqrt(a3*a3+b3*b3-2*a3*b3*Math.cos(C3*D));drawTri(svg,a3,b3,cc,{a:'a = '+a3,b:'b = '+b3,c:''},150,260,420,200);svg.appendChild(el('text',{x:620,y:100,'font-size':17,'font-weight':900},'C = '+C3+'°'));q='Find the area of the triangle (2 d.p.).';ans=0.5*a3*b3*Math.sin(C3*D);u='sq units';rule='Area = ½ ab sin C = ½ × '+a3+' × '+b3+' × sin '+C3+'°';}
+  else{var a4=ri(5,12),b4=ri(a4+1,a4+5),B4=ri(3,8)*10;var A4=Math.asin(a4*Math.sin(B4*D)/b4)/D;var t4=tri3(A4,B4,a4);
+    drawTri(svg,a4,b4,Math.sqrt(a4*a4+b4*b4-2*a4*b4*Math.cos((180-A4-B4)*D)),{a:'a = '+a4,b:'b = '+b4,c:''},150,260,420,200);svg.appendChild(el('text',{x:620,y:100,'font-size':17,'font-weight':900},'B = '+B4+'°,  A = ?'));q='Find acute angle A (1 d.p.).';ans=A4;u='°';rule='Sine rule: sin A = '+FR('a sin B','b')+' = '+FR(a4+' × sin '+B4+'°',b4);}
+  pq={ans:ans,rule:rule};$('pQ').textContent=q;$('pU').textContent=u;$('pAns').value='';$('pRes').textContent='';$('pRes').className='msg';$('pMsg').textContent='';
+}
+$('pNew').onclick=pNew;$('pHint').onclick=function(){$('pMsg').textContent=pq.rule+' = '+MT.round(pq.ans,2);};
+MT.checker('pAns','pChk','pRes',function(){return {v:pq.ans,tol:0.06,show:MT.round(pq.ans,2),hint:'Not yet. Decide the rule: opposite pair known? sine rule. Two sides and the included angle? cosine rule or area.'};});
+MT.onQ=function(q){
+  if(q.tab==='sine'||q.tab==='cos'||q.tab==='area')document.body.classList.add('mt-hidetext');
+  if(q.tab==='sine'){$('sA').value=q.A;$('sB').value=q.B;$('sS').value=q.a;sDraw();}
+  else if(q.tab==='cos'){$('cB').value=q.b;$('cC').value=q.c;$('cA').value=q.A;cDraw();}
+  else if(q.tab==='area'){$('aA').value=q.a;$('aB').value=q.b;$('aC').value=q.C;aDraw();}
+};
+
+/* ================= guided tabs ================= */
+var pickR=MT.pick;
+function nn(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):String(MT.round(x,4));}
+function s3(v){return parseFloat(Math.abs(v)<1e-12?0:v.toPrecision(3));}
+function t3(v){return Math.pow(10,Math.floor(Math.log10(Math.abs(v)))-2)*1.001;}
+function r4(x){return Math.round(x*10000)/10000;}
+function r1(x){return Math.round(x*10)/10;}
+function ptx(svg,x,y,s,o){o=o||{};var at={x:x,y:y,'text-anchor':o.a||'middle','font-size':o.s||16,'font-weight':900,fill:o.f||'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3};if(o.c)at['class']=o.c;svg.appendChild(el('text',at,s));}
+var TGT=null;function tg(id){return TGT||$(id);}
+var RULES=['sine rule','cosine rule','area formula'];
+function shape(id,a,b,c,labs,info){var svg=tg(id);MT.clear(svg);drawTri(svg,a,b,c,labs,150,270,420,200);if(info)ptx(svg,640,90,info,{a:'start',s:17});ptx(svg,640,125,'(not drawn to scale)',{a:'start',s:12,f:'#52563e'});}
+function lab(v,pre,sa,hide){return hide&&!sa?pre+' = ?':pre+' = '+v;}
+
+/* ----- sine rule ----- */
+var RSQ=null;
+function rsGen(sel){sel=sel||$('rsT').value;var k=sel==='mix'?pickR(['sb','sc','sa']):sel,q={k:k},A,B,C,a,b;
+  if(k==='sb'){do{A=ri(3,8)*10;B=ri(3,8)*10;}while(A===B||A+B>150);q.A=A;q.B=B;q.a=ri(5,15);}
+  else if(k==='sc'){do{A=ri(3,7)*10;C=ri(3,7)*10;}while(A===C);q.A=A;q.C=C;q.a=ri(5,15);}
+  else{q.B=ri(3,8)*10;q.a=ri(5,12);q.b=ri(q.a+1,q.a+6);}
+  return q;}
+function rsMake(Q){var k=Q.k,G={},steps=[],wk;
+  if(k==='sb'){var t=Q.a/Math.sin(Q.A*D),b=t*Math.sin(Q.B*D),C=180-Q.A-Q.B,c=t*Math.sin(C*D);
+    G.text='In triangle ABC, ∠A = '+Q.A+'°, ∠B = '+Q.B+'° and side a = BC = '+Q.a+' cm. Find side b = AC, correct to 3 significant figures.';
+    steps.push({label:'Which rule?',sub:'a side and its opposite angle are known, plus another angle',choice:RULES,ans:'sine rule',hint:'A side (a) with its opposite angle (A) is known, and we want the side opposite another known angle (B): sine rule.'});
+    steps.push({label:FR('a','sin A')+' (4 d.p.)',sub:FR(Q.a,'sin '+Q.A+'°')+'',ans:r4(t),tol:0.0011*t,hint:'The sine rule: '+FR('a','sin A')+' = '+FR('b','sin B')+'. First find '+FR('a','sin A')+' = '+FR(Q.a,'sin '+Q.A+'°')+'.'});
+    steps.push({label:'b (cm, 3 s.f.)',sub:FR('a','sin A')+' × sin B',ans:b,tol:t3(b),hint:'b = '+FR('a','sin A')+' × sin B = '+nn(r4(t))+' × sin '+Q.B+'°.'});
+    G.final='b = '+s3(b)+' cm.';wk='<div>'+FR('a','sin A')+' = '+FR(Q.a,'sin '+Q.A+'°')+' = '+nn(r4(t))+'.</div><div>b = '+nn(r4(t))+' × sin '+Q.B+'° = <b>'+s3(b)+' cm</b> (3 s.f.).</div>';G.pr={ask:'Find b (cm, 3 s.f.).',idx:2};
+    G.draw=function(sa){shape('rsSvg',Q.a,b,c,{a:'a = '+Q.a,b:sa?'b = '+s3(b):'b = ?',c:''},'A = '+Q.A+'°,  B = '+Q.B+'°');};}
+  else if(k==='sc'){var Bd=180-Q.A-Q.C,t2=Q.a/Math.sin(Q.A*D),b2=t2*Math.sin(Bd*D),c2=t2*Math.sin(Q.C*D);
+    G.text='In triangle ABC, ∠A = '+Q.A+'°, ∠C = '+Q.C+'° and side a = BC = '+Q.a+' cm. Find side b = AC, correct to 3 significant figures.';
+    steps.push({label:'Which rule?',sub:'two angles and a side',choice:RULES,ans:'sine rule',hint:'A side and its opposite angle are known: sine rule. But b is opposite B, which is not given yet.'});
+    steps.push({label:'Angle B (°)',sub:'the angles of a triangle add up to 180°',ans:Bd,tol:1e-9,hint:'B = 180° − '+Q.A+'° − '+Q.C+'°.'});
+    steps.push({label:FR('a','sin A')+' (4 d.p.)',sub:FR(Q.a,'sin '+Q.A+'°')+'',ans:r4(t2),tol:0.0011*t2,hint:FR(Q.a,'sin '+Q.A+'°')+'.'});
+    steps.push({label:'b (cm, 3 s.f.)',sub:FR('a','sin A')+' × sin B',ans:b2,tol:t3(b2),hint:'b = '+nn(r4(t2))+' × sin '+Bd+'°.'});
+    G.final='b = '+s3(b2)+' cm.';wk='<div>B = 180° − '+Q.A+'° − '+Q.C+'° = '+Bd+'°.</div><div>b = '+FR('a sin B','sin A')+' = '+FR(Q.a+' × sin '+Bd+'°','sin '+Q.A+'°')+' = <b>'+s3(b2)+' cm</b>.</div>';G.pr={ask:'Find b (cm, 3 s.f.).',idx:3};
+    G.draw=function(sa){shape('rsSvg',Q.a,b2,c2,{a:'a = '+Q.a,b:sa?'b = '+s3(b2):'b = ?',c:''},'A = '+Q.A+'°,  C = '+Q.C+'°');};}
+  else{var sinA=Q.a*Math.sin(Q.B*D)/Q.b,A=Math.asin(sinA)/D,t3_=Q.a/Math.sin(A*D),c3=Math.sqrt(Math.max(0.01,Q.a*Q.a+Q.b*Q.b-2*Q.a*Q.b*Math.cos((180-A-Q.B)*D)));
+    G.text='In triangle ABC, a = BC = '+Q.a+' cm, b = AC = '+Q.b+' cm and ∠B = '+Q.B+'°. Find the acute angle A, correct to 1 decimal place.';
+    steps.push({label:'Which rule?',sub:'a side and its opposite angle (b, B) are known',choice:RULES,ans:'sine rule',hint:'b and B are a side with its opposite angle, and we want the angle opposite side a: sine rule.'});
+    steps.push({label:'sin A (4 d.p.)',sub:FR('a × sin B','b'),ans:r4(sinA),tol:0.0006,hint:FR('sin A','a')+' = '+FR('sin B','b')+', so sin A = '+FR('a sin B','b')+' = '+FR(Q.a+' × sin '+Q.B+'°',Q.b)+'.'});
+    steps.push({label:'Angle A (°, 1 d.p.)',sub:'sin⁻¹ of that value',ans:A,tol:0.11,hint:'A = sin⁻¹('+nn(r4(sinA))+'). (Since a < b, A is acute.)'});
+    G.final='A = '+r1(A)+'°.';wk='<div>sin A = '+FR('a sin B','b')+' = '+FR(Q.a+' × sin '+Q.B+'°',Q.b)+' = '+nn(r4(sinA))+'.</div><div>A = sin⁻¹('+nn(r4(sinA))+') = <b>'+r1(A)+'°</b>.</div>';G.pr={ask:'Find A (1 d.p.).',idx:2};
+    G.draw=function(sa){shape('rsSvg',Q.a,Q.b,c3,{a:'a = '+Q.a,b:'b = '+Q.b,c:''},'B = '+Q.B+'°,  A = '+(sa?r1(A)+'°':'?'));};}
+  G.steps=steps;G.work=wk;
+  G.facts='<b>Sine rule:</b> '+FR('a','sin A')+' = '+FR('b','sin B')+' = '+FR('c','sin C')+'. Use it when you know a side and its OPPOSITE angle. To find a side, put the unknown on top; to find an angle, put the sines on top ('+FR('sin A','a')+' = '+FR('sin B','b')+').';
+  return G;}
+function rsBuild(){var G=rsMake(RSQ);$('rsQ').textContent=G.text;return G;}
+var RSS=MT.Stepper('rs',rsBuild);$('rsNew').onclick=function(){RSQ=rsGen();RSS.go(false);};$('rsT').onchange=function(){RSQ=rsGen();RSS.go(false);};
+
+/* ----- cosine rule ----- */
+var RCQ=null;
+function rcGen(sel){sel=sel||$('rcT').value;var k=sel==='mix'?pickR(['side','angle','obt']):sel,q={k:k},a,b,c;
+  if(k==='side'){q.b=ri(4,15);q.c=ri(4,15);q.A=ri(4,8)*10;}
+  else if(k==='obt'){q.b=ri(5,14);q.c=ri(5,14);q.A=ri(10,14)*10;}
+  else{do{a=ri(4,20);b=ri(4,20);c=ri(4,20);}while(a>=b+c||b>=a+c||c>=a+b||a*a===b*b+c*c);q.a=a;q.b=b;q.c=c;}
+  return q;}
+function rcMake(Q){var k=Q.k,G={},steps=[],wk;
+  if(k==='side'||k==='obt'){var b=Q.b,c=Q.c,A=Q.A,bc2=b*b+c*c,tw=2*b*c*Math.cos(A*D),a2=bc2-tw,a=Math.sqrt(a2);
+    G.text='In triangle ABC, b = AC = '+b+' cm, c = AB = '+c+' cm and ∠A = '+A+'°'+(A>90?' (obtuse)':'')+'. Find side a = BC, correct to 3 significant figures.';
+    steps.push({label:'Which rule?',sub:'two sides and the angle BETWEEN them',choice:RULES,ans:'cosine rule',hint:'Two sides (b and c) and the angle between them (A) are known, and we want the third side: cosine rule.'});
+    steps.push({label:'b² + c²',sub:b+'² + '+c+'²',ans:bc2,tol:1e-9,hint:b*b+' + '+c*c+'.'});
+    steps.push({label:'2bc cos A',sub:'2 × '+b+' × '+c+' × cos '+A+'°'+(A>90?' (cos of an obtuse angle is negative)':''),ans:tw,tol:0.011,hint:'2 × '+b+' × '+c+' × cos '+A+'° = '+nn(MT.round(tw,3))+'.'});
+    steps.push({label:'a² = b² + c² − 2bc cos A',sub:'',ans:a2,tol:0.02+a2*0.0005,hint:bc2+' − ('+nn(MT.round(tw,3))+')'+(A>90?' — subtracting a negative number adds.':'.')});
+    steps.push({label:'a (cm, 3 s.f.)',sub:'square root',ans:a,tol:t3(a),hint:'a = √'+nn(MT.round(a2,3))+'.'});
+    G.final='a = '+s3(a)+' cm.';wk='<div>a² = '+b+'² + '+c+'² − 2 × '+b+' × '+c+' × cos '+A+'° = '+bc2+' − ('+nn(MT.round(tw,3))+') = '+nn(MT.round(a2,3))+'.</div><div>a = √'+nn(MT.round(a2,3))+' = <b>'+s3(a)+' cm</b>.</div>';G.pr={ask:'Find a (cm, 3 s.f.).',idx:4};
+    G.draw=function(sa){shape('rcSvg',a,b,c,{a:sa?'a = '+s3(a):'a = ?',b:'b = '+b,c:'c = '+c},'A = '+A+'°');};}
+  else{var a3=Q.a,b3=Q.b,c3=Q.c,num=b3*b3+c3*c3-a3*a3,den=2*b3*c3,cosA=num/den,A3=Math.acos(cosA)/D;
+    G.text='In triangle ABC, a = BC = '+a3+' cm, b = AC = '+b3+' cm and c = AB = '+c3+' cm. Find ∠A, correct to 1 decimal place.';
+    steps.push({label:'Which rule?',sub:'three sides known, no angle',choice:RULES,ans:'cosine rule',hint:'All three sides are known and we want an angle: cosine rule (rearranged).'});
+    steps.push({label:'b² + c² − a²',sub:b3+'² + '+c3+'² − '+a3+'²',ans:num,tol:1e-9,hint:b3*b3+' + '+c3*c3+' − '+a3*a3+'.'});
+    steps.push({label:'2bc',sub:'2 × '+b3+' × '+c3,ans:den,tol:1e-9,hint:'2 × '+b3+' × '+c3+'.'});
+    steps.push({label:'cos A (4 d.p.)',sub:FR('b² + c² − a²','2bc'),ans:r4(cosA),tol:0.0006,hint:FR(num,den)+'. A negative answer means A is obtuse.'});
+    steps.push({label:'Angle A (°, 1 d.p.)',sub:'cos⁻¹ of that value',ans:A3,tol:0.11,hint:'A = cos⁻¹('+nn(r4(cosA))+').'});
+    G.final='A = '+r1(A3)+'°.';wk='<div>cos A = '+FR('b² + c² − a²','2bc')+' = '+FR(b3*b3+' + '+c3*c3+' − '+a3*a3,den)+' = '+nn(r4(cosA))+'.</div><div>A = cos⁻¹('+nn(r4(cosA))+') = <b>'+r1(A3)+'°</b>.</div>';G.pr={ask:'Find ∠A (1 d.p.).',idx:4};
+    G.draw=function(sa){shape('rcSvg',a3,b3,c3,{a:'a = '+a3,b:'b = '+b3,c:'c = '+c3},'A = '+(sa?r1(A3)+'°':'?'));};}
+  G.steps=steps;G.work=wk;
+  G.facts='<b>Cosine rule:</b> a² = b² + c² − 2bc cos A, or cos A = '+FR('b² + c² − a²','2bc')+'. Use it for two sides and the INCLUDED angle, or all three sides. If cos A is negative, A is obtuse.';
+  return G;}
+function rcBuild(){var G=rcMake(RCQ);$('rcQ').textContent=G.text;return G;}
+var RCS=MT.Stepper('rc',rcBuild);$('rcNew').onclick=function(){RCQ=rcGen();RCS.go(false);};$('rcT').onchange=function(){RCQ=rcGen();RCS.go(false);};
+
+/* ----- area of a triangle ----- */
+var RAQ=null;
+function raGen(sel){sel=sel||$('raT').value;var k=sel==='mix'?pickR(['acute','obtuse','tworule']):sel,q={k:k};q.a=ri(4,15);q.b=ri(4,15);q.C=k==='obtuse'?ri(10,15)*10:ri(3,8)*10;if(k==='tworule'){q.C=ri(4,8)*10;}return q;}
+function raMake(Q){var wk,k=Q.k,G={},steps=[],a=Q.a,b=Q.b,C=Q.C,sinC=Math.sin(C*D),area=0.5*a*b*sinC;
+  if(k==='tworule'){var cc=Math.sqrt(a*a+b*b-2*a*b*Math.cos(C*D)),sinA=a*sinC/cc,A=Math.asin(Math.min(1,sinA))/D,Bd=180-C-A,area2=0.5*b*cc*Math.sin(Bd*D);
+    G.text='In triangle ABC, a = BC = '+a+' cm, b = AC = '+b+' cm and ∠C = '+C+'°. Find the area of the triangle, correct to 3 significant figures.';
+    steps.push({label:'Which formula?',sub:'two sides and the angle between them',choice:['½ ab sin C','½ × base × slanted side','a ÷ sin A'],ans:'½ ab sin C',hint:'The angle C is BETWEEN sides a and b: area = ½ ab sin C.'});
+    steps.push({label:'sin C (4 d.p.)',sub:'sin '+C+'°',ans:r4(sinC),tol:0.0006,hint:'sin '+C+'° on your calculator (degree mode).'});
+    steps.push({label:'Area (cm², 3 s.f.)',sub:'½ × '+a+' × '+b+' × sin '+C+'°',ans:area,tol:t3(area),hint:'½ × '+a+' × '+b+' × '+nn(r4(sinC))+'.'});
+    G.final='Area = '+s3(area)+' cm².';wk='<div>Area = ½ ab sin C = ½ × '+a+' × '+b+' × sin '+C+'° = <b>'+s3(area)+' cm²</b>.</div>';G.pr={ask:'Find the area (cm², 3 s.f.).',idx:2};
+    G.draw=function(sa){shape('raSvg',a,b,cc,{a:'a = '+a,b:'b = '+b,c:''},'C = '+C+'°,  area = '+(sa?s3(area)+' cm²':'?'));};}
+  else{G.text='A triangle has two sides of '+a+' cm and '+b+' cm meeting at an angle of '+C+'°'+(C>90?' (obtuse)':'')+'. Find its area, correct to 3 significant figures.';
+    steps.push({label:'Which formula?',sub:'two sides and the angle between them',choice:['½ ab sin C','½ × base × slanted side','a ÷ sin A'],ans:'½ ab sin C',hint:'The angle is BETWEEN the two sides: area = ½ ab sin C.'});
+    steps.push({label:'sin '+C+'° (4 d.p.)',sub:C>90?'the sine of an obtuse angle is positive':'',ans:r4(sinC),tol:0.0006,hint:'sin '+C+'°'+(C>90?' = sin '+(180-C)+'°':'')+'.'});
+    steps.push({label:'Area (cm², 3 s.f.)',sub:'½ × '+a+' × '+b+' × sin '+C+'°',ans:area,tol:t3(area),hint:'½ × '+a+' × '+b+' × '+nn(r4(sinC))+'.'});
+    G.final='Area = '+s3(area)+' cm².';wk='<div>Area = ½ × '+a+' × '+b+' × sin '+C+'° = ½ × '+a+' × '+b+' × '+nn(r4(sinC))+' = <b>'+s3(area)+' cm²</b>.</div>';G.pr={ask:'Find the area (cm², 3 s.f.).',idx:2};
+    G.draw=function(sa){var cc2=Math.sqrt(a*a+b*b-2*a*b*Math.cos(C*D));shape('raSvg',a,b,cc2,{a:'a = '+a,b:'b = '+b,c:''},'C = '+C+'°,  area = '+(sa?s3(area)+' cm²':'?'));};}
+  G.steps=steps;G.work=wk;
+  G.facts='<b>Area = ½ ab sin C</b>, where C is the angle BETWEEN sides a and b. It works for obtuse angles too (sin of an obtuse angle is positive).';
+  return G;}
+function raBuild(){var G=raMake(RAQ);$('raQ').textContent=G.text;return G;}
+var RAS=MT.Stepper('ra',raBuild);$('raNew').onclick=function(){RAQ=raGen();RAS.go(false);};$('raT').onchange=function(){RAQ=raGen();RAS.go(false);};
+
+/* ----- obtuse angles ----- */
+var ROQ=null;
+function roGen(sel){sel=sel||$('roT').value;var k=sel==='mix'?pickR(['sin','cos','sup','amb','big']):sel,q={k:k},a,b,c,t,i,M,o,d,s;
+  if(k==='sin'){q.A=ri(20,80);}else if(k==='cos'){q.A=ri(100,160);}
+  else if(k==='amb'){q.two=Math.random()<0.6;q.A=ri(25,60);
+    if(q.two){do{q.a=ri(5,10);q.b=ri(q.a+1,q.a+6);s=q.b*Math.sin(q.A*D)/q.a;}while(s>0.97||s<0.3);}
+    else{do{q.a=ri(7,14);q.b=ri(4,q.a-1);s=q.b*Math.sin(q.A*D)/q.a;}while(s<0.25);}}
+  else if(k==='big'){t=Math.random()<0.55;q.S={a:5,b:6,c:10};
+    for(i=0;i<500;i++){a=ri(3,15);b=ri(3,15);c=ri(3,15);if(a>=b+c||b>=a+c||c>=a+b)continue;M=Math.max(a,b,c);if((a===M)+(b===M)+(c===M)>1)continue;
+      o=[a,b,c].filter(function(v){return v!==M;});d=M*M-o[0]*o[0]-o[1]*o[1];if(Math.abs(d)<4)continue;if((d>0)===t){q.S={a:a,b:b,c:c};break;}}}
+  else{q.A=ri(3,8)*10;q.W=pickR(['sin','cos']);}
+  return q;}
+function roMake(Q){var k=Q.k,G={},steps=[];
+  if(k==='sin'){var v=Q.v!=null?Q.v:r4(Math.sin(Q.A*D)),ac=Math.asin(v)/D,ob=180-ac;G.text='Given that sin A = '+nn(v)+' and 0° ≤ A ≤ 180°, find the two possible values of A, each correct to 1 decimal place.';
+    steps.push({label:'Acute angle A (°, 1 d.p.)',sub:'sin⁻¹('+nn(v)+')',ans:ac,tol:0.11,hint:'Use sin⁻¹ on your calculator: it gives the acute angle.'});
+    steps.push({label:'Obtuse angle A (°, 1 d.p.)',sub:'180° − the acute angle',ans:ob,tol:0.11,hint:'sin (180° − x) = sin x, so the other angle is 180° − '+nn(r1(ac))+'°.'});
+    G.final='A = '+r1(ac)+'° or '+r1(ob)+'°.';G.work='<div>sin⁻¹('+nn(v)+') = '+r1(ac)+'°.</div><div>The sine is the same for 180° − x: other angle = 180° − '+r1(ac)+'° = <b>'+r1(ob)+'°</b>.</div>';G.pr={ask:'Find the OBTUSE value of A (1 d.p.).',idx:1};
+    G.draw=function(sa){plainRo('roSvg',['sin A = '+nn(v),'0° ≤ A ≤ 180°',sa?'A = '+r1(ac)+'° or '+r1(ob)+'°':'A = ? or ?']);};}
+  else if(k==='cos'){var cv=Q.v!=null?Q.v:r4(Math.cos(Q.A*D)),A2=Math.acos(cv)/D;G.text='Given that cos A = '+nn(cv)+' and 0° ≤ A ≤ 180°, find A, correct to 1 decimal place.';
+    steps.push({label:'Is A acute or obtuse?',sub:'the sign of cos A',choice:['acute','obtuse'],ans:'obtuse',hint:'cos is negative for obtuse angles (between 90° and 180°).'});
+    steps.push({label:'Angle A (°, 1 d.p.)',sub:'cos⁻¹('+nn(cv)+')',ans:A2,tol:0.11,hint:'cos⁻¹('+nn(cv)+') on the calculator gives the obtuse angle directly. There is only ONE angle between 0° and 180°.'});
+    G.final='A = '+r1(A2)+'°.';G.work='<div>cos A is negative, so A is obtuse.</div><div>A = cos⁻¹('+nn(cv)+') = <b>'+r1(A2)+'°</b>. Between 0° and 180° cos A takes each value only once.</div>';G.pr={ask:'Find A (1 d.p.).',idx:1};
+    G.draw=function(sa){plainRo('roSvg',['cos A = '+nn(cv),'0° ≤ A ≤ 180°',sa?'A = '+r1(A2)+'°':'A = ?']);};}
+  else if(k==='amb'){var sB=Q.b*Math.sin(Q.A*D)/Q.a,Bac=Math.asin(sB)/D,Bob=180-Bac,fits=Q.A+Bob<180;
+    G.text='In triangle ABC, ∠A = '+Q.A+'°, a = BC = '+Q.a+' cm and b = AC = '+Q.b+' cm. Find all the possible values of ∠B, each correct to 1 decimal place.';
+    steps.push({label:'sin B (4 d.p.)',sub:FR('b × sin A','a'),ans:r4(sB),tol:0.0006,hint:'The sine rule: '+FR('sin B','b')+' = '+FR('sin A','a')+', so sin B = '+FR(Q.b+' × sin '+Q.A+'°',Q.a)+'.'});
+    steps.push({label:'Acute angle B (°, 1 d.p.)',sub:'sin⁻¹ of that value',ans:Bac,tol:0.11,hint:'Use sin⁻¹ on your calculator: it gives the acute angle.'});
+    steps.push({label:'The other angle with the same sine (°, 1 d.p.)',sub:'180° − the acute angle',ans:Bob,tol:0.11,hint:'sin (180° − x) = sin x, so the other angle is 180° − '+nn(r1(Bac))+'°.'});
+    steps.push({label:'How many values of B fit in the triangle?',sub:'the angles of a triangle must add up to 180°',choice:['1','2'],ans:fits?'2':'1',hint:'Check A + the obtuse angle: '+Q.A+'° + '+nn(r1(Bob))+'° = '+nn(r1(Q.A+Bob))+'°. '+(fits?'That is less than 180°, so both angles work.':'That is more than 180°, so the obtuse angle is impossible.')});
+    G.final=fits?'B = '+r1(Bac)+'° or '+r1(Bob)+'°.':'B = '+r1(Bac)+'° only (A + '+r1(Bob)+'° is more than 180°).';
+    G.work='<div>sin B = '+FR(Q.b+' × sin '+Q.A+'°',Q.a)+' = '+nn(r4(sB))+'. sin⁻¹('+nn(r4(sB))+') = '+r1(Bac)+'°, and the other angle is 180° − '+r1(Bac)+'° = '+r1(Bob)+'°.</div><div>Check: A + '+r1(Bob)+'° = '+r1(Q.A+Bob)+'°, '+(fits?'which is less than 180°, so <b>B = '+r1(Bac)+'° or '+r1(Bob)+'°</b>.':'which is more than 180°, so the obtuse angle is impossible and <b>B = '+r1(Bac)+'°</b>.')+'</div>';
+    G.pr=fits?{ask:'Find the OBTUSE value of B (1 d.p.).',idx:2}:{ask:'Find ∠B (1 d.p.).',idx:1};
+    G.facts='<b>Two possible angles:</b> sin B = k gives an acute angle and an obtuse angle (180° − x). Check each one in the triangle: the three angles must add up to 180°.';
+    G.draw=function(sa){plainRo('roSvg',['∠A = '+Q.A+'°,  a = '+Q.a+' cm,  b = '+Q.b+' cm',sa?(fits?'B = '+r1(Bac)+'° or '+r1(Bob)+'°':'B = '+r1(Bac)+'°'):'B = ?']);};}
+  else if(k==='big'){var S=Q.S,mx=CPL.reduce(function(m,l){return S[l]>S[m]?l:m;},'a'),om=cpO(mx),num=S[om[0]]*S[om[0]]+S[om[1]]*S[om[1]]-S[mx]*S[mx],den=2*S[om[0]]*S[om[1]],cb=num/den,Bg=Math.acos(cb)/D,Vm=CPV[mx];
+    G.text='In triangle ABC, a = BC = '+S.a+' cm, b = AC = '+S.b+' cm and c = AB = '+S.c+' cm. Find the largest angle of the triangle, correct to 1 decimal place.';
+    steps.push({label:'Which angle is the largest?',sub:'it is opposite the longest side',choice:['A','B','C'],ans:Vm,hint:'The largest angle is opposite the longest side. The longest side is '+mx+' = '+S[mx]+' cm.'});
+    steps.push({label:'cos '+Vm+' (4 d.p.)',sub:FR(om[0]+'² + '+om[1]+'² − '+mx+'²','2'+om[0]+om[1]),ans:r4(cb),tol:0.0006,hint:S[om[0]]*S[om[0]]+' + '+S[om[1]]*S[om[1]]+' − '+S[mx]*S[mx]+' = '+num+', and 2 × '+S[om[0]]+' × '+S[om[1]]+' = '+den+'.'});
+    steps.push({label:'Is ∠'+Vm+' acute or obtuse?',sub:'the sign of cos '+Vm,choice:['acute','obtuse'],ans:cb<0?'obtuse':'acute',hint:'cos is positive for an acute angle and negative for an obtuse angle.'});
+    steps.push({label:'Angle '+Vm+' (°, 1 d.p.)',sub:'cos⁻¹('+nn(r4(cb))+')',ans:Bg,tol:0.11,hint:'cos⁻¹('+nn(r4(cb))+') on the calculator gives the angle directly'+(cb<0?' (it comes out obtuse).':'.')});
+    G.final='The largest angle is ∠'+Vm+' = '+r1(Bg)+'°.';
+    G.work='<div>The longest side is '+mx+' = '+S[mx]+' cm, so the largest angle is ∠'+Vm+'.</div><div>cos '+Vm+' = '+FR(S[om[0]]*S[om[0]]+' + '+S[om[1]]*S[om[1]]+' − '+S[mx]*S[mx],den)+' = '+nn(r4(cb))+', so '+Vm+' = cos⁻¹('+nn(r4(cb))+') = <b>'+r1(Bg)+'°</b> ('+(cb<0?'obtuse':'acute')+').</div>';
+    G.pr={ask:'Find the largest angle (1 d.p.).',idx:3};
+    G.facts='<b>The largest angle:</b> it is opposite the longest side. Use the cosine rule to find it, and look at the sign of cos.';
+    G.draw=function(sa){shape('roSvg',S.a,S.b,S.c,{a:'a = '+S.a,b:'b = '+S.b,c:'c = '+S.c},'largest angle = '+(sa?'∠'+Vm+' = '+r1(Bg)+'°':'?'));};}
+  else{var x=Q.A,tw=180-x,val=Q.W==='sin'?Math.sin(x*D):Math.cos(x*D),ans=Q.W==='sin'?val:-val;G.text='It is given that sin '+x+'° = '+nn(r4(Math.sin(x*D)))+' and cos '+x+'° = '+nn(r4(Math.cos(x*D)))+', each correct to 4 decimal places. Without finding any angle, write down the value of '+Q.W+' '+tw+'°.';
+    steps.push({label:'Acute angle with the same sine/cosine value (°)',sub:'180° − '+tw+'°',ans:x,tol:1e-9,hint:tw+'° = 180° − '+x+'°, so compare with '+x+'°.'});
+    steps.push({label:'The value of '+Q.W+' '+tw+'°',sub:Q.W==='sin'?'sin (180° − x) = sin x':'cos (180° − x) = − cos x',ans:r4(ans),tol:0.0006,hint:Q.W==='sin'?'sin '+tw+'° = sin '+x+'° = '+nn(r4(val))+'.':'cos '+tw+'° = −cos '+x+'° = −'+nn(r4(val))+'.'});
+    G.final=Q.W+' '+tw+'° = '+nn(r4(ans))+'.';G.work='<div>'+tw+'° = 180° − '+x+'°.</div><div>'+(Q.W==='sin'?'sin (180° − x) = sin x, so sin '+tw+'° = <b>'+nn(r4(ans))+'</b>.':'cos (180° − x) = −cos x, so cos '+tw+'° = <b>'+nn(r4(ans))+'</b>.')+'</div>';G.pr={ask:'Write down '+Q.W+' '+tw+'°.',idx:1};
+    G.draw=function(sa){plainRo('roSvg',['sin '+x+'° = '+nn(r4(Math.sin(x*D)))+',  cos '+x+'° = '+nn(r4(Math.cos(x*D))),Q.W+' '+tw+'° = '+(sa?nn(r4(ans)):'?')]);};}
+  G.steps=steps;
+  G.facts=G.facts||'<b>Obtuse angles:</b> sin (180° − x) = sin x (so sin A = k has two answers, one acute and one obtuse), and cos (180° − x) = −cos x (so cos A = k has only one answer between 0° and 180°).';
+  return G;}
+function plainRo(id,lines){var svg=tg(id);MT.clear(svg);lines.forEach(function(l,i){ptx(svg,450,70+i*50,l,{s:i?20:24});});}
+function roBuild(){var G=roMake(ROQ);$('roQ').textContent=G.text;return G;}
+var ROS=MT.Stepper('ro',roBuild);$('roNew').onclick=function(){ROQ=roGen();ROS.go(false);};$('roT').onchange=function(){ROQ=roGen();ROS.go(false);};
+
+/* ----- practice ----- */
+var PQ2=null,hn=0;
+function pNew2(){var sel=$('qT').value,g=sel==='mix'?pickR(['rs','rc','ra','ro']):sel,G;
+  if(g==='rs')G=rsMake(rsGen('mix'));else if(g==='rc')G=rcMake(rcGen('mix'));else if(g==='ra')G=raMake(raGen('mix'));else G=roMake(roGen('mix'));
+  TGT=$('qSvg');MT.clear(TGT);if(G.draw)G.draw(false);TGT=null;
+  PQ2={G:G,st:G.steps[G.pr.idx]};hn=0;$('qQ').textContent=G.text;$('qAsk').textContent=G.pr.ask;$('qAns').value='';MT.msg('qRes','');$('qWork').hidden=true;}
+$('qNew').onclick=pNew2;$('qT').onchange=pNew2;
+$('qChk').onclick=function(){var x=MT.parse($('qAns').value);if($('qAns').value.trim()===''){MT.msg('qRes','Type your answer first.','warn');return;}if(x===null){MT.msg('qRes','Type a number.','warn');return;}
+  if(Math.abs(x-PQ2.st.ans)<=PQ2.st.tol+1e-9){MT.msg('qRes','','ok');$('qRes').className='msg ok';$('qRes').textContent='Correct! '+PQ2.G.final;}else MT.msg('qRes','Not yet. '+PQ2.st.hint,'warn');};
+$('qHint').onclick=function(){var s=PQ2.G.steps,i=Math.min(hn,s.length-1);hn++;MT.msg('qRes','Hint '+hn+': '+s[i].hint,'warn');};
+$('qShow').onclick=function(){$('qWork').innerHTML=PQ2.G.work;$('qWork').hidden=false;};
+var _oldOnQ=MT.onQ;
+MT.onQ=function(q){
+  if(q.tab==='rs'){RSQ=q.q;RSS.go(false);}else if(q.tab==='rc'){RCQ=q.q;RCS.go(false);}else if(q.tab==='ra'){RAQ=q.q;RAS.go(false);}else if(q.tab==='ro'){ROQ=q.q;ROS.go(false);}
+  else if(q.tab==='wave'){var w=q.q||q;WS.f=w.f==='cos'||w.f==='both'?w.f:'sin';WS.m=w.m==='sol'?'sol':'ang';if(w.k!=null)WS.k=Math.max(-1,Math.min(1,w.k));if(w.t!=null)WS.t=Math.max(0,Math.min(360,w.t));WS.part=!!w.part;wStop();wDraw();}
+  else if(_oldOnQ)_oldOnQ(q);
+};
+
+/* ----- sine and cosine graphs (exploration) ----- */
+var WS={f:'sin',m:'ang',t:30,k:.5,part:false,timer:null},SINC='#1c6fb8',COSC='#c2570a',PINK='#d6336c',GRN='#2f9e55';
+function wv(x){var r=Math.round(x*1000)/1000;if(Math.abs(r)<1e-9)r=0;return (r<0?MINUS:'')+Math.abs(r);}
+function wa(x){return String(Math.round(x*10)/10);}
+function wfn(){return WS.m==='sol'&&WS.f==='both'?'sin':WS.f;}
+function wSol(fn,k){var a;
+  if(fn==='sin'){a=Math.asin(k)/D;return k>=0?[a,180-a]:[180-a,360+a];}
+  a=Math.acos(k)/D;return [a,360-a];}
+function wUniq(a){var o=[];a.forEach(function(x){if(!o.some(function(y){return Math.abs(y-x)<1e-6;}))o.push(x);});return o;}
+function wCirc(){
+  var svg=$('wCirc');MT.clear(svg);var cx=150,cy=150,r=105,f=wfn(),th=WS.t,i;
+  svg.appendChild(el('path',{d:'M'+cx+' '+cy+'L'+cx+' '+(cy-r)+'A'+r+' '+r+' 0 0 0 '+(cx-r)+' '+cy+'Z',fill:'#fff7d9'}));
+  svg.appendChild(el('circle',{cx:cx,cy:cy,r:r,fill:'none',stroke:'#302e20','stroke-width':2.5}));
+  svg.appendChild(el('line',{x1:cx-r-14,y1:cy,x2:cx+r+14,y2:cy,stroke:'#302e20','stroke-width':1.5}));
+  svg.appendChild(el('line',{x1:cx,y1:cy-r-14,x2:cx,y2:cy+r+14,stroke:'#302e20','stroke-width':1.5}));
+  svg.appendChild(el('text',{x:8,y:22,'font-size':14,'font-weight':900,fill:'#8a4b00'},'obtuse'));
+  svg.appendChild(el('text',{x:292,y:22,'text-anchor':'end','font-size':14,'font-weight':900,fill:'#52563e'},'acute'));
+  ptx(svg,cx+r+4,cy+16,'0°',{a:'start',s:13,f:'#52563e'});ptx(svg,cx,cy-r-18,'90°',{s:13,f:'#52563e'});ptx(svg,cx-r-4,cy+16,'180°',{a:'end',s:13,f:'#52563e'});ptx(svg,cx,cy+r+22,'270°',{s:13,f:'#52563e'});
+  if(WS.m==='ang'){
+    var c=Math.cos(th*D),s=Math.sin(th*D),P=[cx+r*c,cy-r*s];
+    if(WS.part&&th<=180){var P2=[cx-r*c,cy-r*s];
+      if(f!=='cos')svg.appendChild(el('line',{x1:P[0],y1:P[1],x2:P2[0],y2:P2[1],stroke:PINK,'stroke-width':2,'stroke-dasharray':'5 4'}));
+      svg.appendChild(el('line',{x1:cx,y1:cy,x2:P2[0],y2:P2[1],stroke:PINK,'stroke-width':2.5,'stroke-dasharray':'6 4'}));
+      svg.appendChild(el('circle',{cx:P2[0],cy:P2[1],r:7,fill:'#fff',stroke:PINK,'stroke-width':3}));
+      ptx(svg,P2[0]+(P2[0]<cx?-10:10),P2[1]-10,wa(180-th)+'°',{a:P2[0]<cx?'end':'start',s:14,f:PINK,c:'wans'});}
+    if(th>0.5){if(th>=359.5)svg.appendChild(el('circle',{cx:cx,cy:cy,r:28,fill:'none',stroke:'#7a3db8','stroke-width':3}));
+      else svg.appendChild(el('path',{d:'M'+(cx+28)+' '+cy+'A28 28 0 '+(th>180?1:0)+' 0 '+(cx+28*c)+' '+(cy-28*s),fill:'none',stroke:'#7a3db8','stroke-width':3}));
+      ptx(svg,cx+46*Math.cos(th/2*D),cy-46*Math.sin(th/2*D)+5,'θ',{s:17,f:'#7a3db8'});}
+    if(f!=='cos'){svg.appendChild(el('line',{x1:P[0],y1:P[1],x2:P[0],y2:cy,stroke:SINC,'stroke-width':4.5,'stroke-linecap':'round'}));
+      if(Math.abs(s)>.12)ptx(svg,P[0]+(c>=0?9:-9),(P[1]+cy)/2+5,'sin θ',{a:c>=0?'start':'end',s:14,f:SINC});}
+    if(f!=='sin'){svg.appendChild(el('line',{x1:P[0],y1:cy,x2:cx,y2:cy,stroke:COSC,'stroke-width':4.5,'stroke-linecap':'round'}));
+      if(Math.abs(c)>.12)ptx(svg,(P[0]+cx)/2,cy+(s>=0?19:-9),'cos θ',{s:14,f:COSC});}
+    svg.appendChild(el('line',{x1:cx,y1:cy,x2:P[0],y2:P[1],stroke:'#302e20','stroke-width':3}));
+    svg.appendChild(el('circle',{cx:P[0],cy:P[1],r:7.5,fill:'#302e20',stroke:'#fff','stroke-width':2}));
+  }else{
+    var k=WS.k,sol=wUniq(wSol(f,k)),col=f==='sin'?SINC:COSC;
+    if(f==='sin')svg.appendChild(el('line',{x1:cx-r-14,y1:cy-k*r,x2:cx+r+14,y2:cy-k*r,stroke:col,'stroke-width':3,'stroke-dasharray':'7 5'}));
+    else svg.appendChild(el('line',{x1:cx+k*r,y1:cy-r-14,x2:cx+k*r,y2:cy+r+14,stroke:col,'stroke-width':3,'stroke-dasharray':'7 5'}));
+    sol.forEach(function(x){var q=[cx+r*Math.cos(x*D),cy-r*Math.sin(x*D)],ok=x<=180+1e-9,ux=Math.cos(x*D),uy=-Math.sin(x*D);
+      svg.appendChild(el('line',{x1:cx,y1:cy,x2:q[0],y2:q[1],stroke:ok?GRN:'#9aa09a','stroke-width':3}));
+      svg.appendChild(el('circle',{cx:q[0],cy:q[1],r:7.5,fill:ok?GRN:'#fff',stroke:ok?'#fff':'#7d837d','stroke-width':ok?2:3}));
+      ptx(svg,q[0]+ux*20,q[1]+uy*20+5,wa(x)+'°',{s:14,f:ok?'#1f7a42':'#6b716b',c:'wans'});});
+  }
+}
+function wGraph(){
+  var svg=$('wGr');MT.clear(svg);var f=wfn(),i,x,v;
+  function X(a){return 50+a*1.5;}function Y(b){return 150-b*110;}
+  svg.appendChild(el('rect',{x:X(0),y:26,width:270,height:240,fill:'#fff7d9'}));
+  ptx(svg,X(90),258,'angles of a triangle',{s:13,f:'#8a4b00'});
+  for(x=0;x<=360;x+=30)svg.appendChild(el('line',{x1:X(x),y1:30,x2:X(x),y2:262,stroke:x%90?'#e6e3d3':'#cfcbb4','stroke-width':x%90?1:1.5}));
+  [1,.5,-.5,-1].forEach(function(b){svg.appendChild(el('line',{x1:X(0),y1:Y(b),x2:X(360),y2:Y(b),stroke:'#e6e3d3','stroke-width':1}));});
+  svg.appendChild(el('line',{x1:X(0)-6,y1:Y(0),x2:X(360)+10,y2:Y(0),stroke:'#302e20','stroke-width':2}));
+  svg.appendChild(el('line',{x1:X(0),y1:26,x2:X(0),y2:274,stroke:'#302e20','stroke-width':2}));
+  for(x=0;x<=360;x+=90)ptx(svg,X(x),287,x+'°',{s:15,f:'#302e20'});
+  [[1,'1'],[.5,'0.5'],[0,'0'],[-.5,MINUS+'0.5'],[-1,MINUS+'1']].forEach(function(p){ptx(svg,X(0)-9,Y(p[0])+5,p[1],{a:'end',s:14,f:'#52563e'});});
+  function curve(fn,col){var d='';for(var a=0;a<=360;a+=3)d+=(a?'L':'M')+X(a).toFixed(1)+' '+Y(fn==='sin'?Math.sin(a*D):Math.cos(a*D)).toFixed(1);
+    svg.appendChild(el('path',{d:d,fill:'none',stroke:col,'stroke-width':3.5,'stroke-linejoin':'round'}));}
+  if(f!=='sin')curve('cos',COSC);if(f!=='cos')curve('sin',SINC);
+  var tags=[];
+  if(f!=='cos')tags.push(['sin',SINC,X(95),Y(1)-8,'y = sin x']);if(f!=='sin')tags.push(['cos',COSC,X(8),Y(1)-8,'y = cos x']);
+  tags.forEach(function(g){ptx(svg,g[2],g[3],g[4],{a:'start',s:16,f:g[1]});});
+  function dot(a,b,col,hollow){svg.appendChild(el('circle',{cx:X(a),cy:Y(b),r:7.5,fill:hollow?'#fff':col,stroke:hollow?col:'#fff','stroke-width':hollow?3:2}));}
+  function drop(a,b,col){svg.appendChild(el('line',{x1:X(a),y1:Y(0),x2:X(a),y2:Y(b),stroke:col,'stroke-width':2,'stroke-dasharray':'4 4'}));}
+  if(WS.m==='ang'){var t=WS.t,s=Math.sin(t*D),c=Math.cos(t*D);
+    svg.appendChild(el('line',{x1:X(t),y1:30,x2:X(t),y2:262,stroke:'#7a3db8','stroke-width':1.5,'stroke-dasharray':'3 4'}));
+    if(WS.part&&t<=180){var p=180-t;
+      if(f!=='cos'){svg.appendChild(el('line',{x1:X(t),y1:Y(s),x2:X(p),y2:Y(s),stroke:PINK,'stroke-width':2,'stroke-dasharray':'5 4'}));drop(p,s,PINK);dot(p,s,PINK,true);}
+      if(f!=='sin'){drop(p,-c,PINK);dot(p,-c,PINK,true);}
+      ptx(svg,X(p),Y(0)+(f==='cos'&&c>0?-10:18),wa(p)+'°',{s:14,f:PINK,c:'wans'});}
+    if(f!=='sin'){drop(t,c,COSC);dot(t,c,COSC);}if(f!=='cos'){drop(t,s,SINC);dot(t,s,SINC);}
+    ptx(svg,X(t),Y(0)+(s>=0||f==='cos'?18:-9),t+'°',{s:14,f:'#7a3db8'});
+  }else{var k=WS.k,col=f==='sin'?SINC:COSC,sol=wUniq(wSol(f,k));
+    svg.appendChild(el('line',{x1:X(0),y1:Y(k),x2:X(360),y2:Y(k),stroke:'#7a3db8','stroke-width':3,'stroke-dasharray':'7 5'}));
+    ptx(svg,X(360)+2,Y(k)-8,'y = '+wv(k),{a:'end',s:14,f:'#7a3db8'});
+    sol.forEach(function(a){var ok=a<=180+1e-9;drop(a,k,ok?GRN:'#9aa09a');dot(a,k,ok?GRN:'#7d837d',!ok);ptx(svg,X(a),Y(0)+(k>0?18:-9),wa(a)+'°',{s:14,f:ok?'#1f7a42':'#6b716b',c:'wans'});});}
+}
+function wText(){
+  var f=wfn(),eq=$('wEq'),msg=$('wMsg'),m;
+  if(WS.m==='ang'){var t=WS.t,s=Math.sin(t*D),c=Math.cos(t*D),p=180-t,parts=[];
+    if(f!=='cos')parts.push('sin '+t+'° = '+wv(s));if(f!=='sin')parts.push('cos '+t+'° = '+wv(c));eq.textContent=parts.join('   and   ');
+    if(t===0)m='0°: sin is 0 and cos is 1 (its highest value). Slide the angle round to watch the point travel round the circle and both graphs being drawn.';
+    else if(t<90)m=t+'° is acute, so sin and cos are both positive. Its partner 180° − '+t+'° = '+p+'° is obtuse: it has the SAME sine (sin '+p+'° = sin '+t+'° = '+wv(s)+') but the OPPOSITE cosine (cos '+p+'° = −cos '+t+'° = '+wv(-c)+'). Tick “Show 180° − θ” to see it.';
+    else if(t===90)m='90°: sin is at its highest value, 1, and cos is 0. The sine graph is a mirror image about x = 90°, which is why sin (180° − x) = sin x.';
+    else if(t<180)m=t+'° is obtuse: sin is still positive, but cos is NEGATIVE (the point is left of the vertical axis). Its acute partner is 180° − '+t+'° = '+p+'°: sin '+t+'° = sin '+p+'° = '+wv(s)+' and cos '+t+'° = −cos '+p+'° = '+wv(c)+'.';
+    else if(t===180)m='180°: sin is 0 again and cos is −1 (its lowest value). A straight line is 180°, so a triangle never has an angle this large.';
+    else if(t<360)m='Past 180° the sine graph is below the axis (sin is negative). No triangle has an angle bigger than 180°, so for triangles you only need the yellow part of the graph.';
+    else m='360° is a full turn, back where we started. Both graphs repeat every 360°.';
+    msg.textContent=m;return;}
+  var k=WS.k,sol=wSol(f,k),fn=f,kk=wv(k),ok=sol.filter(function(x){return x<=180+1e-9;}),ref;
+  eq.textContent=fn+' x = '+kk+'   →   x = '+wUniq(sol).map(function(x){return wa(x)+'°';}).join(' or ')+' (between 0° and 360°)';
+  if(fn==='sin'){ref=Math.asin(Math.abs(k))/D;
+    if(k>0&&k<1)m='Draw the line y = '+kk+'. It cuts the sine graph twice between 0° and 180°. Calculator: sin⁻¹('+kk+') = '+wa(ref)+'°, the ACUTE angle. The other one is the obtuse angle 180° − '+wa(ref)+'° = '+wa(180-ref)+'°. Both can be angles of a triangle.';
+    else if(k===1)m='sin x = 1 touches the graph only at its peak: x = 90°, the one angle in 0° to 180°.';
+    else if(k===0)m='sin x = 0 gives x = 0°, 180° or 360°. In a triangle no angle is 0° or 180°, so there is no triangle angle with sin x = 0.';
+    else m='sin x is negative, so the line is below the axis. The solutions ('+wa(wSol('sin',k)[0])+'° and '+wa(wSol('sin',k)[1])+'°) are both bigger than 180°, so no triangle angle has a negative sine.';}
+  else{ref=Math.acos(k)/D;
+    if(k>0&&k<1)m='cos x = '+kk+': calculator cos⁻¹('+kk+') = '+wa(ref)+'°, an ACUTE angle. The line also meets the graph at 360° − '+wa(ref)+'° = '+wa(360-ref)+'°, but that is bigger than 180°, so it is not an angle of a triangle.';
+    else if(k<0&&k>-1)m='cos x is negative, so the angle is OBTUSE. Calculator: cos⁻¹('+kk+') = '+wa(ref)+'° directly. There is only ONE angle between 0° and 180° (the other solution, '+wa(360-ref)+'°, is too big).';
+    else if(k===0)m='cos x = 0 gives x = 90° (and 270°). Between 0° and 180° there is one answer: 90°.';
+    else m='cos x = '+kk+' only happens at '+(k===1?'0° and 360°':'180°')+'.';}
+  msg.textContent=m;
+}
+function wDraw(){
+  var sol=WS.m==='sol';
+  document.querySelectorAll('[data-wf]').forEach(function(b){var on=b.getAttribute('data-wf')===WS.f;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));if(b.getAttribute('data-wf')==='both')b.disabled=sol;});
+  if(sol&&WS.f==='both'){WS.f='sin';document.querySelectorAll('[data-wf]').forEach(function(b){var on=b.getAttribute('data-wf')==='sin';b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});}
+  document.querySelectorAll('[data-wm]').forEach(function(b){var on=b.getAttribute('data-wm')===WS.m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+  $('wAngRow').hidden=sol;$('wChips').hidden=sol;$('wSolRow').hidden=!sol;
+  $('wKl').textContent=wfn()+' x =';var sb=document.querySelector('[data-wm=sol]');if(sb)sb.textContent='Solve '+(WS.f==='cos'?'cos':'sin')+' x = k';$('wTt').textContent=WS.t+'°';$('wKt').textContent=wv(WS.k);
+  $('wT').value=WS.t;$('wK').value=WS.k;$('wPart').classList.toggle('on',WS.part);$('wPart').setAttribute('aria-pressed',String(WS.part));
+  wCirc();wGraph();wText();
+}
+function wStop(){if(WS.timer){clearInterval(WS.timer);WS.timer=null;}$('wPlay').textContent='▶ Play';}
+document.querySelectorAll('[data-wf]').forEach(function(b){b.onclick=function(){WS.f=b.getAttribute('data-wf');wDraw();};});
+document.querySelectorAll('[data-wm]').forEach(function(b){b.onclick=function(){WS.m=b.getAttribute('data-wm');wStop();wDraw();};});
+$('wT').oninput=function(){wStop();WS.t=+$('wT').value;wDraw();};
+$('wK').oninput=function(){WS.k=Math.round(+$('wK').value*100)/100;wDraw();};
+$('wPart').onclick=function(){WS.part=!WS.part;wDraw();};
+[30,45,60,90,120,135,150,180].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=a+'°';b.onclick=function(){wStop();WS.t=a;wDraw();};$('wChips').appendChild(b);});
+$('wPlay').onclick=function(){
+  if(WS.timer){wStop();return;}
+  if(WS.t>=360)WS.t=0;$('wPlay').textContent='⏸ Pause';
+  WS.timer=setInterval(function(){if($('wGr').closest('.panel').hidden){wStop();return;}WS.t=Math.min(360,WS.t+2);wDraw();if(WS.t>=360)wStop();},40);};
+
+/* ----- sine and cosine graphs: guided practice ----- */
+function wpGraph(svg,o){MT.clear(svg);var f=o.fn,x;
+  function X(a){return 50+a*1.5;}function Y(b){return 150-b*110;}
+  var col=f==='sin'?SINC:COSC,fv=function(a){return f==='sin'?Math.sin(a*D):Math.cos(a*D);};
+  if(o.band){svg.appendChild(el('rect',{x:X(0),y:26,width:270,height:240,fill:'#fff7d9'}));ptx(svg,X(90),258,'angles of a triangle',{s:13,f:'#8a4b00'});}
+  for(x=0;x<=360;x+=30)svg.appendChild(el('line',{x1:X(x),y1:30,x2:X(x),y2:262,stroke:x%90?'#e6e3d3':'#cfcbb4','stroke-width':x%90?1:1.5}));
+  [1,.5,-.5,-1].forEach(function(b){svg.appendChild(el('line',{x1:X(0),y1:Y(b),x2:X(360),y2:Y(b),stroke:'#e6e3d3','stroke-width':1}));});
+  svg.appendChild(el('line',{x1:X(0)-6,y1:Y(0),x2:X(360)+10,y2:Y(0),stroke:'#302e20','stroke-width':2}));
+  svg.appendChild(el('line',{x1:X(0),y1:26,x2:X(0),y2:274,stroke:'#302e20','stroke-width':2}));
+  for(x=0;x<=360;x+=30)ptx(svg,X(x),287,x+'°',{s:x%90?11:14,f:x%90?'#52563e':'#302e20'});
+  [[1,'1'],[.5,'0.5'],[0,'0'],[-.5,MINUS+'0.5'],[-1,MINUS+'1']].forEach(function(p){ptx(svg,X(0)-9,Y(p[0])+5,p[1],{a:'end',s:14,f:'#52563e'});});
+  var d='';for(var a=0;a<=360;a+=3)d+=(a?'L':'M')+X(a).toFixed(1)+' '+Y(fv(a)).toFixed(1);
+  svg.appendChild(el('path',{d:d,fill:'none',stroke:col,'stroke-width':3.5,'stroke-linejoin':'round'}));
+  ptx(svg,f==='sin'?X(95):X(8),Y(1)-8,'y = '+f+' x',{a:'start',s:16,f:col});
+  if(o.line!=null){svg.appendChild(el('line',{x1:X(0),y1:Y(o.line),x2:X(360),y2:Y(o.line),stroke:'#7a3db8','stroke-width':3,'stroke-dasharray':'7 5'}));
+    ptx(svg,X(360)+2,Y(o.line)+(o.line>=0.8?16:-8),'y = '+wv(o.line),{a:'end',s:14,f:'#7a3db8'});}
+  if(o.vert!=null){svg.appendChild(el('line',{x1:X(o.vert),y1:30,x2:X(o.vert),y2:262,stroke:'#7a3db8','stroke-width':3,'stroke-dasharray':'7 5'}));
+    ptx(svg,X(o.vert),21,'x = '+o.vert+'°',{s:14,f:'#7a3db8'});}
+  (o.dots||[]).forEach(function(p){var c=p.hollow?'#7d837d':(p.c||GRN);
+    svg.appendChild(el('line',{x1:X(p.a),y1:Y(0),x2:X(p.a),y2:Y(p.b),stroke:c,'stroke-width':2,'stroke-dasharray':'4 4'}));
+    svg.appendChild(el('circle',{cx:X(p.a),cy:Y(p.b),r:7.5,fill:p.hollow?'#fff':c,stroke:p.hollow?c:'#fff','stroke-width':p.hollow?3:2}));
+    if(p.lab)ptx(svg,X(p.a),Y(0)+(p.b>0?18:-9),p.lab,{s:14,f:p.hollow?'#6b716b':'#1f7a42'});
+    if(p.vl!=null)ptx(svg,X(p.a)+(p.a>300?-12:12),Y(p.b)+(p.b>0?-9:18),p.vl,{a:p.a>300?'end':'start',s:15,f:c});});
+}
+var WPQ=null;
+function wpGen(sel){sel=sel||$('wpT').value;var k=sel==='mix'?pickR(['rd','sy','ss','cs']):sel,q={k:k};
+  if(k==='rd'){q.f=pickR(['sin','cos']);q.x=pickR(q.f==='sin'?[30,90,150,210,270,330]:[0,60,120,180,240,300,360]);}
+  else if(k==='sy'){q.f=pickR(['sin','cos']);q.x=ri(15,80);q.fm=q.f==='cos'?'val':pickR(['val','ang']);}
+  else if(k==='ss'){q.v=ri(10,95)/100;}
+  else{q.v=ri(10,90)/100*pickR([1,-1]);}
+  return q;}
+function wpMake(Q){var k=Q.k,G={},steps=[],f=Q.f,fv=function(a){return f==='sin'?Math.sin(a*D):Math.cos(a*D);},x,y,v,a,ob,val,ans,pos,neg;
+  if(k==='rd'){x=Q.x;v=Math.round(fv(x)*2)/2;pos=v>0;
+    G.text='The graph shows y = '+f+' x for 0° ≤ x ≤ 360°. Use it to find the value of '+f+' '+x+'°.';
+    steps.push({label:'Is '+f+' '+x+'° positive or negative?',sub:'is the graph above or below the x-axis at x = '+x+'°?',choice:['positive','negative'],ans:pos?'positive':'negative',hint:'Look at the dashed line x = '+x+'°. Where it meets the curve, is the curve above the x-axis (positive) or below it (negative)?'});
+    steps.push({label:'The value of '+f+' '+x+'°',sub:'read the height of the curve at x = '+x+'°',ans:v,tol:0.02,hint:'From the curve at x = '+x+'°, go across to the vertical axis. Use the gridlines at 1, 0.5, 0, '+MINUS+'0.5 and '+MINUS+'1.'});
+    G.final=f+' '+x+'° = '+wv(v)+'.';G.work='<div>At x = '+x+'° the '+(f==='sin'?'sine':'cosine')+' curve is '+(pos?'above':'below')+' the x-axis, so the value is '+(pos?'positive':'negative')+'.</div><div>Reading across to the vertical axis: '+f+' '+x+'° = <b>'+wv(v)+'</b>.</div>';
+    G.facts='<b>Reading a graph:</b> go up or down from the angle to the curve, then across to the y-axis. Above the x-axis means positive; below means negative. The value is always between '+MINUS+'1 and 1.';
+    G.draw=function(sa){wpGraph($('wpSvg'),{fn:f,vert:x,dots:sa?[{a:x,b:v,c:PINK,vl:wv(v)}]:[]});};}
+  else if(k==='sy'){x=Q.x;y=180-x;val=r4(fv(x));ans=f==='sin'?val:-val;
+    if(Q.fm==='val'){
+      G.text='It is given that '+f+' '+x+'° = '+nn(val)+'. The graph shows the point at '+x+'° and the point at '+y+'°, which are symmetrical about x = 90°. Without finding any angle, write down the value of '+f+' '+y+'°.';
+      steps.push({label:'Is '+f+' '+y+'° the same as '+f+' '+x+'° or the opposite?',sub:f==='sin'?'is the curve at the same height?':'is the curve the same height or upside down?',choice:['same','opposite'],ans:f==='sin'?'same':'opposite',hint:f==='sin'?'The sine curve is a mirror image about x = 90°, so the heights at '+x+'° and '+y+'° are equal.':'The cosine curve turns upside down about x = 90°: the height at '+y+'° is the opposite of the height at '+x+'°.'});
+      steps.push({label:'The value of '+f+' '+y+'°',sub:f==='sin'?'sin (180° − x) = sin x':'cos (180° − x) = '+MINUS+'cos x',ans:ans,tol:0.0006,hint:f==='sin'?f+' '+y+'° = '+f+' '+x+'° = '+nn(val)+'.':'cos '+y+'° = '+MINUS+'cos '+x+'° = '+MINUS+nn(val)+'.'});
+      G.final=f+' '+y+'° = '+nn(r4(ans))+'.';G.work='<div>'+y+'° = 180° − '+x+'°, and the graph is symmetrical about x = 90°.</div><div>'+(f==='sin'?'The heights are equal: sin '+y+'° = sin '+x+'° = <b>'+nn(val)+'</b>.':'The heights are opposite: cos '+y+'° = '+MINUS+'cos '+x+'° = <b>'+nn(r4(ans))+'</b>.')+'</div>';
+      G.draw=function(sa){wpGraph($('wpSvg'),{fn:f,vert:y,dots:[{a:x,b:val,c:PINK,lab:x+'°'}].concat(sa?[{a:y,b:ans,c:GRN,lab:y+'°',vl:nn(r4(ans))}]:[])});};}
+    else{
+      G.text='It is given that sin '+x+'° = '+nn(val)+'. The graph shows the line y = '+nn(val)+' meeting the sine curve twice between 0° and 180°. Find the other angle between 0° and 180° whose sine is '+nn(val)+'.';
+      steps.push({label:'Is the other angle acute or obtuse?',sub:'which side of x = 90° is it on?',choice:['acute','obtuse'],ans:'obtuse',hint:x+'° is acute (left of 90°). The curve is symmetrical about x = 90°, so the other point is on the right: obtuse.'});
+      steps.push({label:'The other angle (°)',sub:'180° − '+x+'°',ans:y,tol:0.01,hint:'sin (180° − x) = sin x, so the other angle is 180° − '+x+'° = '+y+'°.'});
+      G.final='The other angle is '+y+'°.';G.work='<div>The sine curve is symmetrical about x = 90°, so the second angle is obtuse.</div><div>sin (180° − x) = sin x, so the other angle = 180° − '+x+'° = <b>'+y+'°</b>.</div>';
+      G.draw=function(sa){wpGraph($('wpSvg'),{fn:'sin',band:true,line:val,dots:[{a:x,b:val,c:PINK,lab:x+'°'}].concat(sa?[{a:y,b:val,c:GRN,lab:y+'°'}]:[])});};}
+    G.facts=Q.fm==='val'?'<b>Look at the graph:</b> the two marked angles are the same distance either side of x = 90°, the middle of the yellow band. Compare their heights.':'<b>Look at the graph:</b> where else does the line meet the sine curve inside the yellow band?';}
+  else if(k==='ss'){v=Q.v;a=Math.asin(v)/D;ob=180-a;
+    G.text='The graph shows y = sin x and the line y = '+nn(v)+'. Find all the angles x between 0° and 180° with sin x = '+nn(v)+', each to 1 decimal place.';
+    steps.push({label:'How many angles between 0° and 180°?',sub:'count the crossings inside the yellow band',choice:['1','2'],ans:'2',hint:'The line y = '+nn(v)+' meets the sine curve twice inside the yellow band (0° to 180°): once going up and once coming down.'});
+    steps.push({label:'The acute angle x (°, 1 d.p.)',sub:'sin⁻¹('+nn(v)+')',ans:a,tol:0.11,hint:'Use sin⁻¹ on your calculator: it gives the acute angle.'});
+    steps.push({label:'The obtuse angle x (°, 1 d.p.)',sub:'180° − the acute angle',ans:ob,tol:0.11,hint:'The curve is symmetrical about x = 90°, so the other angle is 180° − '+nn(r1(a))+'°.'});
+    G.final='x = '+r1(a)+'° or '+r1(ob)+'°.';G.work='<div>The line meets the curve twice between 0° and 180°.</div><div>sin⁻¹('+nn(v)+') = '+r1(a)+'°, and 180° − '+r1(a)+'° = <b>'+r1(ob)+'°</b>.</div>';
+    G.facts='<b>Use the graph and your calculator:</b> sin⁻¹ gives one angle. Look at where else the line meets the curve inside the yellow band.';
+    G.draw=function(sa){wpGraph($('wpSvg'),{fn:'sin',band:true,line:v,dots:sa?[{a:a,b:v,c:GRN,lab:r1(a)+'°'},{a:ob,b:v,c:GRN,lab:r1(ob)+'°'}]:[]});};}
+  else{v=Q.v;a=Math.acos(v)/D;neg=v<0;
+    G.text='The graph shows y = cos x and the line y = '+wv(v)+'. Find the angle x between 0° and 180° with cos x = '+nn(v)+', to 1 decimal place.';
+    steps.push({label:'How many angles between 0° and 180°?',sub:'count the crossings inside the yellow band',choice:['1','2'],ans:'1',hint:'Inside the yellow band (0° to 180°) the cosine curve only goes down, so the line meets it just once. The other crossing is past 180°.'});
+    steps.push({label:'Is the angle acute or obtuse?',sub:'is the line above or below the x-axis?',choice:['acute','obtuse'],ans:neg?'obtuse':'acute',hint:neg?'cos x is negative (the line is below the x-axis), so x is obtuse.':'cos x is positive (the line is above the x-axis), so x is acute.'});
+    steps.push({label:'The angle x (°, 1 d.p.)',sub:'cos⁻¹('+nn(v)+')',ans:a,tol:0.11,hint:'cos⁻¹('+nn(v)+') on the calculator gives the angle directly'+(neg?' (it comes out obtuse).':'.')});
+    G.final='x = '+r1(a)+'°.';G.work='<div>Between 0° and 180° the cosine curve goes down from 1 to '+MINUS+'1, so each value happens once.</div><div>cos⁻¹('+nn(v)+') = <b>'+r1(a)+'°</b> ('+(neg?'obtuse':'acute')+').</div>';
+    G.facts='<b>Use the graph and your calculator:</b> cos⁻¹ gives an angle between 0° and 180°. Look at where the line meets the curve inside the yellow band.';
+    G.draw=function(sa){wpGraph($('wpSvg'),{fn:'cos',band:true,line:v,dots:sa?[{a:a,b:v,c:GRN,lab:r1(a)+'°'}]:[]});};}
+  G.steps=steps;return G;}
+function wpBuild(){var G=wpMake(WPQ);$('wpQ').textContent=G.text;return G;}
+var WPS=MT.Stepper('wp',wpBuild);$('wpNew').onclick=function(){WPQ=wpGen();WPS.go(false);};$('wpT').onchange=function(){WPQ=wpGen();WPS.go(false);};
+/* ----- practice on the cosine rule tab ----- */
+var CPQ=null,CPL=['a','b','c'],CPV={a:'A',b:'B',c:'C'},CPE={a:'BC',b:'AC',c:'AB'};
+function cpO(u){return CPL.filter(function(s){return s!==u;});}
+function cpRuleS(u){var o=cpO(u);return u+'² = '+o[0]+'² + '+o[1]+'² − 2'+o[0]+o[1]+' cos '+CPV[u];}
+function cpRuleA(u){var o=cpO(u);return 'cos '+CPV[u]+' = ('+o[0]+'² + '+o[1]+'² − '+u+'²) ÷ 2'+o[0]+o[1];}
+var CPRS=CPL.map(function(u){return cpRuleS(u);}),CPRA=CPL.map(function(u){return cpRuleA(u);});
+function cpMark(svg,P,V,txt){
+  var ord={A:['B','C'],B:['A','C'],C:['A','B']}[V],v=P[V],p1=P[ord[0]],p2=P[ord[1]],r=34,
+      d1=[p1[0]-v[0],p1[1]-v[1]],d2=[p2[0]-v[0],p2[1]-v[1]],l1=Math.sqrt(d1[0]*d1[0]+d1[1]*d1[1]),l2=Math.sqrt(d2[0]*d2[0]+d2[1]*d2[1]),
+      u1=[d1[0]/l1,d1[1]/l1],u2=[d2[0]/l2,d2[1]/l2],sw=(u1[0]*u2[1]-u1[1]*u2[0])>0?1:0,
+      bs=[u1[0]+u2[0],u1[1]+u2[1]],bl=Math.sqrt(bs[0]*bs[0]+bs[1]*bs[1])||1;
+  svg.appendChild(el('path',{d:'M '+(v[0]+r*u1[0])+' '+(v[1]+r*u1[1])+' A '+r+' '+r+' 0 0 '+sw+' '+(v[0]+r*u2[0])+' '+(v[1]+r*u2[1]),fill:'none',stroke:PINK,'stroke-width':2.5}));
+  ptx(svg,v[0]+(r+26)*bs[0]/bl,v[1]+(r+26)*bs[1]/bl+5,txt,{s:15,f:PINK});
+}
+function cpShape(a,b,c,labs,info,V,mk){var svg=$('cpSvg');MT.clear(svg);var P=drawTri(svg,a,b,c,labs,150,270,420,200);
+  ptx(svg,640,90,info,{a:'start',s:17});ptx(svg,640,125,'(not drawn to scale)',{a:'start',s:12,f:'#52563e'});cpMark(svg,P,V,mk);}
+function cpSides(u,t){var o=cpO(u),S={},i,x,y,z,T,l,d,tr=[[3,4,5],[5,12,13],[8,15,17],[6,8,10],[9,12,15],[7,24,25],[12,16,20]];
+  if(t==='right'){T=pickR(tr);l=[T[0],T[1]];if(Math.random()<0.5)l.reverse();S[u]=T[2];S[o[0]]=l[0];S[o[1]]=l[1];return S;}
+  for(i=0;i<500;i++){x=ri(4,16);y=ri(4,16);z=ri(4,16);if(z>=x+y||x>=z+y||y>=z+x)continue;d=z*z-(x*x+y*y);
+    if((t==='acute'&&d<=-6)||(t==='obtuse'&&d>=6)){S[u]=z;S[o[0]]=x;S[o[1]]=y;return S;}}
+  if(t==='obtuse'){S[u]=8;S[o[0]]=5;S[o[1]]=5;}else{S[u]=6;S[o[0]]=5;S[o[1]]=5;}
+  return S;}
+function cpGen(sel){sel=sel||$('cpT').value;var k=sel==='mix'?pickR(['side','obt','ang','kind']):sel,q={k:k},a,b,c,S,t;
+  q.u=pickR(CPL);
+  if(k==='side'||k==='obt'){q.p=ri(4,15);q.q=ri(4,15);q.X=k==='obt'?ri(10,14)*10:ri(3,8)*10;}
+  else if(k==='ang'){var o=cpO(q.u);do{a=ri(4,20);b=ri(4,20);c=ri(4,20);S={a:a,b:b,c:c};}while(a>=b+c||b>=a+c||c>=a+b||S[q.u]*S[q.u]===S[o[0]]*S[o[0]]+S[o[1]]*S[o[1]]);q.S=S;}
+  else{q.t=pickR(['acute','right angle','obtuse']);q.S=cpSides(q.u,q.t==='right angle'?'right':q.t);}
+  return q;}
+function cpMake(Q){var k=Q.k,G={},steps=[],u=Q.u,o=cpO(u),V=CPV[u],S={},P1,P2,X,s2,tw,u2,uv,num,den,cv,A;
+  if(k==='side'||k==='obt'){P1=Q.p;P2=Q.q;X=Q.X;s2=P1*P1+P2*P2;tw=2*P1*P2*Math.cos(X*D);u2=s2-tw;uv=Math.sqrt(u2);
+    S[o[0]]=P1;S[o[1]]=P2;S[u]=uv;
+    G.text='In triangle ABC, '+o[0]+' = '+CPE[o[0]]+' = '+P1+' cm, '+o[1]+' = '+CPE[o[1]]+' = '+P2+' cm and ∠'+V+' = '+X+'°'+(X>90?' (obtuse)':'')+'. Find side '+u+' = '+CPE[u]+', correct to 3 significant figures.';
+    steps.push({label:'Which form of the cosine rule fits?',sub:'the angle you know and the side opposite it',choice:CPRS,ans:cpRuleS(u),hint:'The angle you know is ∠'+V+'. The side opposite it is '+u+', the side you want, so the rule starts '+u+'² = and ends with cos '+V+'.'});
+    steps.push({label:o[0]+'² + '+o[1]+'²',sub:P1+'² + '+P2+'²',ans:s2,tol:1e-9,hint:P1*P1+' + '+P2*P2+'.'});
+    steps.push({label:'2'+o[0]+o[1]+' cos '+V,sub:'2 × '+P1+' × '+P2+' × cos '+X+'°'+(X>90?' (cos of an obtuse angle is negative)':''),ans:tw,tol:0.011,hint:'2 × '+P1+' × '+P2+' × cos '+X+'° = '+nn(MT.round(tw,3))+'.'});
+    steps.push({label:u+'²',sub:o[0]+'² + '+o[1]+'² − 2'+o[0]+o[1]+' cos '+V,ans:u2,tol:0.02+u2*0.0005,hint:s2+' − ('+nn(MT.round(tw,3))+')'+(X>90?' — subtracting a negative number adds.':'.')});
+    steps.push({label:u+' (cm, 3 s.f.)',sub:'square root',ans:uv,tol:t3(uv),hint:u+' = √'+nn(MT.round(u2,3))+'.'});
+    G.final=u+' = '+s3(uv)+' cm.';G.work='<div>'+cpRuleS(u)+' = '+P1+'² + '+P2+'² − 2 × '+P1+' × '+P2+' × cos '+X+'° = '+s2+' − ('+nn(MT.round(tw,3))+') = '+nn(MT.round(u2,3))+'.</div><div>'+u+' = √'+nn(MT.round(u2,3))+' = <b>'+s3(uv)+' cm</b>.</div>';
+    G.facts='<b>Cosine rule:</b> the side on the left of the rule is the one opposite the angle in the rule. Use it for two sides and the angle BETWEEN them. If the angle is obtuse, cos is negative, so the third side comes out longer.';
+    G.draw=function(sa){var lb={};CPL.forEach(function(l){lb[l]=l===u?(sa?u+' = '+s3(uv):u+' = ?'):l+' = '+S[l];});cpShape(S.a,S.b,S.c,lb,'∠'+V+' = '+X+'°',V,X+'°');};}
+  else if(k==='ang'){S=Q.S;num=S[o[0]]*S[o[0]]+S[o[1]]*S[o[1]]-S[u]*S[u];den=2*S[o[0]]*S[o[1]];cv=num/den;A=Math.acos(cv)/D;
+    G.text='In triangle ABC, a = BC = '+S.a+' cm, b = AC = '+S.b+' cm and c = AB = '+S.c+' cm. Find ∠'+V+', correct to 1 decimal place.';
+    steps.push({label:'Which form of the cosine rule fits?',sub:'the angle you want and the side opposite it',choice:CPRA,ans:cpRuleA(u),hint:'The angle you want is ∠'+V+', and the side opposite it is '+u+'. The rearranged rule has cos '+V+' on the left and '+u+'² taken away on the top.'});
+    steps.push({label:o[0]+'² + '+o[1]+'² − '+u+'²',sub:S[o[0]]+'² + '+S[o[1]]+'² − '+S[u]+'²',ans:num,tol:1e-9,hint:S[o[0]]*S[o[0]]+' + '+S[o[1]]*S[o[1]]+' − '+S[u]*S[u]+'.'});
+    steps.push({label:'2'+o[0]+o[1],sub:'2 × '+S[o[0]]+' × '+S[o[1]],ans:den,tol:1e-9,hint:'2 × '+S[o[0]]+' × '+S[o[1]]+'.'});
+    steps.push({label:'cos '+V+' (4 d.p.)',sub:FR('top','bottom'),ans:r4(cv),tol:0.0006,hint:FR(num,den)+'. A negative answer means the angle is obtuse.'});
+    steps.push({label:'Angle '+V+' (°, 1 d.p.)',sub:'cos⁻¹ of that value',ans:A,tol:0.11,hint:V+' = cos⁻¹('+nn(r4(cv))+').'});
+    G.final='∠'+V+' = '+r1(A)+'°.';G.work='<div>cos '+V+' = '+FR(o[0]+'² + '+o[1]+'² − '+u+'²','2'+o[0]+o[1])+' = '+FR(S[o[0]]*S[o[0]]+' + '+S[o[1]]*S[o[1]]+' − '+S[u]*S[u],den)+' = '+nn(r4(cv))+'.</div><div>'+V+' = cos⁻¹('+nn(r4(cv))+') = <b>'+r1(A)+'°</b>'+(cv<0?' (obtuse)':'')+'.</div>';
+    G.facts='<b>Three sides:</b> rearrange the cosine rule to get cos of the angle on its own. The side opposite the angle you want is the one that is taken away on the top. A negative cosine means an obtuse angle.';
+    G.draw=function(sa){cpShape(S.a,S.b,S.c,{a:'a = '+S.a,b:'b = '+S.b,c:'c = '+S.c},'∠'+V+' = '+(sa?r1(A)+'°':'?'),V,sa?r1(A)+'°':'?');};}
+  else{S=Q.S;s2=S[o[0]]*S[o[0]]+S[o[1]]*S[o[1]];u2=S[u]*S[u];
+    G.text='In triangle ABC, a = BC = '+S.a+' cm, b = AC = '+S.b+' cm and c = AB = '+S.c+' cm. Without finding any angle, decide whether ∠'+V+' is acute, a right angle or obtuse.';
+    steps.push({label:o[0]+'² + '+o[1]+'²',sub:'the squares of the two sides next to ∠'+V+', added',ans:s2,tol:1e-9,hint:S[o[0]]+'² + '+S[o[1]]+'² = '+S[o[0]]*S[o[0]]+' + '+S[o[1]]*S[o[1]]+'.'});
+    steps.push({label:u+'²',sub:'the square of the side opposite ∠'+V,ans:u2,tol:1e-9,hint:S[u]+'² = '+u2+'.'});
+    steps.push({label:'Is ∠'+V+' acute, a right angle or obtuse?',sub:'compare '+u+'² with '+o[0]+'² + '+o[1]+'²',choice:['acute','right angle','obtuse'],ans:Q.t,hint:'The cosine rule gives cos '+V+' = '+FR(o[0]+'² + '+o[1]+'² − '+u+'²','2'+o[0]+o[1])+'. Is the top positive, zero or negative?'});
+    var cmp=Q.t==='acute'?'less than':Q.t==='obtuse'?'greater than':'equal to';
+    G.final='∠'+V+' is '+(Q.t==='right angle'?'a right angle':Q.t)+'.';G.work='<div>'+o[0]+'² + '+o[1]+'² = '+s2+' and '+u+'² = '+u2+'.</div><div>'+u+'² is '+cmp+' '+o[0]+'² + '+o[1]+'², so cos '+V+' is '+(Q.t==='acute'?'positive':Q.t==='obtuse'?'negative':'zero')+' and <b>∠'+V+' is '+(Q.t==='right angle'?'a right angle':Q.t)+'</b>'+(Q.t==='right angle'?' (Pythagoras).':'.')+'</div>';
+    G.facts='<b>Compare the squares:</b> the cosine rule rearranged is cos '+V+' = '+FR(o[0]+'² + '+o[1]+'² − '+u+'²','2'+o[0]+o[1])+'. The bottom is always positive, so the sign of cos '+V+' comes from the top line.';
+    G.draw=function(sa){cpShape(S.a,S.b,S.c,{a:'a = '+S.a,b:'b = '+S.b,c:'c = '+S.c},'∠'+V+' = ?',V,sa?(Q.t==='right angle'?'90°':Q.t):'?');};}
+  G.steps=steps;return G;}
+function cpBuild(){var G=cpMake(CPQ);$('cpQ').textContent=G.text;return G;}
+var CPS=MT.Stepper('cp',cpBuild);$('cpNew').onclick=function(){CPQ=cpGen();CPS.go(false);};$('cpT').onchange=function(){CPQ=cpGen();CPS.go(false);};
+/* ----- practice on the sine rule tab ----- */
+var SPQ=null;
+function spForm(x,y){var z=[x,y].sort();return z[0]+' ÷ sin '+CPV[z[0]]+' = '+z[1]+' ÷ sin '+CPV[z[1]];}
+function spFormA(x,y){var z=[x,y].sort();return 'sin '+CPV[z[0]]+' ÷ '+z[0]+' = sin '+CPV[z[1]]+' ÷ '+z[1];}
+var SPFS=[['a','b'],['a','c'],['b','c']].map(function(z){return spForm(z[0],z[1]);}),SPFA=[['a','b'],['a','c'],['b','c']].map(function(z){return spFormA(z[0],z[1]);});
+function spShape(S,labs,info,marks){var svg=$('spSvg');MT.clear(svg);var P=drawTri(svg,S.a,S.b,S.c,labs,150,270,420,200);
+  ptx(svg,640,90,info,{a:'start',s:17});ptx(svg,640,125,'(not drawn to scale)',{a:'start',s:12,f:'#52563e'});
+  marks.forEach(function(m){if(m[1]!=='')cpMark(svg,P,CPV[m[0]],m[1]);});}
+function spGen(sel){sel=sel||$('spT').value;var k=sel==='mix'?pickR(['side','third','ang','ratio']):sel,q={k:k},A,B,rest,p=pickR(CPL),qq,rr;
+  rest=CPL.filter(function(l){return l!==p;});qq=pickR(rest);rr=rest.filter(function(l){return l!==qq;})[0];q.p=p;q.q=qq;q.r=rr;
+  if(k==='side'||k==='ratio'){do{A=ri(3,8)*10;B=ri(3,8)*10;}while(A===B||A+B>150);q.X=A;q.Y=B;q.s=ri(5,15);}
+  else if(k==='third'){do{A=ri(3,7)*10;B=ri(3,7)*10;}while(A===B);q.X=A;q.Z=B;q.s=ri(5,15);}
+  else{q.Y=ri(3,8)*10;q.s=ri(5,12);q.s2=ri(q.s+1,q.s+6);}
+  return q;}
+function spMake(Q){var k=Q.k,p=Q.p,q=Q.q,r=Q.r,G={},steps=[],ang={},S={},t,X,Y,Z,sinP,P,u,lb,V=CPV,E=CPE,vp=V[p],vq=V[q],vr=V[r];
+  if(k==='ang'){Y=Q.Y;sinP=Q.s*Math.sin(Y*D)/Q.s2;P=Math.asin(sinP)/D;Z=180-P-Y;ang[p]=P;ang[q]=Y;ang[r]=Z;
+    S[p]=Q.s;S[q]=Q.s2;S[r]=Math.sqrt(Math.max(0.01,Q.s*Q.s+Q.s2*Q.s2-2*Q.s*Q.s2*Math.cos(Z*D)));}
+  else{X=Q.X;if(k==='third'){Z=Q.Z;Y=180-X-Z;}else{Y=Q.Y;Z=180-X-Y;}ang[p]=X;ang[q]=Y;ang[r]=Z;t=Q.s/Math.sin(X*D);CPL.forEach(function(l){S[l]=t*Math.sin(ang[l]*D);});S[p]=Q.s;}
+  if(k==='side'){
+    G.text='In triangle ABC, ∠'+vp+' = '+X+'°, ∠'+vq+' = '+Y+'° and '+p+' = '+E[p]+' = '+Q.s+' cm. Find side '+q+' = '+E[q]+', correct to 3 significant figures.';
+    steps.push({label:'Which form of the sine rule fits?',sub:'the side and angle you know, and the angle opposite the side you want',choice:SPFS,ans:spForm(p,q),hint:'You know side '+p+' and its opposite angle '+vp+', and you know ∠'+vq+', which is opposite the side you want, '+q+'. Use the pair '+FR(p,'sin '+vp)+' and '+FR(q,'sin '+vq)+'.'});
+    steps.push({label:FR(p,'sin '+vp)+' (4 d.p.)',sub:FR(Q.s,'sin '+X+'°')+'',ans:r4(t),tol:0.0011*t,hint:FR(Q.s,'sin '+X+'°')+' on your calculator (degree mode).'});
+    steps.push({label:q+' (cm, 3 s.f.)',sub:FR(p,'sin '+vp)+' × sin '+vq,ans:S[q],tol:t3(S[q]),hint:q+' = '+nn(r4(t))+' × sin '+Y+'°.'});
+    G.final=q+' = '+s3(S[q])+' cm.';G.work='<div>'+FR(p,'sin '+vp)+' = '+FR(Q.s,'sin '+X+'°')+' = '+nn(r4(t))+'.</div><div>'+q+' = '+nn(r4(t))+' × sin '+Y+'° = <b>'+s3(S[q])+' cm</b> (3 s.f.).</div>';
+    G.facts='<b>Sine rule:</b> every side divided by the sine of its opposite angle gives the same number. Use it when you know a side and its OPPOSITE angle.';
+    G.draw=function(sa){lb={a:'',b:'',c:''};lb[p]=p+' = '+Q.s;lb[q]=sa?q+' = '+s3(S[q]):q+' = ?';spShape(S,lb,'∠'+vp+' = '+X+'°,  ∠'+vq+' = '+Y+'°',[[p,X+'°'],[q,Y+'°']]);};}
+  else if(k==='third'){
+    G.text='In triangle ABC, ∠'+vp+' = '+X+'°, ∠'+vr+' = '+Z+'° and '+p+' = '+E[p]+' = '+Q.s+' cm. Find side '+q+' = '+E[q]+', correct to 3 significant figures.';
+    steps.push({label:'Which form of the sine rule fits?',sub:'the side you know with its angle, and the side you want',choice:SPFS,ans:spForm(p,q),hint:'You know side '+p+' and its opposite angle '+vp+'. The side you want is '+q+', which is opposite ∠'+vq+', so use '+FR(p,'sin '+vp)+' and '+FR(q,'sin '+vq)+'.'});
+    steps.push({label:'Angle '+vq+' (°)',sub:'the angles of a triangle add up to 180°',ans:Y,tol:1e-9,hint:vq+' = 180° − '+X+'° − '+Z+'°.'});
+    steps.push({label:FR(p,'sin '+vp)+' (4 d.p.)',sub:FR(Q.s,'sin '+X+'°')+'',ans:r4(t),tol:0.0011*t,hint:FR(Q.s,'sin '+X+'°')+'.'});
+    steps.push({label:q+' (cm, 3 s.f.)',sub:FR(p,'sin '+vp)+' × sin '+vq,ans:S[q],tol:t3(S[q]),hint:q+' = '+nn(r4(t))+' × sin '+Y+'°.'});
+    G.final=q+' = '+s3(S[q])+' cm.';G.work='<div>∠'+vq+' = 180° − '+X+'° − '+Z+'° = '+Y+'°.</div><div>'+q+' = '+FR(p+' sin '+vq,'sin '+vp)+' = '+FR(Q.s+' × sin '+Y+'°','sin '+X+'°')+' = <b>'+s3(S[q])+' cm</b>.</div>';
+    G.facts='<b>Sine rule:</b> every side divided by the sine of its opposite angle gives the same number. You need the angle OPPOSITE the side you want, so work out a missing angle first if you have to.';
+    G.draw=function(sa){lb={a:'',b:'',c:''};lb[p]=p+' = '+Q.s;lb[q]=sa?q+' = '+s3(S[q]):q+' = ?';spShape(S,lb,'∠'+vp+' = '+X+'°,  ∠'+vr+' = '+Z+'°',[[p,X+'°'],[r,Z+'°'],[q,sa?Y+'°':'?']]);};}
+  else if(k==='ang'){
+    G.text='In triangle ABC, '+p+' = '+E[p]+' = '+Q.s+' cm, '+q+' = '+E[q]+' = '+Q.s2+' cm and ∠'+vq+' = '+Y+'°. Find the acute angle '+vp+', correct to 1 decimal place.';
+    steps.push({label:'Which form of the sine rule fits?',sub:'to find an angle, put the sines on top',choice:SPFA,ans:spFormA(p,q),hint:'You know side '+q+' and its opposite angle '+vq+', and you want the angle opposite side '+p+'. Use the pair with the sines on top: '+FR('sin '+vp,p)+' and '+FR('sin '+vq,q)+'.'});
+    steps.push({label:'sin '+vp+' (4 d.p.)',sub:FR(p+' × '+'sin '+vq,q),ans:r4(sinP),tol:0.0006,hint:FR('sin '+vp,p)+' = '+FR('sin '+vq,q)+', so sin '+vp+' = '+FR(Q.s+' × sin '+Y+'°',Q.s2)+'.'});
+    steps.push({label:'Angle '+vp+' (°, 1 d.p.)',sub:'sin⁻¹ of that value',ans:P,tol:0.11,hint:vp+' = sin⁻¹('+nn(r4(sinP))+'). (Since '+p+' < '+q+', the angle is acute.)'});
+    G.final='∠'+vp+' = '+r1(P)+'°.';G.work='<div>sin '+vp+' = '+FR(p+' sin '+vq,q)+' = '+FR(Q.s+' × sin '+Y+'°',Q.s2)+' = '+nn(r4(sinP))+'.</div><div>'+vp+' = sin⁻¹('+nn(r4(sinP))+') = <b>'+r1(P)+'°</b>.</div>';
+    G.facts='<b>Finding an angle:</b> turn the sine rule upside down so the sines are on top. Then use sin⁻¹ on your calculator.';
+    G.draw=function(sa){lb={a:'',b:'',c:''};lb[p]=p+' = '+Q.s;lb[q]=q+' = '+Q.s2;spShape(S,lb,'∠'+vq+' = '+Y+'°,  ∠'+vp+' = '+(sa?r1(P)+'°':'?'),[[q,Y+'°'],[p,sa?r1(P)+'°':'?']]);};}
+  else{u=[q,r].sort();
+    G.text='In triangle ABC, ∠'+vp+' = '+X+'°, ∠'+vq+' = '+Y+'° and ∠'+vr+' = '+Z+'°, and '+p+' = '+E[p]+' = '+Q.s+' cm. Find sides '+u[0]+' and '+u[1]+', each correct to 3 significant figures.';
+    steps.push({label:FR(p,'sin '+vp)+' (4 d.p.)',sub:FR(Q.s,'sin '+X+'°')+': the number every side gives when divided by the sine of its opposite angle',ans:r4(t),tol:0.0011*t,hint:FR(Q.s,'sin '+X+'°')+' on your calculator (degree mode).'});
+    u.forEach(function(l){steps.push({label:l+' (cm, 3 s.f.)',sub:'the number above × sin '+V[l],ans:S[l],tol:t3(S[l]),hint:l+' = '+nn(r4(t))+' × sin '+ang[l]+'°.'});});
+    G.final=u[0]+' = '+s3(S[u[0]])+' cm and '+u[1]+' = '+s3(S[u[1]])+' cm.';G.work='<div>'+FR(p,'sin '+vp)+' = '+FR(Q.s,'sin '+X+'°')+' = '+nn(r4(t))+'.</div>'+u.map(function(l){return '<div>'+l+' = '+nn(r4(t))+' × sin '+ang[l]+'° = <b>'+s3(S[l])+' cm</b>.</div>';}).join('');
+    G.facts='<b>Sine rule:</b> '+FR(p,'sin '+vp)+' = '+FR(q,'sin '+vq)+' = '+FR(r,'sin '+vr)+'. Find the common number from the side you know, then use it for the others.';
+    G.draw=function(sa){lb={a:'',b:'',c:''};CPL.forEach(function(l){lb[l]=l===p?l+' = '+Q.s:(sa?l+' = '+s3(S[l]):l+' = ?');});spShape(S,lb,'∠'+vp+' = '+X+'°,  ∠'+vq+' = '+Y+'°,  ∠'+vr+' = '+Z+'°',[[p,X+'°'],[q,Y+'°'],[r,Z+'°']]);};}
+  G.steps=steps;return G;}
+function spBuild(){var G=spMake(SPQ);$('spQ').textContent=G.text;return G;}
+var SPS=MT.Stepper('sp',spBuild);$('spNew').onclick=function(){SPQ=spGen();SPS.go(false);};$('spT').onchange=function(){SPQ=spGen();SPS.go(false);};
+/* ----- practice on the area tab ----- */
+var ARQ=null;
+function arForm(z){var o=cpO(z);return '½ '+o[0]+o[1]+' sin '+CPV[z];}
+var ARF=CPL.map(function(z){return arForm(z);});
+function arShape(S,labs,info,marks,hl){var svg=$('arSvg');MT.clear(svg);var P=drawTri(svg,S.a,S.b,S.c,labs,150,270,420,200);
+  ptx(svg,640,90,info,{a:'start',s:17});ptx(svg,640,125,'(not drawn to scale)',{a:'start',s:12,f:'#52563e'});
+  marks.forEach(function(m){if(m[1]!=='')cpMark(svg,P,CPV[m[0]],m[1]);});
+  if(hl){var F=P[hl.top],B1=P[hl.b1],B2=P[hl.b2],dx=B2[0]-B1[0],dy=B2[1]-B1[1],tt=((F[0]-B1[0])*dx+(F[1]-B1[1])*dy)/(dx*dx+dy*dy),ft=[B1[0]+tt*dx,B1[1]+tt*dy],
+      near=tt<0.5?B1:B2,ex=near[0]-ft[0],ey=near[1]-ft[1],el_=Math.sqrt(ex*ex+ey*ey)||1,hx=F[0]-ft[0],hy=F[1]-ft[1],hl_=Math.sqrt(hx*hx+hy*hy)||1,s=11;
+    if(tt<0)svg.appendChild(el('line',{x1:ft[0],y1:ft[1],x2:B1[0],y2:B1[1],stroke:PINK,'stroke-width':2.5,'stroke-dasharray':'7 5'}));
+    if(tt>1)svg.appendChild(el('line',{x1:B2[0],y1:B2[1],x2:ft[0],y2:ft[1],stroke:PINK,'stroke-width':2.5,'stroke-dasharray':'7 5'}));
+    svg.appendChild(el('line',{x1:F[0],y1:F[1],x2:ft[0],y2:ft[1],stroke:PINK,'stroke-width':2.5,'stroke-dasharray':'6 4'}));
+    var c1=[ft[0]+ex/el_*s,ft[1]+ey/el_*s],c2=[c1[0]+hx/hl_*s,c1[1]+hy/hl_*s],c3=[ft[0]+hx/hl_*s,ft[1]+hy/hl_*s];
+    svg.appendChild(el('polyline',{points:c1+' '+c2+' '+c3,fill:'none',stroke:PINK,'stroke-width':2}));
+    var lr=tt<0?(B1[0]<=B2[0]?-1:1):tt>1?(B2[0]>=B1[0]?1:-1):(F[0]>=ft[0]?1:-1);
+    var fr=(tt<0||tt>1)?0.8:0.5;
+    ptx(svg,F[0]+(ft[0]-F[0])*fr+lr*14,F[1]+(ft[1]-F[1])*fr+5,hl.txt,{a:lr>0?'start':'end',s:15,f:PINK});}}
+function arGen(sel){sel=sel||$('arT').value;var k=sel==='mix'?pickR(['acute','obt','height','side','angle']):sel,q={k:k},z=pickR(CPL),o=cpO(z),yy;
+  q.z=z;q.x=o[0];q.y=o[1];q.p=ri(4,15);q.q2=ri(4,15);
+  if(k==='height'){q.z=pickR(['a','b']);q.x='c';q.y=q.z==='a'?'b':'a';}
+  if(k==='acute')q.Z=ri(3,8)*10;
+  else if(k==='obt')q.Z=ri(10,15)*10;
+  else if(k==='height')q.Z=pickR([ri(3,8)*10,ri(10,14)*10]);
+  else if(k==='side'){q.Z=pickR([ri(3,8)*10,ri(10,14)*10]);yy=ri(4,15);q.Ar=Math.round(0.5*q.p*yy*Math.sin(q.Z*D)*10)/10;}
+  else{q.Z=ri(2,8)*10;q.Ar=Math.round(0.5*q.p*q.q2*Math.sin(q.Z*D)*10)/10;}
+  return q;}
+function arMake(Q){var k=Q.k,z=Q.z,x=Q.x,y=Q.y,V=CPV,E=CPE,vz=V[z],G={},steps=[],S={},Z=Q.Z,px=Q.p,py=Q.q2,sn,ar,hh,form=arForm(z),fhint='The angle '+vz+' is BETWEEN sides '+x+' and '+y+', so the area is ½ × '+x+' × '+y+' × sin '+vz+'.';
+  if(k==='side'){sn=Math.sin(Z*D);ar=Q.Ar;py=2*ar/(px*sn);}
+  else if(k==='angle'){ar=Q.Ar;sn=2*ar/(px*py);Z=Math.asin(sn)/D;}
+  else{sn=Math.sin(Z*D);ar=0.5*px*py*sn;}
+  S[x]=px;S[y]=py;S[z]=Math.sqrt(Math.max(0.01,px*px+py*py-2*px*py*Math.cos(Z*D)));
+  var sd=function(sa,ux){var lb={a:'',b:'',c:''};lb[x]=x+' = '+px;lb[y]=ux?(sa?y+' = '+s3(py):y+' = ?'):y+' = '+py;return lb;};
+  if(k==='acute'||k==='obt'){
+    G.text='In triangle ABC, '+x+' = '+E[x]+' = '+px+' cm, '+y+' = '+E[y]+' = '+py+' cm and ∠'+vz+' = '+Z+'°'+(Z>90?' (obtuse)':'')+'. Find the area of the triangle, correct to 3 significant figures.';
+    steps.push({label:'Which form of the area formula fits?',sub:'the angle must be BETWEEN the two sides',choice:ARF,ans:form,hint:fhint});
+    if(k==='obt')steps.push({label:'Is sin '+Z+'° positive or negative?',sub:Z+'° is an obtuse angle',choice:['positive','negative'],ans:'positive',hint:'The sine of an obtuse angle is positive: sin '+Z+'° = sin '+(180-Z)+'°.'});
+    steps.push({label:'sin '+Z+'° (4 d.p.)',sub:'',ans:r4(sn),tol:0.0006,hint:'sin '+Z+'° on your calculator (degree mode)'+(Z>90?', or sin '+(180-Z)+'°.':'.')});
+    steps.push({label:'Area (cm², 3 s.f.)',sub:'½ × '+px+' × '+py+' × sin '+Z+'°',ans:ar,tol:t3(ar),hint:'½ × '+px+' × '+py+' × '+nn(r4(sn))+'.'});
+    G.final='Area = '+s3(ar)+' cm².';G.work='<div>'+form+' = ½ × '+px+' × '+py+' × sin '+Z+'° = ½ × '+px+' × '+py+' × '+nn(r4(sn))+' = <b>'+s3(ar)+' cm²</b>.</div>';
+    G.facts='<b>Area of a triangle:</b> ½ × one side × the other side × sin of the angle BETWEEN them. It works for obtuse angles too.';
+    G.draw=function(sa){spArea(sa);};
+    var spArea=function(sa){arShape(S,sd(sa,false),'∠'+vz+' = '+Z+'°,  area = '+(sa?s3(ar)+' cm²':'?'),[[z,Z+'°']]);};}
+  else if(k==='height'){hh=py*sn;
+    G.text='In triangle ABC, '+x+' = '+E[x]+' = '+px+' cm, '+y+' = '+E[y]+' = '+py+' cm and ∠'+vz+' = '+Z+'°'+(Z>90?' (obtuse)':'')+'. Take '+E[x]+' as the base. Find the height h of the triangle (the perpendicular from '+V[x]+' to '+E[x]+'), then its area, correct to 3 significant figures.';
+    steps.push({label:'Which formula gives the height h?',sub:'in the right-angled triangle, '+y+' is the hypotenuse'+(Z>90?' and the angle at '+vz+' is 180° − '+Z+'°':''),choice:['h = '+y+' sin '+vz,'h = '+y+' cos '+vz,'h = '+y+' ÷ sin '+vz].sort(),ans:'h = '+y+' sin '+vz,hint:'The height is opposite the angle '+vz+(Z>90?' (or 180° − '+vz+')':'')+' and '+y+' is the hypotenuse, so h = '+y+' × sin '+vz+'.'});
+    steps.push({label:'Height h (cm, 2 d.p.)',sub:y+' × sin '+Z+'°',ans:hh,tol:0.006,hint:'h = '+py+' × sin '+Z+'° = '+py+' × '+nn(r4(sn))+'.'});
+    steps.push({label:'Area (cm², 3 s.f.)',sub:'½ × base × height = ½ × '+px+' × h',ans:ar,tol:t3(ar)+0.5*px*0.006,hint:'½ × '+px+' × '+nn(MT.round(hh,2))+'.'});
+    G.final='h = '+MT.round(hh,2)+' cm and area = '+s3(ar)+' cm².';G.work='<div>h = '+y+' sin '+vz+' = '+py+' × sin '+Z+'° = <b>'+nn(MT.round(hh,2))+' cm</b>.</div><div>Area = ½ × base × height = ½ × '+px+' × '+nn(MT.round(hh,2))+' = <b>'+s3(ar)+' cm²</b>.</div>';
+    G.facts='<b>Height and area:</b> area = ½ × base × height. The dashed height makes a right-angled triangle, which gives you the height.';
+    G.draw=function(sa){arShape(S,sd(sa,false),'∠'+vz+' = '+Z+'°,  area = '+(sa?s3(ar)+' cm²':'?'),[[z,Z+'°']],{top:V[x],b1:V[z],b2:V[y],txt:sa?'h = '+MT.round(hh,2):'h'});};}
+  else if(k==='side'){
+    G.text='The area of triangle ABC is '+ar+' cm². Side '+x+' = '+E[x]+' = '+px+' cm, and ∠'+vz+' = '+Z+'° is the angle between sides '+x+' and '+y+'. Find the length of side '+y+' = '+E[y]+', correct to 3 significant figures.';
+    steps.push({label:'Which form of the area formula fits?',sub:'the angle must be BETWEEN the two sides',choice:ARF,ans:form,hint:fhint});
+    steps.push({label:'sin '+Z+'° (4 d.p.)',sub:'',ans:r4(sn),tol:0.0006,hint:'sin '+Z+'° on your calculator (degree mode)'+(Z>90?', or sin '+(180-Z)+'°.':'.')});
+    steps.push({label:y+' (cm, 3 s.f.)',sub:FR('2 × area',x+' × sin '+vz),ans:py,tol:t3(py),hint:ar+' = ½ × '+px+' × '+y+' × '+nn(r4(sn))+', so '+y+' = '+FR('2 × '+ar,px+' × '+nn(r4(sn)))+'.'});
+    G.final=y+' = '+s3(py)+' cm.';G.work='<div>'+ar+' = ½ × '+px+' × '+y+' × sin '+Z+'° = ½ × '+px+' × '+nn(r4(sn))+' × '+y+'.</div><div>'+y+' = '+FR('2 × '+ar,px+' × '+nn(r4(sn)))+' = <b>'+s3(py)+' cm</b>.</div>';
+    G.facts='<b>Area formula backwards:</b> put the numbers you know into ½ × side × side × sin (angle), then rearrange to get the missing length.';
+    G.draw=function(sa){arShape(S,sd(sa,true),'area = '+ar+' cm²,  ∠'+vz+' = '+Z+'°',[[z,Z+'°']]);};}
+  else{
+    G.text='The area of triangle ABC is '+ar+' cm². Sides '+x+' = '+E[x]+' = '+px+' cm and '+y+' = '+E[y]+' = '+py+' cm enclose the acute angle '+vz+'. Find ∠'+vz+', correct to 1 decimal place.';
+    steps.push({label:'Which form of the area formula fits?',sub:'the angle must be BETWEEN the two sides',choice:ARF,ans:form,hint:fhint});
+    steps.push({label:'sin '+vz+' (4 d.p.)',sub:FR('2 × area',x+' × '+y),ans:r4(sn),tol:0.0006,hint:ar+' = ½ × '+px+' × '+py+' × sin '+vz+', so sin '+vz+' = '+FR('2 × '+ar,px+' × '+py)+'.'});
+    steps.push({label:'Angle '+vz+' (°, 1 d.p.)',sub:'sin⁻¹ of that value',ans:Z,tol:0.11,hint:vz+' = sin⁻¹('+nn(r4(sn))+').'});
+    G.final='∠'+vz+' = '+r1(Z)+'°.';G.work='<div>'+ar+' = ½ × '+px+' × '+py+' × sin '+vz+', so sin '+vz+' = '+FR('2 × '+ar,px+' × '+py)+' = '+nn(r4(sn))+'.</div><div>'+vz+' = sin⁻¹('+nn(r4(sn))+') = <b>'+r1(Z)+'°</b>.</div>';
+    G.facts='<b>Area formula backwards:</b> put the numbers you know into ½ × side × side × sin (angle), then rearrange to get sin of the angle and use sin⁻¹.';
+    G.draw=function(sa){arShape(S,sd(sa,false),'area = '+ar+' cm²,  ∠'+vz+' = '+(sa?r1(Z)+'°':'?'),[[z,sa?r1(Z)+'°':'?']]);};}
+  G.steps=steps;return G;}
+function arBuild(){var G=arMake(ARQ);$('arQ').textContent=G.text;return G;}
+var ARS=MT.Stepper('ar',arBuild);$('arNew').onclick=function(){ARQ=arGen();ARS.go(false);};$('arT').onchange=function(){ARQ=arGen();ARS.go(false);};
+sDraw();cDraw();aDraw();pNew();wDraw();WPQ=wpGen();WPS.go(false);CPQ=cpGen();CPS.go(false);SPQ=spGen();SPS.go(false);ARQ=arGen();ARS.go(false);RSQ=rsGen();RSS.go(false);RCQ=rcGen();RCS.go(false);RAQ=raGen();RAS.go(false);ROQ=roGen();ROS.go(false);pNew2();
+
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

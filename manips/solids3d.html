@@ -1,0 +1,1419 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>3D Solids Explorer — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fffdf7;--ink:#302e20;--muted:#52563e;--card:#fffefa;--line:#d8dac5;--worked:#385943;--worked-bg:#eef2de;--worked-tx:#324a29;--gold:#a76b00;--gold-bg:#fff7d9;--gold-tx:#674900;--good:#256536;--good-bg:#E6F7EA;--soft:0 1px 2px rgba(46,44,63,.05),0 10px 30px rgba(46,44,63,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding:20px 14px 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.homebtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px 13px;font-weight:700;font-size:.88rem;color:var(--ink);text-decoration:none;box-shadow:var(--soft)}
+.homebtn:hover{border-color:var(--worked)}
+h1{font-family:'Nunito',system-ui,sans-serif;font-weight:700;font-size:1.35rem;letter-spacing:-.01em}
+.tag{color:var(--muted);font-size:.84rem}
+.groups{display:flex;flex-direction:column;gap:8px;margin:10px 0 12px}
+.glabel{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 14px;font-size:.86rem;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 1px 2px rgba(46,44,63,.05)}
+.chip.on{background:var(--worked);border-color:var(--worked);color:#fff}
+.chip.comp.on{background:var(--gold-tx);border-color:var(--gold-tx)}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--soft);overflow:hidden;position:relative}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.hint{position:absolute;top:10px;left:12px;font-size:.74rem;color:var(--muted);background:rgba(250,246,239,.85);border:1px solid var(--line);border-radius:99px;padding:3px 11px;pointer-events:none}
+.ctrls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--line);background:var(--paper)}
+.btn{border:none;border-radius:11px;padding:10px 16px;font-weight:700;font-size:.88rem;cursor:pointer;font-family:inherit;background:var(--ink);color:var(--paper)}
+.btn.blue{background:var(--worked)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.sliderbox{display:flex;align-items:center;gap:8px;flex:1;min-width:200px}
+.sliderbox label{font-size:.8rem;font-weight:700;color:var(--muted);white-space:nowrap}
+input[type=range]{flex:1;accent-color:var(--worked);min-width:100px}
+.info{margin-top:12px;background:var(--worked-bg);border:1px solid var(--worked);color:var(--worked-tx);border-radius:12px;padding:10px 14px;font-size:.86rem}
+footer{margin-top:22px;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:.74rem}
+.modes{display:flex;gap:7px;flex-wrap:wrap;padding:10px 14px 0;background:var(--paper)}
+.mchip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit}
+.mchip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.mchip:disabled{opacity:.35;cursor:default}
+.dims{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:var(--soft)}
+.dims .dim{flex:1;min-width:170px;display:flex;align-items:center;gap:8px}
+.dims label{font-size:.82rem;font-weight:800;white-space:nowrap;min-width:74px}
+.dims .dv{font-variant-numeric:tabular-nums;font-weight:800;font-size:.84rem;color:var(--worked-tx);min-width:52px;text-align:right}
+.fpanel{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:var(--soft);font-size:.92rem}
+.fpanel .frow{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;padding:3px 0}
+.fpanel .flab{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);min-width:96px}
+.fpanel .fval{font-weight:800}
+.fpanel .blur{filter:blur(7px);user-select:none}
+.fpanel .est{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;border-top:1px dashed var(--line);padding-top:8px}
+.fpanel .est input{width:110px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-family:inherit;font-size:.9rem}
+.mini{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:6px 12px;font:700 .8rem 'Nunito',system-ui,sans-serif;cursor:pointer}
+.mini:hover{border-color:var(--worked)}
+.sapanel,.chpanel{margin-top:10px;background:var(--gold-bg);border:1px solid var(--gold);color:var(--gold-tx);border-radius:12px;padding:10px 14px;font-size:.88rem}
+.term{display:inline-block;border-radius:8px;padding:2px 9px;margin:2px 3px;font-weight:800;background:#fff;border:1.5px solid var(--line);color:var(--muted)}
+.term.hit{border-color:var(--good);color:var(--good);background:var(--good-bg)}
+.lvlbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:.82rem;color:var(--muted)}
+.lvlbar select{border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-family:inherit;background:var(--card);font-size:.82rem}
+.lvlbar a{color:var(--worked-tx);font-weight:700;text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:6px 11px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;font-size:.9rem;border-radius:99px;padding:10px 20px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99}
+@media(max-width:520px){h1{font-size:1.15rem}}
+</style>
+
+<link rel="stylesheet" href="explorer-upgrade.css">
+<link rel="stylesheet" href="farm-theme.css">
+<link rel="stylesheet" href="ui-system.css" data-mr-ui="style">
+<script defer src="ui-system.js" data-mr-ui="script"></script>
+</head>
+<body>
+<a class="explorer-skip" href="#explorerLearning">Skip to learning notes</a>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="index.html">&#8962; Home</a>
+    <div><h1>3D Solids Explorer</h1><div class="tag">See the shape. Understand the formula. Test your thinking.</div></div>
+  </header>
+
+  <div class="explorer-intro"><img src="pip-chicken.svg" width="56" height="56" alt=""><div><b>Pip’s geometry workshop</b><p>Choose a solid, change its dimensions, then explore its net, surface area or cross-sections. Start a challenge when you are ready.</p></div></div>
+  <div class="groups">
+    <div>
+      <div class="glabel">Solids &mdash; rotate &amp; unfold the net</div>
+      <div class="chips" id="chipsBasic"></div>
+    </div>
+    <div>
+      <div class="glabel">Composite solids &mdash; rotate &amp; pull apart</div>
+      <div class="chips" id="chipsComp"></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <canvas id="cv" tabindex="0" aria-label="Interactive solid. Arrow keys rotate; plus and minus zoom; Home resets the view." aria-describedby="modelKeyboard"></canvas>
+    <canvas id="sk" style="position:absolute;top:0;left:0;width:100%;display:none;touch-action:none;cursor:crosshair"></canvas>
+    <div class="hint" id="hint">Drag to rotate &middot; pinch to zoom &middot; two fingers or &#10021; to move</div>
+    <div class="modes" id="modes"></div>
+    <div class="ctrls">
+      <button class="btn blue" id="playBtn">&#9654; Unfold</button>
+      <div class="sliderbox"><label id="sliderLab" for="fold">Fold</label><input type="range" id="fold" min="0" max="1000" value="1000"></div>
+      <button class="btn ghost" id="moveBtn" title="Switch between rotating and moving the object">&#10021; Move</button>
+      <button class="btn ghost" id="zoomIn" title="Zoom in">&#128269;+</button>
+      <button class="btn ghost" id="zoomOut" title="Zoom out">&#128269;&minus;</button>
+      <button class="btn ghost" id="skBtn" title="Freeze the view and write on it">&#9998; Sketch</button>
+      <button class="btn ghost" id="skGrid" style="display:none">&#9638; Iso grid</button>
+      <button class="btn ghost" id="skClear" style="display:none">Clear sketch</button>
+      <button class="btn ghost" id="spinBtn">&#10227; Spin: off</button>
+      <button class="btn ghost" id="resetBtn">Reset view</button>
+    </div>
+  </div>
+
+  <p id="modelKeyboard" class="model-help">Keyboard: focus the model and use arrow keys to rotate, + / − to zoom, or Home to reset. You can also use the labelled controls. Dimensions are in centimetres.</p>
+  <section id="explorerLearning" class="learning-card" tabindex="-1" aria-label="Solid learning notes"></section>
+  <div class="dims" id="dims" style="display:none"></div>
+  <div class="fpanel" id="fpanel" style="display:none"></div>
+  <div class="sapanel" id="sapanel" style="display:none"></div>
+  <div class="chpanel" id="chpanel" style="display:none"></div>
+  <div class="info" id="info"></div>
+  <div class="lvlbar" id="lvlbar">
+    <label for="lvlSel">My level:</label>
+    <select id="lvlSel"></select>
+    <a id="lnkForm" href="#">&#128208; Formulae sheet</a>
+    <span id="xpNote"></span>
+  </div>
+  <div id="toast" role="status"></div>
+
+  <footer>&copy; 2026 Mr Chen Jingyang (Damai Secondary School). All rights reserved. For educational use.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- tiny 3D engine (canvas painter's algorithm) ---------- */
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var W=880,H=560;
+function sizeCanvas(){
+  var w=cv.parentNode.clientWidth||880; W=w; H=Math.max(340,Math.min(560,Math.round(w*0.64)));
+  var dpr=window.devicePixelRatio||1;
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  cv.style.height=H+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(typeof skOn!=='undefined'&&skOn)sizeSketch();
+}
+/* rotation matrix (3x3, row-major) */
+function matMul(a,b){var r=[0,0,0,0,0,0,0,0,0];for(var i=0;i<3;i++)for(var j=0;j<3;j++)r[i*3+j]=a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j];return r;}
+function rotX(t){var c=Math.cos(t),s=Math.sin(t);return[1,0,0,0,c,-s,0,s,c];}
+function rotY(t){var c=Math.cos(t),s=Math.sin(t);return[c,0,s,0,1,0,-s,0,c];}
+function apply(m,p){return[m[0]*p[0]+m[1]*p[1]+m[2]*p[2], m[3]*p[0]+m[4]*p[1]+m[5]*p[2], m[6]*p[0]+m[7]*p[1]+m[8]*p[2]];}
+var view=matMul(rotX(-0.42),rotY(0.62));
+var zoom=1, ZMIN=0.45, ZMAX=3.2, panX=0, panY=0;
+function setZoom(z){zoom=Math.max(ZMIN,Math.min(ZMAX,z));}
+function resetView(){view=matMul(rotX(-0.42),rotY(0.62));zoom=1;panX=0;panY=0;}
+/* colors */
+var PAL={blue:'#748FFC',blueD:'#4C6EF5',gold:'#F6C445',goldD:'#F08C00',green:'#69DB7C',red:'#FF8787',grey:'#A5A1B8',cream:'#ECEAF6'};
+function shade(hex,f){var n=parseInt(hex.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;r=Math.round(Math.min(255,r*f));g=Math.round(Math.min(255,g*f));b=Math.round(Math.min(255,b*f));return 'rgb('+r+','+g+','+b+')';}
+var LIGHT=[0.45,0.75,0.5];(function(){var l=Math.hypot(LIGHT[0],LIGHT[1],LIGHT[2]);LIGHT=[LIGHT[0]/l,LIGHT[1]/l,LIGHT[2]/l];})();
+/* faces: {pts:[[x,y,z],...], col:'#hex', edge:bool, al:alpha?} */
+var LAST_POLYS=[];   /* projected polygons of the last frame (front-most last) — used for tap hit-testing */
+function projPt(p){var q=apply(view,p);var DIST=560,FOV=430*Math.min(W/460,1.15)*zoom;var z=q[2]+DIST,s=FOV/z;return[W/2+panX+q[0]*s,H/2+8+panY-q[1]*s];}
+function render(faces,ann,alpha){
+  ctx.clearRect(0,0,W,H);
+  var cx=W/2+panX, cy=H/2+8+panY, DIST=560, FOV=430*Math.min(W/460,1.15)*zoom;
+  var polys=[];
+  for(var i=0;i<faces.length;i++){
+    var f=faces[i], tp=[], zsum=0;
+    for(var j=0;j<f.pts.length;j++){
+      var p=apply(view,f.pts[j]);
+      var z=p[2]+DIST, s=FOV/z;
+      tp.push([cx+p[0]*s, cy-p[1]*s]);
+      zsum+=z;
+    }
+    /* normal in view space for shading */
+    var a=apply(view,f.pts[0]),b=apply(view,f.pts[1]),c=apply(view,f.pts[2]);
+    var u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+    var n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    var nl=Math.hypot(n[0],n[1],n[2])||1;
+    var lum=Math.abs((n[0]*LIGHT[0]+n[1]*LIGHT[1]+n[2]*LIGHT[2])/nl);
+    polys.push({tp:tp, z:zsum/f.pts.length, col:shade(f.col,0.62+0.55*lum), edge:f.edge!==false, al:f.al, idx:i});
+  }
+  polys.sort(function(p,q){return q.z-p.z;});
+  LAST_POLYS=polys;
+  for(var k=0;k<polys.length;k++){
+    var pl=polys[k];
+    ctx.beginPath();
+    ctx.moveTo(pl.tp[0][0],pl.tp[0][1]);
+    for(var m=1;m<pl.tp.length;m++)ctx.lineTo(pl.tp[m][0],pl.tp[m][1]);
+    ctx.closePath();
+    ctx.fillStyle=pl.col; ctx.globalAlpha=(pl.al!=null?pl.al:0.96); ctx.fill(); ctx.globalAlpha=1;
+    if(pl.edge){ctx.strokeStyle='rgba(46,44,63,.45)';ctx.lineWidth=1;ctx.stroke();}
+  }
+  /* dimension annotations: drawn on top; dashed = hidden/internal measurement */
+  if(ann&&alpha>0){
+    var prj=function(p){var q=apply(view,p);var z=q[2]+DIST,s=FOV/z;return[cx+q[0]*s,cy-q[1]*s];};
+    ctx.globalAlpha=Math.min(1,alpha);
+    var ls=ann.lines||[];
+    for(var li=0;li<ls.length;li++){
+      var l=ls[li],A=prj(l.a),B=prj(l.b);
+      ctx.beginPath();
+      ctx.setLineDash(l.d?[6,5]:[]);
+      ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]);
+      ctx.strokeStyle=l.c||PAL.goldD; ctx.lineWidth=1.7; ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.font='italic 600 14px "Nunito",system-ui,sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    var lb=ann.labs||[];
+    for(var bi=0;bi<lb.length;bi++){
+      var L=lb[bi],P=prj(L.p);
+      ctx.lineWidth=4; ctx.strokeStyle='rgba(255,255,255,.92)'; ctx.strokeText(L.t,P[0],P[1]);
+      ctx.fillStyle=L.c||'#2E2C3F'; ctx.fillText(L.t,P[0],P[1]);
+    }
+    ctx.globalAlpha=1;
+  }
+}
+/* ---------- geometry helpers ---------- */
+function rotAboutLine(p,a,dir,ang){ /* rotate point p about line through a with unit dir */
+  var c=Math.cos(ang),s=Math.sin(ang);
+  var x=p[0]-a[0],y=p[1]-a[1],z=p[2]-a[2];
+  var d=dir, dot=x*d[0]+y*d[1]+z*d[2];
+  var rx=x*c + (d[1]*z-d[2]*y)*s + d[0]*dot*(1-c);
+  var ry=y*c + (d[2]*x-d[0]*z)*s + d[1]*dot*(1-c);
+  var rz=z*c + (d[0]*y-d[1]*x)*s + d[2]*dot*(1-c);
+  return [rx+a[0],ry+a[1],rz+a[2]];
+}
+function norm(v){var l=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/l,v[1]/l,v[2]/l];}
+function sub(a,b){return[a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+/* rect helper in flat plane */
+function rect(x,y,w,h){return [[x,y],[x+w,y],[x+w,y+h],[x,y+h]];}
+/* ---------- solids ---------- */
+var S=64; /* base scale */
+function cuboidNet(l,w,h,col1,col2,col3){
+  /* cross net, bottom at centre. flat plane coords: x right, y down(=z in 3D) */
+  var defs=[];
+  var x0=-l/2, y0=-w/2;
+  defs.push({pts:rect(x0,y0,l,w),parent:null,col:col1}); /* 0 bottom */
+  defs.push({pts:rect(x0,y0-h,l,h),parent:0,hA:[x0,y0],hB:[x0+l,y0],ang:Math.PI/2,col:col2});      /* 1 back  (folds up about back edge) */
+  defs.push({pts:rect(x0,y0+w,l,h),parent:0,hA:[x0+l,y0+w],hB:[x0,y0+w],ang:Math.PI/2,col:col2});  /* 2 front */
+  defs.push({pts:rect(x0-h,y0,h,w),parent:0,hA:[x0,y0+w],hB:[x0,y0],ang:Math.PI/2,col:col3});      /* 3 left  */
+  defs.push({pts:rect(x0+l,y0,h,w),parent:0,hA:[x0+l,y0],hB:[x0+l,y0+w],ang:Math.PI/2,col:col3});  /* 4 right */
+  defs.push({pts:rect(x0,y0+w+h,l,w),parent:2,hA:[x0+l,y0+w+h],hB:[x0,y0+w+h],ang:Math.PI/2,col:col1}); /* 5 top, hinged to front */
+  return defs;
+}
+/* hinge fold order fix: child folds must be applied about hinge lines that have already
+   been moved by the parent. Simplest correct approach: recompute per face by walking
+   root->leaf applying folds cumulatively. Re-implement: */
+function buildHinged2(defs,t){
+  var world=[]; /* world pts per face */
+  var moved=defs.map(function(f){return f.pts.map(function(p){return [p[0],0,p[1]];});});
+  var hingesMoved=defs.map(function(f){
+    if(f.parent===undefined||f.parent===null)return null;
+    return {a:[f.hA[0],0,f.hA[1]], b:[f.hB[0],0,f.hB[1]]};
+  });
+  /* order: parents before children */
+  var order=[], added={};
+  var guard=0;
+  while(order.length<defs.length && guard++<100){
+    for(var i=0;i<defs.length;i++){
+      if(added[i])continue;
+      var pr=defs[i].parent;
+      if(pr===undefined||pr===null||added[pr]){order.push(i);added[i]=true;}
+    }
+  }
+  /* each face's fold rotates itself AND all its descendants (incl. their hinge lines) */
+  function descendants(id){
+    var out=[];
+    for(var i=0;i<defs.length;i++){
+      var p=defs[i].parent, cur=i;
+      while(p!==undefined&&p!==null){ if(p===id){out.push(i);break;} cur=p; p=defs[cur].parent; }
+    }
+    return out;
+  }
+  for(var oi=0;oi<order.length;oi++){
+    var id=order[oi], f=defs[id];
+    if(f.parent===undefined||f.parent===null)continue;
+    var hm=hingesMoved[id];
+    var dir=norm(sub(hm.b,hm.a));
+    var ang=f.ang*t;
+    var targets=[id].concat(descendants(id));
+    for(var ti=0;ti<targets.length;ti++){
+      var tid=targets[ti];
+      moved[tid]=moved[tid].map(function(p){return rotAboutLine(p,hm.a,dir,ang);});
+      if(hingesMoved[tid]&&tid!==id){
+        hingesMoved[tid].a=rotAboutLine(hingesMoved[tid].a,hm.a,dir,ang);
+        hingesMoved[tid].b=rotAboutLine(hingesMoved[tid].b,hm.a,dir,ang);
+      }
+    }
+    if(hingesMoved[id]){ /* its own hinge stays (it lies on the axis) */ }
+  }
+  for(var wi=0;wi<defs.length;wi++)world.push({pts:moved[wi],col:defs[wi].col});
+  return world;
+}
+function centerAndLift(faces,lift){
+  /* center on y and lift so solid sits nicely */
+  return faces.map(function(f){return {pts:f.pts.map(function(p){return[p[0],p[1]+lift,p[2]];}),col:f.col};});
+}
+function triPrismNet(L,base,ht,c1,c2,c3){
+  var defs=[];
+  var x0=-L/2, y0=-base/2;
+  var alpha=Math.atan2(ht,base/2);            /* slant face angle with base */
+  var slantLen=Math.hypot(ht,base/2);
+  var foldSlant=Math.PI-alpha;
+  defs.push({pts:rect(x0,y0,L,base),parent:null,col:c1});                                            /* bottom */
+  defs.push({pts:rect(x0,y0-slantLen,L,slantLen),parent:0,hA:[x0,y0],hB:[x0+L,y0],ang:foldSlant,col:c2});   /* slant back */
+  defs.push({pts:rect(x0,y0+base,L,slantLen),parent:0,hA:[x0+L,y0+base],hB:[x0,y0+base],ang:foldSlant,col:c2}); /* slant front */
+  /* triangle ends hinged on bottom's short edges, fold 90° */
+  defs.push({pts:[[x0,y0],[x0,y0+base],[x0-ht,y0+base/2]],parent:0,hA:[x0,y0+base],hB:[x0,y0],ang:Math.PI/2,col:c3});
+  defs.push({pts:[[x0+L,y0+base],[x0+L,y0],[x0+L+ht,y0+base/2]],parent:0,hA:[x0+L,y0],hB:[x0+L,y0+base],ang:Math.PI/2,col:c3});
+  return defs;
+}
+function pyramidNet(a,h,c1,c2){
+  var defs=[];
+  var x0=-a/2, y0=-a/2;
+  var beta=Math.atan2(h,a/2);
+  var fold=Math.PI-beta;
+  var slant=Math.hypot(h,a/2);
+  defs.push({pts:rect(x0,y0,a,a),parent:null,col:c1});
+  defs.push({pts:[[x0,y0],[x0+a,y0],[0,y0-slant]],parent:0,hA:[x0,y0],hB:[x0+a,y0],ang:fold,col:c2});
+  defs.push({pts:[[x0+a,y0+a],[x0,y0+a],[0,y0+a+slant]],parent:0,hA:[x0+a,y0+a],hB:[x0,y0+a],ang:fold,col:c2});
+  defs.push({pts:[[x0,y0+a],[x0,y0],[x0-slant,0]],parent:0,hA:[x0,y0+a],hB:[x0,y0],ang:fold,col:c2});
+  defs.push({pts:[[x0+a,y0],[x0+a,y0+a],[x0+a+slant,0]],parent:0,hA:[x0+a,y0],hB:[x0+a,y0+a],ang:fold,col:c2});
+  return defs;
+}
+/* cylinder: exact developable unroll. t=1 rolled, t->0 flat */
+function cylinderFaces(r,h,t){
+  var seg=36, faces=[];
+  var s=Math.max(t,0.001);
+  var R=r/s;
+  /* wall: seam at phi=0 kept at x=0,z=0; strip lies along +x when flat */
+  function wallPt(phi,y){
+    var psi=phi*s;
+    return [R*Math.sin(psi), y, R*(1-Math.cos(psi))-r];   /* -r recenters when rolled */
+  }
+  for(var i=0;i<seg;i++){
+    var p0=2*Math.PI*r*(i/seg)/r, p1=2*Math.PI*r*((i+1)/seg)/r; /* phi in radians */
+    faces.push({pts:[wallPt(p0,-h/2),wallPt(p1,-h/2),wallPt(p1,h/2),wallPt(p0,h/2)],col:PAL.blue,edge:false});
+  }
+  /* seam edge for definition */
+  faces.push({pts:[wallPt(0,-h/2),wallPt(0,h/2),wallPt(0.02,h/2),wallPt(0.02,-h/2)],col:PAL.blueD,edge:false});
+  /* caps: rigid circles hinged at the seam tangent line (which stays fixed at (0,y,-r));
+     rolled cap sits in plane y=±h/2 centred on the axis; unfolds 90° into the flat wall plane */
+  function cap(ySign){
+    var yc=ySign*h/2;
+    var hingeA=[0,yc,-r], dir=[1,0,0];
+    var ang=(1-t)*Math.PI/2*ySign*-1; /* rotate outward away from wall */
+    var pts=[];
+    for(var k=0;k<seg;k++){
+      var th=2*Math.PI*k/seg;
+      var p=[r*Math.sin(th), yc, -r*Math.cos(th)];
+      pts.push(rotAboutLine(p,hingeA,dir,ang));
+    }
+    return {pts:pts,col:PAL.gold,edge:true};
+  }
+  faces.push(cap(1));
+  faces.push(cap(-1));
+  /* recenter as the net unrolls so the flat rectangle stays on screen */
+  var dx=-(1-t)*Math.PI*r;
+  return faces.map(function(f){return {pts:f.pts.map(function(p){return[p[0]+dx,p[1],p[2]];}),col:f.col,edge:f.edge};});
+}
+/* cone: developable interpolation. t=1 cone, t->0 flat sector (+ base circle hinged) */
+function coneFaces(r,hgt,t){
+  var seg=40, faces=[];
+  var l=Math.hypot(r,hgt);
+  var R=r+(l-r)*(1-t);            /* intermediate cone base radius */
+  var hh=Math.sqrt(Math.max(l*l-R*R,0));  /* intermediate height */
+  var apex=[0,hh/2,0];             /* keep apex up; recentre a little */
+  var frac=r/R;                    /* fraction of full turn used */
+  for(var i=0;i<seg;i++){
+    var u0=2*Math.PI*frac*(i/seg), u1=2*Math.PI*frac*((i+1)/seg);
+    var b0=[R*Math.sin(u0), hh/2-hh, R*Math.cos(u0)*-1];
+    var b1=[R*Math.sin(u1), hh/2-hh, R*Math.cos(u1)*-1];
+    faces.push({pts:[apex,b0,b1],col:PAL.blue,edge:false});
+  }
+  /* base circle: rigid, hinged at seam base point.
+     Cone base (t=1): circle radius r in plane y=hh/2-hh centered (0,·,0).
+     We hinge at the u=0 seam point (0, yb, -R)…  since R changes, hinge to the current seam point. */
+  var yb=hh/2-hh;
+  var seam=[0,yb,-R];
+  var ang=(1-t)*Math.PI; /* 180°: swings from capping the base (inside footprint) to lying flat outside the sector */
+  var pts=[];
+  for(var k=0;k<seg;k++){
+    var th=2*Math.PI*k/seg;
+    var p=[r*Math.sin(th), yb, -R+r-r*Math.cos(th)]; /* circle tangent to seam point, inside cone footprint when folded */
+    pts.push(rotAboutLine(p,seam,[1,0,0],ang)); /* +ang: swings DOWN below the base plane, never through the cone body */
+  }
+  faces.push({pts:pts,col:PAL.gold,edge:true});
+  return faces;
+}
+/* generic prism/cuboid/pyramid solid meshes (for composites) */
+function boxMesh(cx,cy,cz,l,h,w,col){
+  var x0=cx-l/2,x1=cx+l/2,y0=cy-h/2,y1=cy+h/2,z0=cz-w/2,z1=cz+w/2;
+  var v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+  var idx=[[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]];
+  return idx.map(function(q){return {pts:q.map(function(i){return v[i];}),col:col};});
+}
+function cylMesh(cx,cy,cz,r,h,col,capCol){
+  var seg=28,f=[];
+  for(var i=0;i<seg;i++){
+    var a0=2*Math.PI*i/seg,a1=2*Math.PI*(i+1)/seg;
+    f.push({pts:[[cx+r*Math.sin(a0),cy-h/2,cz+r*Math.cos(a0)],[cx+r*Math.sin(a1),cy-h/2,cz+r*Math.cos(a1)],[cx+r*Math.sin(a1),cy+h/2,cz+r*Math.cos(a1)],[cx+r*Math.sin(a0),cy+h/2,cz+r*Math.cos(a0)]],col:col,edge:false});
+  }
+  var top=[],bot=[];
+  for(var k=0;k<seg;k++){var th=2*Math.PI*k/seg;top.push([cx+r*Math.sin(th),cy+h/2,cz+r*Math.cos(th)]);bot.push([cx+r*Math.sin(-th),cy-h/2,cz+r*Math.cos(-th)]);}
+  f.push({pts:top,col:capCol||col,edge:true});
+  f.push({pts:bot,col:capCol||col,edge:true});
+  return f;
+}
+function coneMesh(cx,cy,cz,r,h,col,capCol,down){
+  var seg=28,f=[],apex=[cx,cy+(down?-h/2:h/2),cz],yb=cy+(down?h/2:-h/2);
+  for(var i=0;i<seg;i++){
+    var a0=2*Math.PI*i/seg,a1=2*Math.PI*(i+1)/seg;
+    f.push({pts:[apex,[cx+r*Math.sin(a0),yb,cz+r*Math.cos(a0)],[cx+r*Math.sin(a1),yb,cz+r*Math.cos(a1)]],col:col,edge:false});
+  }
+  var base=[];for(var k=0;k<seg;k++){var th=2*Math.PI*k/seg;base.push([cx+r*Math.sin(th),yb,cz+r*Math.cos(th)]);}
+  f.push({pts:base,col:capCol||col,edge:true});
+  return f;
+}
+function hemiMesh(cx,cy,cz,r,col,capCol){
+  var seg=24,rings=7,f=[];
+  for(var i=0;i<rings;i++){
+    var t0=Math.PI/2*i/rings,t1=Math.PI/2*(i+1)/rings;
+    var r0=r*Math.cos(t0),r1=r*Math.cos(t1),y0=cy+r*Math.sin(t0),y1=cy+r*Math.sin(t1);
+    for(var j=0;j<seg;j++){
+      var a0=2*Math.PI*j/seg,a1=2*Math.PI*(j+1)/seg;
+      f.push({pts:[[cx+r0*Math.sin(a0),y0,cz+r0*Math.cos(a0)],[cx+r0*Math.sin(a1),y0,cz+r0*Math.cos(a1)],[cx+r1*Math.sin(a1),y1,cz+r1*Math.cos(a1)],[cx+r1*Math.sin(a0),y1,cz+r1*Math.cos(a0)]],col:col,edge:false});
+    }
+  }
+  var base=[];for(var k=0;k<seg;k++){var th=2*Math.PI*k/seg;base.push([cx+r*Math.sin(th),cy,cz+r*Math.cos(th)]);}
+  f.push({pts:base,col:capCol||col,edge:true});
+  return f;
+}
+function pyrMesh(cx,cy,cz,a,h,col,capCol){
+  var x0=cx-a/2,x1=cx+a/2,z0=cz-a/2,z1=cz+a/2,yb=cy-h/2,apex=[cx,cy+h/2,cz];
+  var f=[{pts:[[x0,yb,z0],[x1,yb,z0],[x1,yb,z1],[x0,yb,z1]],col:capCol||col}];
+  f.push({pts:[apex,[x0,yb,z0],[x1,yb,z0]],col:col});
+  f.push({pts:[apex,[x1,yb,z0],[x1,yb,z1]],col:col});
+  f.push({pts:[apex,[x1,yb,z1],[x0,yb,z1]],col:col});
+  f.push({pts:[apex,[x0,yb,z1],[x0,yb,z0]],col:col});
+  return f;
+}
+function triPrismMesh(cx,cy,cz,L,base,ht,col,endCol){
+  var x0=cx-L/2,x1=cx+L/2,z0=cz-base/2,z1=cz+base/2,yb=cy-ht/2,yt=cy+ht/2;
+  var A=[x0,yb,z0],B=[x0,yb,z1],C=[x0,yt,cz],D=[x1,yb,z0],E=[x1,yb,z1],F=[x1,yt,cz];
+  return [
+    {pts:[A,B,C],col:endCol||col},
+    {pts:[E,D,F],col:endCol||col},
+    {pts:[A,D,E,B],col:col},
+    {pts:[A,C,F,D],col:col},
+    {pts:[B,E,F,C],col:col}
+  ];
+}
+function shift(faces,dx,dy,dz){return faces.map(function(f){return {pts:f.pts.map(function(p){return[p[0]+dx,p[1]+dy,p[2]+dz];}),col:f.col,edge:f.edge,al:f.al};});}
+function scaleF(faces,k){return faces.map(function(f){return {pts:f.pts.map(function(p){return[p[0]*k,p[1]*k,p[2]*k];}),col:f.col,edge:f.edge,al:f.al};});}
+/* sphere = two hemispheres; t=1 whole, t<1 cut open showing the two great-circle faces */
+function sphereFaces(r,t){
+  var gsep=(1-t)*76;
+  var top=hemiMesh(0,gsep/2,0,r,PAL.blue,PAL.cream);
+  var bot=hemiMesh(0,0,0,r,PAL.blue,PAL.cream).map(function(f){return {pts:f.pts.map(function(p){return [p[0],-p[1]-gsep/2,p[2]];}),col:f.col,edge:f.edge};});
+  return top.concat(bot);
+}
+/* hemisphere; t=1 solid, t<1 the flat disc drops away to show it is a face */
+function hemiFaces(r,t){
+  var gsep=(1-t)*70;
+  var dome=hemiMesh(0,10,0,r,PAL.blue,PAL.cream);
+  if(t>0.985)return dome;
+  dome=dome.slice(0,dome.length-1); /* remove attached base */
+  var seg=24,disc=[];for(var k=0;k<seg;k++){var th=2*Math.PI*k/seg;disc.push([r*Math.sin(th),10-gsep,r*Math.cos(th)]);}
+  dome.push({pts:disc,col:PAL.gold,edge:true});
+  return dome;
+}
+function frustumMesh(cx,cy,cz,R,r,h,col,capCol){
+  var seg=28,f=[],yb=cy-h/2,yt=cy+h/2;
+  for(var i=0;i<seg;i++){
+    var a0=2*Math.PI*i/seg,a1=2*Math.PI*(i+1)/seg;
+    f.push({pts:[[cx+R*Math.sin(a0),yb,cz+R*Math.cos(a0)],[cx+R*Math.sin(a1),yb,cz+R*Math.cos(a1)],[cx+r*Math.sin(a1),yt,cz+r*Math.cos(a1)],[cx+r*Math.sin(a0),yt,cz+r*Math.cos(a0)]],col:col,edge:false});
+  }
+  var top=[],bot=[];
+  for(var k=0;k<seg;k++){var th=2*Math.PI*k/seg;top.push([cx+r*Math.sin(th),yt,cz+r*Math.cos(th)]);bot.push([cx+R*Math.sin(-th),yb,cz+R*Math.cos(-th)]);}
+  f.push({pts:top,col:capCol||col,edge:true});
+  f.push({pts:bot,col:capCol||col,edge:true});
+  return f;
+}
+/* frustum; slider t=1 frustum alone, t<1 the ghost of the missing top cone fades in (cone − cone) */
+function frustumFaces(R,r,h,t){
+  var f=frustumMesh(0,0,0,R,r,h,PAL.blue,PAL.gold);
+  if(t<0.96&&R>r){
+    var H=h*R/(R-r);                 /* full cone height */
+    var hs=H-h;                      /* missing top cone height */
+    var ghost=coneMesh(0,h/2+hs/2,0,r,hs,PAL.goldD,PAL.goldD,false).map(function(gf){gf.al=0.34*(1-t);return gf;});
+    f=f.concat(ghost);
+  }
+  return f;
+}
+/* ---------- student-adjustable dimensions (cm) ---------- */
+var DIMSPEC={
+ cube:[['a','edge a',4,10,0.5,8]],
+ cuboid:[['l','length l',8,18,0.5,15],['w','width w',5,12,0.5,9.5],['h','height h',3,10,0.5,7]],
+ prism:[['L','length L',8,18,0.5,15],['b','base b',6,12,0.5,10],['h','height h',4,10,0.5,7.5]],
+ cylinder:[['r','radius r',3,8,0.5,6],['h','height h',6,16,0.5,12]],
+ pyramid:[['a','base a',8,16,0.5,12],['h','height h',6,14,0.5,9.5]],
+ cone:[['r','radius r',4,9,0.5,7],['h','height h',6,16,0.5,11.5]],
+ sphere:[['r','radius r',4,9,0.5,6]],
+ hemi:[['r','radius r',4,10,0.5,7]],
+ frustum:[['R','base R',6,10,0.5,8],['r','top r',2,5,0.5,4],['h','height h',4,10,0.5,7]]
+};
+var USCALE={cube:13.75,cuboid:10,prism:10,cylinder:10.3,pyramid:10,cone:9.8,sphere:13,hemi:12,frustum:11};
+var DV={};(function(){for(var id in DIMSPEC){DV[id]={};DIMSPEC[id].forEach(function(d){DV[id][d[0]]=d[5];});}})();
+function gdim(id){var o={},u=USCALE[id]||10;for(var k in DV[id])o[k]=DV[id][k]*u;o.u=u;return o;}
+/* ---------- catalogue ---------- */
+var SOLIDS=[
+ {id:'cube', name:'Cube', kind:'hinge', info:'A cube has 6 identical square faces, 12 equal edges and 8 vertices. Its net is 6 squares — this cross is one of 11 possible cube nets. Surface area = 6&times;(edge)&sup2;; Volume = (edge)&sup3;.',
+   build:function(t){var G=gdim('cube');return centerAndLift(buildHinged2(cuboidNet(G.a,G.a,G.a,PAL.gold,PAL.blue,PAL.green),t),t*G.a/2-30);}},
+ {id:'cuboid', name:'Cuboid', kind:'hinge', info:'A cuboid has 6 rectangular faces in 3 identical pairs. Its net shows the pairs: top&amp;bottom (l&times;w), front&amp;back (l&times;h), two sides (w&times;h). Surface area = 2(lw + lh + wh); Volume = l&times;w&times;h.',
+   build:function(t){var G=gdim('cuboid');return centerAndLift(buildHinged2(cuboidNet(G.l,G.w,G.h,PAL.gold,PAL.blue,PAL.green),t),t*G.h/2-30);}},
+ {id:'prism', name:'Triangular prism', kind:'hinge', info:'A prism has the SAME cross-section all along its length (check it with &#128298; Slice). This triangular prism unfolds to 3 rectangles + 2 triangles. Volume = area of cross-section &times; length.',
+   build:function(t){var G=gdim('prism');return centerAndLift(buildHinged2(triPrismNet(G.L,G.b,G.h,PAL.gold,PAL.blue,PAL.green),t),t*G.h*0.27-25);}},
+ {id:'cylinder', name:'Cylinder', kind:'roll', info:'A cylinder unrolls into a rectangle + 2 circles. The rectangle&rsquo;s width is the circumference 2&pi;r and its height is h. Curved surface area = 2&pi;rh; Total = 2&pi;rh + 2&pi;r&sup2;; Volume = &pi;r&sup2;h.',
+   build:function(t){var G=gdim('cylinder');return centerAndLift(cylinderFaces(G.r,G.h,t),0);}},
+ {id:'pyramid', name:'Square pyramid', kind:'hinge', info:'A square-based pyramid has 1 square face + 4 identical triangular faces meeting at the apex. Volume = &#8531; &times; base area &times; height. The triangles&rsquo; height in the net is the SLANT height.',
+   build:function(t){var G=gdim('pyramid');return centerAndLift(buildHinged2(pyramidNet(G.a,G.h,PAL.gold,PAL.blue),t),t*20-25);}},
+ {id:'cone', name:'Cone', kind:'roll', info:'A cone unrolls into a SECTOR (radius = slant height l) + a base circle (radius r). The sector&rsquo;s arc length equals the circumference 2&pi;r. Curved surface area = &pi;rl; Total = &pi;rl + &pi;r&sup2;; Volume = &#8531;&pi;r&sup2;h.',
+   build:function(t){var G=gdim('cone');return centerAndLift(coneFaces(G.r,G.h,t),10);}},
+ {id:'sphere', name:'Sphere', kind:'cut', info:'A sphere has no exact flat net — you cannot unroll its curved surface flat (that&rsquo;s why maps of the Earth are always distorted!). Cut it open to see the <b>great circle</b>, area &pi;r&sup2;. Surface area = 4&pi;r&sup2; (exactly 4 great circles); Volume = &#8308;&frasl;&#8323;&pi;r&sup3;.',
+   build:function(t){var G=gdim('sphere');return centerAndLift(sphereFaces(G.r,t),0);}},
+ {id:'hemi', name:'Hemisphere', kind:'cut', info:'Half a sphere. Its surface has TWO parts: the curved dome (half of 4&pi;r&sup2; = 2&pi;r&sup2;) and the flat circular face (&pi;r&sup2;) — total 3&pi;r&sup2;. Volume = &#8532;&pi;r&sup3;. Pull the slider to drop the flat face out.',
+   build:function(t){var G=gdim('hemi');return centerAndLift(hemiFaces(G.r,t),0);}},
+ {id:'frustum', name:'Frustum (cut cone)', kind:'cut', info:'A frustum is a cone with its top CUT OFF — a bucket shape. Pull the slider to see the ghost of the missing top cone: <b>frustum = big cone &minus; small cone</b>. Use similar triangles to find the full height H = hR&frasl;(R&minus;r), then V = &#8531;&pi;R&sup2;H &minus; &#8531;&pi;r&sup2;(H&minus;h).',
+   build:function(t){var G=gdim('frustum');return centerAndLift(frustumFaces(G.R,G.r,G.h,t),0);}},
+];
+var COMPS=[
+ {id:'house', name:'House (cuboid + prism)', info:'Cuboid + triangular prism roof. Pull apart to see the two solids. Total volume = cuboid volume + prism volume. When solids are joined, the joined faces are NOT part of the total surface area.',
+   build:function(e){var body=boxMesh(0,-25,0,150,90,100,PAL.blue);var roof=triPrismMesh(0,20+e*70,0,150,100,60,PAL.gold,PAL.goldD);return body.concat(shift(roof,0,30,0));}},
+ {id:'rocket', name:'Rocket (cylinder + cone)', info:'Cylinder + cone on top. Total volume = &pi;r&sup2;h + &#8531;&pi;r&sup2;H. The joined circle faces disappear from the total surface area: total = 2&pi;rh (curved) + &pi;r&sup2; (base) + &pi;rl (cone curve).',
+   build:function(e){var body=cylMesh(0,-35,0,55,110,PAL.blue,PAL.blueD);var top=coneMesh(0,65+e*75,0,55,90,PAL.gold,PAL.goldD,false);return body.concat(top);}},
+ {id:'icecream', name:'Ice cream (cone + hemisphere)', info:'Inverted cone + hemisphere on top. Volume = &#8531;&pi;r&sup2;h + &#8532;&pi;r&sup3;. Surface (no overlap counted twice) = &pi;rl + 2&pi;r&sup2;.',
+   build:function(e){var conef=coneMesh(0,-30,0,55,110,PAL.gold,PAL.goldD,true);var dome=hemiMesh(0,25+e*70,0,55,PAL.red,PAL.cream);return conef.concat(dome);}},
+ {id:'steps', name:'Steps (two cuboids)', info:'An L-shaped composite of two cuboids — a common exam solid. Volume = sum of the two cuboid volumes. For surface area, watch the hidden joined faces!',
+   build:function(e){var a=boxMesh(0,-45,0,170,60,90,PAL.blue);var b=boxMesh(-42.5,15+e*70,0,85,60,90,PAL.gold);return a.concat(b);}},
+ {id:'capsule', name:'Tank (cylinder + 2 hemispheres)', info:'A storage-tank shape: cylinder + hemisphere at each end. Volume = &pi;r&sup2;h + &#8532;&pi;r&sup3;&times;2. Surface area = 2&pi;rh + 4&pi;r&sup2; (the two hemispheres together make a full sphere).',
+   build:function(e){var body=cylMesh(0,0,0,50,120,PAL.blue,PAL.blueD);var top=hemiMesh(0,60+e*60,0,50,PAL.gold,PAL.goldD);var botH=hemiMesh(0,0,0,50,PAL.gold,PAL.goldD);botH=botH.map(function(f){return {pts:f.pts.map(function(p){return[p[0],-p[1]- (60+e*60)+0,p[2]];}),col:f.col,edge:f.edge};});return body.concat(top).concat(botH);}},
+];
+/* ---------- dimension annotations (labs = text, lines with d:true = dotted hidden measurement) ---------- */
+var GD=PAL.goldD, RD='#E03131', IK='#2E2C3F';
+var DIMS={
+ cube:function(t){
+   var G=gdim('cube'),a=G.a,L=t*a/2-30;
+   if(t>0.5)return{labs:[{p:[0,L-16,a*0.58],t:'a',c:IK},{p:[a*0.64,L+a/2,a/2],t:'a',c:IK},{p:[a*0.58,L-14,-8],t:'a',c:IK}]};
+   return{labs:[{p:[-a*1.62,L,0],t:'a',c:IK},{p:[0,L,-a*1.62],t:'a',c:IK},{p:[0,L,a*2.63],t:'a',c:IK}]};
+ },
+ cuboid:function(t){
+   var G=gdim('cuboid'),l=G.l,w=G.w,h=G.h,L=t*h/2-30;
+   if(t>0.5)return{labs:[{p:[0,L-16,w*0.65],t:'l',c:IK},{p:[l*0.59,L-14,0],t:'w',c:IK},{p:[l/2+11,L+h/2,w/2],t:'h',c:IK}]};
+   return{labs:[{p:[0,L,-(w/2+h+13)],t:'l',c:IK},{p:[l/2+h+14,L,0],t:'w',c:IK},{p:[-(l/2+h/2),L,w*0.64],t:'h',c:IK},{p:[-(l/2+14),L,w/2+35],t:'h',c:IK},{p:[l/2+14,L,w+h],t:'w',c:IK},{p:[0,L,w*1.5+h+13],t:'l',c:IK}]};
+ },
+ prism:function(t){
+   var G=gdim('prism'),Ln=G.L,b=G.b,h=G.h,L=t*h*0.27-25,sl=Math.hypot(h,b/2);
+   if(t>0.5)return{lines:[{a:[Ln/2,L,0],b:[Ln/2,L+h,0],c:RD,d:true}],
+     labs:[{p:[0,L-16,b*0.6],t:'L',c:IK},{p:[Ln*0.59,L-14,0],t:'b',c:IK},{p:[Ln*0.59,L+h/2,0],t:'h',c:RD}]};
+   return{lines:[{a:[Ln/2,L,0],b:[Ln,L,0],c:RD,d:true}],
+     labs:[{p:[0,L,b/2+sl+13],t:'L',c:IK},{p:[Ln*0.59,L,-(b/2+sl/2)],t:'s',c:IK},{p:[Ln*0.42,L,-b*0.28],t:'b',c:IK},{p:[Ln*0.75,L,b*0.18],t:'h',c:RD}]};
+ },
+ cylinder:function(t){
+   var G=gdim('cylinder'),r=G.r,h=G.h,dx=-(1-t)*Math.PI*r;
+   if(t>0.5)return{lines:[{a:[0,h/2,0],b:[r*0.71,h/2,r*0.71],c:GD},{a:[r+16,-h/2,0],b:[r+16,h/2,0],c:IK}],
+     labs:[{p:[r*0.39,h/2+14,r*0.39],t:'r',c:GD},{p:[r+32,0,0],t:'h',c:IK}]};
+   return{lines:[{a:[dx,h/2+r,-r],b:[dx+r,h/2+r,-r],c:GD}],
+     labs:[{p:[Math.PI*r+dx,-(h/2+16),-r],t:'2πr',c:IK},{p:[dx-16,0,-r],t:'h',c:IK},{p:[dx+r/2,h/2+r+14,-r],t:'r',c:GD}]};
+ },
+ cone:function(t){
+   var G=gdim('cone'),r=G.r,hgt=G.h,l=Math.hypot(r,hgt);
+   var R=r+(l-r)*(1-t),hh=Math.sqrt(Math.max(l*l-R*R,0));
+   var yA=hh/2+10,yB=-hh/2+10;
+   if(t>0.5)return{lines:[{a:[0,yB,0],b:[0,yA,0],c:RD,d:true},{a:[0,yB,0],b:[0,yB,r],c:GD}],
+     labs:[{p:[-15,(yA+yB)/2,0],t:'h',c:RD},{p:[0,yB-14,r/2],t:'r',c:GD},{p:[16,(yA+yB)/2,r*0.59],t:'l',c:IK}]};
+   var um=Math.PI*r/l;
+   return{lines:[{a:[0,10,0],b:[0,10,-l],c:GD},{a:[0,10,-(l+r)],b:[r,10,-(l+r)],c:GD}],
+     labs:[{p:[16,10,-l/2],t:'l',c:GD},{p:[(l+18)*Math.sin(um),10,-(l+18)*Math.cos(um)],t:'2πr',c:IK},{p:[r/2,10,-(l+r)-14],t:'r',c:GD}]};
+ },
+ pyramid:function(t){
+   var G=gdim('pyramid'),a=G.a,hp=G.h,L=t*20-25,sl=Math.hypot(hp,a/2);
+   if(t>0.5)return{lines:[{a:[0,L,0],b:[0,L+hp,0],c:RD,d:true},{a:[0,L,a/2],b:[0,L+hp,0],c:GD,d:true}],
+     labs:[{p:[-15,L+hp/2,0],t:'h',c:RD},{p:[0,L-15,a/2+8],t:'a',c:IK},{p:[17,L+hp/2+8,a*0.28],t:'l',c:GD}]};
+   return{lines:[{a:[0,L,a/2],b:[0,L,a/2+sl],c:GD,d:true}],
+     labs:[{p:[-a*0.27,L,a*0.42],t:'a',c:IK},{p:[-a*0.42,L,-a*0.27],t:'a',c:IK},{p:[14,L,a/2+sl/2],t:'l',c:GD}]};
+ },
+ sphere:function(t){
+   var G=gdim('sphere'),r=G.r,gs=(1-t)*76;
+   if(t>0.6)return{lines:[{a:[0,gs/2,0],b:[r*0.71,gs/2,r*0.71],c:GD,d:true}],labs:[{p:[r*0.4,gs/2+14,r*0.4],t:'r',c:GD}]};
+   return{lines:[{a:[0,gs/2,0],b:[r*0.71,gs/2,r*0.71],c:GD}],labs:[{p:[r*0.4,gs/2+14,r*0.4],t:'r',c:GD},{p:[0,gs/2+26,-r*0.5],t:'great circle πr²',c:RD}]};
+ },
+ hemi:function(t){
+   var G=gdim('hemi'),r=G.r,gs=(1-t)*70;
+   var out={lines:[{a:[0,10,0],b:[r*0.71,10,r*0.71],c:GD,d:true}],labs:[{p:[r*0.4,24,r*0.4],t:'r',c:GD}]};
+   if(t<0.6){out.labs.push({p:[0,10-gs-18,0],t:'flat face πr²',c:RD});out.labs.push({p:[0,10+r+16,0],t:'dome 2πr²',c:IK});}
+   return out;
+ },
+ frustum:function(t){
+   var G=gdim('frustum'),R=G.R,r=G.r,h=G.h;
+   var out={lines:[{a:[0,-h/2,0],b:[R*0.71,-h/2,R*0.71],c:GD},{a:[0,h/2,0],b:[r*0.71,h/2,r*0.71],c:GD},{a:[0,-h/2,0],b:[0,h/2,0],c:RD,d:true}],
+     labs:[{p:[R*0.45,-h/2-14,R*0.45],t:'R',c:GD},{p:[r*0.45,h/2+13,r*0.45],t:'r',c:GD},{p:[-14,0,0],t:'h',c:RD}]};
+   if(t<0.6&&R>r){var H=h*R/(R-r);out.labs.push({p:[16,-h/2+H,0],t:'apex',c:GD});out.lines.push({a:[0,h/2,0],b:[0,-h/2+H,0],c:GD,d:true});}
+   return out;
+ },
+ house:function(e){
+   return{lines:[{a:[0,20,0],b:[0,80,0],c:RD,d:true}],
+     labs:[{p:[0,-80,55],t:'l',c:IK},{p:[86,-74,15],t:'w',c:IK},{p:[88,-25,50],t:'h',c:IK},{p:[14,50,0],t:'H',c:RD}]};
+ },
+ rocket:function(e){
+   return{lines:[{a:[0,-90,0],b:[55,-90,0],c:GD},{a:[0,20,0],b:[0,110,0],c:RD,d:true}],
+     labs:[{p:[28,-102,0],t:'r',c:GD},{p:[70,-35,0],t:'h',c:IK},{p:[-14,65,0],t:'H',c:RD}]};
+ },
+ icecream:function(e){
+   return{lines:[{a:[0,-85,0],b:[0,25,0],c:RD,d:true},{a:[0,25,0],b:[55,25,0],c:GD,d:true}],
+     labs:[{p:[-15,-30,0],t:'h',c:RD},{p:[28,38,0],t:'r',c:GD}]};
+ },
+ steps:function(e){
+   return{labs:[{p:[0,-84,50],t:'l',c:IK},{p:[94,-78,10],t:'w',c:IK},{p:[97,-45,45],t:'h',c:IK},{p:[6,15,50],t:'h',c:IK}]};
+ },
+ capsule:function(e){
+   return{lines:[{a:[0,60,0],b:[50,60,0],c:GD,d:true},{a:[64,-60,0],b:[64,60,0],c:IK}],
+     labs:[{p:[26,73,0],t:'r',c:GD},{p:[79,0,0],t:'h',c:IK}]};
+ }
+};
+/* ---------- state & UI ---------- */
+var cur=SOLIDS[0], isComp=false, fold=1, exploded=0, spinning=false, playing=false, playDir=-1;
+var MODE='explore', slicePos=0.5, scaleK=1.6;
+var chipsBasic=document.getElementById('chipsBasic'), chipsComp=document.getElementById('chipsComp');
+var foldSlider=document.getElementById('fold'), playBtn=document.getElementById('playBtn'), sliderLab=document.getElementById('sliderLab');
+var spinBtn=document.getElementById('spinBtn'), resetBtn=document.getElementById('resetBtn'), info=document.getElementById('info'), hint=document.getElementById('hint');
+var dimsBox=document.getElementById('dims'), fpanel=document.getElementById('fpanel'), sapanel=document.getElementById('sapanel'), chpanel=document.getElementById('chpanel'), modesBox=document.getElementById('modes');
+function $id(x){return document.getElementById(x);}
+function f1(x){return Math.round(x*10)/10;}
+function piB(c){return Number.isInteger(c)?c+'&pi; &asymp; '+f1(c*Math.PI):'&asymp; '+f1(c*Math.PI);}
+/* ---------- XP + toast (same profile key the whole suite uses) ---------- */
+function awardXP(n){try{var p=JSON.parse(localStorage.getItem('sgmaths.profile.v1'))||{};if(typeof p.xp!=='number')p.xp=0;p.xp+=n;localStorage.setItem('sgmaths.profile.v1',JSON.stringify(p));}catch(e){}toast('&#11088; +'+n+' XP');}
+function toast(html){var el=$id('toast');el.innerHTML=html;el.style.opacity=1;clearTimeout(toast._t);toast._t=setTimeout(function(){el.style.opacity=0;},1700);}
+/* Clear text alternatives accompany the visual model. */
+function mkLearning(){
+  var notes={
+    cube:['6 square faces · 12 edges · 8 vertices','All edges have equal length. Each face has area a².','Try doubling the edge: surface area becomes 4 times as large; volume becomes 8 times as large.'],
+    cuboid:['6 rectangular faces · 12 edges · 8 vertices','Opposite faces form three equal pairs. Multiply three perpendicular lengths for volume.','For an open box, remove only the missing face from the total surface area.'],
+    prism:['2 triangular ends + 3 rectangular faces · 9 edges · 6 vertices','This model has an isosceles triangular cross-section. Its height h is perpendicular to base b; L is the prism length.','The sloping triangle side is √((b/2)² + h²). Use this side, not h, for the two sloping rectangular faces.'],
+    cylinder:['2 flat circular ends + 1 curved surface','Radius r is half the diameter. The curved wall unrolls to a rectangle of width 2πr and height h.','A closed cylinder uses 2πrh + 2πr². An open-top cylinder has only one circular base.'],
+    pyramid:['1 square base + 4 triangular faces · 8 edges · 5 vertices','The perpendicular height h runs from the apex to the centre of the base. The face slant height is √(h² + (a/2)²).','Use perpendicular height for volume, and face slant height for triangular surface areas.'],
+    cone:['1 flat circular base + 1 curved surface · 1 apex','For this right cone, slant height l = √(r² + h²). Its curved surface opens into a sector, not a triangle.','Volume uses h; curved surface area uses l. Total area includes the base: πrl + πr².'],
+    sphere:['1 curved surface · no flat faces, edges or vertices','A sphere cannot unfold into an exact flat net without distortion. Cut open shows its interior, not a net.','A plane slice through the centre has the largest circular cross-section, of area πr².'],
+    hemi:['1 flat circular base + 1 curved surface','A hemisphere is half a sphere. Its curved area is 2πr², but its total area includes a circular base.','Total area = 3πr². Half the surface area of a sphere gives only the curved part.'],
+    frustum:['2 circular ends + 1 curved surface','A cone frustum is made by a cut parallel to the cone base. R is the larger radius; r is the smaller radius.','Volume = πh(R² + Rr + r²)/3. Include both circular ends when finding total surface area.']
+  };
+  var n=notes[cur.id],el=$id('explorerLearning');if(!el)return;
+  el.innerHTML='<h2>'+cur.name+' · understand the model</h2>'+(n?'<p class="solid-facts">'+n[0]+'</p><div class="learning-columns"><div><h3>What to notice</h3><p>'+n[1]+'</p></div><div><h3>Think before calculating</h3><p>'+n[2]+'</p></div></div>':'<p>Separate the component solids to see the joined surfaces. Add their volumes. For external surface area, exclude both copies of every hidden join.</p>')+'<p class="model-help">'+(isComp?'The component dimensions are fixed and are listed in the worked totals below.':'The formula panel below uses the current slider values.')+' Decimal substitutions and totals are approximate where rounded; calculate using unrounded values.</p>';
+  cv.setAttribute('aria-label',cur.name+'. '+(n?n[0]: 'Composite solid.')+' Arrow keys rotate, plus and minus zoom, Home resets. Read the learning notes for a text explanation.');
+}
+cv.addEventListener('keydown',function(e){
+  var handled=true;spinning=false;spinBtn.textContent='↻ Spin: off';
+  if(e.key==='ArrowLeft')view=matMul(rotY(-0.12),view);
+  else if(e.key==='ArrowRight')view=matMul(rotY(0.12),view);
+  else if(e.key==='ArrowUp')view=matMul(rotX(-0.12),view);
+  else if(e.key==='ArrowDown')view=matMul(rotX(0.12),view);
+  else if(e.key==='+'||e.key==='=')setZoom(zoom*1.1);
+  else if(e.key==='-')setZoom(zoom/1.1);
+  else if(e.key==='Home')resetView();else handled=false;
+  if(handled)e.preventDefault();
+});
+
+/* ---------- live formulas (values in cm) ---------- */
+var FORM={
+ cube:function(d){var a=d.a;return{v:'a&sup3; = '+a+'&sup3; = <b>'+f1(a*a*a)+' cm&sup3;</b>',s:'6a&sup2; = 6&times;'+f1(a*a)+' = <b>'+f1(6*a*a)+' cm&sup2;</b>',vN:a*a*a};},
+ cuboid:function(d){return{v:'l&times;w&times;h = '+d.l+'&times;'+d.w+'&times;'+d.h+' = <b>'+f1(d.l*d.w*d.h)+' cm&sup3;</b>',s:'2(lw+lh+wh) = 2('+f1(d.l*d.w)+'+'+f1(d.l*d.h)+'+'+f1(d.w*d.h)+') = <b>'+f1(2*(d.l*d.w+d.l*d.h+d.w*d.h))+' cm&sup2;</b>',vN:d.l*d.w*d.h};},
+ prism:function(d){var A=d.b*d.h/2,s=Math.hypot(d.b/2,d.h);return{v:'A&times;L = (&half;&times;'+d.b+'&times;'+d.h+')&times;'+d.L+' = '+f1(A)+'&times;'+d.L+' = <b>'+f1(A*d.L)+' cm&sup3;</b>',s:'2A + bL + 2sL = '+f1(2*A)+' + '+f1(d.b*d.L)+' + '+f1(2*s*d.L)+' = <b>'+f1(2*A+d.b*d.L+2*s*d.L)+' cm&sup2;</b> (s = &radic;(('+f1(d.b/2)+')&sup2;+'+d.h+'&sup2;) = '+f1(s)+')',vN:A*d.L};},
+ cylinder:function(d){return{v:'&pi;r&sup2;h = &pi;&times;'+d.r+'&sup2;&times;'+d.h+' = '+piB(d.r*d.r*d.h)+' <b>cm&sup3;</b>',s:'2&pi;r(h+r) = 2&pi;&times;'+d.r+'&times;'+f1(d.h+d.r)+' = '+piB(2*d.r*(d.h+d.r))+' <b>cm&sup2;</b>',vN:Math.PI*d.r*d.r*d.h};},
+ pyramid:function(d){var l=Math.hypot(d.h,d.a/2);return{v:'&#8531;a&sup2;h = &#8531;&times;'+d.a+'&sup2;&times;'+d.h+' = <b>'+f1(d.a*d.a*d.h/3)+' cm&sup3;</b>',s:'a&sup2; + 4&times;&half;al = '+f1(d.a*d.a)+' + '+f1(2*d.a*l)+' = <b>'+f1(d.a*d.a+2*d.a*l)+' cm&sup2;</b> (slant l = '+f1(l)+')',vN:d.a*d.a*d.h/3};},
+ cone:function(d){var l=Math.hypot(d.r,d.h);return{v:'&#8531;&pi;r&sup2;h = &#8531;&pi;&times;'+d.r+'&sup2;&times;'+d.h+' = '+piB(d.r*d.r*d.h/3)+' <b>cm&sup3;</b>',s:'&pi;r(l+r) = &pi;&times;'+d.r+'&times;'+f1(l+d.r)+' = '+piB(d.r*(l+d.r))+' <b>cm&sup2;</b> (l = &radic;('+d.r+'&sup2;+'+d.h+'&sup2;) = '+f1(l)+')',vN:Math.PI*d.r*d.r*d.h/3};},
+ sphere:function(d){return{v:'&#8308;&frasl;&#8323;&pi;r&sup3; = &#8308;&frasl;&#8323;&pi;&times;'+d.r+'&sup3; = '+piB(4*d.r*d.r*d.r/3)+' <b>cm&sup3;</b>',s:'4&pi;r&sup2; = 4&pi;&times;'+f1(d.r*d.r)+' = '+piB(4*d.r*d.r)+' <b>cm&sup2;</b>',vN:4*Math.PI*d.r*d.r*d.r/3};},
+ hemi:function(d){return{v:'&#8532;&pi;r&sup3; = &#8532;&pi;&times;'+d.r+'&sup3; = '+piB(2*d.r*d.r*d.r/3)+' <b>cm&sup3;</b>',s:'2&pi;r&sup2; + &pi;r&sup2; = 3&pi;r&sup2; = '+piB(3*d.r*d.r)+' <b>cm&sup2;</b>',vN:2*Math.PI*d.r*d.r*d.r/3};},
+ frustum:function(d){var H=d.h*d.R/(d.R-d.r),L=Math.hypot(d.h,d.R-d.r);var v=Math.PI/3*(d.R*d.R*H-d.r*d.r*(H-d.h));return{v:'&#8531;&pi;R&sup2;H &minus; &#8531;&pi;r&sup2;(H&minus;h), H = hR&frasl;(R&minus;r) = '+f1(H)+' &rarr; <b>'+f1(v)+' cm&sup3;</b>',s:'&pi;(R+r)L + &pi;R&sup2; + &pi;r&sup2; = '+piB((d.R+d.r)*L+d.R*d.R+d.r*d.r)+' <b>cm&sup2;</b> (L = '+f1(L)+')',vN:v};}
+};
+/* composite formulas — fixed dimensions in cm (scene &divide; 10) */
+var COMPFORM={
+ house:'Box 15&times;10&times;9 + roof prism (&half;&times;10&times;6)&times;15: V = 1350 + 450 = <b>1800 cm&sup3;</b>.<br><span style="color:#E03131">&#128308; Pull apart: the 2 joined 15&times;10 faces are hidden &mdash; subtract 2&times;150 = <b>300 cm&sup2;</b> from the added surface areas.</span>',
+ rocket:'Cylinder r=5.5, h=11 + cone H=9: V = &pi;&times;5.5&sup2;&times;11 + &#8531;&pi;&times;5.5&sup2;&times;9 = '+piB(5.5*5.5*11+5.5*5.5*3)+' <b>cm&sup3;</b>.<br><span style="color:#E03131">&#128308; The 2 joined circles (&pi;r&sup2; each) vanish from the surface area &mdash; subtract 2&pi;r&sup2; = '+piB(2*5.5*5.5)+' cm&sup2;.</span>',
+ icecream:'Cone r=5.5, h=11 + hemisphere: V = &#8531;&pi;r&sup2;h + &#8532;&pi;r&sup3; = '+piB(5.5*5.5*11/3+2*5.5*5.5*5.5/3)+' <b>cm&sup3;</b>.<br><span style="color:#E03131">&#128308; The 2 joined circle faces are hidden &mdash; total surface = &pi;rl + 2&pi;r&sup2; only.</span>',
+ steps:'Two cuboids 17&times;9&times;6 and 8.5&times;9&times;6: V = 918 + 459 = <b>1377 cm&sup3;</b>.<br><span style="color:#E03131">&#128308; The joined 8.5&times;9 face is hidden on BOTH solids &mdash; subtract 2&times;76.5 = <b>153 cm&sup2;</b>.</span>',
+ capsule:'Cylinder r=5, h=12 + 2 hemispheres: V = &pi;r&sup2;h + &#8308;&frasl;&#8323;&pi;r&sup3; = '+piB(5*5*12+4*5*5*5/3)+' <b>cm&sup3;</b>.<br><span style="color:#E03131">&#128308; FOUR circle faces hide at the joins &mdash; surface = 2&pi;rh + 4&pi;r&sup2; (curved wall + a full sphere) = '+piB(2*5*12+4*5*5)+' cm&sup2;.</span>'
+};
+/* joined-face highlights for composites (drawn red while pulled apart) */
+function rectXZ(x0,x1,z0,z1,y){return{pts:[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]],col:'#E03131',al:0.5,edge:true};}
+function circY(r,y,cx){var seg=28,pts=[];for(var k=0;k<seg;k++){var th=2*Math.PI*k/seg;pts.push([(cx||0)+r*Math.sin(th),y,r*Math.cos(th)]);}return{pts:pts,col:'#E03131',al:0.5,edge:true};}
+var JOINTS={
+ house:function(e){return[rectXZ(-75,75,-50,50,20),rectXZ(-75,75,-50,50,20+e*70)];},
+ rocket:function(e){return[circY(55,20),circY(55,20+e*75)];},
+ icecream:function(e){return[circY(55,25),circY(55,25+e*70)];},
+ steps:function(e){return[rectXZ(-85,0,-45,45,-15),rectXZ(-85,0,-45,45,-15+e*70)];},
+ capsule:function(e){return[circY(50,60),circY(50,60+e*60),circY(50,-60),circY(50,-(60+e*60))];}
+};
+/* surface-area assembly: which projected faces belong to which term */
+var TERMS={
+ cube:function(){var a=DV.cube.a,t=[];for(var i=0;i<6;i++)t.push({f:[i],lab:'a&sup2;',val:a*a});return t;},
+ cuboid:function(){var d=DV.cuboid;return[{f:[0],lab:'l&times;w',val:d.l*d.w},{f:[5],lab:'l&times;w',val:d.l*d.w},{f:[1],lab:'l&times;h',val:d.l*d.h},{f:[2],lab:'l&times;h',val:d.l*d.h},{f:[3],lab:'w&times;h',val:d.w*d.h},{f:[4],lab:'w&times;h',val:d.w*d.h}];},
+ prism:function(){var d=DV.prism,s=Math.hypot(d.b/2,d.h);return[{f:[0],lab:'b&times;L',val:d.b*d.L},{f:[1],lab:'s&times;L',val:s*d.L},{f:[2],lab:'s&times;L',val:s*d.L},{f:[3],lab:'&half;bh',val:d.b*d.h/2},{f:[4],lab:'&half;bh',val:d.b*d.h/2}];},
+ pyramid:function(){var d=DV.pyramid,l=Math.hypot(d.h,d.a/2),t=[{f:[0],lab:'a&sup2;',val:d.a*d.a}];for(var i=1;i<=4;i++)t.push({f:[i],lab:'&half;a&middot;l',val:d.a*l/2});return t;},
+ cylinder:function(){var d=DV.cylinder,wall=[];for(var i=0;i<=36;i++)wall.push(i);return[{f:wall,lab:'2&pi;r&times;h',val:2*Math.PI*d.r*d.h},{f:[37],lab:'&pi;r&sup2;',val:Math.PI*d.r*d.r},{f:[38],lab:'&pi;r&sup2;',val:Math.PI*d.r*d.r}];},
+ cone:function(){var d=DV.cone,l=Math.hypot(d.r,d.h),sec=[];for(var i=0;i<40;i++)sec.push(i);return[{f:sec,lab:'&pi;rl',val:Math.PI*d.r*l},{f:[40],lab:'&pi;r&sup2;',val:Math.PI*d.r*d.r}];}
+};
+var saFound={}, saTerms=null;
+/* which modes each solid supports */
+var TRIGS={cube:1,cuboid:1,pyramid:1};
+var COUNTS={cube:1,cuboid:1,prism:1,pyramid:1};
+var SLICE={cube:1,cuboid:1,prism:1,cylinder:1,pyramid:1,cone:1,sphere:1,hemi:1,frustum:1};
+var MODES=[
+ ['explore','&#129517; Explore',function(){return true;}],
+ ['sa','&#127919; Surface area',function(){return !isComp&&!!TERMS[cur.id];}],
+ ['slice','&#128298; Slice',function(){return !isComp&&!!SLICE[cur.id];}],
+ ['scale','&#10006;k Similar',function(){return !isComp;}],
+ ['trig','&#128208; 3D trig',function(){return !isComp&&!!TRIGS[cur.id];}],
+ ['count','&#128070; Count V·E·F',function(){return !isComp&&!!COUNTS[cur.id];}]
+];
+function mkModes(){
+  modesBox.innerHTML=MODES.map(function(m){var okM=m[2]();return '<button class="mchip'+(MODE===m[0]?' on':'')+'" data-m="'+m[0]+'"'+(okM?'':' disabled')+'>'+m[1]+'</button>';}).join('');
+}
+function mkChips(){
+  chipsBasic.innerHTML=SOLIDS.map(function(s,i){return '<button class="chip'+(cur===s?' on':'')+'" data-b="'+i+'">'+s.name+'</button>';}).join('');
+  chipsComp.innerHTML=COMPS.map(function(s,i){return '<button class="chip comp'+(cur===s?' on':'')+'" data-c="'+i+'">'+s.name+'</button>';}).join('');
+}
+document.addEventListener('click',function(e){
+  var term=e.target.closest('[data-face-term]');if(term){var ti=+term.dataset.faceTerm;saFound[ti]=true;mkSaPanel();sapanel.querySelector('[data-face-term="'+ti+'"]').focus();return;}
+  var b=e.target.closest('[data-b]'), c=e.target.closest('[data-c]'), m=e.target.closest('[data-m]');
+  if(b){select(SOLIDS[+b.getAttribute('data-b')],false);}
+  if(c){select(COMPS[+c.getAttribute('data-c')],true);}
+  if(m&&!m.disabled){setMode(m.getAttribute('data-m'));}
+});
+function mkDims(){
+  var spec=DIMSPEC[cur.id];
+  if(isComp||!spec){dimsBox.style.display='none';return;}
+  dimsBox.style.display='';
+  dimsBox.innerHTML=spec.map(function(d){
+    return '<div class="dim"><label for="dimension_'+d[0]+'">'+d[1]+'</label><input id="dimension_'+d[0]+'" type="range" data-d="'+d[0]+'" min="'+d[2]+'" max="'+d[3]+'" step="'+d[4]+'" value="'+DV[cur.id][d[0]]+'"><span class="dv" id="dv_'+d[0]+'">'+DV[cur.id][d[0]]+' cm</span></div>';
+  }).join('');
+  Array.prototype.forEach.call(dimsBox.querySelectorAll('input[type=range]'),function(sl){
+    sl.addEventListener('input',function(){
+      DV[cur.id][this.getAttribute('data-d')]=+this.value;
+      $id('dv_'+this.getAttribute('data-d')).textContent=(+this.value)+' cm';
+      estState=0; saFound={}; saTerms=null;
+      chpanel.removeAttribute('data-slice');chpanel.removeAttribute('data-k');chpanel.removeAttribute('data-trig');
+      if(MODE==='count'){COUNT_MODEL=countModel();}
+      mkFormula(); if(MODE==='sa')mkSaPanel();
+    });
+  });
+}
+/* ---------- formula panel + estimate game ---------- */
+var estState=0; /* 0 shown, 1 estimating */
+function mkFormula(){
+  mkLearning();
+  fpanel.style.display='';
+  if(isComp){fpanel.innerHTML='<div class="frow"><span class="flab">Worked totals</span><span>'+COMPFORM[cur.id].replace(/= &asymp;/g,'&asymp;')+'</span></div>';return;}
+  var F=FORM[cur.id]; if(!F){fpanel.style.display='none';return;}
+  var o=F(DV[cur.id]);o.v=o.v.replace(/= &asymp;/g,'&asymp;');o.s=o.s.replace(/= &asymp;/g,'&asymp;');if(['prism','pyramid','cone','frustum'].indexOf(cur.id)>=0){o.s=o.s.replace(/ = /g,' &asymp; ');}
+  var blur=estState===1?' blur':'';
+  fpanel.innerHTML='<div class="frow"><span class="flab">Volume</span><span class="fval'+blur+'" id="fv">'+o.v+'</span></div>'
+   +'<div class="frow"><span class="flab">Surface area</span><span class="fval'+blur+'" id="fs">'+o.s+'</span></div>'
+   +(estState===1
+     ?'<div class="est">&#127919; Volume &asymp; <input id="estIn" aria-label="Estimated volume in cubic centimetres" type="number" inputmode="decimal" placeholder="? cm&sup3;"> <button class="mini" id="estGo">Check</button> <button class="mini" id="estRe">Reveal</button> <span id="estMsg"></span></div>'
+     :'<div class="est"><button class="mini" id="estBtn">&#127919; Estimate game — guess the volume before peeking</button><span style="font-size:.76rem"> Move the sliders, watch the numbers respond.</span></div>');
+  var eb=$id('estBtn'); if(eb)eb.onclick=function(){estState=1;mkFormula();var ei=$id('estIn');if(ei)ei.focus();};
+  var eg=$id('estGo'); if(eg)eg.onclick=function(){
+    var v=parseFloat($id('estIn').value), act=FORM[cur.id](DV[cur.id]).vN;
+    if(!isFinite(v)){$id('estMsg').textContent='Type a number first.';return;}
+    estState=0; mkFormula();
+    if(Math.abs(v-act)/act<=0.2){awardXP(8);toast('&#127919; Great estimate! '+f1(v)+' vs '+f1(act)+' — +8 XP');}
+    else toast('Actual: '+f1(act)+' cm&sup3; — you said '+f1(v));
+  };
+  var er=$id('estRe'); if(er)er.onclick=function(){estState=0;mkFormula();};
+}
+function select(s,comp){
+  cur=s; isComp=comp; fold=1; exploded=0; playing=false; playDir=-1; saFound={}; saTerms=null; estState=0;
+  countReset();
+  MODE='explore';
+  foldSlider.value=comp?0:1000;
+  configSlider();
+  info.innerHTML='<b>'+s.name+'.</b> '+s.info;
+  mkChips(); mkModes(); mkDims(); mkFormula(); mkSaPanel(); chpanel.style.display='none'; resetView();
+  try{if(history.replaceState)history.replaceState(null,'','#'+s.id);}catch(e){}
+}
+function configSlider(){
+  foldSlider.style.display=''; playBtn.style.display='';
+  if(MODE==='slice'){sliderLab.textContent='Slice position';foldSlider.value=slicePos*1000;playBtn.style.display='none';return;}
+  if(MODE==='scale'){sliderLab.textContent='Scale factor k';foldSlider.value=(scaleK-1)/1.5*1000;playBtn.style.display='none';return;}
+  if(MODE==='sa'||MODE==='trig'||MODE==='count'){foldSlider.style.display='none';playBtn.style.display='none';sliderLab.textContent='';return;}
+  if(isComp){sliderLab.textContent='Pull apart';playBtn.innerHTML=exploded>0.5?'&#9654; Join up':'&#9654; Pull apart';foldSlider.value=exploded*1000;}
+  else{sliderLab.textContent=cur.kind==='cut'?(cur.id==='frustum'?'Ghost cone':'Cut open'):'Fold';playBtn.innerHTML=fold<0.5?'&#9654; '+(cur.kind==='cut'?'Close up':'Fold up'):'&#9654; '+(cur.kind==='cut'?(cur.id==='frustum'?'Show the missing cone':'Cut open'):'Unfold');foldSlider.value=fold*1000;}
+}
+foldSlider.addEventListener('input',function(){
+  playing=false;
+  if(MODE==='slice'){slicePos=+this.value/1000;return;}
+  if(MODE==='scale'){scaleK=1+(+this.value/1000)*1.5;return;}
+  if(isComp){exploded=+this.value/1000; playBtn.innerHTML=exploded>0.5?'&#9654; Join up':'&#9654; Pull apart';}
+  else{fold=+this.value/1000; configSlider();}
+});
+playBtn.addEventListener('click',function(){
+  if(MODE!=='explore')return;
+  playing=true;
+  if(isComp){playDir=(exploded<0.5)?1:-1;}
+  else{playDir=(fold>0.5)?-1:1;}
+});
+spinBtn.addEventListener('click',function(){spinning=!spinning;this.innerHTML='&#10227; Spin: '+(spinning?'on':'off');});
+resetBtn.addEventListener('click',function(){resetView();});
+/* ---------- modes ---------- */
+function setMode(m){
+  MODE=m; playing=false; saFound={}; saTerms=null; countReset();
+  chpanel.removeAttribute('data-slice');chpanel.removeAttribute('data-k');chpanel.removeAttribute('data-trig');
+  if(m==='sa'){if(isComp||!TERMS[cur.id]){MODE='explore';m='explore';}}
+  if(m==='slice'||m==='scale'||m==='trig'||m==='count'){fold=1;}
+  if(m==='trig'||m==='count'){spinning=false;spinBtn.innerHTML='&#10227; Spin: off';}
+  chpanel.style.display='none';
+  if(m==='sa'){mkSaPanel();}else{sapanel.style.display='none';}
+  if(m==='count'){countStart();}
+  configSlider(); mkModes(); mkDims(); mkFormula();
+  resetView();
+}
+/* ---------- 🎯 surface-area assembly ---------- */
+var saXP={};
+function mkSaPanel(){
+  if(MODE!=='sa'||isComp||!TERMS[cur.id]){sapanel.style.display='none';return;}
+  saTerms=TERMS[cur.id]();
+  var done=0,total=saTerms.length,sum=0,allSum=0;
+  var chips=saTerms.map(function(t,i){var hit=!!saFound[i];if(hit){done++;sum+=t.val;}allSum+=t.val;
+    return '<button type="button" class="term'+(hit?' hit':'')+'" data-face-term="'+i+'" aria-pressed="'+hit+'" aria-label="Surface '+(i+1)+'; area '+f1(t.val)+' square centimetres">'+t.lab+(hit?' = '+f1(t.val):'')+'</button>';}).join(' + ');
+  sapanel.style.display='';
+  sapanel.innerHTML='<b>&#127919; Select every surface below or tap its face on the net</b> — each face adds its own term (values in cm&sup2;).<div style="margin:6px 0">'+chips+'</div>'
+   +(done===total?'<b>Total surface area = '+f1(allSum)+' cm&sup2;</b> &#127881; That IS the formula — you just built it face by face.'
+     :'<span>'+done+' of '+total+' pieces found'+(done?' · so far '+f1(sum)+' cm&sup2;':'')+'</span>');
+  if(done===total&&!saXP[cur.id]){saXP[cur.id]=1;awardXP(10);}
+}
+function pointInPoly(x,y,tp){var inside=false;for(var i=0,j=tp.length-1;i<tp.length;j=i++){var xi=tp[i][0],yi=tp[i][1],xj=tp[j][0],yj=tp[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;}return inside;}
+function faceAt(x,y){for(var k=LAST_POLYS.length-1;k>=0;k--){if(pointInPoly(x,y,LAST_POLYS[k].tp))return LAST_POLYS[k].idx;}return -1;}
+function canvasTap(x,y){
+  if(MODE==='sa'){
+    if(fold>0.12){toast('Let it finish unfolding first');return;}
+    var fi=faceAt(x,y); if(fi<0)return;
+    if(!saTerms)saTerms=TERMS[cur.id]();
+    for(var i=0;i<saTerms.length;i++){if(saTerms[i].f.indexOf(fi)>-1){if(!saFound[i]){saFound[i]=1;mkSaPanel();}return;}}
+    return;
+  }
+  if(MODE==='count')countTap(x,y);
+}
+/* ---------- 🔪 slice: really CUT the solid — bottom kept solid, red cross-section cap,
+   removed top shown as a ghost, and the section pulled out flat in a 2D inset ---------- */
+function circPts(r,y){var seg=30,pts=[];for(var k=0;k<seg;k++){var th=2*Math.PI*k/seg;pts.push([r*Math.sin(th),y,r*Math.cos(th)]);}return pts;}
+var SLICE_RED='#E03131', GHOST_AL=0.13;
+function ghost(faces){return faces.map(function(f){return {pts:f.pts,col:PAL.grey,edge:false,al:GHOST_AL};});}
+function capDisc(r,y){return {pts:circPts(r,y),col:SLICE_RED,al:0.9,edge:true};}
+function sqFrustMesh(cy,a0,a1,h,col,capCol){ /* square frustum centred on the y-axis */
+  var yb=cy-h/2,yt=cy+h/2,b=a0/2,t=a1/2,f=[];
+  var B=[[-b,yb,-b],[b,yb,-b],[b,yb,b],[-b,yb,b]],T=[[-t,yt,-t],[t,yt,-t],[t,yt,t],[-t,yt,t]];
+  for(var i=0;i<4;i++){var j=(i+1)%4;f.push({pts:[B[i],B[j],T[j],T[i]],col:col,edge:true});}
+  f.push({pts:[B[3],B[2],B[1],B[0]],col:capCol||col,edge:true});
+  return f;
+}
+function sphereBand(r,ya,yb2,col,al,cy){ /* lat bands of a sphere centred at (0,cy,0) between heights ya..yb2 (relative to centre) */
+  var rings=7,seg=24,f=[];
+  var t0=Math.asin(Math.max(-1,Math.min(1,ya/r))),t1=Math.asin(Math.max(-1,Math.min(1,yb2/r)));
+  for(var i=0;i<rings;i++){
+    var a0=t0+(t1-t0)*i/rings,a1=t0+(t1-t0)*(i+1)/rings;
+    var r0=r*Math.cos(a0),r1=r*Math.cos(a1),y0=cy+r*Math.sin(a0),y1=cy+r*Math.sin(a1);
+    for(var j=0;j<seg;j++){
+      var b0=2*Math.PI*j/seg,b1=2*Math.PI*(j+1)/seg;
+      f.push({pts:[[r0*Math.sin(b0),y0,r0*Math.cos(b0)],[r0*Math.sin(b1),y0,r0*Math.cos(b1)],[r1*Math.sin(b1),y1,r1*Math.cos(b1)],[r1*Math.sin(b0),y1,r1*Math.cos(b0)]],col:col,edge:false,al:al});
+    }
+  }
+  return f;
+}
+function sliceScene(){
+  var id=cur.id,G=gdim(id),d=DV[id],s=Math.min(0.96,Math.max(0.04,slicePos)),F=[],txt='',sec=null,EP=0.7;
+  if(id==='cube'||id==='cuboid'){
+    var l=G.l||G.a,w=G.w||G.a,h=G.h||G.a,lc=d.l||d.a,wc=d.w||d.a,hc=d.h||d.a,lift=(id==='cube'?G.a/2:G.h/2)-30,sh=s*h;
+    F=boxMesh(0,lift+sh/2,0,l,sh,w,PAL.blue)
+      .concat(ghost(boxMesh(0,lift+sh+(h-sh)/2,0,l,h-sh,w,PAL.grey)))
+      .concat([{pts:[[-l/2,lift+sh+EP,-w/2],[l/2,lift+sh+EP,-w/2],[l/2,lift+sh+EP,w/2],[-l/2,lift+sh+EP,w/2]],col:SLICE_RED,al:0.9,edge:true}]);
+    txt='Cut anywhere: the red face is ALWAYS the same '+lc+'&times;'+wc+' rectangle &rarr; V = base area &times; height = '+f1(lc*wc)+' &times; '+hc+' = <b>'+f1(lc*wc*hc)+' cm&sup3;</b>.';
+    sec={shape:'rect',w:lc,h:wc,area:lc*wc,lab:lc+' × '+wc};
+  } else if(id==='prism'){
+    var lift2=G.h*0.27-25,sl2=s*G.L,xc=-G.L/2+sl2;
+    F=triPrismMesh(-G.L/2+sl2/2,lift2+G.h/2,0,sl2,G.b,G.h,PAL.blue,PAL.blueD)
+      .concat(ghost(triPrismMesh(xc+(G.L-sl2)/2,lift2+G.h/2,0,G.L-sl2,G.b,G.h,PAL.grey)))
+      .concat([{pts:[[xc+EP,lift2,-G.b/2],[xc+EP,lift2,G.b/2],[xc+EP,lift2+G.h,0]],col:SLICE_RED,al:0.9,edge:true}]);
+    txt='Cut anywhere along the length: the red face is ALWAYS the same triangle, A = &half;&times;'+d.b+'&times;'+d.h+' = '+f1(d.b*d.h/2)+' cm&sup2; &rarr; V = A &times; L = <b>'+f1(d.b*d.h/2*d.L)+' cm&sup3;</b>. Constant cross-section is what makes it a prism.';
+    sec={shape:'tri',w:d.b,h:d.h,area:d.b*d.h/2,lab:'b='+d.b+', h='+d.h};
+  } else if(id==='cylinder'){
+    var sh2=s*G.h;
+    F=cylMesh(0,-G.h/2+sh2/2,0,G.r,sh2,PAL.blue,PAL.blueD)
+      .concat(ghost(cylMesh(0,-G.h/2+sh2+(G.h-sh2)/2,0,G.r,G.h-sh2,PAL.grey)))
+      .concat([capDisc(G.r,-G.h/2+sh2+EP)]);
+    txt='Cut anywhere: the red face is ALWAYS the same circle, A = &pi;r&sup2; = '+piB(d.r*d.r)+' cm&sup2; &rarr; V = &pi;r&sup2;h = <b>'+f1(Math.PI*d.r*d.r*d.h)+' cm&sup3;</b> — a cylinder is just a circular prism.';
+    sec={shape:'circle',r:d.r,area:Math.PI*d.r*d.r,lab:'r = '+d.r};
+  } else if(id==='pyramid'){
+    var k2=1-s,sh3=s*G.h,a1=G.a*k2,y0=-5+sh3;
+    F=sqFrustMesh(-5+sh3/2,G.a,a1,sh3,PAL.blue,PAL.gold)
+      .concat(ghost(pyrMesh(0,y0+(G.h-sh3)/2,0,a1,G.h-sh3,PAL.grey)))
+      .concat([{pts:[[-a1/2,y0+EP,-a1/2],[a1/2,y0+EP,-a1/2],[a1/2,y0+EP,a1/2],[-a1/2,y0+EP,a1/2]],col:SLICE_RED,al:0.9,edge:true}]);
+    txt='At '+Math.round(s*100)+'% of the height the red square has shrunk to '+f1(d.a*k2)+' cm — only ('+f1(k2)+')&sup2; = '+f1(k2*k2*100)+'% of the base area. These shrinking slices are exactly WHY the volume gets the &#8531;.';
+    sec={shape:'rect',w:f1(d.a*k2),h:f1(d.a*k2),area:d.a*k2*d.a*k2,lab:f1(d.a*k2)+' × '+f1(d.a*k2)};
+  } else if(id==='cone'){
+    var sh4=s*G.h,r1=G.r*(1-s),y1=-G.h/2+10+sh4;
+    F=frustumMesh(0,-G.h/2+10+sh4/2,0,G.r,Math.max(r1,0.5),sh4,PAL.blue,PAL.blueD)
+      .concat(ghost(coneMesh(0,y1+(G.h-sh4)/2,0,Math.max(r1,0.5),G.h-sh4,PAL.grey,PAL.grey,false)))
+      .concat([capDisc(Math.max(r1,0.5),y1+EP)]);
+    txt='The red circle shrinks steadily to a point: radius '+f1(d.r*(1-s))+' cm at '+Math.round(s*100)+'% height. Same shrinking-slices rule as the pyramid &rarr; V = &#8531;&pi;r&sup2;h = '+piB(d.r*d.r*d.h/3)+' cm&sup3;.';
+    sec={shape:'circle',r:f1(d.r*(1-s)),area:Math.PI*d.r*(1-s)*d.r*(1-s),lab:'r = '+f1(d.r*(1-s))};
+  } else if(id==='sphere'){
+    var y3=-G.r+2*G.r*s,rr=Math.sqrt(Math.max(G.r*G.r-y3*y3,0)),dcm=Math.abs(d.r-2*d.r*s),rcm=Math.sqrt(Math.max(d.r*d.r-dcm*dcm,0));
+    F=sphereBand(G.r,-G.r,y3,PAL.blue,0.96,0)
+      .concat(ghost(sphereBand(G.r,y3,G.r,PAL.grey,1,0)))
+      .concat([capDisc(Math.max(rr,0.5),y3+EP)]);
+    txt='Slice radius = &radic;(r&sup2;&minus;d&sup2;) = &radic;('+f1(d.r*d.r)+'&minus;'+f1(dcm*dcm)+') = <b>'+f1(rcm)+' cm</b> — biggest at the centre (the great circle), zero at the poles. This is the exam question about a sphere cut d cm from its centre!';
+    sec={shape:'circle',r:f1(rcm),area:Math.PI*rcm*rcm,lab:'r = '+f1(rcm)+(dcm>0.05?' (d = '+f1(dcm)+')':' — great circle!')};
+  } else if(id==='hemi'){
+    var yh=s*G.r*0.98,dd2=yh/G.u,rr2=Math.sqrt(Math.max(G.r*G.r-yh*yh,0)),rcm2=Math.sqrt(Math.max(d.r*d.r-dd2*dd2,0));
+    var seg2=24,base2=[];for(var kb=0;kb<seg2;kb++){var thb=2*Math.PI*kb/seg2;base2.push([G.r*Math.sin(-thb),10,G.r*Math.cos(-thb)]);}
+    F=sphereBand(G.r,0,yh,PAL.blue,0.96,10)
+      .concat([{pts:base2,col:PAL.gold,edge:true}])
+      .concat(ghost(sphereBand(G.r,yh,G.r,PAL.grey,1,10)))
+      .concat([capDisc(Math.max(rr2,0.5),10+yh+EP)]);
+    txt='Slice radius = &radic;(r&sup2;&minus;d&sup2;) = <b>'+f1(rcm2)+' cm</b> at height '+f1(dd2)+' cm above the flat face — the same rule as the sphere.';
+    sec={shape:'circle',r:f1(rcm2),area:Math.PI*rcm2*rcm2,lab:'r = '+f1(rcm2)};
+  } else if(id==='frustum'){
+    var sh5=s*G.h,rc=G.R+(G.r-G.R)*s,y5=-G.h/2+sh5,rccm=d.R+(d.r-d.R)*s;
+    F=frustumMesh(0,-G.h/2+sh5/2,0,G.R,rc,sh5,PAL.blue,PAL.gold)
+      .concat(ghost(frustumMesh(0,y5+(G.h-sh5)/2,0,rc,G.r,G.h-sh5,PAL.grey,PAL.grey)))
+      .concat([capDisc(rc,y5+EP)]);
+    txt='The red circle shrinks STEADILY from R = '+d.R+' to r = '+d.r+': at '+Math.round(s*100)+'% height it is '+f1(rccm)+' cm — exactly what similar triangles predict for a cut cone.';
+    sec={shape:'circle',r:f1(rccm),area:Math.PI*rccm*rccm,lab:'r = '+f1(rccm)};
+  } else { F=cur.build(1); }
+  return {faces:F,txt:txt,sec:sec};
+}
+function drawSliceInset(sec){
+  if(!sec)return;
+  var iw=176,ih=150,x0=W-iw-12,y0=12;
+  ctx.save();
+  ctx.fillStyle='rgba(255,255,255,.94)';ctx.strokeStyle='#E9E6F5';ctx.lineWidth=1;
+  ctx.beginPath();ctx.rect(x0,y0,iw,ih);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#8A87A0';ctx.font='700 10px "Nunito",system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.fillText('the slice, flat:',x0+10,y0+13);
+  var cxI=x0+iw/2,cyI=y0+ih/2+2,mx=iw-64;
+  ctx.strokeStyle=SLICE_RED;ctx.fillStyle='rgba(224,49,49,.14)';ctx.lineWidth=2.2;
+  if(sec.shape==='circle'){
+    var rP=Math.max(6,Math.min(mx/2,sec.r*7));
+    ctx.beginPath();ctx.arc(cxI,cyI,rP,0,7);ctx.fill();ctx.stroke();
+  } else if(sec.shape==='tri'){
+    var wP=Math.min(mx,sec.w*8),hP=Math.min(ih-70,sec.h*8);
+    ctx.beginPath();ctx.moveTo(cxI-wP/2,cyI+hP/2);ctx.lineTo(cxI+wP/2,cyI+hP/2);ctx.lineTo(cxI,cyI-hP/2);ctx.closePath();ctx.fill();ctx.stroke();
+  } else {
+    var wR=Math.min(mx,sec.w*7),hR=Math.min(ih-70,sec.h*7);
+    ctx.beginPath();ctx.rect(cxI-wR/2,cyI-hR/2,wR,hR);ctx.fill();ctx.stroke();
+  }
+  ctx.fillStyle='#E03131';ctx.font='700 11px "Nunito",system-ui,sans-serif';ctx.textAlign='center';
+  ctx.fillText(sec.lab+' cm',cxI,y0+ih-30);
+  ctx.fillStyle='#2E2C3F';
+  ctx.fillText('A = '+f1(sec.area)+' cm²',cxI,y0+ih-14);
+  ctx.restore();
+}
+/* ---------- ✖k similar solids ---------- */
+function scaleTxt(){
+  var F=FORM[cur.id],o=F?F(DV[cur.id]):null,k=scaleK;
+  return '<b>&#10006;'+f1(k)+' enlargement.</b> Lengths &times;'+f1(k)+' &rarr; areas &times;k&sup2; = &times;<b>'+f1(k*k)+'</b> &rarr; volumes &times;k&sup3; = &times;<b>'+f1(k*k*k)+'</b>.'
+   +(o?'<br>This one: V = '+f1(o.vN)+' cm&sup3; &rarr; '+f1(o.vN*k*k*k)+' cm&sup3;. A bottle '+f1(k)+'&times; as wide in every direction holds '+f1(k*k*k)+'&times; as much — that&rsquo;s why the k&sup3; matters.':'');
+}
+/* ---------- 📐 3D trigonometry ---------- */
+function trigData(){
+  var id=cur.id,G=gdim(id),d=DV[id];
+  if(id==='cube'||id==='cuboid'){
+    var l=G.l||G.a,w=G.w||G.a,h=G.h||G.a,lift=(id==='cube'?G.a/2:G.h/2)-30;
+    var A=[-l/2,lift,w/2],C=[l/2,lift,-w/2],Gp=[l/2,lift+h,-w/2];
+    var lc=d.l||d.a,wc=d.w||d.a,hc=d.h||d.a;
+    var ac=Math.hypot(lc,wc),dg=Math.hypot(lc,wc,hc),th=Math.atan2(hc,ac)*180/Math.PI;
+    return {tri:[A,C,Gp],lines:[{a:A,b:C,c:GD,d:true},{a:C,b:Gp,c:IK,d:true},{a:A,b:Gp,c:RD}],
+      labs:[{p:[(A[0]+Gp[0])/2-16,(A[1]+Gp[1])/2+12,(A[2]+Gp[2])/2],t:'d',c:RD}],
+      base:['√(l²+w²)',ac],vert:['h',hc],hyp:['d',dg],ang:th,
+      txt:'The red <b>space diagonal</b> d = &radic;(l&sup2;+w&sup2;+h&sup2;) = &radic;('+f1(lc*lc)+'+'+f1(wc*wc)+'+'+f1(hc*hc)+') = <b>'+f1(dg)+' cm</b>. Its angle with the base: tan&theta; = h &divide; base diagonal = '+f1(hc)+' &divide; '+f1(ac)+' &rarr; <b>&theta; = '+f1(th)+'&deg;</b>. The shaded right triangle lives INSIDE the solid — the inset pulls it out flat, and it is just Pythagoras + tan. That is the whole trick of every 3D-trig question.'};
+  }
+  if(id==='pyramid'){
+    var a=G.a,hp=G.h;
+    var B=[a/2,-5,a/2],O=[0,-5,0],T=[0,-5+hp,0];
+    var half=d.a*Math.SQRT2/2,edge=Math.hypot(d.h,half),th2=Math.atan2(d.h,half)*180/Math.PI;
+    return {tri:[B,O,T],lines:[{a:O,b:B,c:GD,d:true},{a:O,b:T,c:IK,d:true},{a:B,b:T,c:RD}],
+      labs:[{p:[a*0.3,-19,a*0.3],t:'½ diagonal',c:GD}],
+      base:['½√2·a',half],vert:['h',d.h],hyp:['edge',edge],ang:th2,
+      txt:'From the centre O to a base corner is HALF the base diagonal = &half;&radic;2&middot;a = '+f1(half)+' cm. The red <b>slant edge</b> = &radic;(h&sup2; + '+f1(half*half)+') = <b>'+f1(edge)+' cm</b>, and tan&theta; = h &divide; '+f1(half)+' &rarr; <b>&theta; = '+f1(th2)+'&deg;</b> — the angle a slant edge makes with the base. Pull the triangle out flat (inset) and it is 2D again.'};
+  }
+  return null;
+}
+function drawInset(td){
+  var iw=210,ih=152,x0=W-iw-12,y0=12;
+  ctx.save();
+  ctx.fillStyle='rgba(255,255,255,.94)';ctx.strokeStyle='#E9E6F5';ctx.lineWidth=1;
+  ctx.beginPath();ctx.rect(x0,y0,iw,ih);ctx.fill();ctx.stroke();
+  var bx=x0+30,by=y0+ih-34,bw=iw-78,bh=ih-64;
+  ctx.strokeStyle='#2E2C3F';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+bw,by);ctx.lineTo(bx+bw,by-bh);ctx.stroke();
+  ctx.strokeStyle='#E03131';ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+bw,by-bh);ctx.stroke();
+  ctx.strokeStyle='#2E2C3F';ctx.lineWidth=1.3;ctx.strokeRect(bx+bw-11,by-11,11,11);
+  ctx.font='700 11px "Nunito",system-ui,sans-serif';ctx.fillStyle='#2E2C3F';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(td.base[0]+' = '+f1(td.base[1]),bx+bw/2,by+14);
+  ctx.save();ctx.translate(bx+bw+12,by-bh/2);ctx.rotate(-Math.PI/2);ctx.fillText(td.vert[0]+' = '+f1(td.vert[1]),0,0);ctx.restore();
+  ctx.fillStyle='#E03131';
+  ctx.save();ctx.translate(bx+bw/2-16,by-bh/2-13);ctx.rotate(-Math.atan2(bh,bw));ctx.fillText(td.hyp[0]+' = '+f1(td.hyp[1]),0,0);ctx.restore();
+  ctx.strokeStyle='#F08C00';ctx.beginPath();ctx.arc(bx,by,20,-Math.atan2(bh,bw),0);ctx.stroke();
+  ctx.fillStyle='#B06A00';ctx.textAlign='left';ctx.fillText('θ = '+f1(td.ang)+'°',bx+25,by-9);
+  ctx.fillStyle='#8A87A0';ctx.font='700 10px "Nunito",system-ui,sans-serif';
+  ctx.fillText('pulled out flat:',x0+10,y0+13);
+  ctx.restore();
+}
+/* ---------- 👆 count faces / vertices / edges + Euler ---------- */
+var countStage=0, countFound={v:{},e:{},f:{}}, COUNT_MODEL=null, countXP={};
+var COUNT_NEUTRAL='#ECEAF6', COUNT_FOUND='#2F9E44';
+/* in count mode the solid goes NEUTRAL so the only colour on screen is the "counted" green —
+   otherwise solids with green faces of their own (cube/cuboid sides, prism ends) are ambiguous */
+function countFaces(faces){
+  return faces.map(function(f,ix){return {pts:f.pts,col:countFound.f[ix]?COUNT_FOUND:COUNT_NEUTRAL,edge:f.edge,al:f.al};});
+}
+function badge(x,y,n){
+  ctx.beginPath();ctx.arc(x,y,10,0,7);
+  ctx.fillStyle=COUNT_FOUND;ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='800 11px "Nunito",system-ui,sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(String(n),x,y);
+}
+function countReset(){countStage=0;countFound={v:{},e:{},f:{}};COUNT_MODEL=null;}
+function countModel(){
+  var id=cur.id,G=gdim(id);
+  if(id==='cube'||id==='cuboid'){var l=G.l||G.a,w=G.w||G.a,h=G.h||G.a,lift=(id==='cube'?G.a/2:G.h/2)-30;
+    var vs=[];[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(q){vs.push([q[0]*l/2,lift,q[1]*w/2]);});
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(q){vs.push([q[0]*l/2,lift+h,q[1]*w/2]);});
+    return {vs:vs,es:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]],F:6};}
+  if(id==='prism'){var lift2=G.h*0.27-25;
+    var A=[-G.L/2,lift2,-G.b/2],B=[-G.L/2,lift2,G.b/2],C=[-G.L/2,lift2+G.h,0],D=[G.L/2,lift2,-G.b/2],E=[G.L/2,lift2,G.b/2],Fp=[G.L/2,lift2+G.h,0];
+    return {vs:[A,B,C,D,E,Fp],es:[[0,1],[1,2],[2,0],[3,4],[4,5],[5,3],[0,3],[1,4],[2,5]],F:5};}
+  if(id==='pyramid'){var a=G.a;
+    return {vs:[[-a/2,-5,-a/2],[a/2,-5,-a/2],[a/2,-5,a/2],[-a/2,-5,a/2],[0,-5+G.h,0]],es:[[0,1],[1,2],[2,3],[3,0],[0,4],[1,4],[2,4],[3,4]],F:5};}
+  return null;
+}
+function countStart(){countReset();COUNT_MODEL=countModel();countPanel();}
+function countPanel(){
+  if(MODE!=='count'||!COUNT_MODEL){return;}
+  chpanel.style.display='';
+  var names=['FACES','VERTICES (corners)','EDGES'];
+  if(countStage<3){
+    var got=countStage===0?Object.keys(countFound.f).length:countStage===1?Object.keys(countFound.v).length:Object.keys(countFound.e).length;
+    var tot=countStage===0?COUNT_MODEL.F:countStage===1?COUNT_MODEL.vs.length:COUNT_MODEL.es.length;
+    chpanel.innerHTML='<b>&#128070; Tap every one of the '+names[countStage]+'</b> — found <b>'+got+'</b> of '+tot+'. Each one you tap turns green and gets a <b>number tag</b>, so you always know what you&rsquo;ve already counted. Rotate the solid to reach the back!<div><label for="countAnswer">Or enter the total number of '+names[countStage].toLowerCase()+'</label> <input id="countAnswer" type="number" inputmode="numeric" style="width:90px"> <button type="button" class="mini" id="countCheck">Check count</button><span id="countFeedback" role="status"></span></div>';
+    $id('countCheck').onclick=function(){var raw=$id('countAnswer').value.trim();if(raw!==''&&Number(raw)===tot){countStage++;countPanel();var next=$id('countAnswer');if(next)next.focus();else{chpanel.tabIndex=-1;chpanel.focus();}}else{$id('countFeedback').textContent='Not yet. Check the properties in the learning notes, then try again.';}};
+    $id('countAnswer').onkeydown=function(e){if(e.key==='Enter')$id('countCheck').click();};
+  }else{
+    var Fc=COUNT_MODEL.F,Vc=COUNT_MODEL.vs.length,Ec=COUNT_MODEL.es.length;
+    chpanel.innerHTML='<b>&#127881; F + V &minus; E = '+Fc+' + '+Vc+' &minus; '+Ec+' = '+(Fc+Vc-Ec)+'.</b> That is <b>Euler&rsquo;s formula</b> — faces + vertices &minus; edges = 2 for every convex polyhedron (including the solids in this activity). Try another solid and check it still works!';
+  }
+}
+function distSeg(x,y,A,B){var dx=B[0]-A[0],dy=B[1]-A[1],L2=dx*dx+dy*dy||1;var t=Math.max(0,Math.min(1,((x-A[0])*dx+(y-A[1])*dy)/L2));return Math.hypot(x-(A[0]+t*dx),y-(A[1]+t*dy));}
+function countTap(x,y){
+  if(!COUNT_MODEL)return;
+  if(countStage===0){var fi=faceAt(x,y);if(fi<0)return;
+    if(!countFound.f[fi]){countFound.f[fi]=Object.keys(countFound.f).length+1;
+      if(Object.keys(countFound.f).length>=COUNT_MODEL.F){countStage=1;toast('&#10003; All '+COUNT_MODEL.F+' faces — now the corners');}
+      countPanel();}return;}
+  if(countStage===1){var best=-1,bd=18;COUNT_MODEL.vs.forEach(function(p,i){var q=projPt(p),dd=Math.hypot(q[0]-x,q[1]-y);if(dd<bd){bd=dd;best=i;}});
+    if(best<0)return;
+    if(!countFound.v[best]){countFound.v[best]=Object.keys(countFound.v).length+1;
+      if(Object.keys(countFound.v).length>=COUNT_MODEL.vs.length){countStage=2;toast('&#10003; All corners — now the edges');}
+      countPanel();}return;}
+  if(countStage===2){var bi=-1,bd2=11;COUNT_MODEL.es.forEach(function(ep,i){var dd=distSeg(x,y,projPt(COUNT_MODEL.vs[ep[0]]),projPt(COUNT_MODEL.vs[ep[1]]));if(dd<bd2){bd2=dd;bi=i;}});
+    if(bi<0)return;
+    if(!countFound.e[bi]){countFound.e[bi]=Object.keys(countFound.e).length+1;
+      if(Object.keys(countFound.e).length>=COUNT_MODEL.es.length){countStage=3;if(!countXP[cur.id]){countXP[cur.id]=1;awardXP(10);}}
+      countPanel();}return;}
+}
+/* drag rotate/move + pinch zoom&pan */
+var dragging=false,lx=0,ly=0,shownHint=true;
+var ptrs={}, pinchDist=0, pinchZoom=1, pinchMid=null;
+var moveMode=false;
+var moveBtn=document.getElementById('moveBtn');
+moveBtn.addEventListener('click',function(){
+  moveMode=!moveMode;
+  this.innerHTML=moveMode?'&#8635; Rotate':'&#10021; Move';
+  this.style.background=moveMode?'var(--worked)':'';
+  this.style.color=moveMode?'#fff':'';
+  cv.style.cursor=moveMode?'move':'grab';
+});
+function midOf(){var ps=[],k;for(k in ptrs)ps.push(ptrs[k]);return{x:(ps[0].x+ps[1].x)/2,y:(ps[0].y+ps[1].y)/2};}
+function ptrCount(){var n=0,k;for(k in ptrs)n++;return n;}
+function pinchLen(){var ids=[],k;for(k in ptrs)ids.push(ptrs[k]);return Math.hypot(ids[0].x-ids[1].x,ids[0].y-ids[1].y);}
+cv.addEventListener('pointerdown',function(e){
+  ptrs[e.pointerId]={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};
+  spinning=false;spinBtn.innerHTML='&#10227; Spin: off';
+  cv.setPointerCapture(e.pointerId);
+  if(shownHint){hint.style.display='none';shownHint=false;}
+  if(ptrCount()===2){dragging=false;pinchDist=pinchLen();pinchZoom=zoom;pinchMid=midOf();}
+  else{dragging=true;lx=e.clientX;ly=e.clientY;}
+});
+cv.addEventListener('pointermove',function(e){
+  if(!ptrs[e.pointerId])return;
+  ptrs[e.pointerId]={x:e.clientX,y:e.clientY,sx:ptrs[e.pointerId].sx,sy:ptrs[e.pointerId].sy};
+  if(ptrCount()===2){
+    var d=pinchLen();
+    if(pinchDist>0)setZoom(pinchZoom*d/pinchDist);
+    var m=midOf();
+    if(pinchMid){panX+=m.x-pinchMid.x;panY+=m.y-pinchMid.y;}
+    pinchMid=m;
+    return;
+  }
+  if(!dragging)return;
+  var dx=e.clientX-lx, dy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
+  if(moveMode||e.shiftKey){panX+=dx;panY+=dy;return;} /* move the object instead of rotating */
+  view=matMul(matMul(rotX(-dy*0.008),rotY(dx*0.008)),view); /* inverted vertical: drag up tips the object up */
+});
+function ptrEnd(e){
+  var p=ptrs[e.pointerId];
+  if(p&&(MODE==='sa'||MODE==='count')&&Math.hypot(p.x-p.sx,p.y-p.sy)<7){
+    var rc=cv.getBoundingClientRect();
+    canvasTap(e.clientX-rc.left,e.clientY-rc.top);
+  }
+  delete ptrs[e.pointerId];if(ptrCount()<2){pinchDist=0;pinchMid=null;}if(ptrCount()===0)dragging=false;else if(ptrCount()===1){var k;for(k in ptrs){lx=ptrs[k].x;ly=ptrs[k].y;}dragging=true;}}
+cv.addEventListener('pointerup',ptrEnd);
+cv.addEventListener('pointercancel',ptrEnd);
+cv.addEventListener('wheel',function(e){e.preventDefault();setZoom(zoom*(e.deltaY<0?1.08:0.925));},{passive:false});
+document.getElementById('zoomIn').addEventListener('click',function(){setZoom(zoom*1.25);});
+document.getElementById('zoomOut').addEventListener('click',function(){setZoom(zoom/1.25);});
+/* sketch overlay: freeze the view and write on it like a sketchpad */
+var sk=document.getElementById('sk'), skCtx=sk.getContext('2d');
+var skBtn=document.getElementById('skBtn'), skClear=document.getElementById('skClear');
+var skOn=false, skPts={};
+function sizeSketch(){
+  var dpr=window.devicePixelRatio||1;
+  sk.width=Math.round(W*dpr); sk.height=Math.round(H*dpr);
+  sk.style.height=H+'px';
+  skCtx.setTransform(dpr,0,0,dpr,0,0);
+  skCtx.lineWidth=2.5; skCtx.lineCap='round'; skCtx.lineJoin='round'; skCtx.strokeStyle='#E03131';
+}
+skBtn.addEventListener('click',function(){
+  skOn=!skOn;
+  if(skOn){spinning=false;spinBtn.innerHTML='&#10227; Spin: off';playing=false;sizeSketch();drawIso();}
+  sk.style.display=skOn?'block':'none';
+  skClear.style.display=skOn?'':'none';
+  document.getElementById('skGrid').style.display=skOn?'':'none';
+  this.innerHTML=skOn?'&#9998; Done':'&#9998; Sketch';
+  this.style.background=skOn?'var(--gold-tx)':'';
+  this.style.color=skOn?'#fff':'';
+});
+skClear.addEventListener('click',function(){skCtx.clearRect(0,0,W,H);drawIso();});
+/* isometric dot grid — practise drawing solids properly over it */
+var gridOn=false;
+function drawIso(){
+  if(!gridOn||!skOn)return;
+  skCtx.save();skCtx.fillStyle='rgba(76,110,245,.4)';
+  var s=26,hh=s*Math.sqrt(3)/2;
+  for(var row=0;row*hh<H+s;row++){for(var col=-1;col*s<W+s;col++){
+    var x=col*s+(row%2?s/2:0),y=row*hh;
+    skCtx.beginPath();skCtx.arc(x,y,1.6,0,7);skCtx.fill();
+  }}
+  skCtx.restore();
+}
+document.getElementById('skGrid').addEventListener('click',function(){
+  gridOn=!gridOn;
+  this.style.background=gridOn?'var(--worked)':'';this.style.color=gridOn?'#fff':'';
+  skCtx.clearRect(0,0,W,H);drawIso();
+});
+function skPos(e){var rc=sk.getBoundingClientRect();return[e.clientX-rc.left,e.clientY-rc.top];}
+sk.addEventListener('pointerdown',function(e){sk.setPointerCapture(e.pointerId);skPts[e.pointerId]=skPos(e);});
+sk.addEventListener('pointermove',function(e){
+  var p0=skPts[e.pointerId]; if(!p0)return;
+  var p=skPos(e);
+  skCtx.beginPath();skCtx.moveTo(p0[0],p0[1]);skCtx.lineTo(p[0],p[1]);skCtx.stroke();
+  skPts[e.pointerId]=p;
+});
+function skEnd(e){delete skPts[e.pointerId];}
+sk.addEventListener('pointerup',skEnd);
+sk.addEventListener('pointercancel',skEnd);
+/* ---------- main loop ---------- */
+function tick(){
+  if(playing&&MODE==='explore'){
+    var speed=0.016;
+    if(isComp){
+      exploded=Math.max(0,Math.min(1,exploded+playDir*speed));
+      foldSlider.value=exploded*1000;
+      if(exploded===0||exploded===1){playing=false;playBtn.innerHTML=exploded>0.5?'&#9654; Join up':'&#9654; Pull apart';}
+    }else{
+      fold=Math.max(0,Math.min(1,fold+playDir*speed));
+      foldSlider.value=fold*1000;
+      if(fold===0||fold===1){playing=false;configSlider();}
+    }
+  }
+  if(spinning&&!dragging){view=matMul(rotY(0.004),view);}
+  var faces, ann=null, dAlpha=0, td=null, sd=null;
+  if(MODE==='sa'&&!isComp){
+    if(fold>0)fold=Math.max(0,fold-0.02);
+    var tS=ease(fold);
+    faces=cur.build(tS);
+    if(saTerms){
+      var fmap={};
+      for(var i2=0;i2<saTerms.length;i2++){if(saFound[i2])saTerms[i2].f.forEach(function(fi){fmap[fi]=1;});}
+      faces=faces.map(function(f,ix){return fmap[ix]?{pts:f.pts,col:'#2F9E44',edge:f.edge,al:f.al}:f;});
+    }
+    var dimFnS=DIMS[cur.id];
+    if(tS<0.18&&dimFnS){ann=dimFnS(tS);dAlpha=(0.18-tS)/0.18;}
+  } else if(MODE==='slice'&&!isComp){
+    var so=sliceScene();
+    faces=so.faces; sd=so.sec;
+    var skey=Math.round(slicePos*100)+cur.id;
+    if(chpanel.getAttribute('data-slice')!==skey){chpanel.setAttribute('data-slice',skey);chpanel.style.display='';chpanel.innerHTML='<b>&#128298; Slice — drag the slider to move the cut.</b> '+so.txt;}
+  } else if(MODE==='scale'&&!isComp){
+    var base=cur.build(1);
+    var fsc=1.05/(0.62+scaleK*0.5), off=110*fsc*(1+scaleK)/2+42;
+    faces=shift(scaleF(base,fsc),-off*0.75,0,0).concat(shift(scaleF(base,fsc*scaleK),off,0,0));
+    var kkey=''+Math.round(scaleK*50)+cur.id;
+    if(chpanel.getAttribute('data-k')!==kkey){chpanel.setAttribute('data-k',kkey);chpanel.style.display='';chpanel.innerHTML=scaleTxt();}
+  } else if(MODE==='trig'&&!isComp){
+    faces=cur.build(1);
+    td=trigData();
+    if(td){
+      faces=faces.concat([{pts:td.tri,col:'#E03131',al:0.35,edge:true}]);
+      ann={lines:td.lines,labs:td.labs||[]}; dAlpha=1;
+      var tkey=cur.id+JSON.stringify(DV[cur.id]);
+      if(chpanel.getAttribute('data-trig')!==tkey){chpanel.setAttribute('data-trig',tkey);chpanel.style.display='';chpanel.innerHTML='<b>&#128208; 3D trigonometry.</b> '+td.txt;}
+    }
+  } else if(MODE==='count'&&!isComp){
+    faces=countFaces(cur.build(1));
+  } else { /* explore */
+    var tt=ease(isComp?exploded:fold);
+    faces=cur.build(tt);
+    if(isComp&&exploded>0.12&&JOINTS[cur.id])faces=faces.concat(JOINTS[cur.id](ease(exploded)));
+    var dimFn=DIMS[cur.id];
+    if(dimFn){
+      if(cur.kind==='cut'){ann=dimFn(tt);dAlpha=1;}
+      else if(isComp){ if(tt<0.18){ann=dimFn(tt);dAlpha=(0.18-tt)/0.18;} }
+      else if(tt>0.82){ann=dimFn(tt);dAlpha=(tt-0.82)/0.18;}
+      else if(tt<0.18){ann=dimFn(tt);dAlpha=(0.18-tt)/0.18;}
+    }
+  }
+  render(faces,ann,dAlpha);
+  if(MODE==='trig'&&td)drawInset(td);
+  if(MODE==='slice'&&sd)drawSliceInset(sd);
+  if(MODE==='count'&&COUNT_MODEL){
+    /* numbered badge on every counted FACE (only where the face is actually visible) */
+    if(countStage===0||countStage===3){
+      for(var fk in countFound.f){
+        var poly=null;
+        for(var pi2=0;pi2<LAST_POLYS.length;pi2++){if(LAST_POLYS[pi2].idx===+fk){poly=LAST_POLYS[pi2];break;}}
+        if(!poly)continue;
+        var cxB=0,cyB=0;
+        for(var ti2=0;ti2<poly.tp.length;ti2++){cxB+=poly.tp[ti2][0];cyB+=poly.tp[ti2][1];}
+        cxB/=poly.tp.length;cyB/=poly.tp.length;
+        if(faceAt(cxB,cyB)===+fk)badge(cxB,cyB,countFound.f[fk]);
+      }
+    }
+    /* counted EDGES: green line + numbered badge at the midpoint */
+    if(countStage>=2){
+      ctx.save();ctx.lineWidth=4;ctx.strokeStyle=COUNT_FOUND;
+      COUNT_MODEL.es.forEach(function(ep,i){
+        if(!countFound.e[i])return;
+        var A=projPt(COUNT_MODEL.vs[ep[0]]),B=projPt(COUNT_MODEL.vs[ep[1]]);
+        ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();
+      });
+      ctx.restore();
+      COUNT_MODEL.es.forEach(function(ep,i){
+        if(!countFound.e[i])return;
+        var A=projPt(COUNT_MODEL.vs[ep[0]]),B=projPt(COUNT_MODEL.vs[ep[1]]);
+        badge((A[0]+B[0])/2,(A[1]+B[1])/2,countFound.e[i]);
+      });
+    }
+    /* VERTICES: uncounted = grey dot, counted = numbered badge */
+    if(countStage>=1&&countStage<3){
+      COUNT_MODEL.vs.forEach(function(p,i){
+        var q=projPt(p);
+        if(countFound.v[i]){badge(q[0],q[1],countFound.v[i]);}
+        else{ctx.beginPath();ctx.arc(q[0],q[1],5,0,7);ctx.fillStyle='rgba(46,44,63,.38)';ctx.fill();}
+      });
+    }
+  }
+  requestAnimationFrame(tick);
+}
+function ease(x){return x*x*(3-2*x);} /* smoothstep for buttery unfolds */
+/* ---------- level links (formulae sheet + practice quizzes) ---------- */
+var LVLS=[['LowerSecG1','Lower Sec G1'],['UpperSecG1','Upper Sec G1'],['LowerSecG2','Lower Sec G2'],['UpperSecG2','Upper Sec G2'],['LowerSecG3','Lower Sec G3'],['UpperSecG3','Upper Sec G3']];
+(function(){
+  var sel=$id('lvlSel');
+  sel.innerHTML=LVLS.map(function(l){return '<option value="'+l[0]+'">'+l[1]+'</option>';}).join('');
+  var saved='';try{saved=localStorage.getItem('solids3d.lvl')||'';}catch(e){}
+  sel.value=LVLS.some(function(l){return l[0]===saved;})?saved:'LowerSecG2';
+  function upd(){$id('lnkForm').href=sel.value+'/formulae.html';try{localStorage.setItem('solids3d.lvl',sel.value);}catch(e){}}
+  sel.addEventListener('change',upd);upd();
+})();
+window.addEventListener('resize',sizeCanvas);
+sizeCanvas();
+/* deep links: #cube #cuboid … #frustum — usable from lesson-sync, the hub and projector mode */
+(function(){
+  var bootId=(location.hash||'').replace('#','');
+  var bs=null,bc=false;
+  SOLIDS.forEach(function(s){if(s.id===bootId)bs=s;});
+  COMPS.forEach(function(s){if(s.id===bootId){bs=s;bc=true;}});
+  select(bs||SOLIDS[0],bc);
+})();
+requestAnimationFrame(tick);
+})();
+</script>
+<style>
+/* --- 3D explorer: primary/secondary control split (non-destructive) --- */
+.ctrls .btn{min-height:48px}
+#playBtn{font-size:.95rem;padding:12px 22px}
+#resetBtn{min-height:48px}
+.s3more{margin-left:auto}
+.s3drawer{display:none;flex-basis:100%;flex-wrap:wrap;gap:10px;padding-top:10px;margin-top:2px;border-top:1px dashed var(--line)}
+.s3drawer.open{display:flex}
+.s3drawer .btn{min-height:44px}
+.s3lab{flex-basis:100%;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.mrtabbar{position:fixed;bottom:0;left:0;right:0;z-index:9000;display:flex;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid #E9E6F5;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -2px 14px rgba(46,44,63,.07);font-family:'Nunito',system-ui,-apple-system,sans-serif}
+.mrtabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#6E6B84;font-weight:800;font-size:.7rem;padding:5px 2px;border-radius:12px;min-height:48px;justify-content:center}
+.mrtabbar a.active{color:#4C6EF5}
+.mrtabbar a svg{width:23px;height:23px}
+body{padding-bottom:84px!important}
+#toast{bottom:96px!important}
+@media(prefers-reduced-motion:reduce){.mrtabbar a{transition:none!important}}
+</style>
+<script>
+/* Simplify controls: keep Unfold/Fold + Reset primary; tuck the rest into an Advanced-tools drawer. */
+(function(){
+ function init(){
+  var ctrls=document.querySelector('.ctrls');if(!ctrls)return;
+  if(document.getElementById('s3more'))return;
+  var drawer=document.createElement('div');drawer.className='s3drawer';drawer.id='s3drawer';
+  var lab=document.createElement('div');lab.className='s3lab';lab.textContent='Advanced tools';drawer.appendChild(lab);
+  ['moveBtn','zoomIn','zoomOut','skBtn','skGrid','skClear','spinBtn'].forEach(function(id){
+    var b=document.getElementById(id);if(b)drawer.appendChild(b);});
+  var more=document.createElement('button');more.type='button';more.className='btn ghost s3more';more.id='s3more';
+  more.setAttribute('aria-expanded','false');more.innerHTML='&#9881;&#65039; More tools &#9662;';
+  more.onclick=function(){var op=drawer.classList.toggle('open');
+    more.innerHTML=op?'&#9881;&#65039; Fewer tools &#9652;':'&#9881;&#65039; More tools &#9662;';
+    more.setAttribute('aria-expanded',op?'true':'false');};
+  ctrls.appendChild(more);ctrls.appendChild(drawer);
+  /* reduced-motion: stop the auto-spin by default */
+  try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){
+    var sb=document.getElementById('spinBtn');if(sb&&/on/i.test(sb.textContent))sb.click();}}catch(e){}
+  /* bottom nav */
+  var nav=document.createElement('nav');nav.className='mrtabbar';nav.setAttribute('aria-label','Main');
+  nav.innerHTML='<a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 L12 4 L21 11"/><path d="M5 10 V20 h14 V10"/></svg>Home</a>'
+   +'<a href="index.html#levels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5 h11 a2 2 0 0 1 2 2 v13 a2 2 0 0 0 -2 -2 H4 Z"/><path d="M20 5 h-3 a2 2 0 0 0 -2 2 v13"/></svg>Learn</a>'   +'<a href="progress.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 V13"/><path d="M10 20 V6"/><path d="M16 20 V10"/><path d="M20 20 H3"/></svg>Progress</a>';
+  document.body.appendChild(nav);
+  /* first-visit gesture nudge (skipped under reduced motion) */
+  try{var seen=localStorage.getItem('s3d.seen.v1');
+   var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+   if(!seen){localStorage.setItem('s3d.seen.v1','1');var h=document.getElementById('hint');
+    if(h&&h.animate&&!rm){h.animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:1300,iterations:2});}}
+  }catch(e){}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<script>
+/* ===== 🎯 Guided challenges — turn free exploration into discoveries ===== */
+(function(){
+ var CHALLENGES=[
+  {solid:'prism', title:'Challenge 1 · Face hunt',
+   task:'Rotate the <b>triangular prism</b> all the way round. How many <b>rectangular</b> faces does it have?',
+   ans:3, after:'The 3 rectangles wrap around the triangular cross-section — the 2 triangles are the ends. Surface area adds all 5 faces.'},
+  {solid:'cube', title:'Challenge 2 · Predict the net',
+   task:'<b>Before</b> pressing Unfold: when this cube opens flat, how many <b>squares</b> will its net have?',
+   ans:6, after:'Now press <b>&#9654; Unfold</b> and count them as they open — this cross is one of 11 possible cube nets.'},
+  {solid:'pyramid', title:'Challenge 3 · Fold it back',
+   task:'Unfold the <b>square pyramid</b>, then imagine folding it back up. How many triangle <b>tips meet at the apex</b>?',
+   ans:4, after:'Press <b>&#9654; Fold up</b> and watch all 4 tips meet at one point. In the net, each triangle&rsquo;s height is the <b>slant height</b> — the one you use for surface area.'},
+  {solid:'cylinder',title:'Challenge 4 · The missing lid',task:'A closed cylinder has two circular ends. If only the top lid is removed, how many circular ends remain in its surface area?',ans:1,after:'One base remains. An open-top cylinder has area 2πrh + πr². Do not include a missing lid.'},
+  {solid:'cone',title:'Challenge 5 · Height or slant height?',task:'For this separate calculation (not the slider model), a right cone has radius 3 cm and perpendicular height 4 cm. Find its slant height in cm. Use l² = r² + h².',ans:5,after:'l = √(3² + 4²) = 5 cm. Use 4 cm in the volume formula and 5 cm in the curved surface area formula. These are challenge dimensions; the model sliders are separate.'},
+  {solid:'cube',title:'Challenge 6 · Scaling space',task:'Every edge of a cube is doubled. By what factor does its volume increase? Enter the multiplier.',ans:8,after:'Volume scales by k³: 2³ = 8. Surface area scales by k²: 2² = 4. Doubling a length does not merely double the volume.'},
+  {solid:'hemi',title:'Challenge 7 · Curved or total?',task:'A hemisphere has curved area 2πr². Include its circular base to find total area. What is the coefficient of πr²?',ans:3,after:'2πr² + πr² = 3πr². A hemisphere has one flat circular base and one curved surface.'},
+  {solid:'cube',title:'Challenge 8 · Reverse the scale',task:'Two similar solids have volumes in the ratio 1 : 27. What is the larger-to-smaller length scale factor?',ans:3,after:'The length scale factor is ∛27 = 3. Their surface areas are in the ratio 1 : 9.'}
+ ];
+ var ix=-1,panel=null,solved={};
+ function ensurePanel(){
+  if(panel)return panel;
+  var info=document.getElementById('info');
+  panel=document.createElement('div');panel.className='info';panel.id='chPanel';panel.style.borderColor='var(--worked)';
+  info.parentNode.insertBefore(panel,info);
+  return panel;}
+ function show(){
+  var p=ensurePanel();
+  if(ix>=CHALLENGES.length){
+   p.innerHTML='<b>Challenge review: '+Object.keys(solved).length+' of '+CHALLENGES.length+' solved</b><div style="margin-top:4px">Use a sketch and identify the exposed surfaces before calculating.</div>'
+    +'<div style="margin-top:8px"><button class="btn ghost" id="chAgain">Restart challenges</button></div>';
+   document.getElementById('chAgain').onclick=function(){ix=0;solved={};show();};p.setAttribute('tabindex','-1');p.focus();
+   return;}
+  var c=CHALLENGES[ix];
+  try{var want={prism:'Triangular prism',cube:'Cube',pyramid:'Square pyramid',cylinder:'Cylinder',cone:'Cone',hemi:'Hemisphere',sphere:'Sphere'}[c.solid];
+   var chip=[].slice.call(document.querySelectorAll('#chipsBasic .chip')).filter(function(b2){return b2.textContent.trim()===want;})[0];
+   if(chip&&!chip.classList.contains('on'))chip.click();}catch(e){}
+  p.innerHTML='<b>&#127919; '+c.title+'</b><div style="margin-top:4px">'+c.task+'</div>'
+   +'<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
+   +'<input id="chIn" aria-label="Your challenge answer" type="number" inputmode="numeric" placeholder="?" style="width:76px;border:1.5px solid var(--line,#D8DEEE);border-radius:9px;padding:8px 10px;font:inherit;background:#fff">'
+   +'<button class="btn blue" id="chGo" style="margin:0">Check</button>'
+   +'<span id="chMsg" role="status" style="font-size:.84rem;font-weight:700"></span>'
+   +'<button class="btn ghost" id="chSkip" style="margin-left:auto">Skip &#8594;</button></div>'
+   +'<div id="chAfter" style="display:none;margin-top:8px"></div>';
+  var tries=0;
+  document.getElementById('chGo').onclick=function(){
+   var raw=document.getElementById('chIn').value.trim(),v=raw===''?NaN:Number(raw),msg=document.getElementById('chMsg');
+   if(v===c.ans){solved[ix]=true;msg.style.color='#256536';msg.textContent='\u2713 Correct!';
+    var af=document.getElementById('chAfter');af.style.display='';af.innerHTML=c.after+'<div style="margin-top:8px"><button class="btn blue" id="chNext" style="margin:0">'+(ix+1<CHALLENGES.length?'Next challenge \u2192':'Finish \u2192')+'</button></div>';
+    document.getElementById('chNext').onclick=function(){ix++;show();};}
+   else{tries++;msg.style.color='#9c2929';msg.textContent=tries>=2?('Try breaking the question into parts. Check which measurement or surface is being asked for.'):['Count the rectangular side faces, excluding the triangular ends.','Count every square face of the closed cube.','Match each triangular face to one tip.','Start with two circular ends, then remove one.','Use Pythagoras: square the radius and height, add, then take the square root.','Volume uses three length factors. Multiply 2 × 2 × 2.','Add the circular base coefficient to the curved surface coefficient.','Find the number whose cube is 27.'][ix];}};
+  document.getElementById('chSkip').onclick=function(){ix++;show();};document.getElementById('chIn').focus();document.getElementById('chIn').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('chGo').click();});}
+ function init(){
+  var ctrls=document.querySelector('.ctrls');if(!ctrls||document.getElementById('chBtn'))return;
+  var b=document.createElement('button');b.type='button';b.className='btn blue';b.id='chBtn';b.innerHTML='&#127919; Start challenge';
+  var more=document.getElementById('s3more');
+  ctrls.insertBefore(b,more||null);
+  b.onclick=function(){if(ix<0)ix=0;show();var p=document.getElementById('chPanel');if(p)p.scrollIntoView({block:'nearest'});};}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+ setTimeout(init,400);
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

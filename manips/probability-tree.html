@@ -1,0 +1,448 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Probability Tree Builder — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fffdf7;--ink:#302e20;--muted:#52563e;--card:#fffefa;--line:#d8dac5;--worked:#385943;--accent:#5C7CFA;--bad:#c92a2a;--hit:#f08c00;--soft:0 1px 2px rgba(46,44,63,.05),0 10px 30px rgba(46,44,63,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 14px 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.homebtn{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px 13px;font-weight:700;font-size:.88rem;color:var(--ink);text-decoration:none;box-shadow:var(--soft)}
+.homebtn:hover{border-color:var(--worked)}
+h1{font-weight:800;font-size:1.35rem}
+.lead{color:var(--muted);font-weight:600;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--soft);margin-bottom:14px}
+.card h2{font-size:1rem;font-weight:800;margin-bottom:8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input{font:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:700;font-size:.88rem;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--worked)}
+button.primary{background:var(--worked);color:#fff;border-color:var(--worked)}
+button.danger{color:var(--bad)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+select,input[type=text],input[type=number]{border:1px solid var(--line);border-radius:9px;padding:5px 9px;background:#fff;color:var(--ink);font-weight:600}
+input[type=text]{width:130px}
+input[type=number]{width:64px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--worked);color:#fff}
+.treebox{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px}
+svg text{font-family:'Nunito',system-ui,sans-serif}
+.node rect{fill:#fff;stroke:#8d9575;stroke-width:1.5;cursor:pointer}
+.node:hover rect{stroke:var(--worked)}
+.node.sel rect{stroke:var(--accent);stroke-width:3}
+.node.hit rect{fill:#fff3bf}
+.node text{font-weight:800;font-size:14px;text-anchor:middle;dominant-baseline:central;pointer-events:none;fill:var(--ink)}
+.edge{stroke:#8d9575;stroke-width:1.8;fill:none}
+.edge.hit{stroke:var(--hit);stroke-width:4}
+.plab{font-size:13px;font-weight:800;text-anchor:middle;fill:var(--worked);paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.plab.bad{fill:var(--bad)}
+.leaf{font-size:13px;font-weight:800;fill:var(--ink);cursor:pointer}
+.leaf.hit{fill:var(--hit)}
+.warn{color:var(--bad);font-weight:700;font-size:.9rem}
+.ok{color:var(--worked);font-weight:700;font-size:.9rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.row label{font-weight:700;font-size:.88rem;min-width:84px}
+.hint{color:var(--muted);font-size:.88rem;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+th{font-weight:800;color:var(--muted)}
+tr.hit td{background:#fff3bf}
+.work{background:#f4f7ee;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:700;overflow-wrap:anywhere}
+.item{display:flex;gap:6px;align-items:center;margin:4px 0}
+@media print{.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="noprint">
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Probability Tree Builder</h1>
+  </header>
+  <p class="lead noprint">Build a tree, type each probability (as 2/5, 0.4 or 40%) and read off the probability of any event.</p>
+
+  <section class="card noprint" aria-label="Tree controls">
+    <div class="bar">
+      <select id="preset" aria-label="Example trees"></select>
+      <button id="addStage" class="primary">+ Add stage</button>
+      <button id="rmStage">− Remove last stage</button>
+      <button id="reset" class="danger">Clear</button>
+      <span class="seg" role="group" aria-label="Show probabilities as">
+        <button data-fmt="frac" class="on">Fraction</button><button data-fmt="dec">Decimal</button><button data-fmt="pct">%</button>
+      </span>
+      <button id="saveSvg">Save picture</button>
+      <button id="print">Print</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Probability tree">
+    <div class="treebox"><div id="tree"></div></div>
+    <p id="status" style="margin-top:8px"></p>
+  </section>
+
+  <div class="grid2 noprint">
+    <section class="card" aria-label="Edit selected branch">
+      <h2>Edit a branch</h2>
+      <div id="editor"></div>
+    </section>
+    <section class="card" aria-label="Bag draws builder">
+      <h2>Draws from a bag</h2>
+      <p class="hint">Make a tree automatically from coloured items, with or without putting them back.</p>
+      <div id="bagItems"></div>
+      <div class="row">
+        <button id="bagAdd">+ Colour</button>
+        <label for="bagN" style="min-width:0">Draws</label>
+        <select id="bagN"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+      </div>
+      <div class="row">
+        <label style="min-width:0"><input type="radio" name="rep" value="with"> With replacement</label>
+        <label style="min-width:0"><input type="radio" name="rep" value="without" checked> Without replacement</label>
+      </div>
+      <button id="bagBuild" class="primary">Build tree</button>
+    </section>
+  </div>
+
+  <section class="card" aria-label="Outcomes and events">
+    <h2>Outcomes &amp; events</h2>
+    <p class="hint noprint">Tick the outcomes that make up your event, e.g. “at least one red”. Add their probabilities.</p>
+    <div id="outcomes"></div>
+    <div id="eventWork" class="work" hidden></div>
+  </section>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- fractions ---------- */
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const norm=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;return[n/g,d/g]};
+const mul=(a,b)=>norm(a[0]*b[0],a[1]*b[1]);
+const add=(a,b)=>norm(a[0]*b[1]+b[0]*a[1],a[1]*b[1]);
+const eq=(a,b)=>a[0]*b[1]===b[0]*a[1];
+const ONE=[1,1],ZERO=[0,1];
+function parseP(s){
+  s=String(s).trim().replace(/\s+/g,'');
+  let m=s.match(/^(\d+)\/(\d+)$/);
+  if(m){const d=+m[2];if(!d)return null;const f=norm(+m[1],d);return f[0]<=f[1]?f:null}
+  m=s.match(/^(\d*\.?\d+|\d+\.)(%?)$/);
+  if(!m)return null;
+  const parts=m[1].split('.');const dec=(parts[1]||'').slice(0,6);
+  let n=+((parts[0]||'0')+dec),d=Math.pow(10,dec.length);
+  if(m[2])d*=100;
+  const f=norm(n,d);return f[0]<=f[1]?f:null;
+}
+let fmtMode='frac';
+function fmt(f,mode){
+  mode=mode||fmtMode;
+  if(mode==='dec'){return String(+(f[0]/f[1]).toFixed(4))}
+  if(mode==='pct'){return String(+(f[0]/f[1]*100).toFixed(2))+'%'}
+  return f[1]===1?String(f[0]):f[0]+'/'+f[1];
+}
+const fracText=f=>fmt(f,'frac');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- tree model ---------- */
+let uid=0;
+const mk=(label,p,kids)=>({id:++uid,label:label,p:p,pt:fracText(p),kids:kids||[]});
+let root,selId=null,hitSet=new Set();
+const PRESETS={
+  coins:{name:'Two coin tosses',build:()=>{const st=()=>[mk('H',[1,2]),mk('T',[1,2])];const r=mk('',ONE,st());r.kids.forEach(k=>k.kids=st());return r}},
+  bag:{name:'Bag: 3 red, 2 blue, 2 draws, no replacement',build:()=>bagTree([['R',3],['B',2]],2,false)},
+  bagrep:{name:'Bag: 3 red, 2 blue, 2 draws, with replacement',build:()=>bagTree([['R',3],['B',2]],2,true)},
+  rain:{name:'Rain today, then late for school',build:()=>{const r=mk('',ONE,[mk('Rain',[3,10],[mk('Late',[2,5]),mk('On time',[3,5])]),mk('No rain',[7,10],[mk('Late',[1,10]),mk('On time',[9,10])])]);return r}},
+  die:{name:'Die: six or not six, three rolls',build:()=>{const st=()=>[mk('6',[1,6]),mk('Not 6',[5,6])];const g=(d)=>{const a=st();if(d>1)a.forEach(k=>k.kids=g(d-1));return a};return mk('',ONE,g(3))}}
+};
+function bagTree(items,draws,replace){
+  items=items.filter(i=>i[1]>0);
+  const grow=(counts,d)=>{
+    if(d===0)return[];
+    const tot=counts.reduce((a,b)=>a+b,0);
+    if(tot===0)return[];
+    const out=[];
+    items.forEach((it,i)=>{
+      if(counts[i]<=0)return;
+      const c=replace?counts:counts.map((x,j)=>j===i?x-1:x);
+      out.push(mk(it[0],norm(counts[i],tot),grow(c,d-1)));
+    });
+    return out;
+  };
+  return mk('',ONE,grow(items.map(i=>i[1]),draws));
+}
+const leavesOf=(n,path,acc)=>{
+  acc=acc||[];path=path||[];
+  if(!n.kids.length){if(path.length)acc.push({node:n,path:path});return acc}
+  n.kids.forEach(k=>leavesOf(k,path.concat([k]),acc));
+  return acc;
+};
+const depthOf=n=>n.kids.length?1+Math.max.apply(null,n.kids.map(depthOf)):0;
+function findParent(n,id){
+  for(const k of n.kids){if(k.id===id)return n;const r=findParent(k,id);if(r)return r}
+  return null;
+}
+function findNode(n,id){
+  if(n.id===id)return n;
+  for(const k of n.kids){const r=findNode(k,id);if(r)return r}
+  return null;
+}
+const clone=n=>mk(n.label,n.p,n.kids.map(clone));
+const pathProb=path=>path.reduce((a,n)=>mul(a,n.p),ONE);
+
+/* ---------- layout & drawing ---------- */
+const COL=175,ROW=54,LM=26,TM=22;
+const pillW=n=>Math.max(38,String(n.label).length*9+20);
+function layout(){
+  const pos={};let row=0;
+  (function go(n,d){
+    if(!n.kids.length){pos[n.id]={x:0,y:TM+row*ROW,d:d};row++;return}
+    n.kids.forEach(k=>go(k,d+1));
+    pos[n.id]={x:0,y:(pos[n.kids[0].id].y+pos[n.kids[n.kids.length-1].id].y)/2,d:d};
+  })(root,0);
+  if(!root.kids.length)pos[root.id]={x:0,y:TM,d:0};
+  Object.keys(pos).forEach(id=>{pos[id].x=LM+pos[id].d*COL});
+  return{pos:pos,rows:Math.max(row,1)};
+}
+function badSet(){
+  const bad=new Set(),msgs=[];
+  (function go(n,names){
+    if(!n.kids.length)return;
+    const s=n.kids.reduce((a,k)=>add(a,k.p),ZERO);
+    if(!eq(s,ONE)){
+      n.kids.forEach(k=>bad.add(k.id));
+      msgs.push((names.length?'After '+names.join(', ')+': ':'First stage: ')+'branches add to '+fmt(s)+', not '+fmt(ONE));
+    }
+    n.kids.forEach(k=>go(k,names.concat([k.label||'?'])));
+  })(root,[]);
+  return{bad:bad,msgs:msgs};
+}
+function hitPaths(leaves){
+  const hitNodes=new Set();
+  leaves.forEach(l=>{if(hitSet.has(l.node.id))l.path.forEach(n=>hitNodes.add(n.id))});
+  return hitNodes;
+}
+function render(keepEditor){
+  const leaves=leavesOf(root);
+  hitSet=new Set([...hitSet].filter(id=>leaves.some(l=>l.node.id===id)));
+  if(selId!==null&&!findNode(root,selId))selId=null;
+  const L=layout(),pos=L.pos,B=badSet(),hn=hitPaths(leaves);
+  const maxD=depthOf(root);
+  const W=LM+maxD*COL+170,H=TM*2+L.rows*ROW-ROW+30;
+  let edges='',nodes='',labs='',lv='';
+  const rootW=50;
+  nodes+='<g class="node" data-id="'+root.id+'"><rect x="'+(pos[root.id].x-rootW/2)+'" y="'+(pos[root.id].y-14)+'" width="'+rootW+'" height="28" rx="14"/><text x="'+pos[root.id].x+'" y="'+pos[root.id].y+'">Start</text></g>';
+  (function go(n,pw){
+    n.kids.forEach(k=>{
+      const a=pos[n.id],b=pos[k.id],w=pillW(k);
+      const x1=a.x+pw/2,x2=b.x-w/2;
+      edges+='<line class="edge'+(hn.has(k.id)?' hit':'')+'" x1="'+x1+'" y1="'+a.y+'" x2="'+x2+'" y2="'+b.y+'"/>';
+      const mx=(x1+x2)/2,my=(a.y+b.y)/2;
+      labs+='<text class="plab'+(B.bad.has(k.id)?' bad':'')+'" x="'+mx+'" y="'+(my-7)+'">'+esc(fmt(k.p))+'</text>';
+      nodes+='<g class="node'+(k.id===selId?' sel':'')+(hn.has(k.id)?' hit':'')+'" data-id="'+k.id+'" tabindex="0" role="button" aria-label="Branch '+esc(k.label||'?')+', probability '+esc(fmt(k.p))+'"><rect x="'+(b.x-w/2)+'" y="'+(b.y-14)+'" width="'+w+'" height="28" rx="14"/><text x="'+b.x+'" y="'+b.y+'">'+esc(k.label||'?')+'</text></g>';
+      go(k,w);
+    });
+  })(root,rootW);
+  if(!root.kids.length)nodes+='<text x="'+(LM+80)+'" y="'+(TM+5)+'" fill="#52563e" font-weight="700">Select “Start” and add branches</text>';
+  leaves.forEach(l=>{
+    const b=pos[l.node.id],w=pillW(l.node),hit=hitSet.has(l.node.id);
+    lv+='<text class="leaf'+(hit?' hit':'')+'" data-leaf="'+l.node.id+'" x="'+(b.x+w/2+10)+'" y="'+(b.y+1)+'" dominant-baseline="central">= '+esc(fmt(pathProb(l.path)))+'</text>';
+  });
+  document.getElementById('tree').innerHTML='<svg id="svg" xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Probability tree">'+edges+labs+nodes+lv+'</svg>';
+  const st=document.getElementById('status');
+  if(B.msgs.length){st.className='warn';st.innerHTML=B.msgs.map(esc).join('<br>')}
+  else if(root.kids.length){st.className='ok';st.textContent='Every set of branches adds up to 1 ✓  Click a branch to edit it, or the “= …” results to build an event.'}
+  else{st.className='hint';st.textContent=''}
+  if(!keepEditor)renderEditor();renderOutcomes(leaves);save();
+}
+
+/* ---------- editor ---------- */
+function renderEditor(){
+  const ed=document.getElementById('editor');
+  const n=selId===null?null:findNode(root,selId);
+  if(!n){ed.innerHTML='<p class="hint">Click any branch (the rounded labels) in the tree to edit it.</p>';return}
+  const isRoot=n===root,par=isRoot?null:findParent(root,n.id);
+  let h='';
+  if(!isRoot){
+    h+='<div class="row"><label for="eLab">Name</label><input type="text" id="eLab" value="'+esc(n.label)+'" maxlength="14"></div>';
+    h+='<div class="row"><label for="eP">Probability</label><input type="text" id="eP" value="'+esc(n.pt)+'" inputmode="decimal" aria-describedby="ePmsg"><span id="ePmsg" class="warn"></span></div>';
+    const sib=par.kids.filter(k=>k.id!==n.id).reduce((a,k)=>add(a,k.p),ZERO);
+    h+='<div class="row"><button id="eFill">Make branches add to 1</button><span class="hint">sets this to '+fmt(sub1(sib))+'</span></div>';
+    h+='<div class="row"><button id="eSib">+ Branch beside this</button><button id="eDel" class="danger">Delete branch</button></div>';
+  }else{
+    h+='<p class="hint">The start of the tree.</p>';
+  }
+  h+='<div class="row"><button id="eKids">+ Branch after '+(isRoot?'start':'this')+'</button>';
+  if(n.kids.length)h+='<button id="eClear" class="danger">Remove what follows</button>';
+  h+='</div>';
+  ed.innerHTML=h;
+  const g=id=>document.getElementById(id);
+  if(!isRoot){
+    g('eLab').oninput=e=>{n.label=e.target.value;render2(e.target)};
+    g('eP').oninput=e=>{
+      const f=parseP(e.target.value);n.pt=e.target.value;
+      g('ePmsg').textContent=f?'':'Use 2/5, 0.4 or 40%';
+      if(f){n.p=f;render2(e.target)}
+    };
+    g('eFill').onclick=()=>{const sib=par.kids.filter(k=>k.id!==n.id).reduce((a,k)=>add(a,k.p),ZERO);const f=sub1(sib);if(f[0]>=0){n.p=f;n.pt=fracText(f)}render()};
+    g('eSib').onclick=()=>{const k=mk('?',ZERO);par.kids.push(k);selId=k.id;render()};
+    g('eDel').onclick=()=>{par.kids=par.kids.filter(k=>k.id!==n.id);selId=null;render()};
+  }
+  g('eKids').onclick=()=>{
+    const k=mk(nextName(n),ZERO);n.kids.push(k);selId=k.id;render();
+    const el=document.getElementById('eLab');if(el){el.focus();el.select()}
+  };
+  if(g('eClear'))g('eClear').onclick=()=>{n.kids=[];render()};
+}
+function sub1(s){return norm(s[1]-s[0],s[1])}
+function nextName(n){const t='ABCDEFGH';return t[n.kids.length%t.length]}
+// re-render without rebuilding the editor (keeps typing focus)
+function render2(){render(true)}
+
+/* ---------- outcomes & events ---------- */
+function renderOutcomes(leaves){
+  const box=document.getElementById('outcomes'),work=document.getElementById('eventWork');
+  if(!leaves.length){box.innerHTML='<p class="hint">Add branches to see the outcomes.</p>';work.hidden=true;return}
+  let h='<div style="overflow:auto"><table><tr><th class="noprint">In event</th><th>Outcome</th><th>Working</th><th>Probability</th></tr>';
+  let total=ZERO;
+  leaves.forEach(l=>{
+    const p=pathProb(l.path),hit=hitSet.has(l.node.id);total=add(total,p);
+    h+='<tr class="'+(hit?'hit':'')+'"><td class="noprint"><input type="checkbox" data-leaf="'+l.node.id+'" aria-label="Include outcome '+esc(l.path.map(n=>n.label||'?').join(' '))+'"'+(hit?' checked':'')+'></td>'
+      +'<td><b>'+esc(l.path.map(n=>n.label||'?').join(', '))+'</b></td>'
+      +'<td>'+l.path.map(n=>esc(fmt(n.p))).join(' × ')+'</td><td><b>'+esc(fmt(p))+'</b></td></tr>';
+  });
+  h+='<tr><td class="noprint"></td><td colspan="2"><b>Total of all outcomes</b></td><td><b>'+esc(fmt(total))+'</b></td></tr></table></div>';
+  h+='<div class="row noprint"><button id="allOn">Select all</button><button id="allOff">Clear selection</button></div>';
+  box.innerHTML=h;
+  const sel=leaves.filter(l=>hitSet.has(l.node.id));
+  if(sel.length){
+    const ps=sel.map(l=>pathProb(l.path));
+    const sum=ps.reduce((a,b)=>add(a,b),ZERO);
+    const terms=sel.map(l=>l.path.length>1?'('+l.path.map(n=>fmt(n.p)).join(' × ')+')':fmt(l.path[0].p)).join(' + ');
+    const mid=ps.map(p=>fmt(p)).join(' + ');
+    work.hidden=false;
+    work.innerHTML='P(event) = '+esc(terms)+(sel.length>1||sel[0].path.length>1?'<br>= '+esc(mid):'')+(sel.length>1?'<br>= <span style="color:var(--hit)">'+esc(fmt(sum))+'</span>':'')+(fmtMode==='frac'?'<br>≈ '+esc(fmt(sum,'dec'))+' = '+esc(fmt(sum,'pct')):'');
+  }else work.hidden=true;
+  const a=document.getElementById('allOn'),b=document.getElementById('allOff');
+  if(a)a.onclick=()=>{leaves.forEach(l=>hitSet.add(l.node.id));render()};
+  if(b)b.onclick=()=>{hitSet.clear();render()};
+}
+function toggleLeaf(id){if(hitSet.has(id))hitSet.delete(id);else hitSet.add(id);render()}
+
+/* ---------- bag builder ---------- */
+let bag=[['R',3],['B',2]];
+function renderBag(){
+  const box=document.getElementById('bagItems');
+  box.innerHTML=bag.map((it,i)=>'<div class="item"><input type="text" value="'+esc(it[0])+'" maxlength="10" data-bn="'+i+'" aria-label="Colour name"> <input type="number" min="0" max="20" value="'+it[1]+'" data-bc="'+i+'" aria-label="How many"> <button data-bx="'+i+'" aria-label="Remove colour">✕</button></div>').join('');
+  box.oninput=e=>{
+    const t=e.target;
+    if(t.dataset.bn!==undefined)bag[+t.dataset.bn][0]=t.value;
+    if(t.dataset.bc!==undefined)bag[+t.dataset.bc][1]=Math.max(0,Math.min(20,parseInt(t.value,10)||0));
+  };
+  box.onclick=e=>{const x=e.target.dataset.bx;if(x!==undefined&&bag.length>1){bag.splice(+x,1);renderBag()}};
+}
+
+/* ---------- persistence ---------- */
+const KEY='probTreeV1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify({uid:uid,root:root}))}catch(e){}}
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(d&&d.root&&Array.isArray(d.root.kids)){uid=d.uid||0;root=d.root;return true}
+  }catch(e){}
+  return false;
+}
+
+/* ---------- wiring ---------- */
+const $=id=>document.getElementById(id);
+const ps=$('preset');
+ps.innerHTML='<option value="">Example trees…</option>'+Object.keys(PRESETS).map(k=>'<option value="'+k+'">'+esc(PRESETS[k].name)+'</option>').join('');
+ps.onchange=()=>{if(!ps.value)return;root=PRESETS[ps.value].build();selId=null;hitSet.clear();ps.value='';render()};
+$('addStage').onclick=()=>{
+  const d=depthOf(root);
+  if(d>=5||leavesOf(root).length>=64){alert('That tree is big enough! Remove a stage or clear it first.');return}
+  const tmpl=root.kids.length?root.kids:[mk('A',[1,2]),mk('B',[1,2])];
+  const stripped=tmpl.map(k=>mk(k.label,k.p));
+  if(!root.kids.length){root.kids=stripped.map(clone);return render()}
+  (function go(n,dd){
+    if(!n.kids.length){if(dd===d)n.kids=stripped.map(clone);return}
+    n.kids.forEach(k=>go(k,dd+1));
+  })(root,0);
+  render();
+};
+$('rmStage').onclick=()=>{
+  const d=depthOf(root);if(d===0)return;
+  (function go(n,dd){
+    if(dd===d-1){n.kids=[];return}
+    n.kids.forEach(k=>go(k,dd+1));
+  })(root,0);
+  render();
+};
+$('reset').onclick=()=>{if(confirm('Clear the whole tree?')){root=mk('',ONE);selId=null;hitSet.clear();render()}};
+document.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{
+  fmtMode=b.dataset.fmt;
+  document.querySelectorAll('[data-fmt]').forEach(x=>x.classList.toggle('on',x===b));
+  render();
+});
+$('print').onclick=()=>window.print();
+$('saveSvg').onclick=()=>{
+  const s=$('svg');if(!s)return;
+  const css='text{font-family:Nunito,Arial,sans-serif}.node rect{fill:#fff;stroke:#8d9575;stroke-width:1.5}.node.hit rect{fill:#fff3bf}.node text{font-weight:800;font-size:14px;text-anchor:middle;dominant-baseline:central}.edge{stroke:#8d9575;stroke-width:1.8}.edge.hit{stroke:#f08c00;stroke-width:4}.plab{font-size:13px;font-weight:800;text-anchor:middle;fill:#385943;paint-order:stroke;stroke:#fff;stroke-width:5px}.plab.bad{fill:#c92a2a}.leaf{font-size:13px;font-weight:800}.leaf.hit{fill:#f08c00}';
+  const src=s.outerHTML.replace('>','><style>'+css+'</style><rect width="100%" height="100%" fill="#fff"/>');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([src],{type:'image/svg+xml'}));
+  a.download='probability-tree.svg';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('bagAdd').onclick=()=>{if(bag.length<6){bag.push(['C'+(bag.length+1),1]);renderBag()}};
+$('bagBuild').onclick=()=>{
+  const items=bag.filter(i=>i[1]>0&&String(i[0]).trim());
+  if(!items.length){alert('Add at least one colour with a count above 0.');return}
+  const rep=document.querySelector('input[name=rep]:checked').value==='with';
+  const n=+$('bagN').value;
+  if(Math.pow(items.length,n)>64){alert('That makes too many branches. Use fewer colours or draws.');return}
+  root=bagTree(items.map(i=>[String(i[0]).trim(),i[1]]),n,rep);selId=null;hitSet.clear();render();
+};
+$('tree').addEventListener('click',e=>{
+  const leaf=e.target.closest('[data-leaf]');
+  if(leaf){toggleLeaf(+leaf.dataset.leaf);return}
+  const nd=e.target.closest('[data-id]');
+  if(nd){selId=+nd.dataset.id;render()}
+});
+$('tree').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const nd=e.target.closest('[data-id]');
+  if(nd){e.preventDefault();selId=+nd.dataset.id;render()}
+});
+$('outcomes').addEventListener('change',e=>{
+  if(e.target.dataset.leaf)toggleLeaf(+e.target.dataset.leaf);
+});
+
+if(!load())root=PRESETS.coins.build();
+renderBag();render();
+/*MRQP*/ (function(){
+  var qp=null;try{qp=JSON.parse(new URLSearchParams(location.search).get('qp')||'null');}catch(e){}
+  if(!qp||qp.tab!=='bag')return;
+  bag=qp.items.map(function(x){return [x[0],x[1]];});renderBag();
+  $('bagN').value=String(qp.n||2);
+  var r=document.querySelector('input[name=rep][value='+(qp.repl?'with':'without')+']');if(r)r.checked=true;
+  $('bagBuild').click();
+  var st=document.createElement('style');st.textContent='header,.lead,#outcomes,#eventWork,#status,#saveSvg,#print,#preset{display:none!important}body.reveal #outcomes,body.reveal #eventWork{display:block!important}.qbtn{margin-bottom:8px}';
+  document.head.appendChild(st);
+  var b=document.createElement('button');b.type='button';b.className='qbtn';b.textContent='Show the outcomes';
+  b.onclick=function(){var on=document.body.classList.toggle('reveal');b.textContent=on?'Hide the outcomes':'Show the outcomes';};
+  var w=document.querySelector('.wrap')||document.body;w.insertBefore(b,w.firstChild);
+})();
+})();
+</script>
+<script>/*mrEmbedHome*/if(new URLSearchParams(location.search).get("embed")==="1"){var hb=document.querySelector(".homebtn");if(hb)hb.style.display="none";}</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Significant Figures — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fffdf7;--ink:#302e20;--muted:#52563e;--card:#fffefa;--line:#d8dac5;--worked:#385943;--worked-bg:#eef2de;--gold:#a76b00;--gold-bg:#fff7d9;--good:#256536;--good-bg:#E6F7EA;--bad:#9b2c2c;--soft:0 1px 3px rgba(48,46,32,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:20px 14px 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.homebtn{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px 13px;font-weight:700;font-size:.88rem;color:var(--ink);text-decoration:none;box-shadow:var(--soft)}
+.homebtn:hover{border-color:var(--worked)}
+h1{font-weight:800;font-size:1.35rem;letter-spacing:-.01em}
+.tabs{display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer;color:var(--ink)}
+.tab[aria-selected=true]{background:var(--worked);color:#fff;border-color:var(--worked)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--soft);margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--worked)}
+.btn.pri{background:var(--worked);color:#fff;border-color:var(--worked)}
+.btn:focus-visible,.tab:focus-visible,select:focus-visible,input:focus-visible,.dg:focus-visible{outline:3px solid #5C7CFA;outline-offset:1px}
+.lbl{font-weight:800;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+select,input[type=text],input[type=number]{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:9px;padding:5px 8px;background:#fff;color:var(--ink)}
+input[type=text]{width:150px}input[type=number]{width:90px}
+.panel[hidden],[hidden]{display:none!important}
+.msg{min-height:1.6em;font-weight:700;margin-top:10px}
+.msg.ok{color:var(--good);background:var(--good-bg);padding:8px 12px;border-radius:10px}
+.msg.warn{color:var(--bad)}
+.msg.hint{color:var(--gold);background:var(--gold-bg);padding:8px 12px;border-radius:10px}
+.lead{color:var(--muted);font-weight:600;margin-bottom:6px}
+.strip{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0;align-items:flex-end;justify-content:center}
+.dg{width:48px;height:62px;border-radius:9px;border:2px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:1.9rem;font-weight:900;cursor:default;font-family:inherit;color:var(--ink);position:relative}
+.dg.pt{width:22px;border:none;background:none;font-size:2rem}
+.dg.sig{background:#d3f0dc;border-color:#2f9e55}
+.dg.zl{background:#f1f1ee;border-color:#b9bba8;color:#8a8d78}
+.dg.trail{background:#fff0cf;border-color:#e0a31b;border-style:dashed}
+.dg.pick{cursor:pointer}
+.dg.picked{outline:4px solid #5C7CFA}
+.dg .tag{position:absolute;bottom:-20px;font-size:.62rem;font-weight:800;color:var(--muted);white-space:nowrap}
+.dg.cut{margin-right:12px;box-shadow:12px 0 0 -9px #d6336c}
+.dg.rd{background:#ffe3ec;border-color:#d6336c}
+.key{display:flex;gap:12px;flex-wrap:wrap;font-weight:700;font-size:.85rem;color:var(--muted)}
+.key span::before{content:'';display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px;border:2px solid}
+.key .k1::before{background:#d3f0dc;border-color:#2f9e55}.key .k2::before{background:#f1f1ee;border-color:#b9bba8}.key .k3::before{background:#fff0cf;border-color:#e0a31b;border-style:dashed}.key .k4::before{background:#ffe3ec;border-color:#d6336c}
+.big{font-size:1.9rem;font-weight:900;text-align:center;margin:8px 0}
+table.cmp{border-collapse:collapse;width:100%;font-weight:700}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:7px 10px;text-align:center}
+table.cmp th{background:var(--worked-bg)}
+</style>
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Significant Figures</h1>
+  </header>
+  <p class="lead">Find out which digits count, round to any number of significant figures, and compare with decimal places.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tabSig" aria-selected="true" aria-controls="pSig">Which digits count?</button>
+    <button class="tab" role="tab" id="tabRound" aria-selected="false" aria-controls="pRound">Round it</button>
+    <button class="tab" role="tab" id="tabEst" aria-selected="false" aria-controls="pEst">Estimate</button>
+    <button class="tab" role="tab" id="tabCmp" aria-selected="false" aria-controls="pCmp">s.f. vs d.p.</button>
+    <button class="tab" role="tab" id="tabPrac" aria-selected="false" aria-controls="pPrac">Practice</button>
+  </div>
+
+  <section class="panel" id="pSig">
+    <div class="card">
+      <div class="row"><span class="lbl">Number</span><input type="text" id="sNum" value="0.003050" inputmode="decimal" aria-label="Number">
+        <button class="btn pri" id="sNew">New number</button>
+        <button class="btn" id="sTest">Test me: tap the significant digits</button></div>
+      <div class="strip" id="sStrip" aria-live="polite"></div>
+      <div class="key" style="margin-top:22px"><span class="k1">Significant</span><span class="k2">Not significant (leading zero)</span><span class="k3">Ambiguous zero (trailing, no decimal point)</span></div>
+      <p class="msg hint" id="sMsg"></p>
+      <div class="row" id="sTestRow" hidden><button class="btn pri" id="sCheck">Check my picks</button><span class="msg" id="sRes" style="margin:0"></span></div>
+    </div>
+    <div class="card"><p class="lead"><b>Rules.</b> 1) Non-zero digits always count. 2) Zeros between non-zero digits count. 3) Leading zeros (before the first non-zero digit) never count. 4) Zeros at the end after a decimal point count. 5) Zeros at the end of a whole number (like 4 500) are not counted here unless stated.</p></div>
+  </section>
+
+  <section class="panel" id="pRound" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Number</span><input type="text" id="rNum" value="0.004567" inputmode="decimal" aria-label="Number">
+        <span class="lbl">Round to</span><input type="range" id="rN" min="1" max="8" value="2" aria-label="Significant figures"><b id="rNt"></b>
+        <button class="btn pri" id="rNew">New number</button></div>
+      <div class="strip" id="rStrip"></div>
+      <div class="key" style="margin-top:22px"><span class="k1">Kept</span><span class="k2">Leading zero</span><span class="k4">Deciding digit (5 or more rounds up)</span></div>
+      <div class="big" id="rOut"></div>
+      <p class="msg hint" id="rMsg"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="pEst" hidden>
+    <div class="card">
+      <div class="row" id="eCtl"><span class="lbl">Estimate</span><input type="text" id="eA" value="89" inputmode="decimal" aria-label="First number" style="width:100px">
+        <select id="eOp" aria-label="Operation"><option value="*">&times;</option><option value="/">&divide;</option></select>
+        <input type="text" id="eB" value="27" inputmode="decimal" aria-label="Second number" style="width:100px">
+        <span class="lbl">Round each to</span><select id="eN" aria-label="Significant figures"><option value="1">1 s.f.</option><option value="2">2 s.f.</option></select>
+        <button class="btn pri" id="eNew">New numbers</button></div>
+      <div class="row" style="gap:24px;align-items:flex-start;margin-top:8px">
+        <div style="flex:1;min-width:230px"><div class="lbl" id="eLa"></div><div class="strip" id="eStripA"></div></div>
+        <div style="flex:1;min-width:230px"><div class="lbl" id="eLb"></div><div class="strip" id="eStripB"></div></div>
+      </div>
+      <div class="key" style="margin-top:22px"><span class="k1">Kept</span><span class="k2">Leading zero</span><span class="k4">Deciding digit (5 or more rounds up)</span></div>
+      <div class="big" id="eCalc"></div>
+      <p class="msg hint" id="eMsg"></p>
+    </div>
+    <div class="card" id="eStepsCard">
+      <p class="lead" id="eQ" style="font-weight:800;color:var(--ink)"></p>
+      <div id="eSteps" class="est-steps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="eChk">Check</button><button class="btn" id="eHint">Hint</button><button class="btn" id="eShow">Show the working</button></div>
+      <p class="msg" id="eRes"></p><div class="msg hint" id="eWork" hidden></div>
+    </div>
+  </section>
+
+  <section class="panel" id="pCmp" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Number</span><input type="text" id="cNum" value="0.04567" inputmode="decimal" aria-label="Number"><button class="btn pri" id="cNew">New number</button></div>
+      <table class="cmp" id="cTab" style="margin-top:12px"></table>
+      <p class="msg hint" id="cMsg"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="pPrac" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="pNew">New question</button></div>
+      <div class="big" id="pQ"></div>
+      <p class="lead" id="pStep" style="text-align:center"></p>
+      <div class="strip" id="pStrip"></div>
+      <div class="row" style="justify-content:center" id="pPickRow"><button class="btn pri" id="pPickCheck">Check my picks</button></div>
+      <div class="row" style="justify-content:center" id="pAnsRow" hidden><span class="lbl">Answer</span><input type="text" id="pAns" aria-label="Your answer" inputmode="decimal"><button class="btn pri" id="pCheck">Check</button></div>
+      <p class="msg" id="pRes"></p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function showTab(w){
+  var T={sig:['tabSig','pSig'],round:['tabRound','pRound'],est:['tabEst','pEst'],cmp:['tabCmp','pCmp'],prac:['tabPrac','pPrac']};
+  Object.keys(T).forEach(function(k){$(T[k][0]).setAttribute('aria-selected',k===w);$(T[k][1]).hidden=k!==w;});
+}
+$('tabSig').onclick=function(){showTab('sig');};$('tabRound').onclick=function(){showTab('round');};$('tabEst').onclick=function(){showTab('est');};
+$('tabCmp').onclick=function(){showTab('cmp');};$('tabPrac').onclick=function(){showTab('prac');};
+
+function clean(s){s=(s||'').replace(/[\s,]/g,'').replace(/−/g,'-').replace(/^[+-]/,'');return /^(\d+\.?\d*|\.\d+)$/.test(s)?s:null;}
+/* digits d[], value = 0.d1d2... x 10^e */
+function parse(s){
+  var p=s.indexOf('.'),ip=p<0?s:s.slice(0,p),fp=p<0?'':s.slice(p+1),all=ip+fp,pos=ip.length,lead=0;
+  while(lead<all.length&&all[lead]==='0')lead++;
+  if(lead===all.length)return {d:[],e:0,zero:true};
+  var d=all.slice(lead).split('').map(Number);
+  return {d:d,e:pos-lead,zero:false};
+}
+function classify(s){
+  var p=s.indexOf('.'),first=-1,last=-1,i;
+  for(i=0;i<s.length;i++)if(s[i]!=='.'&&s[i]!=='0'){if(first<0)first=i;last=i;}
+  return s.split('').map(function(ch,i){
+    if(ch==='.')return 'pt';
+    if(first<0)return 'lead';
+    if(i<first)return 'lead';
+    if(ch!=='0')return 'sig';
+    if(i<last)return 'sig';
+    return p>=0?'sig':'trail';
+  });
+}
+function roundDigits(P,keep){
+  if(P.zero)return {d:[],e:0,zero:true};
+  var d=P.d.slice(),e=P.e;
+  if(keep<0)return {d:[],e:0,zero:true};
+  if(keep===0){if(d[0]>=5)return {d:[1],e:e+1,zero:false};return {d:[],e:0,zero:true};}
+  var up=d.length>keep&&d[keep]>=5;
+  d=d.slice(0,keep);while(d.length<keep)d.push(0);
+  if(up){var i=keep-1;while(i>=0){if(d[i]===9){d[i]=0;i--;}else{d[i]++;break;}}if(i<0){d.unshift(1);d.pop();e++;}}
+  return {d:d,e:e,zero:false};
+}
+function fmtSig(R,n){
+  if(R.zero)return '0';
+  var d=R.d,e=R.e,z=function(k){return new Array(Math.max(0,k)+1).join('0');};
+  if(e<=0)return '0.'+z(-e)+d.join('');
+  if(e>=d.length)return d.join('')+z(e-d.length);
+  return d.slice(0,e).join('')+'.'+d.slice(e).join('');
+}
+function fmtDp(R,dp){
+  var z=function(k){return new Array(Math.max(0,k)+1).join('0');};
+  if(R.zero)return dp>0?'0.'+z(dp):'0';
+  var d=R.d,e=R.e,ip,fp;
+  if(e<=0){ip='0';fp=z(-e)+d.join('');}else{ip=d.slice(0,e).join('');while(ip.length<e)ip+='0';fp=d.slice(e).join('');}
+  fp=(fp+z(dp)).slice(0,dp);
+  return ip+(dp>0?'.'+fp:'');
+}
+function sfRound(s,n){var P=parse(s);return fmtSig(roundDigits(P,n),n);}
+function dpRound(s,dp){var P=parse(s);return fmtDp(roundDigits(P,P.e+dp),dp);}
+function countSf(s){return classify(s).filter(function(c){return c==='sig';}).length;}
+function group(s){return s;}
+function strip(box,s,cls,tags){
+  box.innerHTML='';
+  s.split('').forEach(function(ch,i){
+    var b=document.createElement('div');b.className='dg '+(ch==='.'?'pt':(cls[i]==='lead'?'zl':(cls[i]||'')));b.textContent=ch;b.setAttribute('data-i',i);
+    if(tags&&tags[i]){var t=document.createElement('span');t.className='tag';t.textContent=tags[i];b.appendChild(t);}
+    box.appendChild(b);
+  });
+}
+function rand(){
+  var t=ri(0,5),r;
+  if(t===0)r='0.00'+ri(1,9)+ri(0,9)+ri(1,9);
+  else if(t===1)r=ri(1,9)+'.'+ri(0,9)+'0'+ri(1,9);
+  else if(t===2)r=ri(1,99)+'00';
+  else if(t===3)r=ri(10,99)+'.'+ri(1,9)+'0';
+  else if(t===4)r=ri(1,9)+'0'+ri(1,9)+ri(0,9)+ri(1,9);
+  else r='0.'+ri(1,9)+ri(0,9)+ri(1,9)+ri(1,9);
+  return r;
+}
+
+/* ---- tab 1 ---- */
+var testMode=false;
+function sigDraw(){
+  var s=clean($('sNum').value);
+  if(!s){$('sMsg').textContent='Type a positive number such as 0.00305 or 4500.';return;}
+  var cls=classify(s),tags=[];
+  cls.forEach(function(c,i){tags[i]=c==='lead'?'leading':c==='trail'?'trailing':'';});
+  strip($('sStrip'),s,cls,testMode?null:tags);
+  var n=countSf(s),amb=cls.indexOf('trail')>=0;
+  if(testMode){
+    $('sStrip').querySelectorAll('.dg:not(.pt)').forEach(function(b){b.className='dg pick';b.tabIndex=0;
+      function tog(){b.classList.toggle('picked');}
+      b.onclick=tog;b.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();}};});
+    $('sMsg').textContent='Tap every digit you think is significant, then press Check.';return;
+  }
+  $('sMsg').textContent=s+' has '+n+' significant figure'+(n===1?'':'s')+'.'+(amb?' The zeros at the end of a whole number are ambiguous, so they are not counted here.':'');
+}
+$('sNum').oninput=function(){testMode=false;$('sTestRow').hidden=true;sigDraw();};
+$('sNew').onclick=function(){$('sNum').value=rand();testMode=false;$('sTestRow').hidden=true;sigDraw();};
+$('sTest').onclick=function(){testMode=true;$('sTestRow').hidden=false;$('sRes').textContent='';$('sRes').className='msg';sigDraw();};
+$('sCheck').onclick=function(){
+  var s=clean($('sNum').value);if(!s)return;
+  var cls=classify(s),bad=0,r=$('sRes');
+  $('sStrip').querySelectorAll('.dg:not(.pt)').forEach(function(b){
+    var i=+b.getAttribute('data-i'),want=cls[i]==='sig',got=b.classList.contains('picked');
+    if(want!==got)bad++;
+  });
+  if(!bad){r.textContent='Correct! '+countSf(s)+' significant figures.';r.className='msg ok';testMode=false;setTimeout(sigDraw,900);}
+  else{r.textContent=bad+' digit'+(bad>1?'s':'')+' not right. Leading zeros never count; zeros between digits always count.';r.className='msg warn';}
+};
+
+/* ---- tab 2 ---- */
+function roundDraw(){
+  var s=clean($('rNum').value),n=+$('rN').value;$('rNt').textContent=n+' s.f.';
+  if(!s){$('rMsg').textContent='Type a positive number.';return;}
+  var cls=classify(s),count=0,cut=-1,dec=-1;
+  var idx=[];cls.forEach(function(c,i){if(c!=='lead'&&c!=='pt')idx.push(i);});
+  /* significant positions here = all digits after leading zeros (including trailing zeros of whole numbers) */
+  var cl2=cls.map(function(c){return c==='trail'?'sig':c;});
+  if(idx.length>n){cut=idx[n-1];dec=idx[n];}
+  cl2=cl2.map(function(c,i){return i===dec?'rd':c;});
+  strip($('rStrip'),s,cl2,null);
+  if(cut>=0){var nodes=$('rStrip').querySelectorAll('.dg');nodes[cut].classList.add('cut');}
+  var out=sfRound(s,n);$('rOut').textContent=s+'  →  '+out+'  ('+n+' s.f.)';
+  var P=parse(s);
+  if(P.zero)$('rMsg').textContent='Zero stays zero.';
+  else if(P.d.length<=n)$('rMsg').textContent='The number only has '+P.d.length+' significant digit'+(P.d.length===1?'':'s')+', so no rounding is needed'+(P.d.length<n?' (extra zeros are shown to make '+n+' s.f.)':'')+'.';
+  else{var dd=P.d[n];$('rMsg').textContent='Keep the first '+n+' significant digit'+(n>1?'s':'')+'. The next digit is '+dd+', which is '+(dd>=5?'5 or more, so round UP.':'less than 5, so keep the last digit the same.')+(P.e>=P.d.slice(0,n).length&&P.e>n?' Fill the remaining places with zeros.':'');}
+}
+$('rNum').oninput=roundDraw;$('rN').oninput=roundDraw;
+$('rNew').onclick=function(){$('rNum').value=rand();roundDraw();};
+
+/* ---- tab 3 ---- */
+function cmpDraw(){
+  var s=clean($('cNum').value);
+  if(!s){$('cMsg').textContent='Type a positive number.';return;}
+  var h='<tr><th>Places</th><th>Decimal places (d.p.)</th><th>Significant figures (s.f.)</th></tr>';
+  for(var k=1;k<=4;k++)h+='<tr><td>'+k+'</td><td>'+dpRound(s,k)+'</td><td>'+sfRound(s,k)+'</td></tr>';
+  $('cTab').innerHTML=h;
+  $('cMsg').textContent='Decimal places count digits after the decimal point. Significant figures count from the first non-zero digit, wherever the point is.';
+}
+$('cNum').oninput=cmpDraw;$('cNew').onclick=function(){$('cNum').value=rand();cmpDraw();};
+
+/* ---- tab: estimate by rounding each number ---- */
+var eQ=null,eHintN=0;
+function roundStrip(box,s,n){   /* the digits kept (green), leading zeros, and the deciding digit (pink), as in the Round it tab */
+  var cls=classify(s),idx=[],cut=-1,dec=-1;
+  cls.forEach(function(c,i){if(c!=='lead'&&c!=='pt')idx.push(i);});
+  var cl2=cls.map(function(c){return c==='trail'?'sig':c;});
+  if(idx.length>n){cut=idx[n-1];dec=idx[n];}
+  cl2=cl2.map(function(c,i){return i===dec?'rd':c;});
+  strip(box,s,cl2,null);
+  if(cut>=0){var nodes=box.querySelectorAll('.dg');if(nodes[cut])nodes[cut].classList.add('cut');}
+}
+function nnum(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):String(Math.round(x*1e6)/1e6);}
+function money(s){return String(s).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
+function estMake(a,b,op,n,claim){
+  var ra=sfRound(a,n),rb=sfRound(b,n),va=parseFloat(ra),vb=parseFloat(rb),ex=op==='*'?parseFloat(a)*parseFloat(b):parseFloat(a)/parseFloat(b),est=op==='*'?va*vb:va/vb,sym=op==='*'?'×':'÷',steps=[],work=[];
+  function f(x){return money(nnum(x));}
+  steps.push({k:'text',label:'Round '+a+' to '+n+' significant figure'+(n>1?'s':''),ans:ra,hint:'Keep the first '+n+' significant digit'+(n>1?'s':'')+', look at the next digit (5 or more rounds up), and fill the rest with zeros.'});
+  steps.push({k:'text',label:'Round '+b+' to '+n+' significant figure'+(n>1?'s':''),ans:rb,hint:'Same method: keep '+n+' significant digit'+(n>1?'s':'')+', then look at the deciding digit.'});
+  steps.push({k:'num',label:'Estimate: '+f(va)+' '+sym+' '+f(vb),ans:est,hint:'Work out '+f(va)+' '+sym+' '+f(vb)+' with the rounded numbers. Cancel zeros: '+(op==='*'?'multiply the non-zero digits, then add the zeros.':'cancel the same number of zeros from both, then divide.')});
+  work.push(a+' → '+ra+',  '+b+' → '+rb+'.');work.push('Estimate = '+f(va)+' '+sym+' '+f(vb)+' = <b>'+f(est)+'</b>.');work.push('(The exact value is '+f(Math.round(ex*1e4)/1e4)+', so the estimate is '+(est>ex?'a little above':est<ex?'a little below':'equal to')+' it.)');
+  var final='Estimate = '+f(est)+'.';
+  if(claim!=null){
+    var good=Math.abs(claim-ex)<1e-9;
+    steps.push({k:'choice',label:'A student says '+a+' '+sym+' '+b+' = '+f(claim)+'. Is that reasonable?',opts:['Yes','No'],ans:good?'Yes':'No',hint:'An estimate shows the right size. Compare '+f(claim)+' with your estimate '+f(est)+': is it about the same size, and does the last digit agree? (The last digit of a product comes from multiplying the units digits.)'});
+    work.push('Claimed answer '+f(claim)+' compared with the estimate '+f(est)+': the exact '+(op==='*'?'product':'quotient')+' is '+f(Math.round(ex*1e4)/1e4)+', so '+(good?'<b>yes, it is reasonable</b>.':'<b>no, it is not reasonable</b>.'));
+    final=good?'Yes: the estimate '+f(est)+' is close to '+f(claim)+'.':'No: the answer should be near '+f(est)+', and it is not '+f(claim)+'.';
+  }
+  return {a:a,b:b,op:op,n:n,ra:ra,rb:rb,est:est,ex:ex,claim:claim,steps:steps,work:work,final:final,
+    q:claim!=null?'A student calculates '+a+' '+sym+' '+b+' = '+f(claim)+'. Use an estimate (round each number to '+n+' s.f.) to decide whether this is reasonable.':'Estimate '+a+' '+sym+' '+b+' by rounding each number to '+n+' significant figure'+(n>1?'s':'')+'.'};
+}
+function estShow(){
+  var E=eQ;if(!E)return;
+  $('eLa').textContent=E.a;$('eLb').textContent=E.b;roundStrip($('eStripA'),E.a,E.n);roundStrip($('eStripB'),E.b,E.n);
+  var sym=E.op==='*'?'×':'÷';
+  $('eCalc').textContent=E.ra+'  '+sym+'  '+E.rb+'  =  '+money(nnum(E.est));
+  $('eMsg').textContent='Round each number first, then calculate with the rounded numbers. Exact value: '+money(nnum(Math.round(E.ex*1e4)/1e4))+'.';
+  $('eQ').textContent=E.q;
+  var box=$('eSteps');box.innerHTML='';eHintN=0;
+  E.steps.forEach(function(s,i){
+    var row=document.createElement('div');row.className='row';row.style.marginTop='8px';
+    var lb=document.createElement('span');lb.style.fontWeight='800';lb.style.minWidth='250px';lb.textContent=(i+1)+'. '+s.label;row.appendChild(lb);
+    var inp;
+    if(s.k==='choice'){inp=document.createElement('select');var o0=document.createElement('option');o0.value='';o0.textContent='choose…';inp.appendChild(o0);s.opts.forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=o;inp.appendChild(op);});}
+    else{inp=document.createElement('input');inp.type='text';inp.autocomplete='off';inp.setAttribute('inputmode','decimal');inp.style.width='130px';}
+    inp.id='eS'+i;inp.setAttribute('aria-label',s.label);row.appendChild(inp);
+    var mk=document.createElement('span');mk.id='eM'+i;mk.style.fontWeight='900';row.appendChild(mk);box.appendChild(row);
+  });
+  $('eRes').textContent='';$('eRes').className='msg';$('eWork').hidden=true;
+}
+function eOK(s,raw){
+  raw=String(raw==null?'':raw).trim();if(raw==='')return null;
+  if(s.k==='choice')return raw===s.ans;
+  var x=raw.replace(/[\s, ]/g,'');
+  if(s.k==='text'){var tv=parseFloat(x);return isFinite(tv)&&/^\d*\.?\d+$/.test(x)&&tv===parseFloat(s.ans);}
+  var v=parseFloat(x);return isFinite(v)&&Math.abs(v-s.ans)<=Math.max(1e-9,Math.abs(s.ans)*1e-6);
+}
+$('eChk').onclick=function(){
+  var E=eQ,bad=null,any=false,all=true;
+  E.steps.forEach(function(s,i){var r=eOK(s,$('eS'+i).value),mk=$('eM'+i);
+    if(r===null){mk.textContent='';all=false;return;}any=true;mk.textContent=r?'✓':'✗';mk.style.color=r?'#2b8a3e':'#c92a2a';if(!r){all=false;if(!bad)bad=s.hint;}});
+  var res=$('eRes');
+  if(!any){res.textContent='Fill in step 1 first.';res.className='msg warn';return;}
+  if(bad){res.textContent='Not yet. '+bad;res.className='msg warn';}
+  else if(all){res.textContent='Correct! '+E.final;res.className='msg ok';}
+  else{res.textContent='So far so good. Keep going with the empty steps.';res.className='msg hint';}
+};
+$('eHint').onclick=function(){var E=eQ,i;for(i=0;i<E.steps.length;i++)if(eOK(E.steps[i],$('eS'+i).value)!==true)break;var res=$('eRes');if(i>=E.steps.length){res.textContent='All steps are right.';res.className='msg ok';return;}res.textContent='Hint: '+E.steps[i].hint;res.className='msg hint';};
+$('eShow').onclick=function(){$('eWork').innerHTML=eQ.work.join('<br>');$('eWork').hidden=false;};
+function eRead(){var a=clean($('eA').value),b=clean($('eB').value);if(!a||!b||+b===0)return false;eQ=estMake(a,b,$('eOp').value,+$('eN').value,null);estShow();return true;}
+['eA','eB','eOp','eN'].forEach(function(id){$(id).oninput=$(id).onchange=eRead;});
+$('eNew').onclick=function(){
+  var op=Math.random()<0.6?'*':'/',a,b;
+  if(op==='*'){a=ri(21,99)*(Math.random()<0.4?10:1)+(Math.random()<0.3?ri(1,9)*100:0);b=ri(11,95);}
+  else{b=ri(12,89);a=ri(200,9999);}
+  $('eA').value=a;$('eB').value=b;$('eOp').value=op;$('eN').value='1';eRead();
+};
+function estOpen(o){   /* opened from a question: {a, b, op:'*'|'/', n, claim} */
+  var a=clean(String(o.a)),b=clean(String(o.b));if(!a||!b)return false;
+  eQ=estMake(a,b,o.op==='/'?'/':'*',+o.n||1,o.claim!=null?+o.claim:null);$('eA').value=a;$('eB').value=b;$('eOp').value=eQ.op;$('eN').value=String(eQ.n);estShow();return true;
+}
+
+/* ---- tab 4 ---- */
+var pq=null;
+function practiceNum(){
+  var t=ri(0,7);
+  if(t===0)return '0.00'+ri(1,9)+ri(0,9)+ri(1,9);
+  if(t===1)return '0.'+ri(1,9)+ri(0,9)+ri(0,9)+ri(1,9);
+  if(t===2)return ri(1,9)+'.'+ri(0,9)+ri(0,9)+ri(1,9);
+  if(t===3)return ri(10,99)+'.'+ri(1,9)+ri(0,9)+ri(1,9);
+  if(t===4)return ''+ri(1000,99999);
+  if(t===5)return ri(100,999)+'.'+ri(1,99);
+  if(t===6)return ri(10,99)+'00'+ri(1,9);
+  return '0.0'+ri(1,9)+ri(1,9)+ri(0,9);
+}
+function pNew(){
+  var s,P,n;
+  do{s=practiceNum();P=parse(s);}while(P.d.length<2);
+  n=ri(1,Math.min(4,P.d.length-1));
+  pq={k:'sf',s:s,n:n,a:sfRound(s,n),q:'Round '+s+' to '+n+' significant figure'+(n>1?'s':'')+'.'};
+  var cls=classify(s),keep=[],i,p=s.indexOf('.');
+  if(pq.k==='count'){cls.forEach(function(c,i){keep[i]=c==='sig';});}
+  else if(pq.k==='sf'){var c=0;cls.forEach(function(x,i){if(x==='lead'||x==='pt'){keep[i]=false;return;}c++;keep[i]=c<=pq.n;});}
+  else{cls.forEach(function(x,i){keep[i]=s[i]!=='.'&&(p<0||i<=p+pq.dp);});}
+  pq.keep=keep;
+  $('pStep').textContent=pq.k==='count'?'Step 1: tap every significant digit.':pq.k==='sf'?'Step 1: tap the '+pq.n+' significant digit'+(pq.n>1?'s':'')+' you will keep.':'Step 1: tap the digits you will keep (up to '+pq.dp+' decimal place'+(pq.dp>1?'s':'')+').';
+  strip($('pStrip'),s,cls.map(function(){return 'pick';}),null);
+  $('pStrip').querySelectorAll('.dg:not(.pt)').forEach(function(b){b.className='dg pick';b.tabIndex=0;
+    function tog(){b.classList.toggle('picked');}
+    b.onclick=tog;b.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();}};});
+  $('pPickRow').hidden=false;$('pAnsRow').hidden=true;
+  $('pQ').textContent=pq.q;$('pAns').value='';$('pRes').textContent='';$('pRes').className='msg';
+}
+$('pPickCheck').onclick=function(){
+  var r=$('pRes'),bad=0;
+  $('pStrip').querySelectorAll('.dg:not(.pt)').forEach(function(b){
+    if(!!pq.keep[+b.getAttribute('data-i')]!==b.classList.contains('picked'))bad++;
+  });
+  if(bad){r.textContent=bad+' digit'+(bad>1?'s':'')+' not right. '+(pq.k==='dp'?'Keep every digit up to the decimal place asked for.':'Leading zeros never count; zeros between digits always count.');r.className='msg warn';return;}
+  var s=pq.s,cls=classify(s);
+  $('pStrip').querySelectorAll('.dg:not(.pt)').forEach(function(b){var i=+b.getAttribute('data-i');b.className='dg '+(pq.keep[i]?'sig':(cls[i]==='lead'?'zl':'trail'));});
+  $('pPickRow').hidden=true;$('pAnsRow').hidden=false;
+  r.textContent=pq.k==='count'?'Good. Now count them and type the number.':'Good. Now look at the next digit and type the rounded answer.';r.className='msg hint';
+  $('pAns').focus();
+};
+$('pNew').onclick=pNew;
+$('pCheck').onclick=function(){
+  var r=$('pRes'),x=$('pAns').value.replace(/\s/g,'').replace(/−/g,'-');
+  if(!x){r.textContent='Type your answer first.';r.className='msg warn';return;}
+  if(x===pq.a||(pq.k==='count'&&x===pq.a)){r.textContent='Correct! '+pq.a;r.className='msg ok';}
+  else{r.textContent=pq.k==='count'?'Not yet. Remember: leading zeros never count.':'Not yet. Check which digit decides the rounding, and keep trailing zeros that are significant.';r.className='msg warn';}
+};
+
+/* ---- embed mode (?embed=1&tabs=sig,round) ---- */
+(function(){
+  var p=new URLSearchParams(location.search);
+  if(p.get('embed')!=='1')return;
+  var h=document.querySelector('header .homebtn');if(h)h.style.display='none';
+  var ids={sig:'tabSig',round:'tabRound',est:'tabEst',cmp:'tabCmp',prac:'tabPrac'};
+  var want=(p.get('tabs')||'').split(',').filter(function(k){return ids[k];});
+  if(!want.length)return;
+  Object.keys(ids).forEach(function(k){if(want.indexOf(k)<0)$(ids[k]).style.display='none';});
+  if(want.length===1)document.querySelector('.tabs').style.display='none';
+  showTab(want[0]);
+})();
+sigDraw();roundDraw();cmpDraw();pNew();eRead();
+/* embedded in a question: show only the rounding tab for this number; hide the answer until asked */
+(function(){
+  var qp=null;try{qp=JSON.parse(new URLSearchParams(location.search).get('qp')||'null');}catch(e){}
+  if(qp&&qp.tab==='est'&&qp.a!=null&&qp.b!=null){
+    /* an estimate by rounding (Daily revision): the rounded numbers and the working, the answer behind Show the working */
+    var se=document.createElement('style');se.textContent='body.qmode header,body.qmode .wrap>.lead,body.qmode .tabs,body.qmode #eCtl,body.qmode #eNew{display:none}body.qmode:not(.reveal) #eCalc,body.qmode:not(.reveal) #eMsg{display:none}';
+    document.head.appendChild(se);document.body.classList.add('qmode');showTab('est');estOpen(qp);
+    $('eShow').addEventListener('click',function(){document.body.classList.add('reveal');});
+    return;
+  }
+  if(qp&&qp.tab==='place'&&qp.num!=null){
+    /* round to a place: p > 0 decimal places, p = 0 the nearest whole number, p < 0 the nearest 10, 100, 1000 ... (Daily revision) */
+    var so=document.createElement('style');so.textContent='body.qmode header,body.qmode .wrap>.lead,body.qmode .tabs,body.qmode #pRound .row{display:none}body.qmode:not(.reveal) #rOut,body.qmode:not(.reveal) #rMsg{display:none}.qbtn{margin-bottom:8px}';
+    document.head.appendChild(so);document.body.classList.add('qmode');showTab('round');
+    var ps=clean(String(qp.num)),pp=+qp.p||0,pt=ps.indexOf('.'),il=pt<0?ps.length:pt,dec=pp>0?(pt<0?-1:pt+pp+1):(pp===0?(pt<0?-1:pt+1):il+pp);
+    var pc=ps.split('').map(function(ch,i){return ch==='.'?'pt':(dec<0||i<dec?'sig':(i===dec?'rd':'trail'));});
+    strip($('rStrip'),ps,pc,null);
+    var cutI=dec-1;if(cutI>=0&&ps[cutI]==='.')cutI--;if(dec>=0&&cutI>=0&&dec<ps.length){var nd=$('rStrip').querySelectorAll('.dg');if(nd[cutI])nd[cutI].classList.add('cut');}
+    var pout=pp>=0?dpRound(ps,pp):String(Math.round(parseFloat(ps)/Math.pow(10,-pp))*Math.pow(10,-pp));
+    var NAMES={1:'ten',2:'hundred',3:'thousand',4:'ten thousand',5:'hundred thousand',6:'million'},pname=pp>0?pp+' decimal place'+(pp>1?'s':''):(pp===0?'the nearest whole number':'the nearest '+(NAMES[-pp]||'10^'+(-pp)));
+    $('rOut').textContent=ps+'  \u2192  '+pout+'  ('+pname+')';
+    $('rMsg').textContent=(dec<0||dec>=ps.length)?'There is no digit after the rounding place, so the number is already rounded (add zeros if you need them).':'Keep the digits up to the rounding place. The next digit is '+ps[dec]+', which is '+(+ps[dec]>=5?'5 or more, so round UP.':'less than 5, so keep the last digit the same.')+' Every digit after it is dropped (whole-number places are filled with zeros).';
+    var kb=document.querySelector('#pRound .key');if(kb)kb.innerHTML='<span class="k1">Kept</span><span class="k4">Deciding digit</span><span class="k3">Dropped</span>';
+    var pb=document.createElement('button');pb.type='button';pb.className='btn qbtn';pb.textContent='Show the working';
+    pb.onclick=function(){var on=document.body.classList.toggle('reveal');pb.textContent=on?'Hide the working':'Show the working';};
+    var pw=document.querySelector('.wrap');pw.insertBefore(pb,pw.firstChild);
+    return;
+  }
+  if(!qp||qp.tab!=='round')return;
+  var st=document.createElement('style');st.textContent='body.qmode header,body.qmode .wrap>.lead,body.qmode .tabs,body.qmode #rNew{display:none}body.qmode:not(.reveal) #rOut,body.qmode:not(.reveal) #rMsg{display:none}.qbtn{margin-bottom:8px}';
+  document.head.appendChild(st);document.body.classList.add('qmode');
+  showTab('round');$('rNum').value=qp.num;$('rN').value=qp.n;roundDraw();
+  var b=document.createElement('button');b.type='button';b.className='btn qbtn';b.textContent='Show the working';
+  b.onclick=function(){var on=document.body.classList.toggle('reveal');b.textContent=on?'Hide the working':'Show the working';};
+  var w=document.querySelector('.wrap');w.insertBefore(b,w.firstChild);
+})();
+
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

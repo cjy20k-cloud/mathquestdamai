@@ -1,0 +1,407 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Trigonometric Ratios — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Trigonometric Ratios</h1>
+  </header>
+  <p class="lead">Explore sin, cos and tan in a right-angled triangle, find sides and angles, and solve elevation and depression problems; then work step by step: write sin, cos and tan from the sides, find a side (name the sides, choose the ratio), find an angle, solve real problems (eye height, depression, shadows) and two-triangle problems.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="rat" aria-selected="false">Ratios</button>
+    <button class="tab" role="tab" data-tab="side" aria-selected="false">Find a side</button>
+    <button class="tab" role="tab" data-tab="ang" aria-selected="false">Find an angle</button>
+    <button class="tab" role="tab" data-tab="elev" aria-selected="false">Elevation &amp; depression</button>
+    <button class="tab" role="tab" data-tab="tl" aria-selected="false">Write the ratios</button>
+    <button class="tab" role="tab" data-tab="fs" aria-selected="false">Find a side (steps)</button>
+    <button class="tab" role="tab" data-tab="fa" aria-selected="false">Find an angle (steps)</button>
+    <button class="tab" role="tab" data-tab="tw" aria-selected="false">Real problems</button>
+    <button class="tab" role="tab" data-tab="tt" aria-selected="false">Two triangles</button>
+    <button class="tab" role="tab" data-tab="ch" aria-selected="false">Challenge problems</button>
+    <button class="tab" role="tab" data-tab="prac" aria-selected="false">Practice</button>
+  </div>
+  <section class="panel" data-panel="rat" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Angle θ</span><input type="range" id="rT" min="10" max="80" value="35" aria-label="Angle theta"><b id="rTt"></b>
+        <span class="lbl">Hypotenuse</span><input type="range" id="rH" min="5" max="15" value="10" aria-label="Hypotenuse"><b id="rHt"></b></div>
+      <svg class="fig" id="rSvg" viewBox="0 0 900 330" role="img" aria-label="Right triangle with opposite, adjacent and hypotenuse"></svg>
+      <table class="cmp" id="rTab" style="margin-top:10px"></table>
+      <p class="msg hint" id="rMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="side" hidden>
+
+    <div class="card">
+      <div class="row"><button class="btn pri" id="sNew">New question</button></div>
+      <svg class="fig" id="sSvg" viewBox="0 0 900 300" role="img" aria-label="Right triangle with an unknown side"></svg>
+      <div class="big" id="sQ" style="font-size:1.2rem"></div>
+      <div class="row"><span class="lbl">Ratio to use</span><select id="sR"><option value="sin">sin = opp ÷ hyp</option><option value="cos">cos = adj ÷ hyp</option><option value="tan">tan = opp ÷ adj</option></select>
+        <span class="lbl">x =</span><input type="number" id="sAns" step="any"><span class="lbl">cm</span><button class="btn pri" id="sChk">Check</button><span class="msg" id="sRes" style="margin:0"></span></div>
+      <p class="msg hint" id="sMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="ang" hidden>
+
+    <div class="card">
+      <div class="row"><button class="btn pri" id="aNew">New question</button></div>
+      <svg class="fig" id="aSvg" viewBox="0 0 900 300" role="img" aria-label="Right triangle with an unknown angle"></svg>
+      <div class="big" id="aQ" style="font-size:1.2rem"></div>
+      <div class="row"><span class="lbl">θ =</span><input type="number" id="aAns" step="any"><b>°</b><span class="lbl">(1 decimal place)</span><button class="btn pri" id="aChk">Check</button><span class="msg" id="aRes" style="margin:0"></span></div>
+      <p class="msg hint" id="aMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="elev" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Type</span><select id="eK"><option value="up">Angle of elevation</option><option value="down">Angle of depression</option></select>
+        <span class="lbl">Angle</span><input type="range" id="eA" min="10" max="75" value="35" aria-label="Angle"><b id="eAt"></b>
+        <span class="lbl">Distance (m)</span><input type="range" id="eD" min="10" max="100" value="40" aria-label="Distance"><b id="eDt"></b></div>
+      <svg class="fig" id="eSvg" viewBox="0 0 900 340" role="img" aria-label="Angle of elevation or depression"></svg>
+      <div class="big" id="eEq"></div>
+      <p class="msg hint" id="eMsg"></p>
+      <div class="row"><span class="lbl">Height</span><input type="number" id="eAns" step="any"><span class="lbl">m</span><button class="btn pri" id="eChk">Check</button><span class="msg" id="eRes" style="margin:0"></span></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="tl" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="tlT" aria-label="Problem"><option value="mix">Mixed</option><option value="sin">sin</option><option value="cos">cos</option><option value="tan">tan</option></select><button class="btn pri" id="tlNew">New triangle</button></div>
+      <div class="mt-qtext mt-hide" id="tlQ"></div>
+      <svg class="fig" id="tlSvg" viewBox="0 0 900 300" role="img" aria-label="Triangle"></svg>
+      <div class="msg hint mt-facts" id="tlMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b> <small>(calculator in degree mode)</small></div>
+      <div class="msg hint mt-coach" id="tlCoach"></div>
+      <div class="mt-steps" id="tlSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="tlChk">Check</button><button class="btn" id="tlHint">Hint</button><button class="btn" id="tlShow">Show the working</button></div>
+      <p class="msg" id="tlRes"></p><div class="mt-wk" id="tlWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="fs" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="fsT" aria-label="Problem"><option value="mix">Mixed</option><option value="ho">Hypotenuse known, opposite wanted</option><option value="ha">Hypotenuse known, adjacent wanted</option><option value="oa">Opposite known, adjacent wanted</option><option value="oh">Opposite known, hypotenuse wanted</option><option value="ah">Adjacent known, hypotenuse wanted</option><option value="ao">Adjacent known, opposite wanted</option></select><button class="btn pri" id="fsNew">New triangle</button></div>
+      <div class="mt-qtext mt-hide" id="fsQ"></div>
+      <svg class="fig" id="fsSvg" viewBox="0 0 900 300" role="img" aria-label="Triangle"></svg>
+      <div class="msg hint mt-facts" id="fsMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b> <small>(calculator in degree mode)</small></div>
+      <div class="msg hint mt-coach" id="fsCoach"></div>
+      <div class="mt-steps" id="fsSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="fsChk">Check</button><button class="btn" id="fsHint">Hint</button><button class="btn" id="fsShow">Show the working</button></div>
+      <p class="msg" id="fsRes"></p><div class="mt-wk" id="fsWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="fa" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="faT" aria-label="Problem"><option value="mix">Mixed</option><option value="tan">Opposite and adjacent</option><option value="sin">Opposite and hypotenuse</option><option value="cos">Adjacent and hypotenuse</option></select><button class="btn pri" id="faNew">New triangle</button></div>
+      <div class="mt-qtext mt-hide" id="faQ"></div>
+      <svg class="fig" id="faSvg" viewBox="0 0 900 300" role="img" aria-label="Triangle"></svg>
+      <div class="msg hint mt-facts" id="faMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b> <small>(calculator in degree mode)</small></div>
+      <div class="msg hint mt-coach" id="faCoach"></div>
+      <div class="mt-steps" id="faSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="faChk">Check</button><button class="btn" id="faHint">Hint</button><button class="btn" id="faShow">Show the working</button></div>
+      <p class="msg" id="faRes"></p><div class="mt-wk" id="faWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="tw" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="twT" aria-label="Problem"><option value="mix">Mixed</option><option value="ele">Elevation with eye height</option><option value="dep">Angle of depression</option><option value="ang">Find the angle of elevation</option><option value="sh">Shadow of a pole</option></select><button class="btn pri" id="twNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="twQ"></div>
+      <svg class="fig" id="twSvg" viewBox="0 0 900 300" role="img" aria-label="Triangle"></svg>
+      <div class="msg hint mt-facts" id="twMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b> <small>(calculator in degree mode)</small></div>
+      <div class="msg hint mt-coach" id="twCoach"></div>
+      <div class="mt-steps" id="twSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="twChk">Check</button><button class="btn" id="twHint">Hint</button><button class="btn" id="twShow">Show the working</button></div>
+      <p class="msg" id="twRes"></p><div class="mt-wk" id="twWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="tt" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="ttNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="ttQ"></div>
+      <svg class="fig" id="ttSvg" viewBox="0 0 900 300" role="img" aria-label="Triangle"></svg>
+      <div class="msg hint mt-facts" id="ttMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b> <small>(calculator in degree mode)</small></div>
+      <div class="msg hint mt-coach" id="ttCoach"></div>
+      <div class="mt-steps" id="ttSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="ttChk">Check</button><button class="btn" id="ttHint">Hint</button><button class="btn" id="ttShow">Show the working</button></div>
+      <p class="msg" id="ttRes"></p><div class="mt-wk" id="ttWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="ch" hidden></section>
+  <section class="panel" data-panel="prac" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Topic</span><select id="pT" aria-label="Topic"><option value="mix">Mixed</option><option value="tl">Write the ratios</option><option value="fs">Find a side</option><option value="fa">Find an angle</option><option value="tw">Real problems</option><option value="tt">Two triangles</option></select><button class="btn pri" id="pNew">New question</button></div>
+      <div class="mt-qtext" id="pQ"></div>
+      <svg class="fig" id="pSvg" viewBox="0 0 900 300" role="img" aria-label="Figure"></svg>
+      <p class="mt-ask" id="pAsk"></p>
+      <div class="row" style="justify-content:center"><input type="number" id="pAns" step="any" style="width:150px" aria-label="Your answer"><button class="btn pri" id="pChk">Check</button><button class="btn" id="pHint">Hint</button><button class="btn" id="pShow">Show working</button></div>
+      <p class="msg" id="pRes"></p><div class="mt-wk" id="pWork" hidden></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script src="challenge.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS;
+
+var D=Math.PI/180;
+function tri(svg,th,hyp,u,x0,y0,labels){
+  var adj=hyp*Math.cos(th*D),opp=hyp*Math.sin(th*D),A=[x0,y0],B=[x0+adj*u,y0],C=[x0+adj*u,y0-opp*u];
+  svg.appendChild(el('polygon',{points:A+' '+B+' '+C,fill:'#eef2de',stroke:'#385943','stroke-width':3}));
+  svg.appendChild(el('rect',{x:B[0]-12,y:B[1]-12,width:12,height:12,fill:'none',stroke:'#385943','stroke-width':2}));
+  svg.appendChild(el('path',{d:'M'+(x0+45)+' '+y0+' A45 45 0 0 0 '+(x0+45*Math.cos(th*D))+' '+(y0-45*Math.sin(th*D)),fill:'none',stroke:'#d6336c','stroke-width':3}));
+  svg.appendChild(el('text',{x:x0+62,y:y0-8,'font-size':18,'font-weight':900,fill:'#d6336c'},labels.th));
+  function lb(x,y,t,c,an){svg.appendChild(el('text',{x:x,y:y,'text-anchor':an||'middle','font-size':17,'font-weight':900,fill:c},t));}
+  lb(B[0]+12,(B[1]+C[1])/2,labels.opp,'#1c6fb8','start');lb((A[0]+B[0])/2,y0+24,labels.adj,'#c2570a');lb((A[0]+C[0])/2-12,(A[1]+C[1])/2-10,labels.hyp,'#2f9e55','end');
+  return {adj:adj,opp:opp};
+}
+function rDraw(){
+  var th=+$('rT').value,h=+$('rH').value,svg=$('rSvg');MT.clear(svg);$('rTt').textContent=th+'°';$('rHt').textContent=h;
+  var u=Math.min(26,520/(h*Math.cos(th*D)+1),260/(h*Math.sin(th*D)+1));
+  var t=tri(svg,th,h,u,80,300,{th:'θ',opp:'opposite = '+MT.round(h*Math.sin(th*D),2),adj:'adjacent = '+MT.round(h*Math.cos(th*D),2),hyp:'hypotenuse = '+h});
+  var s=Math.sin(th*D),c=Math.cos(th*D),tn=Math.tan(th*D);
+  $('rTab').innerHTML='<tr><th>sin θ = '+FR('opp','hyp')+'</th><th>cos θ = '+FR('adj','hyp')+'</th><th>tan θ = '+FR('opp','adj')+'</th></tr><tr><td>'+FR(MT.round(t.opp,2),h)+' = '+MT.round(s,4)+'</td><td>'+FR(MT.round(t.adj,2),h)+' = '+MT.round(c,4)+'</td><td>'+FR(MT.round(t.opp,2),MT.round(t.adj,2))+' = '+MT.round(tn,4)+'</td></tr>';
+  $('rMsg').textContent='Change the hypotenuse: the sides change but sin '+th+'° = '+MT.round(s,4)+', cos '+th+'° = '+MT.round(c,4)+' and tan '+th+'° = '+MT.round(tn,4)+' stay the same. The ratios depend only on the angle. Remember SOH-CAH-TOA.';
+}
+['rT','rH'].forEach(function(i){$(i).oninput=rDraw;});
+/* ---------- find a side ---------- */
+var sq=null;
+function sNew(p){
+  p=(p&&p.th)?p:null;var un=(p&&p.u)||'cm';
+  var th=p?p.th:ri(20,70),known=p?p.known:['hyp','adj','opp'][ri(0,2)],unk=p?p.unk:['opp','adj','hyp'].filter(function(x){return x!==known;})[ri(0,1)],len=p?p.len:ri(5,20);
+  var ratio=known==='hyp'||unk==='hyp'?(unk==='hyp'?(known==='opp'?'sin':'cos'):(unk==='opp'?'sin':'cos')):'tan';
+  var val={hyp:0,adj:0,opp:0};
+  if(known==='hyp')val.hyp=len;else if(known==='opp')val.hyp=len/Math.sin(th*D);else val.hyp=len/Math.cos(th*D);
+  val.opp=val.hyp*Math.sin(th*D);val.adj=val.hyp*Math.cos(th*D);
+  sq={th:th,known:known,unk:unk,len:len,ratio:ratio,ans:val[unk]};
+  var svg=$('sSvg');MT.clear(svg);var u=Math.min(20,500/(val.adj+1),240/(val.opp+1));
+  var L={th:th+'°',opp:'?',adj:'?',hyp:'?'};L[known]=len+' '+un;L[unk]='x '+un;L.opp=L.opp==='?'?'':L.opp;L.adj=L.adj==='?'?'':L.adj;L.hyp=L.hyp==='?'?'':L.hyp;
+  tri(svg,th,val.hyp,u,80,270,L);
+  $('sQ').textContent='Find x. (Label the sides opp, adj, hyp from the angle '+th+'°.)';
+  $('sAns').value='';$('sRes').textContent='';$('sRes').className='msg';$('sMsg').textContent='';
+}
+$('sNew').onclick=function(){sNew();};
+MT.checker('sAns','sChk','sRes',function(){
+  var r=$('sR').value,okRatio=r===sq.ratio;
+  $('sMsg').innerHTML='Known: '+sq.known+' = '+sq.len+', unknown: '+sq.unk+'. Use '+sq.ratio+' '+sq.th+'° = '+({sin:FR('opp','hyp'),cos:FR('adj','hyp'),tan:FR('opp','adj')}[sq.ratio])+'.';
+  return {v:okRatio?sq.ans:-9999,tol:0.06,show:MT.round(sq.ans,2)+' cm',hint:okRatio?'Not yet. Rearrange the ratio carefully, then use your calculator in degree mode.':'That is not the right ratio for the sides involved. Which two sides are in the question?'};
+});
+/* ---------- find an angle ---------- */
+var aq=null;
+function aNew(p){
+  var un=(p&&p.u)||'cm';
+  if(p&&p.k){aq={th:0,opp:p.opp,adj:p.adj,hyp:p.hyp,k:p.k};}else{
+  var th=ri(20,70),hyp=ri(8,20);aq={th:th,opp:Math.round(hyp*Math.sin(th*D)),adj:Math.round(hyp*Math.cos(th*D))};
+  var mode=ri(0,2);if(mode===0){aq.k='tan';}else if(mode===1){aq.k='sin';aq.hyp=Math.round(Math.sqrt(aq.opp*aq.opp+aq.adj*aq.adj)*10)/10;}else{aq.k='cos';aq.hyp=Math.round(Math.sqrt(aq.opp*aq.opp+aq.adj*aq.adj)*10)/10;}}
+  aq.ans=aq.k==='tan'?Math.atan(aq.opp/aq.adj)/D:aq.k==='sin'?Math.asin(aq.opp/aq.hyp)/D:Math.acos(aq.adj/aq.hyp)/D;
+  var svg=$('aSvg');MT.clear(svg);var u=Math.min(20,500/(aq.adj+1),230/(aq.opp+1));
+  var L={th:'θ',opp:'',adj:'',hyp:''};
+  var rd=function(v){return Math.round(v*100)/100+' '+un;};if(aq.k==='tan'){L.opp=rd(aq.opp);L.adj=rd(aq.adj);}else if(aq.k==='sin'){L.opp=rd(aq.opp);L.hyp=rd(aq.hyp);}else{L.adj=rd(aq.adj);L.hyp=rd(aq.hyp);}
+  var hh=Math.sqrt(aq.opp*aq.opp+aq.adj*aq.adj);tri(svg,Math.atan2(aq.opp,aq.adj)/D,hh,u,80,260,L);
+  $('aQ').textContent='Find the angle θ.';$('aAns').value='';$('aRes').textContent='';$('aRes').className='msg';$('aMsg').textContent='';
+}
+$('aNew').onclick=function(){aNew();};
+MT.checker('aAns','aChk','aRes',function(){
+  var rr={tan:'tan θ = '+FR('opp','adj'),sin:'sin θ = '+FR('opp','hyp'),cos:'cos θ = '+FR('adj','hyp')};
+  $('aMsg').innerHTML='Use '+rr[aq.k]+', then θ = '+aq.k+'⁻¹(ratio) = '+MT.round(aq.ans,1)+'°.';
+  return {v:aq.ans,tol:0.15,show:MT.round(aq.ans,1)+'°',hint:'Not yet. Find the ratio first, then use the inverse function ('+aq.k+'⁻¹) on your calculator.'};
+});
+/* ---------- elevation / depression ---------- */
+function eDraw(){
+  var k=$('eK').value,a=+$('eA').value,d=+$('eD').value,svg=$('eSvg');MT.clear(svg);$('eAt').textContent=a+'°';$('eDt').textContent=d+' m';
+  var h=d*Math.tan(a*D),u=Math.min(5,420/d,250/(h+1)),gx=80,gy=300;
+  svg.appendChild(el('line',{x1:40,y1:gy,x2:860,y2:gy,stroke:'#8d99ae','stroke-width':4}));
+  var tx=gx+d*u,top=gy-h*u;
+  svg.appendChild(el('rect',{x:tx-6,y:top,width:12,height:h*u,fill:'#adb5bd',stroke:'#495057'}));
+  var ox=gx,oy=k==='up'?gy:top; /* observer at bottom (elevation) or at top looking down (depression) */
+  if(k==='up'){
+    svg.appendChild(el('text',{x:gx-6,y:gy-8,'font-size':26},'🧍'));
+    svg.appendChild(el('line',{x1:gx,y1:gy,x2:tx,y2:top,stroke:'#d6336c','stroke-width':3}));
+    svg.appendChild(el('line',{x1:gx,y1:gy,x2:tx,y2:gy,stroke:'#302e20','stroke-width':2,'stroke-dasharray':'6 4'}));
+    svg.appendChild(el('path',{d:'M'+(gx+60)+' '+gy+' A60 60 0 0 0 '+(gx+60*Math.cos(a*D))+' '+(gy-60*Math.sin(a*D)),fill:'none',stroke:'#d6336c','stroke-width':3}));
+    svg.appendChild(el('text',{x:gx+72,y:gy-12,'font-size':16,'font-weight':900,fill:'#d6336c'},a+'°'));
+  }else{
+    svg.appendChild(el('text',{x:tx-10,y:top-4,'font-size':26},'🧍'));
+    svg.appendChild(el('line',{x1:tx,y1:top,x2:gx,y2:gy,stroke:'#d6336c','stroke-width':3}));
+    svg.appendChild(el('line',{x1:tx,y1:top,x2:gx,y2:top,stroke:'#302e20','stroke-width':2,'stroke-dasharray':'6 4'}));
+    svg.appendChild(el('path',{d:'M'+(tx-60)+' '+top+' A60 60 0 0 0 '+(tx-60*Math.cos(a*D))+' '+(top+60*Math.sin(a*D)),fill:'none',stroke:'#d6336c','stroke-width':3}));
+    svg.appendChild(el('text',{x:tx-96,y:top+30,'font-size':16,'font-weight':900,fill:'#d6336c'},a+'°'));
+    svg.appendChild(el('text',{x:gx,y:gy-8,'font-size':20},'🚩'));
+  }
+  svg.appendChild(el('text',{x:(gx+tx)/2,y:gy+22,'text-anchor':'middle','font-size':16,'font-weight':800},d+' m'));
+  svg.appendChild(el('text',{x:tx+14,y:(gy+top)/2,'font-size':16,'font-weight':900,fill:'#1c6fb8'},'height = ?'));
+  $('eEq').innerHTML='tan '+a+'° = '+FR('height',d)+'   so   height = '+d+' × tan '+a+'° = '+MT.round(h,2)+' m';
+  $('eMsg').textContent=k==='up'?'The angle of elevation is measured UP from the horizontal to the line of sight.':'The angle of depression is measured DOWN from the horizontal. It equals the angle of elevation from below (alternate angles).';
+  $('eRes').textContent='';$('eRes').className='msg';
+}
+['eK','eA','eD'].forEach(function(i){$(i).oninput=eDraw;});
+MT.checker('eAns','eChk','eRes',function(){var a=+$('eA').value,d=+$('eD').value,h=d*Math.tan(a*D);return {v:h,tol:0.1,show:MT.round(h,2)+' m',hint:'Not yet. height = distance × tan(angle). Is your calculator in degree mode?'};});
+MT.onQ=function(q){
+  if(q.tab==='rat'){$('rT').value=q.t;$('rH').value=q.h||10;rDraw();}
+  else if(q.tab==='elev'){$('eK').value=q.k;$('eA').value=q.a;$('eD').value=q.d;eDraw();}
+  else if(q.tab==='side'){sNew(q);}
+  else if(q.tab==='ang'){aNew(q);}
+};
+
+/* ================= guided tabs ================= */
+var pickR=MT.pick;
+function nn(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):String(MT.round(x,4));}
+function s3(v){return parseFloat(Math.abs(v)<1e-12?0:v.toPrecision(3));}
+function t3(v){return Math.pow(10,Math.floor(Math.log10(Math.abs(v)))-2)*1.001;}
+function rt(name,th){return name==='sin'?Math.sin(th*D):name==='cos'?Math.cos(th*D):Math.tan(th*D);}
+function r4(x){return Math.round(x*10000)/10000;}
+function ptx(svg,x,y,s,o){o=o||{};svg.appendChild(el('text',{x:x,y:y,'text-anchor':o.a||'middle','font-size':o.s||16,'font-weight':900,fill:o.f||'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3},s));}
+var TGT=null;function tg(id){return TGT||$(id);}
+var ROLES=['opposite','adjacent','hypotenuse'],RN={opp:'opposite',adj:'adjacent',hyp:'hypotenuse'};
+function ratioOf(a,b){var s=[a,b].sort().join();return s==='hyp,opp'?'sin':s==='adj,hyp'?'cos':'tan';}
+function sidesOf(th,known,len){var v={hyp:0,adj:0,opp:0};if(known==='hyp')v.hyp=len;else if(known==='opp')v.hyp=len/Math.sin(th*D);else v.hyp=len/Math.cos(th*D);v.opp=v.hyp*Math.sin(th*D);v.adj=v.hyp*Math.cos(th*D);return v;}
+function drawT(id,th,val,lab){var svg=tg(id);MT.clear(svg);var u=Math.min(20,500/(val.adj+1),230/(val.opp+1));tri(svg,th,val.hyp,u,80,270,lab);}
+var FORM={sin:'sin θ = '+FR('opposite','hypotenuse'),cos:'cos θ = '+FR('adjacent','hypotenuse'),tan:'tan θ = '+FR('opposite','adjacent')};
+
+/* ----- write the ratios (given sides) ----- */
+var TRI=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29],[9,40,41],[6,8,10],[12,16,20],[9,12,15]];
+var TLQ=null;
+function tlGen(sel){sel=sel||$('tlT').value;var tr=pickR(TRI),k=sel==='mix'?pickR(['sin','cos','tan']):sel,sw=Math.random()<0.5;return {k:k,AB:sw?tr[0]:tr[1],BC:sw?tr[1]:tr[0],AC:tr[2],ang:pickR(['A','C'])};}
+function tlMake(Q){var ang=Q.ang,opp=ang==='A'?Q.BC:Q.AB,adj=ang==='A'?Q.AB:Q.BC,hyp=Q.AC,k=Q.k,G={},num=k==='tan'?opp:k==='sin'?opp:adj,den=k==='tan'?adj:hyp,val=num/den;
+  G.text='In triangle ABC, ∠ABC = 90°, AB = '+Q.AB+' cm, BC = '+Q.BC+' cm and AC = '+Q.AC+' cm. Write down '+k+' '+ang+' as a decimal, correct to 3 decimal places.';
+  G.steps=[{label:'Side opposite angle '+ang+' (cm)',sub:'the side that does not touch '+ang,ans:opp,tol:1e-9,hint:'Angle '+ang+' is at vertex '+ang+'. The opposite side is the one NOT touching '+ang+': '+(ang==='A'?'BC':'AB')+'.'},{label:'Side adjacent to angle '+ang+' (cm)',sub:'touches '+ang+' but is not the hypotenuse',ans:adj,tol:1e-9,hint:'The adjacent side touches '+ang+' and the right angle: '+(ang==='A'?'AB':'BC')+'.'},{label:'Hypotenuse (cm)',sub:'opposite the right angle',ans:hyp,tol:1e-9,hint:'The hypotenuse is opposite the 90° angle at B: AC.'},{label:k+' '+ang+' (3 d.p.)',sub:k==='sin'?FR('opposite','hypotenuse'):k==='cos'?FR('adjacent','hypotenuse'):FR('opposite','adjacent'),ans:val,tol:0.0006,hint:(k==='tan'?'tan = '+FR('opp','adj'):k==='sin'?'sin = '+FR('opp','hyp'):'cos = '+FR('adj','hyp'))+' = '+FR(num,den)+'.'}];
+  G.final=k+' '+ang+' = '+num+'/'+den+' = '+nn(MT.round(val,3))+'.';G.work='<div>Opposite '+ang+' = '+opp+', adjacent = '+adj+', hypotenuse = '+hyp+'.</div><div>'+k+' '+ang+' = '+(k==='sin'?FR('opp','hyp'):k==='cos'?FR('adj','hyp'):FR('opp','adj'))+' = '+num+'/'+den+' = <b>'+nn(MT.round(val,3))+'</b>.</div>';G.pr={ask:'Find '+k+' '+ang+' (3 d.p.).',idx:3};
+  G.facts='<b>SOH-CAH-TOA:</b> sin = '+FR('Opposite','Hypotenuse')+', cos = '+FR('Adjacent','Hypotenuse')+', tan = '+FR('Opposite','Adjacent')+'. The names are relative to the angle you are using.';
+  G.draw=function(sa){var svg=tg('tlSvg');MT.clear(svg);var u=Math.min(18,480/(Q.AB+1),220/(Q.BC+1)),x0=120,y0=270,A=[x0,y0],B=[x0+Q.AB*u,y0],C=[B[0],y0-Q.BC*u];
+    svg.appendChild(el('polygon',{points:A+' '+B+' '+C,fill:'#eef2de',stroke:'#385943','stroke-width':3}));svg.appendChild(el('rect',{x:B[0]-12,y:B[1]-12,width:12,height:12,fill:'none',stroke:'#385943','stroke-width':2}));
+    ptx(svg,A[0]-14,A[1]+6,'A');ptx(svg,B[0]+16,B[1]+6,'B');ptx(svg,C[0]+16,C[1]-4,'C');ptx(svg,(A[0]+B[0])/2,y0+26,'AB = '+Q.AB+' cm',{s:15});ptx(svg,B[0]+14,(B[1]+C[1])/2,'BC = '+Q.BC+' cm',{a:'start',s:15});ptx(svg,(A[0]+C[0])/2-14,(A[1]+C[1])/2-10,'AC = '+Q.AC+' cm',{a:'end',s:15});};
+  return G;}
+function tlBuild(){var G=tlMake(TLQ);$('tlQ').textContent=G.text;return G;}
+var TLS=MT.Stepper('tl',tlBuild);$('tlNew').onclick=function(){TLQ=tlGen();TLS.go(false);};$('tlT').onchange=function(){TLQ=tlGen();TLS.go(false);};
+
+/* ----- find a side (guided) ----- */
+var FSQ=null,FSK={ho:['hyp','opp'],ha:['hyp','adj'],oa:['opp','adj'],oh:['opp','hyp'],ah:['adj','hyp'],ao:['adj','opp']};
+function fsGen(sel){sel=sel||$('fsT').value;var k=sel==='mix'?pickR(Object.keys(FSK)):sel;return {th:ri(20,70),known:FSK[k][0],unk:FSK[k][1],len:ri(5,30)};}
+function fsMake(Q){var th=Q.th,v=sidesOf(th,Q.known,Q.len),x=v[Q.unk],r=ratioOf(Q.known,Q.unk),rv=rt(r,th),G={},un=Q.u||'cm';
+  G.text='In a right-angled triangle the angle θ is '+th+'°. The '+RN[Q.known]+' side (relative to θ) is '+Q.len+' '+un+'. Find the '+RN[Q.unk]+' side x, correct to 3 significant figures.';
+  G.steps=[{label:'The given side ('+Q.len+' '+un+') is the',sub:'opposite, adjacent or hypotenuse (relative to θ)?',choice:ROLES,ans:RN[Q.known],hint:'Opposite is across from θ, adjacent touches θ (not the hypotenuse), the hypotenuse is opposite the right angle.'},{label:'The side x is the',sub:'relative to θ',choice:ROLES,ans:RN[Q.unk],hint:'Decide whether x is across from θ, next to θ, or opposite the right angle.'},{label:'Which ratio uses these two sides?',sub:'SOH-CAH-TOA',choice:['sin','cos','tan'],ans:r,hint:'sin: opposite & hypotenuse; cos: adjacent & hypotenuse; tan: opposite & adjacent.'},{label:'Value of that ratio at '+th+'° (4 d.p.)',sub:'calculator in degree mode',ans:r4(rv),tol:0.0006,hint:r+' '+th+'° on your calculator.'},{label:'x ('+un+', 3 s.f.)',sub:Q.unk==='hyp'||Q.known==='hyp'?(Q.unk==='hyp'?'x = '+FR(Q.len,r+' '+th+'°'):'x = '+Q.len+' × '+r+' '+th+'°'):(Q.unk==='opp'?'x = '+Q.len+' × tan '+th+'°':'x = '+FR(Q.len,'tan '+th+'°')),ans:x,tol:t3(x),hint:(r==='tan'?(Q.unk==='opp'?'opp = adj × tan θ':'adj = '+FR('opp','tan θ')):(Q.unk==='hyp'?'hyp = '+FR(RN[Q.known],r+' θ'):RN[Q.unk]+' = hyp × '+r+' θ'))+': '+(Q.unk==='hyp'||(r==='tan'&&Q.unk==='adj')?FR(Q.len,nn(r4(rv))):Q.len+' × '+nn(r4(rv)))+'.'}];
+  G.final='x = '+s3(x)+' '+un+'.';G.work='<div>Given: '+RN[Q.known]+' = '+Q.len+'; wanted: '+RN[Q.unk]+' (x). Use <b>'+r+'</b>: '+FORM[r]+'.</div><div>'+r+' '+th+'° = '+nn(r4(rv))+'. '+(Q.unk==='hyp'||(r==='tan'&&Q.unk==='adj')?'x = '+FR(Q.len,nn(r4(rv))):'x = '+Q.len+' × '+nn(r4(rv)))+' = <b>'+s3(x)+' '+un+'</b> (3 s.f.).</div>';G.pr={ask:'Find x ('+un+', 3 s.f.).',idx:4};
+  G.facts='<b>Steps:</b> 1) name the sides from the angle; 2) pick sin, cos or tan; 3) write the equation (ratio = '+FR('side','side')+'); 4) rearrange (multiply to find the top, divide to find the bottom); 5) calculator in degree mode.';
+  G.draw=function(sa){var L={th:th+'°',opp:'',adj:'',hyp:''};L[Q.known]=Q.len+' '+un;L[Q.unk]=sa?s3(x)+' '+un:'x '+un;drawT('fsSvg',th,v,L);};return G;}
+function fsBuild(){var G=fsMake(FSQ);$('fsQ').textContent=G.text;return G;}
+var FSS=MT.Stepper('fs',fsBuild);$('fsNew').onclick=function(){FSQ=fsGen();FSS.go(false);};$('fsT').onchange=function(){FSQ=fsGen();FSS.go(false);};
+
+/* ----- find an angle (guided) ----- */
+var FAQ=null;
+function faGen(sel){sel=sel||$('faT').value;var k=sel==='mix'?pickR(['tan','sin','cos']):sel,a=ri(3,20),b=ri(3,20),q={k:k};
+  if(k==='tan'){do{b=ri(3,20);}while(b===a);q.opp=a;q.adj=b;}
+  else{var o=ri(4,20),aj=ri(4,20),hy=Math.round(Math.sqrt(o*o+aj*aj)*10)/10;q.hyp=hy;if(k==='sin'){q.opp=o;}else{q.adj=aj;}}
+  return q;}
+function faMake(Q){var k=Q.k,G={},n,d,ratio,th,u='cm';
+  if(k==='tan'){n=Q.opp;d=Q.adj;}else if(k==='sin'){n=Q.opp;d=Q.hyp;}else{n=Q.adj;d=Q.hyp;}ratio=n/d;th=(k==='tan'?Math.atan(ratio):k==='sin'?Math.asin(ratio):Math.acos(ratio))/D;
+  var known=k==='tan'?['opposite',Q.opp,'adjacent',Q.adj]:k==='sin'?['opposite',Q.opp,'hypotenuse',Q.hyp]:['adjacent',Q.adj,'hypotenuse',Q.hyp];
+  G.text='In a right-angled triangle the side opposite θ... the '+known[0]+' side is '+known[1]+' cm and the '+known[2]+' side is '+known[3]+' cm. Find the angle θ, correct to 1 decimal place.';
+  G.text='In a right-angled triangle, the '+known[0]+' side (relative to the angle θ) is '+known[1]+' cm and the '+known[2]+' side is '+known[3]+' cm. Find θ, correct to 1 decimal place.';
+  G.steps=[{label:'Which ratio uses these two sides?',sub:'the '+known[0]+' and the '+known[2],choice:['sin','cos','tan'],ans:k,hint:'sin: opposite & hypotenuse; cos: adjacent & hypotenuse; tan: opposite & adjacent.'},{label:k+' θ as a decimal (4 d.p.)',sub:(k==='tan'?FR('opposite','adjacent'):k==='sin'?FR('opposite','hypotenuse'):FR('adjacent','hypotenuse'))+' = '+FR(n,d),ans:r4(ratio),tol:0.0006,hint:FR(n,d)+'.'},{label:'θ (1 d.p.)',sub:k+'⁻¹ of that ratio',ans:th,tol:0.11,hint:'Use the inverse key: θ = '+k+'⁻¹('+nn(r4(ratio))+'). Calculator in degree mode.'}];
+  G.final='θ = '+nn(MT.round(th,1))+'°.';G.work='<div>Use <b>'+k+'</b>: '+FORM[k]+'.</div><div>'+k+' θ = '+FR(n,d)+' = '+nn(r4(ratio))+', so θ = '+k+'⁻¹('+nn(r4(ratio))+') = <b>'+nn(MT.round(th,1))+'°</b>.</div>';G.pr={ask:'Find θ (1 d.p.).',idx:2};
+  G.facts='<b>Finding an angle:</b> choose the ratio from the two sides you know, work out ratio = '+FR('side','side')+', then use the INVERSE key (sin⁻¹, cos⁻¹ or tan⁻¹) to get the angle.';
+  G.draw=function(sa){var o=k==='tan'?Q.opp:k==='sin'?Q.opp:Math.sqrt(Math.max(1,Q.hyp*Q.hyp-Q.adj*Q.adj)),aj=k==='tan'?Q.adj:k==='cos'?Q.adj:Math.sqrt(Math.max(1,Q.hyp*Q.hyp-Q.opp*Q.opp)),hh=Math.sqrt(o*o+aj*aj),svg=tg('faSvg');MT.clear(svg);var u2=Math.min(20,500/(aj+1),230/(o+1)),L={th:sa?nn(MT.round(th,1))+'°':'θ',opp:'',adj:'',hyp:''};if(k==='tan'){L.opp=Q.opp+' cm';L.adj=Q.adj+' cm';}else if(k==='sin'){L.opp=Q.opp+' cm';L.hyp=Q.hyp+' cm';}else{L.adj=Q.adj+' cm';L.hyp=Q.hyp+' cm';}tri(svg,Math.atan2(o,aj)/D,hh,u2,80,270,L);};
+  return G;}
+function faBuild(){var G=faMake(FAQ);$('faQ').textContent=G.text;return G;}
+var FAS=MT.Stepper('fa',faBuild);$('faNew').onclick=function(){FAQ=faGen();FAS.go(false);};$('faT').onchange=function(){FAQ=faGen();FAS.go(false);};
+
+/* ----- real problems ----- */
+var TWQ=null;
+function twGen(sel){sel=sel||$('twT').value;var k=sel==='mix'?pickR(['ele','dep','ang','sh']):sel,q={k:k};
+  if(k==='ele'){q.th=ri(25,60);q.d=ri(15,60);q.e=pickR([1.5,1.55,1.6,1.65,1.7]);}
+  else if(k==='dep'){q.th=ri(15,40);q.h=ri(20,90);}
+  else if(k==='ang'){q.d=ri(20,80);q.h=ri(10,70);q.e=pickR([0,0,1.5,1.6]);if(q.h<=q.e+1)q.h=q.e+10;}
+  else{q.th=ri(25,60);q.h=pickR([3,4,5,6,8,10]);}
+  return q;}
+function twMake(Q){var k=Q.k,G={},svg;
+  if(k==='ele'){var up=Q.d*Math.tan(Q.th*D),H=up+Q.e;G.text='An observer\'s eye is '+Q.e+' m above level ground and '+Q.d+' m from the foot of a vertical tower. The angle of elevation of the top of the tower from the observer\'s eye is '+Q.th+'°. Find the height of the tower, correct to 3 significant figures.';
+    G.steps=[{label:'Which ratio links the angle, the horizontal distance and the height above eye level?',sub:'opposite = height above the eye, adjacent = '+Q.d+' m',choice:['sin','cos','tan'],ans:'tan',hint:'The horizontal distance is the adjacent side and the height above eye level is the opposite side: tan.'},{label:'Height above eye level (m)',sub:Q.d+' × tan '+Q.th+'°',ans:up,tol:0.011+up*0.0006,hint:'tan '+Q.th+'° = '+FR('height above eye',Q.d)+', so height above eye = '+Q.d+' × tan '+Q.th+'°.'},{label:'Height of the tower (m, 3 s.f.)',sub:'add the eye height',ans:H,tol:t3(H),hint:'The eye is '+Q.e+' m above the ground: add it. '+nn(MT.round(up,2))+' + '+Q.e+'.'}];
+    G.final='The tower is '+s3(H)+' m tall.';G.work='<div>tan '+Q.th+'° = '+FR('height above eye',Q.d)+', so height above eye = '+Q.d+' × tan '+Q.th+'° = '+nn(MT.round(up,2))+' m.</div><div>Tower = '+nn(MT.round(up,2))+' + '+Q.e+' = <b>'+s3(H)+' m</b> (3 s.f.).</div>';G.pr={ask:'Find the height of the tower (m, 3 s.f.).',idx:2};
+    G.draw=function(sa){svg=tg('twSvg');MT.clear(svg);var u=Math.min(5,420/Q.d,200/(H+1)),gx=80,gy=270,tx=gx+Q.d*u,top=gy-H*u,ey=gy-Q.e*u;svg.appendChild(el('line',{x1:40,y1:gy,x2:860,y2:gy,stroke:'#8d99ae','stroke-width':4}));svg.appendChild(el('rect',{x:tx-6,y:top,width:12,height:H*u,fill:'#adb5bd',stroke:'#495057'}));svg.appendChild(el('line',{x1:gx,y1:ey,x2:tx,y2:top,stroke:'#d6336c','stroke-width':3}));svg.appendChild(el('line',{x1:gx,y1:ey,x2:tx,y2:ey,stroke:'#302e20','stroke-width':2,'stroke-dasharray':'6 4'}));svg.appendChild(el('line',{x1:gx,y1:ey,x2:gx,y2:gy,stroke:'#2f9e55','stroke-width':3}));
+      svg.appendChild(el('path',{d:'M'+(gx+50)+' '+ey+' A50 50 0 0 0 '+(gx+50*Math.cos(Q.th*D))+' '+(ey-50*Math.sin(Q.th*D)),fill:'none',stroke:'#d6336c','stroke-width':3}));ptx(svg,gx+62,ey-10,Q.th+'°',{a:'start',f:'#d6336c'});ptx(svg,(gx+tx)/2,gy+24,Q.d+' m');ptx(svg,gx-8,(ey+gy)/2,Q.e+' m',{a:'end',f:'#2f9e55'});ptx(svg,tx+14,(gy+top)/2,'height = '+(sa?s3(H)+' m':'?'),{a:'start',f:'#1c6fb8'});};}
+  else if(k==='dep'){var dist=Q.h/Math.tan(Q.th*D);G.text='From the top of a vertical cliff '+Q.h+' m above sea level, the angle of depression of a boat is '+Q.th+'°. Find the horizontal distance of the boat from the foot of the cliff, correct to 3 significant figures.';
+    G.steps=[{label:'Angle at the boat inside the triangle (°)',sub:'alternate angles: depression = elevation from the boat',ans:Q.th,tol:1e-9,hint:'The angle of depression from the top equals the angle of elevation from the boat (alternate angles between parallel lines).'},{label:'Which ratio uses the height ('+Q.h+' m, opposite) and the distance (adjacent)?',sub:'',choice:['sin','cos','tan'],ans:'tan',hint:'Height is opposite the angle at the boat; the distance is adjacent: tan.'},{label:'Horizontal distance (m, 3 s.f.)',sub:FR(Q.h,'tan '+Q.th+'°'),ans:dist,tol:t3(dist),hint:'tan '+Q.th+'° = '+FR(Q.h,'distance')+', so distance = '+FR(Q.h,'tan '+Q.th+'°')+'.'}];
+    G.final='The boat is '+s3(dist)+' m from the cliff.';G.work='<div>Angle of depression = angle of elevation from the boat = '+Q.th+'°.</div><div>tan '+Q.th+'° = '+FR(Q.h,'d')+', so d = '+FR(Q.h,'tan '+Q.th+'°')+' = <b>'+s3(dist)+' m</b> (3 s.f.).</div>';G.pr={ask:'Find the horizontal distance (m, 3 s.f.).',idx:2};
+    G.draw=function(sa){svg=tg('twSvg');MT.clear(svg);var u=Math.min(5,560/dist,220/Q.h),gx=80,gy=270,tx=gx+dist*u,top=gy-Q.h*u;svg.appendChild(el('line',{x1:40,y1:gy,x2:860,y2:gy,stroke:'#8d99ae','stroke-width':4}));svg.appendChild(el('rect',{x:gx-6,y:top,width:12,height:Q.h*u,fill:'#adb5bd',stroke:'#495057'}));svg.appendChild(el('line',{x1:gx,y1:top,x2:tx,y2:gy,stroke:'#d6336c','stroke-width':3}));svg.appendChild(el('line',{x1:gx,y1:top,x2:tx,y2:top,stroke:'#302e20','stroke-width':2,'stroke-dasharray':'6 4'}));
+      svg.appendChild(el('path',{d:'M'+(gx+50)+' '+top+' A50 50 0 0 1 '+(gx+50*Math.cos(Q.th*D))+' '+(top+50*Math.sin(Q.th*D)),fill:'none',stroke:'#d6336c','stroke-width':3}));ptx(svg,gx+60,top+30,Q.th+'°',{a:'start',f:'#d6336c'});ptx(svg,gx-12,(top+gy)/2,Q.h+' m',{a:'end'});ptx(svg,(gx+tx)/2,gy+24,'distance = '+(sa?s3(dist)+' m':'?'));svg.appendChild(el('text',{x:tx-10,y:gy-8,'font-size':24},'⛵'));};}
+  else if(k==='ang'){var up2=Q.h-Q.e,ratio=up2/Q.d,th=Math.atan(ratio)/D;G.text='A '+(Q.e?'tree':'tower')+' is '+Q.h+' m tall. '+(Q.e?'An observer whose eye is '+Q.e+' m above level ground stands':'A point on level ground is')+' '+Q.d+' m from the foot of it. Find the angle of elevation of the top '+(Q.e?'from the observer\'s eye':'from the point')+', correct to 1 decimal place.';
+    G.steps=[{label:'Height of the top above the eye level (m)',sub:Q.e?Q.h+' − '+Q.e:'the whole height',ans:up2,tol:1e-9,hint:Q.e?'The angle is measured from the eye, so subtract the eye height: '+Q.h+' − '+Q.e+'.':'The observer is at ground level, so use the full height.'},{label:'tan θ = '+FR('opposite','adjacent')+' (4 d.p.)',sub:FR(nn(up2),Q.d),ans:r4(ratio),tol:0.0006,hint:'opposite = '+nn(up2)+', adjacent = '+Q.d+'.'},{label:'Angle of elevation θ (1 d.p.)',sub:'tan⁻¹ of the ratio',ans:th,tol:0.11,hint:'θ = tan⁻¹('+nn(r4(ratio))+').'}];
+    G.final='θ = '+nn(MT.round(th,1))+'°.';G.work='<div>Height above eye = '+Q.h+(Q.e?' − '+Q.e:'')+' = '+nn(up2)+' m.</div><div>tan θ = '+FR(nn(up2),Q.d)+' = '+nn(r4(ratio))+', so θ = tan⁻¹ = <b>'+nn(MT.round(th,1))+'°</b>.</div>';G.pr={ask:'Find the angle of elevation (1 d.p.).',idx:2};
+    G.draw=function(sa){svg=tg('twSvg');MT.clear(svg);var u=Math.min(5,420/Q.d,200/(Q.h+1)),gx=80,gy=270,tx=gx+Q.d*u,top=gy-Q.h*u,ey=gy-Q.e*u;svg.appendChild(el('line',{x1:40,y1:gy,x2:860,y2:gy,stroke:'#8d99ae','stroke-width':4}));svg.appendChild(el('rect',{x:tx-6,y:top,width:12,height:Q.h*u,fill:'#adb5bd',stroke:'#495057'}));svg.appendChild(el('line',{x1:gx,y1:ey,x2:tx,y2:top,stroke:'#d6336c','stroke-width':3}));svg.appendChild(el('line',{x1:gx,y1:ey,x2:tx,y2:ey,stroke:'#302e20','stroke-width':2,'stroke-dasharray':'6 4'}));if(Q.e)svg.appendChild(el('line',{x1:gx,y1:ey,x2:gx,y2:gy,stroke:'#2f9e55','stroke-width':3}));
+      ptx(svg,gx+60,ey-10,'θ = '+(sa?nn(MT.round(th,1))+'°':'?'),{a:'start',f:'#d6336c'});ptx(svg,(gx+tx)/2,gy+24,Q.d+' m');ptx(svg,tx+14,(gy+top)/2,Q.h+' m',{a:'start',f:'#1c6fb8'});};}
+  else{var len=Q.h/Math.tan(Q.th*D);G.text='A vertical pole '+Q.h+' m tall casts a shadow on level ground when the angle of elevation of the sun is '+Q.th+'°. Find the length of the shadow, correct to 3 significant figures.';
+    G.steps=[{label:'Which ratio uses the pole (opposite) and the shadow (adjacent)?',sub:'the angle is at the end of the shadow',choice:['sin','cos','tan'],ans:'tan',hint:'The pole is opposite the sun\'s angle and the shadow is adjacent: tan.'},{label:'tan '+Q.th+'° (4 d.p.)',sub:'calculator in degree mode',ans:r4(Math.tan(Q.th*D)),tol:0.0006,hint:'tan '+Q.th+'°.'},{label:'Length of the shadow (m, 3 s.f.)',sub:FR(Q.h,'tan '+Q.th+'°'),ans:len,tol:t3(len),hint:'tan '+Q.th+'° = '+FR(Q.h,'shadow')+', so shadow = '+FR(Q.h,nn(r4(Math.tan(Q.th*D))))+'.'}];
+    G.final='The shadow is '+s3(len)+' m long.';G.work='<div>tan '+Q.th+'° = '+nn(r4(Math.tan(Q.th*D)))+'.</div><div>Shadow = '+FR(Q.h,nn(r4(Math.tan(Q.th*D))))+' = <b>'+s3(len)+' m</b> (3 s.f.).</div>';G.pr={ask:'Find the length of the shadow (m, 3 s.f.).',idx:2};
+    G.draw=function(sa){svg=tg('twSvg');MT.clear(svg);var u=Math.min(8,500/len,200/Q.h),gx=100,gy=270;svg.appendChild(el('line',{x1:40,y1:gy,x2:860,y2:gy,stroke:'#8d99ae','stroke-width':4}));svg.appendChild(el('rect',{x:gx-5,y:gy-Q.h*u,width:10,height:Q.h*u,fill:'#adb5bd',stroke:'#495057'}));svg.appendChild(el('line',{x1:gx,y1:gy-Q.h*u,x2:gx+len*u,y2:gy,stroke:'#ffa94d','stroke-width':3,'stroke-dasharray':'8 4'}));svg.appendChild(el('line',{x1:gx,y1:gy,x2:gx+len*u,y2:gy,stroke:'#302e20','stroke-width':5}));ptx(svg,gx-12,gy-Q.h*u/2,Q.h+' m',{a:'end'});ptx(svg,gx+len*u/2,gy+24,'shadow = '+(sa?s3(len)+' m':'?'));ptx(svg,gx+len*u-60,gy-14,Q.th+'°',{f:'#d6336c'});svg.appendChild(el('text',{x:gx+len*u+10,y:gy-30,'font-size':28},'☀️'));};}
+  G.facts='<b>Elevation and depression</b> are measured from the HORIZONTAL. Draw the right-angled triangle, mark the angle, label opposite/adjacent/hypotenuse, and remember that the angle is measured from the eye, not from the ground.';
+  return G;}
+function twBuild(){var G=twMake(TWQ);$('twQ').textContent=G.text;return G;}
+var TWS=MT.Stepper('tw',twBuild);$('twNew').onclick=function(){TWQ=twGen();TWS.go(false);};$('twT').onchange=function(){TWQ=twGen();TWS.go(false);};
+
+/* ----- two triangles ----- */
+var TTQ=null;
+function ttGen(){var a=ri(35,60),b=ri(20,a-8);return {a:a,b:b,bc:ri(8,20)};}
+function ttMake(Q){var AC=Q.bc*Math.tan(Q.a*D),CD=AC/Math.tan(Q.b*D),BD=Q.bc+CD,G={};
+  G.text='BCD is a straight line and AC is perpendicular to BD. ∠ABC = '+Q.a+'°, ∠ADC = '+Q.b+'° and BC = '+Q.bc+' cm. Find AC and CD, each correct to 3 significant figures.';
+  G.steps=[{label:'Triangle ABC: which ratio links AC and BC?',sub:'AC is opposite ∠ABC, BC is adjacent',choice:['sin','cos','tan'],ans:'tan',hint:'Opposite and adjacent to ∠B: tan.'},{label:'AC (cm)',sub:'BC × tan '+Q.a+'°',ans:AC,tol:t3(AC),hint:'tan '+Q.a+'° = '+FR('AC',Q.bc)+', so AC = '+Q.bc+' × tan '+Q.a+'°.'},{label:'Triangle ACD: CD (cm)',sub:FR('AC','tan '+Q.b+'°')+' (use the unrounded AC)',ans:CD,tol:t3(CD)+0.002*CD,hint:'tan '+Q.b+'° = '+FR('AC','CD')+', so CD = '+FR('AC','tan '+Q.b+'°')+' = '+FR(nn(MT.round(AC,3)),'tan '+Q.b+'°')+'.'},{label:'BD (cm)',sub:'BC + CD',ans:BD,tol:t3(BD)+0.002*BD,hint:'BD = BC + CD = '+Q.bc+' + '+nn(MT.round(CD,3))+'.'}];
+  G.final='AC = '+s3(AC)+' cm, CD = '+s3(CD)+' cm.';G.work='<div>Triangle ABC: AC = '+Q.bc+' × tan '+Q.a+'° = '+nn(MT.round(AC,3))+' cm.</div><div>Triangle ACD: CD = '+FR('AC','tan '+Q.b+'°')+' = '+FR(nn(MT.round(AC,3)),'tan '+Q.b+'°')+' = <b>'+s3(CD)+' cm</b>. So AC = <b>'+s3(AC)+' cm</b>.</div>';G.pr={ask:'Find CD (cm, 3 s.f.).',idx:2};
+  G.facts='<b>Two triangles:</b> they share the side AC. Use the triangle with the most information first to find AC, then use AC in the second triangle. Keep full calculator accuracy until the final rounding.';
+  G.draw=function(sa){var svg=tg('ttSvg');MT.clear(svg);var u=Math.min(10,700/(Q.bc+CD),220/AC),x0=100,y0=270,C=[x0+Q.bc*u,y0],D2=[C[0]+CD*u,y0],A=[C[0],y0-AC*u],B=[x0,y0];svg.appendChild(el('polygon',{points:B+' '+D2+' '+A,fill:'#eef2de',stroke:'#385943','stroke-width':3}));svg.appendChild(el('line',{x1:A[0],y1:A[1],x2:C[0],y2:C[1],stroke:'#d6336c','stroke-width':3}));svg.appendChild(el('rect',{x:C[0]-12,y:C[1]-12,width:12,height:12,fill:'none',stroke:'#385943','stroke-width':2}));
+    ptx(svg,B[0]-14,B[1]+6,'B');ptx(svg,C[0],C[1]+24,'C');ptx(svg,D2[0]+14,D2[1]+6,'D');ptx(svg,A[0],A[1]-10,'A');ptx(svg,(B[0]+C[0])/2,y0+26,'BC = '+Q.bc+' cm',{s:14});ptx(svg,B[0]+50,y0-8,Q.a+'°',{f:'#d6336c',s:14});ptx(svg,D2[0]-50,y0-8,Q.b+'°',{f:'#d6336c',s:14});ptx(svg,C[0]+10,(A[1]+C[1])/2,'AC = '+(sa?s3(AC):'?'),{a:'start',s:14});ptx(svg,(C[0]+D2[0])/2,y0+26,'CD = '+(sa?s3(CD):'?'),{s:14});};
+  return G;}
+function ttBuild(){var G=ttMake(TTQ);$('ttQ').textContent=G.text;return G;}
+var TTS=MT.Stepper('tt',ttBuild);$('ttNew').onclick=function(){TTQ=ttGen();TTS.go(false);};
+
+/* ----- practice ----- */
+var PQ=null,hn=0;
+function pNew(){var sel=$('pT').value,g=sel==='mix'?pickR(['tl','fs','fa','tw','tt']):sel,G;
+  if(g==='tl')G=tlMake(tlGen('mix'));else if(g==='fs')G=fsMake(fsGen('mix'));else if(g==='fa')G=faMake(faGen('mix'));else if(g==='tw')G=twMake(twGen('mix'));else G=ttMake(ttGen());
+  TGT=$('pSvg');MT.clear(TGT);if(G.draw)G.draw(false);TGT=null;
+  PQ={G:G,st:G.steps[G.pr.idx]};hn=0;$('pQ').textContent=G.text;$('pAsk').textContent=G.pr.ask;$('pAns').value='';MT.msg('pRes','');$('pWork').hidden=true;}
+$('pNew').onclick=pNew;$('pT').onchange=pNew;
+$('pChk').onclick=function(){var x=MT.parse($('pAns').value);if($('pAns').value.trim()===''){MT.msg('pRes','Type your answer first.','warn');return;}if(x===null){MT.msg('pRes','Type a number.','warn');return;}
+  if(Math.abs(x-PQ.st.ans)<=PQ.st.tol+1e-9){MT.msg('pRes','','ok');$('pRes').className='msg ok';$('pRes').textContent='Correct! '+PQ.G.final;}else MT.msg('pRes','Not yet. '+PQ.st.hint,'warn');};
+$('pHint').onclick=function(){var s=PQ.G.steps,i=Math.min(hn,s.length-1);hn++;MT.msg('pRes','Hint '+hn+': '+s[i].hint,'warn');};
+$('pShow').onclick=function(){$('pWork').innerHTML=PQ.G.work;$('pWork').hidden=false;};
+var _oldOnQ=MT.onQ;
+MT.onQ=function(q){
+  if(q.tab==='tl'){TLQ=q.q;TLS.go(false);}else if(q.tab==='fs'){FSQ=q.q;FSS.go(false);}else if(q.tab==='fa'){FAQ=q.q;FAS.go(false);}else if(q.tab==='tw'){TWQ=q.q;TWS.go(false);}else if(q.tab==='tt'){TTQ=q.q;TTS.go(false);}
+  else if(_oldOnQ)_oldOnQ(q);
+};
+
+rDraw();sNew();aNew();eDraw();TLQ=tlGen();TLS.go(false);FSQ=fsGen();FSS.go(false);FAQ=faGen();FAS.go(false);TWQ=twGen();TWS.go(false);TTQ=ttGen();TTS.go(false);pNew();
+
+if(window.CH){var CHM=CH.mount(document.querySelector('[data-panel="ch"]'),'trig');CH.hook(CHM);window.__CH=CHM;}else{var chb=document.querySelector('[data-tab="ch"]');if(chb)chb.style.display='none';}
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

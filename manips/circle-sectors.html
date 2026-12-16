@@ -1,0 +1,1576 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Arc Length, Sectors &amp; Radians — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<script defer src="mp-track.js"></script>
+<style>
+.sech{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sech b{font-size:1.02rem}
+.sech .row{max-width:100%;flex-wrap:wrap}
+.sech select{max-width:100%}
+.tog{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.88rem;cursor:pointer}
+.tog input{width:17px;height:17px;accent-color:var(--worked)}
+.tblwrap{overflow-x:auto;padding-bottom:4px}
+table.cmp td.k{background:#fffbe8}
+table.cmp td.g{background:#e6f7ea}
+table.cmp td.b{background:#e7f1fb}
+table.cmp th.l,table.cmp td.l{text-align:left}
+sup,sub{font-size:.72em;line-height:0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:6px 0}
+.ctl .sl{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ctl .v{font-weight:900;min-width:54px;display:inline-block}
+.ctl input[type=range]{min-width:150px}
+svg.fig2{width:100%;height:auto;display:block;background:#fffdf8;border:1px solid var(--line);border-radius:14px}
+.vrow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:6px 0 2px}
+/* step questions */
+.qe .dots{margin-bottom:6px}
+.qe .dot{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;margin-right:5px;font-weight:800;font-size:.82rem;background:#fff;border:1px solid var(--line);color:#8a8d78}
+.qe .dot.done{background:#2b8a3e;color:#fff;border-color:#2b8a3e}
+.qe .dot.now{background:#a76b00;color:#fff;border-color:#a76b00}
+.qe .stem{font-weight:800;font-size:1.04rem;margin:4px 0 8px;line-height:1.5}
+.qe .done-step{font-weight:700;color:var(--good);background:var(--good-bg);border-radius:10px;padding:6px 12px;margin:5px 0;line-height:1.55}
+.qe .cur{border:2px solid #e8c56a;background:#fffdf3;border-radius:14px;padding:12px 14px;margin:8px 0}
+.qe .cur .q{font-weight:800;margin-bottom:8px;line-height:1.5}
+.qe .row input[type=text]{width:110px}
+.qe .nrrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qe .nrrow input[type=text]{width:104px;text-align:center}
+.qe .row .lbl,.qe .nrrow .lbl{text-transform:none;letter-spacing:0;font-size:.92rem}
+.qe .nrrow select{max-width:100%;min-width:260px;font-size:.95rem}
+.qe .mcq{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.qe .mcq label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;cursor:pointer;font-weight:700}
+.qe .mcq label.ok{background:var(--good-bg);border-color:#2b8a3e}
+.qe .mcq label.bad{background:#ffe3e3;border-color:#c92a2a}
+.qe .mcq input{margin-top:4px;accent-color:var(--worked)}
+.qe .work{margin-top:8px;line-height:1.85}
+.qe .fin{font-weight:800}
+.why{color:#1c7a8a;font-weight:700;margin-left:10px}
+.tabsub{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font-weight:800;font-size:.9rem;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--worked);color:#fff;border-color:var(--worked)}
+.fnote{font-size:.84rem;font-weight:700;color:var(--muted);text-align:center;margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;font-weight:700;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+details.reasons{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fffefa;overflow-x:auto}
+details.reasons summary{cursor:pointer;font-weight:800}
+details.reasons ul{margin:6px 0 2px 18px;padding:0;line-height:1.75}
+.big2{font-size:1.15rem;font-weight:900;margin:6px 0}
+.why-pts{margin:4px 0 6px 20px;padding:0;line-height:1.85}
+.cmp td div{margin:1px 0}
+@media(max-width:560px){.qe .nrrow select{min-width:0;width:100%}.ctl input[type=range]{min-width:120px}}
+/* embedded in a lesson: the problem is shown with its diagram; the working appears with "Show the working" */
+body.mt-q .emb-hide,body.mt-q .qe,body.mt-q .sech .row{display:none!important}
+body.mt-q.mt-prob .xcard,body.mt-q.mt-expl .pcard{display:none!important}
+.pwk{margin-top:8px}
+.pstem{font-weight:800;font-size:1.02rem;line-height:1.55;margin:8px 0 4px;display:none}
+body.mt-q .pstem{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Arc Length, Sectors &amp; Radians</h1>
+  </header>
+  <p class="lead">An arc, a sector and a segment are fractions of a circle. Explore how the angle at the centre decides that fraction, see what a radian is, learn why radians matter, meet the five radian formulas (arc, chord, sector, triangle and segment), then work through problems step by step: choose the formula you are using (arc length, sector area, perimeter, segment, s = rθ, ½r²θ) and give the value, just like the textbook working.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="sec" aria-selected="false">Arcs &amp; sectors</button>
+    <button class="tab" role="tab" data-tab="find" aria-selected="false">Arc, area, perimeter</button>
+    <button class="tab" role="tab" data-tab="back" aria-selected="false">Work backwards</button>
+    <button class="tab" role="tab" data-tab="seg" aria-selected="false">Segments</button>
+    <button class="tab" role="tab" data-tab="rad" aria-selected="false">Radians</button>
+    <button class="tab" role="tab" data-tab="why" aria-selected="false">Why radians?</button>
+    <button class="tab" role="tab" data-tab="fv" aria-selected="false">Radian formulas</button>
+    <button class="tab" role="tab" data-tab="conv" aria-selected="false">Convert &amp; calculate</button>
+    <button class="tab" role="tab" data-tab="comp" aria-selected="false">Shaded regions</button>
+    <button class="tab" role="tab" data-tab="mix" aria-selected="false">Mixed problems</button>
+  </div>
+
+  <!-- ============ arcs and sectors ============ -->
+  <section class="panel" data-panel="sec" hidden>
+    <div class="card xcard">
+      <div class="sech"><b>Explore: a fraction of a circle</b></div>
+      <div class="tabsub emb-hide" id="sc_modes"></div>
+      <div class="ctl emb-hide" id="sc_ctl"></div>
+      <svg class="fig2" id="sc_svg" viewBox="0 0 640 380" role="img" aria-label="A circle with centre O, radius OA and the angle AOB at the centre"></svg>
+      <div class="legend" id="sc_leg"></div>
+      <div class="tblwrap"><table class="cmp" id="sc_tbl" style="margin-top:8px"></table></div>
+      <p class="msg hint" id="sc_msg"></p>
+    </div>
+    <div class="card pcard">
+      <div class="sech"><b>Arcs, sectors and segments</b>
+        <span class="row"><select id="sc_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="name">Name the part of the circle</option><option value="frac">Fraction of the circle</option><option value="ratio">Ratio of two arcs</option><option value="semi">Sector or segment?</option></select>
+        <button class="btn pri" id="sc_new">New question</button></span></div>
+      <svg class="fig2" id="sc_psvg" viewBox="0 0 640 380" role="img" aria-label="Diagram for the problem"></svg>
+      <div class="pstem" id="sc_stem"></div><div class="mt-wk mt-rv pwk" id="sc_wk"></div>
+      <div id="sc_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ arc, area, perimeter ============ -->
+  <section class="panel" data-panel="find" hidden>
+    <div class="card pcard">
+      <div class="sech"><b>Find the arc length, sector area or perimeter</b>
+        <span class="row"><select id="fd_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><optgroup label="Angle in degrees"><option value="arcD">Arc length</option><option value="areaD">Sector area</option><option value="perimD">Perimeter of a sector</option><option value="piD">In terms of π</option><option value="reflexD">Reflex angle given: the minor sector</option><option value="majorD">The major sector</option><option value="clock">The minute hand of a clock</option></optgroup><optgroup label="Angle in radians"><option value="arcR">Arc length s = rθ</option><option value="areaR">Sector area ½r²θ</option><option value="perimR">Perimeter rθ + 2r</option><option value="reflexR">Reflex angle in radians</option></optgroup></select>
+        <button class="btn pri" id="fd_new">New question</button></span></div>
+      <svg class="fig2" id="fd_psvg" viewBox="0 0 640 380" role="img" aria-label="Diagram for the problem"></svg>
+      <div class="pstem" id="fd_stem"></div><div class="mt-wk mt-rv pwk" id="fd_wk"></div>
+      <div class="fnote">Give answers correct to 3 significant figures unless the question says otherwise.</div>
+      <div id="fd_box" class="qe"></div>
+      <details class="reasons"><summary>Formulas</summary><ul>
+        <li><b>Angle x° in degrees:</b> arc length = <span id="fd_f1"></span> × 2πr, sector area = <span id="fd_f2"></span> × πr².</li>
+        <li><b>Angle θ in radians:</b> arc length s = rθ, sector area = ½r²θ.</li>
+        <li><b>Perimeter of a sector</b> = arc length + 2r (the two radii).</li>
+        <li>Reflex angle + the angle it goes round = 360° (or 2π rad): angles at a point.</li></ul></details>
+    </div>
+  </section>
+
+  <!-- ============ work backwards ============ -->
+  <section class="panel" data-panel="back" hidden>
+    <div class="card pcard">
+      <div class="sech"><b>Work backwards: find the radius or the angle</b>
+        <span class="row"><select id="bk_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><optgroup label="Angle in degrees"><option value="angD">Angle from the arc length</option><option value="radD">Radius from the arc length</option><option value="angAD">Angle from the sector area</option><option value="radA">Radius from the sector area</option><option value="wire">A wire bent into a sector</option></optgroup><optgroup label="Angle in radians"><option value="angR">θ from the arc length (θ = s ÷ r)</option><option value="radR">Radius from s and θ</option><option value="angA">θ from the sector area</option><option value="perR">θ from the perimeter</option><option value="both">Area and arc length both given</option><option value="chord">θ from a chord (cosine rule)</option></optgroup></select>
+        <button class="btn pri" id="bk_new">New question</button></span></div>
+      <svg class="fig2" id="bk_psvg" viewBox="0 0 640 380" role="img" aria-label="Diagram for the problem"></svg>
+      <div class="pstem" id="bk_stem"></div><div class="mt-wk mt-rv pwk" id="bk_wk"></div>
+      <div class="fnote">Write the formula with what you know, then rearrange for the missing value. Angles in degrees to 1 decimal place; other answers to 3 significant figures.</div>
+      <div id="bk_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ segments ============ -->
+  <section class="panel" data-panel="seg" hidden>
+    <div class="card pcard">
+      <div class="sech"><b>Segments: sector minus triangle</b>
+        <span class="row"><select id="sg_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="minD">Area of a minor segment</option><option value="majD">Area of a major segment</option><option value="perD">Perimeter of a segment (find the chord)</option><option value="fromArea">Sector area given: find the segment</option><option value="minR">Segment with the angle in radians</option><option value="triArea">Triangle area given: find the angle first</option></select>
+        <button class="btn pri" id="sg_new">New question</button></span></div>
+      <svg class="fig2" id="sg_psvg" viewBox="0 0 640 380" role="img" aria-label="Diagram for the problem"></svg>
+      <div class="pstem" id="sg_stem"></div><div class="mt-wk mt-rv pwk" id="sg_wk"></div>
+      <div class="fnote">Give answers correct to 3 significant figures.</div>
+      <div id="sg_box" class="qe"></div>
+      <details class="reasons"><summary>Formulas</summary><ul>
+        <li>Area of △OAB = ½ × OA × OB × sin ∠AOB = ½r² sin θ.</li>
+        <li><b>Minor segment</b> = minor sector − △OAB. <b>Major segment</b> = major sector + △OAB (or the whole circle − the minor segment).</li>
+        <li>With θ in radians: minor segment = ½r²θ − ½r² sin θ = ½r²(θ − sin θ). Set the calculator to <b>radian</b> mode for sin θ.</li>
+        <li>The chord AB: cosine rule AB² = r² + r² − 2(r)(r) cos θ, or AB = 2r sin(θ ÷ 2).</li></ul></details>
+    </div>
+  </section>
+
+  <!-- ============ radians ============ -->
+  <section class="panel" data-panel="rad" hidden>
+    <div class="card xcard">
+      <div class="sech"><b>Explore: what is one radian?</b></div>
+      <div class="ctl emb-hide" id="rd_ctl"></div>
+      <div class="tabsub emb-hide" id="rd_modes"></div>
+      <svg class="fig2" id="rd_svg" viewBox="0 0 640 380" role="img" aria-label="A circle with an arc of length s and the angle θ at the centre"></svg>
+      <div class="tblwrap"><table class="cmp" id="rd_tbl" style="margin-top:8px"></table></div>
+      <p class="msg hint" id="rd_msg"></p>
+    </div>
+    <div class="card pcard">
+      <div class="sech"><b>Angles in radians</b>
+        <span class="row"><select id="rd_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="theta">θ = arc length ÷ radius</option><option value="est">Estimate an angle in radians</option><option value="think">Is the arc longer than the radius?</option><option value="tom">tan θ = 1: is θ = 45 radians?</option></select>
+        <button class="btn pri" id="rd_new">New question</button></span></div>
+      <svg class="fig2" id="rd_psvg" viewBox="0 0 640 380" role="img" aria-label="Diagram for the problem"></svg>
+      <div class="pstem" id="rd_stem"></div><div class="mt-wk mt-rv pwk" id="rd_wk"></div>
+      <div id="rd_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ why radians ============ -->
+  <section class="panel" data-panel="why" hidden>
+    <div class="card xcard">
+      <div class="sech"><b>Why learn radians?</b></div>
+      <p class="msg hint" style="margin-top:2px">Degrees are a <b>human choice</b>: 360 was picked long ago because it divides neatly. A radian is different. It comes from <b>the circle itself</b>, so the formulas for arcs, sectors and segments become short, and the maths you meet later (calculus, waves, physics) only works cleanly in radians. Try the four ideas below.</p>
+    </div>
+    <div class="card xcard">
+      <div class="sech"><b>1. A radian is measured by the circle itself</b></div>
+      <div class="ctl emb-hide" id="wy1_ctl"></div>
+      <div class="tblwrap"><table class="cmp" id="wy1_tbl"></table></div>
+      <p class="msg hint" id="wy1_msg"></p>
+    </div>
+    <div class="card xcard">
+      <div class="sech"><b>2. The formulas lose their π and their 360</b></div>
+      <div class="ctl emb-hide" id="wy2_ctl"></div>
+      <div class="tblwrap"><table class="cmp" id="wy2_tbl"></table></div>
+      <p class="msg hint" id="wy2_msg"></p>
+    </div>
+    <div class="card xcard">
+      <div class="sech"><b>3. For small angles, sin θ ≈ θ (only in radians)</b></div>
+      <div class="ctl emb-hide" id="wy3_ctl"></div>
+      <svg class="fig2" id="wy3_svg" viewBox="0 0 640 300" role="img" aria-label="Graph of y = sin x and y = x for x in radians from 0 to 1.6"></svg>
+      <div class="legend"><span><i style="background:#1c6fb0"></i>y = sin x</span><span><i style="background:#e8590c"></i>y = x</span><span>x in radians</span></div>
+      <div class="tblwrap"><table class="cmp" id="wy3_tbl" style="margin-top:8px"></table></div>
+      <p class="msg hint" id="wy3_msg"></p>
+    </div>
+    <div class="card xcard">
+      <div class="sech"><b>4. Where you will use radians</b></div>
+      <ul class="why-pts">
+        <li><b>This chapter and the next:</b> s = rθ, A = ½r²θ and the segment formula need no conversion factor when θ is in radians.</li>
+        <li><b>Calculators and computers:</b> sin, cos and tan of a plain number such as sin 0.8 mean <b>radians</b>. Spreadsheets and programming languages (Excel, Python, JavaScript) all work in radians. Using the wrong mode is a very common lost mark.</li>
+        <li><b>Calculus (later in your maths):</b> the gradient of sin x is cos x <i>only</i> when x is in radians. In degrees an ugly extra factor π/180 appears everywhere.</li>
+        <li><b>Physics and engineering:</b> turning things use angular speed ω in radians per second, and a point on the rim moves at v = rω. Waves, sound, springs and alternating current are all written with radians.</li>
+        <li><b>Nature of π:</b> π radians is a half turn. Angles such as π/6, π/4, π/3 and π/2 are exact, so answers stay exact until the last step.</li>
+      </ul>
+      <details class="reasons"><summary>Why is a radian "natural"?</summary><ul>
+        <li>The circumference of a circle is 2πr, so the radius fits round it 2π ≈ 6.28 times. A whole turn is therefore 2π radians.</li>
+        <li>Angle in radians = arc ÷ radius. It is a ratio of two lengths, so it has no unit and does not depend on the size of the circle.</li>
+        <li>1 rad = 180° ÷ π ≈ 57.3°. 1° = π ÷ 180 ≈ 0.0175 rad.</li></ul></details>
+    </div>
+    <div class="card pcard">
+      <div class="sech"><b>Check you see why</b>
+        <span class="row"><select id="wy_sel" aria-label="Kind of question"><option value="mix">Mixed</option><option value="why1">Why is s = rθ so short?</option><option value="why2">Which formula needs radians?</option><option value="why3">Distance round a wheel</option><option value="why4">Calculator mode</option></select>
+        <button class="btn pri" id="wy_new">New question</button></span></div>
+      <svg class="fig2" id="wy_psvg" viewBox="0 0 640 380" role="img" aria-label="Diagram for the problem"></svg>
+      <div class="pstem" id="wy_stem"></div><div class="mt-wk mt-rv pwk" id="wy_wk"></div>
+      <div id="wy_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ the five radian formulas ============ -->
+  <section class="panel" data-panel="fv" hidden>
+    <div class="card xcard">
+      <div class="sech"><b>Explore: five formulas for a circle with θ in radians</b></div>
+      <div class="tabsub emb-hide" id="fv_modes"></div>
+      <div class="ctl emb-hide" id="fv_ctl"></div>
+      <svg class="fig2" id="fv_svg" viewBox="0 0 640 380" role="img" aria-label="A circle with centre O, radius r and angle θ in radians, showing the arc, chord, sector, triangle and segment"></svg>
+      <div class="legend" id="fv_leg"></div>
+      <div class="tblwrap"><table class="cmp" id="fv_tbl" style="margin-top:8px"></table></div>
+      <p class="msg hint" id="fv_msg"></p>
+    </div>
+    <div class="card pcard">
+      <div class="sech"><b>Use the five formulas</b>
+        <span class="row"><select id="fv_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="which">Which formula fits the part?</option><option value="arc">Arc length  s = rθ</option><option value="chord">Chord  l = 2r sin(θ/2)</option><option value="sector">Sector area  ½r²θ</option><option value="tri">Triangle area  ½r² sin θ</option><option value="seg">Segment area  ½r²(θ − sin θ)</option><option value="all">All five parts</option></select>
+        <button class="btn pri" id="fv_new">New question</button></span></div>
+      <svg class="fig2" id="fv_psvg" viewBox="0 0 640 380" role="img" aria-label="Diagram for the problem"></svg>
+      <div class="pstem" id="fv_stem"></div><div class="mt-wk mt-rv pwk" id="fv_wk"></div>
+      <div class="fnote">θ is in radians, so set the calculator to <b>radian mode</b>. Give answers correct to 3 significant figures.</div>
+      <div id="fv_box" class="qe"></div>
+      <details class="reasons"><summary>The five formulas</summary><ul>
+        <li><b>Length of arc:</b> s = rθ</li>
+        <li><b>Length of chord:</b> l = 2r sin(θ ÷ 2)</li>
+        <li><b>Area of sector:</b> A = ½r²θ</li>
+        <li><b>Area of triangle OAB:</b> A = ½r² sin θ</li>
+        <li><b>Area of segment:</b> A = ½r²(θ − sin θ), which is the sector minus the triangle.</li></ul></details>
+    </div>
+  </section>
+
+  <!-- ============ convert and calculate ============ -->
+  <section class="panel" data-panel="conv" hidden>
+    <div class="card pcard">
+      <div class="sech"><b>Convert between degrees and radians</b>
+        <span class="row"><select id="cv_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="d2pi">Degrees to radians, in terms of π</option><option value="pi2d">Radians (in π) to degrees</option><option value="d2rad">Degrees to radians (3 s.f.)</option><option value="rad2d">Radians to degrees</option><option value="trig">sin, cos, tan in radian mode</option><option value="inv">Find θ in radians from sin, cos or tan</option><option value="tri">Angles of a triangle in radians</option><option value="right">Right-angled triangle, angle in radians</option></select>
+        <button class="btn pri" id="cv_new">New question</button></span></div>
+      <svg class="fig2" id="cv_psvg" viewBox="0 0 640 380" role="img" aria-label="Diagram for the problem"></svg>
+      <div class="pstem" id="cv_stem"></div><div class="mt-wk mt-rv pwk" id="cv_wk"></div>
+      <div id="cv_box" class="qe"></div>
+      <details class="reasons"><summary>Key facts</summary><ul>
+        <li>π rad = 180°, so 1 rad = <span id="cv_f1"></span> ≈ 57.3° and 1° = <span id="cv_f2"></span> rad ≈ 0.0175 rad.</li>
+        <li>Degrees → radians: multiply by <span id="cv_f3"></span>. Radians → degrees: multiply by <span id="cv_f4"></span>.</li>
+        <li>30° = π/6, 45° = π/4, 60° = π/3, 90° = π/2, 180° = π, 270° = 3π/2, 360° = 2π.</li>
+        <li>sin 0.8, cos π/3 …: no degree sign means radians, so set the calculator to <b>radian mode</b>.</li></ul></details>
+    </div>
+  </section>
+
+  <!-- ============ shaded regions ============ -->
+  <section class="panel" data-panel="comp" hidden>
+    <div class="card pcard">
+      <div class="sech"><b>Shaded regions made from sectors</b>
+        <span class="row"><select id="cp_sel" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="ann">Between two arcs with the same centre</option><option value="annr">Shaded area given: find the radius</option><option value="wiper">A windscreen wiper</option><option value="triR">Sector minus a right-angled triangle</option><option value="tan">Two tangents and a sector</option><option value="cone">A sector folded into a cone</option></select>
+        <button class="btn pri" id="cp_new">New question</button></span></div>
+      <svg class="fig2" id="cp_psvg" viewBox="0 0 640 380" role="img" aria-label="Diagram for the problem"></svg>
+      <div class="pstem" id="cp_stem"></div><div class="mt-wk mt-rv pwk" id="cp_wk"></div>
+      <div class="fnote">Give answers correct to 3 significant figures unless the question says otherwise.</div>
+      <div id="cp_box" class="qe"></div>
+    </div>
+  </section>
+
+  <!-- ============ mixed problems ============ -->
+  <section class="panel" data-panel="mix" hidden>
+    <div class="card">
+      <div class="sech emb-hide"><b>Mixed problems</b>
+        <span class="row"><select id="mx_sel" aria-label="Problem"><option value="mix">Mixed</option><option value="find">Arc, area, perimeter</option><option value="back">Work backwards</option><option value="seg">Segments</option><option value="rad">Radians</option><option value="fv">Radian formulas</option><option value="conv">Convert and calculate</option><option value="comp">Shaded regions</option></select>
+        <button class="btn pri" id="mx_new">New problem</button></span></div>
+      <svg class="fig2" id="mx_psvg" viewBox="0 0 640 380" role="img" aria-label="Diagram for the problem"></svg>
+      <div class="pstem" id="mx_stem"></div><div class="mt-wk mt-rv pwk" id="mx_wk"></div>
+      <div class="msg hint mt-facts emb-hide" id="mx_facts"></div>
+    </div>
+    <div class="card">
+      <div id="mx_box" class="qe"></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+/* ================= Shared engine: circle diagrams that fill in step by step, number parsing (π allowed), step questions ================= */
+(function(){
+'use strict';
+var el=MT.el,$=MT.$,D=Math.PI/180;
+var AS=window.AS={D:D,views:[]};
+AS.redrawAll=function(){AS.views.forEach(function(V){if(V.F)V.draw();});};
+var rzT=null;window.addEventListener('resize',function(){clearTimeout(rzT);rzT=setTimeout(AS.redrawAll,120);});
+document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('.tab[data-tab]'))setTimeout(AS.redrawAll,0);});
+AS.pick=function(a){return a[Math.floor(Math.random()*a.length)];};
+AS.ri=MT.ri;
+AS.shuffle=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;};
+/* n significant figures, as a string */
+AS.sf=function(x,n){n=n||3;if(!isFinite(x))return '?';if(x===0)return '0';var e=n-1-Math.floor(Math.log10(Math.abs(x)));
+  var v=e>=0?Math.round(x*Math.pow(10,e))/Math.pow(10,e):Math.round(x/Math.pow(10,-e))*Math.pow(10,-e);
+  var s=String(v);if(e>0&&s.indexOf('e')<0){var dp=(s.split('.')[1]||'').length;if(dp<e&&Math.abs(v)<Math.pow(10,n)){s=v.toFixed(e);}}return s;};
+AS.r3=function(x){return AS.sf(x,3);};
+AS.r5=function(x){return AS.sf(x,5);};
+AS.a1=function(x){return (Math.round(x*10)/10).toFixed(1);};
+AS.nn=function(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):String(Math.round(x*10000)/10000);};
+/* 3 s.f. unless it is a whole number */
+AS.ds=function(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):AS.r3(x);};
+AS.gcd=function(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;};
+/* a multiple of π written as n/d: "5π/6", "π", "4.8π" */
+AS.piT=function(n,d){d=d||1;if(Math.abs(n-Math.round(n))<1e-9&&Math.abs(d-Math.round(d))<1e-9){var g=AS.gcd(Math.round(n),Math.round(d));n=Math.round(n)/g;d=Math.round(d)/g;}
+  if(d===1)return (n===1?'':n===-1?'−':AS.nn(n))+'π';return (n===1?'':AS.nn(n))+'π/'+AS.nn(d);};
+/* an angle in radians shown nicely: a simple multiple of π if it is one, else 3 s.f. */
+AS.radT=function(th){var k=th/Math.PI;for(var d=1;d<=12;d++){var n=k*d;if(Math.abs(n-Math.round(n))<1e-9&&Math.round(n)!==0)return AS.piT(Math.round(n),d);}return AS.r3(th);};
+/* a typed number: 12, 3.5, 3/4, "24 cm", "38.2°", "x = 50", √61, 2√13, 4.8π, 5π/6, π/3, 2pi */
+AS.num=function(s){
+  s=String(s).replace(/[−–]/g,'-').replace(/,/g,'').replace(/pi/gi,'π').trim();
+  s=s.replace(/^[a-zA-Zθ∠]+\s*=\s*/,'');
+  s=s.replace(/\s*(?:cm[²³23]?|mm[²23]?|km|m[²³23]?|degrees|deg|°|%|radians?|rad)\s*$/i,'').trim();
+  if(s==='')return null;
+  var t=s.replace(/\s+/g,''),m;
+  if(t.indexOf('π')>=0){
+    if((m=t.match(/^(-?\d*\.?\d*)\*?π(?:\/(\d+(?:\.\d+)?))?$/))){var c=m[1]===''?1:m[1]==='-'?-1:+m[1];if(isNaN(c))return null;return c*Math.PI/(m[2]?+m[2]:1);}
+    if((m=t.match(/^\(?(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)\)?\*?π$/)))return (+m[1])/(+m[2])*Math.PI;
+    return null;
+  }
+  m=t.match(/^(\d+(?:\.\d+)?)?\*?(?:√|sqrt)\(?(\d+(?:\.\d+)?)\)?$/i);
+  if(m)return (m[1]?+m[1]:1)*Math.sqrt(+m[2]);
+  m=t.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+  if(m)return +m[2]===0?null:(+m[1])/(+m[2]);
+  if(!/^-?(\d+\.?\d*|\.\d+)$/.test(t))return null;
+  return parseFloat(t);
+};
+AS.tl=function(a){return Math.max(0.011,Math.abs(a)*0.006);};
+
+/* ---------- state colours: given / found / now ---------- */
+var COL={given:'#2f7a3e',known:'#1c6fb0',now:'#d6336c',ang:'#e8590c'},PRE='#7c6f9b';
+AS.COL=COL;
+function stateOf(st,idx){st=st==null?-1:st;if(st>idx)return null;return st<0?'given':(st<idx?'known':'now');}
+AS.stateOf=stateOf;
+function live(o,idx){var s=stateOf(o.st,idx);if(s===null)return null;if(o.until!=null&&idx>o.until)return null;return s;}
+
+/* ---------- the circle diagram ----------
+   F={P:{O:[0,0],A:[x,y]},                                   points, maths axes (y up), in the question's units
+      regs:[{k:'sector'|'seg'|'ann'|'circ'|'poly'|'xor', c, r, r2, a1, a2, pts, parts, fill, op, st, until}],  shaded regions
+      circles:[{c, r, dash, col, w}],                       whole circles (outlines)
+      arcs:[{c, r, a1, a2, col, w, dash, st, until, t, a, q, off}],   arcs drawn in colour, with an optional length label
+      lines:[{a, b, col, w, dash, st, until}],                straight lines (point names or [x,y])
+      lens:[{P, Q, t, a, q, st, until, off, side}],         length labels on a line
+      angs:[{c, a1, a2, r, t, a, q, st, until, col}],        angle marks at a centre, from a1 to a2 anticlockwise (degrees)
+      rights:[[V,P,Q,st]], texts:[{at, t, st, col, size, dx, dy}], nolab:[], nodot:[], lab:{A:[dx,dy]}}
+   st: -1 or missing = given; k = found at step k ("?" in pink at step k, the value in blue after it). */
+function P(F,x){return typeof x==='string'?F.P[x]:x;}
+function pol(c,r,a){return [c[0]+r*Math.cos(a*D),c[1]+r*Math.sin(a*D)];}
+function span(a1,a2){var s=a2-a1;while(s<=0)s+=360;while(s>360)s-=360;return s;}
+AS.pol=pol;AS.span=span;
+AS.view=function(svg,o){
+  o=o||{};var V={svg:svg,F:null,idx:0,vb:null};
+  AS.views.push(V);
+  V.set=function(F,idx){V.F=F;V.idx=idx==null?0:idx;V.draw();};
+  V.step=function(i){V.idx=i;V.draw();};
+  V.draw=function(){if(V.F)render(V);};
+  return V;
+};
+/* keep labels apart: estimate each label's box, then push overlapping ones away from each other
+   (point names move least), staying inside the picture */
+function spread(labs,VW,VH){
+  function box(L){var w=String(L.t).length*(L.size?L.size*0.56:8.6)+2,h=(L.size||15)+1,x=L.anchor==='start'?L.x:L.anchor==='end'?L.x-w:L.x-w/2;return {x:x,y:L.y-h+3,w:w,h:h};}
+  for(var it=0;it<60;it++){var moved=false;
+    for(var i=0;i<labs.length;i++)for(var j=i+1;j<labs.length;j++){
+      var A=labs[i],B=labs[j],a=box(A),b=box(B),ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
+      if(ox<=1||oy<=1)continue;moved=true;
+      var cx=(a.x+a.w/2)-(b.x+b.w/2),cy=(a.y+a.h/2)-(b.y+b.h/2),horiz=ox<oy*1.6,d=(horiz?ox:oy)+2,sg=(horiz?cx:cy)>=0?1:-1;
+      if(Math.abs(horiz?cx:cy)<0.5)sg=i%2?1:-1;
+      var wa=A.it?0.25:(B.it?0.75:0.5),wb=1-wa;
+      if(horiz){A.x+=sg*d*wa;B.x-=sg*d*wb;}else{A.y+=sg*d*wa;B.y-=sg*d*wb;}
+    }
+    labs.forEach(function(L){var q=box(L);if(q.x<2)L.x+=2-q.x;if(q.x+q.w>VW-2)L.x-=q.x+q.w-VW+2;if(q.y<2)L.y+=2-q.y;if(q.y+q.h>VH-2)L.y-=q.y+q.h-VH+2;});
+    if(!moved)break;}
+}
+function render(V){
+  var svg=V.svg,F=V.F,idx=V.idx;MT.clear(svg);
+  var cw=svg.clientWidth||(svg.getBoundingClientRect?svg.getBoundingClientRect().width:0)||640,narrow=cw>0&&cw<560;
+  var VW=narrow?440:640,VH=F.h||(narrow?360:380);
+  svg.setAttribute('viewBox','0 0 '+VW+' '+VH);
+  /* bounding box of everything drawn */
+  var xs=[],ys=[];function add(p){if(p){xs.push(p[0]);ys.push(p[1]);}}
+  Object.keys(F.P||{}).forEach(function(k){if((F.nofit||[]).indexOf(k)<0)add(F.P[k]);});
+  function addArc(c,r,a1,a2){var s=span(a1,a2);for(var t=0;t<=s+0.01;t+=Math.max(2,s/90))add(pol(c,r,a1+t));add(pol(c,r,a1+s));}
+  (F.circles||[]).forEach(function(c){addArc(P(F,c.c),c.r,0,360);});
+  (F.regs||[]).forEach(function(g){(g.k==='xor'?g.parts:[g]).forEach(function(q){var c=P(F,q.c);
+    if(q.k==='circ')addArc(c,q.r,0,360);else if(q.k==='sector'||q.k==='seg')addArc(c,q.r,q.a1,q.a2);else if(q.k==='ann'){addArc(c,q.r,q.a1,q.a2);addArc(c,q.r2,q.a1,q.a2);}else if(q.k==='poly')q.pts.forEach(function(p){add(P(F,p));});});});
+  (F.arcs||[]).forEach(function(a){addArc(P(F,a.c),a.r,a.a1,a.a2);});
+  (F.fitPts||[]).forEach(add);
+  var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+  var m=F.margin||48,bw=Math.max(x1-x0,1e-6),bh=Math.max(y1-y0,1e-6);
+  var s=Math.min((VW-2*m)/bw,(VH-2*m)/bh)*(F.zoom||1),cx=VW/2,cy=VH/2,mx=(x0+x1)/2,my=(y0+y1)/2;
+  function T(p){p=P(F,p);return [cx+(p[0]-mx)*s,cy-(p[1]-my)*s];}
+  V.T=T;V.s=s;
+  /* paths (screen coordinates); maths angles turn anticlockwise, which on screen is sweep-flag 0 */
+  function arcD(c,r,a1,a2,move){var sp=span(a1,a2),R=r*s;
+    if(sp>=359.999){var p0=T(pol(c,r,a1)),pm=T(pol(c,r,a1+180));return (move?'M'+p0[0]+' '+p0[1]:'')+' A'+R+' '+R+' 0 1 0 '+pm[0]+' '+pm[1]+' A'+R+' '+R+' 0 1 0 '+p0[0]+' '+p0[1];}
+    var p1=T(pol(c,r,a1)),p2=T(pol(c,r,a1+sp));return (move?'M'+p1[0]+' '+p1[1]:'')+' A'+R+' '+R+' 0 '+(sp>180?1:0)+' 0 '+p2[0]+' '+p2[1];}
+  function arcBack(c,r,a1,a2){var sp=span(a1,a2),R=r*s,p1=T(pol(c,r,a1));return ' A'+R+' '+R+' 0 '+(sp>180?1:0)+' 1 '+p1[0]+' '+p1[1];}
+  function regD(q){var c=P(F,q.c),o;
+    if(q.k==='circ')return arcD(c,q.r,0,360,true)+' Z';
+    if(q.k==='sector'){o=T(c);if(span(q.a1,q.a2)>=359.999)return arcD(c,q.r,0,360,true)+' Z';var p1=T(pol(c,q.r,q.a1));return 'M'+o[0]+' '+o[1]+' L'+p1[0]+' '+p1[1]+arcD(c,q.r,q.a1,q.a2,false)+' Z';}
+    if(q.k==='seg')return arcD(c,q.r,q.a1,q.a2,true)+' Z';
+    if(q.k==='ann'){var a=arcD(c,q.r,q.a1,q.a2,true),e=T(pol(c,q.r2,q.a2));return a+' L'+e[0]+' '+e[1]+arcBack(c,q.r2,q.a1,q.a2)+' Z';}
+    if(q.k==='poly')return q.pts.map(function(p,i){var t=T(p);return (i?'L':'M')+t[0]+' '+t[1];}).join(' ')+' Z';
+    return '';}
+  /* regions */
+  (F.regs||[]).forEach(function(g){var st=live(g,idx);if(!st)return;
+    var d=g.k==='xor'?g.parts.map(regD).join(' '):regD(g),now=st==='now';
+    svg.appendChild(el('path',{d:d,fill:g.fill||'#a5d8ff','fill-opacity':g.op!=null?g.op:(now?.75:.55),'fill-rule':'evenodd',stroke:now?COL.now:(g.stroke||'none'),'stroke-width':now?2.6:1.4,'stroke-dasharray':now?'7 4':'none'}));});
+  /* whole circles */
+  (F.circles||[]).forEach(function(c){var o=T(c.c);svg.appendChild(el('circle',{cx:o[0],cy:o[1],r:c.r*s,fill:'none',stroke:c.col||'#7b8794','stroke-width':c.w||1.8,'stroke-dasharray':c.dash||'none'}));});
+  /* arcs */
+  var labs=[];
+  (F.arcs||[]).forEach(function(a){var st=live(a,idx);if(!st&&!a.always)return;var c=P(F,a.c);
+    svg.appendChild(el('path',{d:arcD(c,a.r,a.a1,a.a2,true),fill:'none',stroke:a.col||'#c2255c','stroke-width':a.w||4,'stroke-linecap':'round','stroke-dasharray':a.dash||'none'}));
+    var lt=st==='given'?a.t:st==='now'?(a.q||'?'):st==='known'?(a.a||a.t):a.pre;
+    if(lt){var mid=a.a1+span(a.a1,a.a2)*(a.lpos==null?.5:a.lpos),o=T(c),pp=T(pol(c,a.r,mid)),ux=pp[0]-o[0],uy=pp[1]-o[1],l=Math.hypot(ux,uy)||1,off=a.off||18;
+      labs.push({x:pp[0]+ux/l*off,y:pp[1]+uy/l*off+5,t:lt,col:!st?PRE:st==='given'?COL.given:st==='now'?COL.now:COL.known,anchor:Math.abs(ux/l)<.3?'middle':(ux>0?'start':'end')});}});
+  /* straight lines */
+  (F.lines||[]).forEach(function(L){var st=live(L,idx);if(!st)return;var a=T(L.a),b=T(L.b),now=st==='now';
+    var at={x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:now?COL.now:(L.col||'#302e20'),'stroke-width':L.w||2.4,'stroke-linecap':'round'};if(L.dash)at['stroke-dasharray']=L.dash;svg.appendChild(el('line',at));});
+  /* right angles */
+  (F.rights||[]).forEach(function(R){if(!stateOf(R[3],idx))return;var v=T(R[0]),p=T(R[1]),q=T(R[2]),z=11,a=Math.hypot(p[0]-v[0],p[1]-v[1])||1,b=Math.hypot(q[0]-v[0],q[1]-v[1])||1,ux=(p[0]-v[0])/a,uy=(p[1]-v[1])/a,wx=(q[0]-v[0])/b,wy=(q[1]-v[1])/b;
+    svg.appendChild(el('path',{d:'M'+(v[0]+ux*z)+' '+(v[1]+uy*z)+' L'+(v[0]+(ux+wx)*z)+' '+(v[1]+(uy+wy)*z)+' L'+(v[0]+wx*z)+' '+(v[1]+wy*z),fill:'none',stroke:'#302e20','stroke-width':1.8}));});
+  /* angle marks */
+  (F.angs||[]).forEach(function(g){var st=live(g,idx);if(!st&&!g.pre)return;var c=P(F,g.c),o=T(c),r=g.r||24,sp=span(g.a1,g.a2),col=!st?PRE:st==='given'?(g.col||COL.ang):st==='now'?COL.now:COL.known;
+    var p1=[o[0]+r*Math.cos(g.a1*D),o[1]-r*Math.sin(g.a1*D)],p2=[o[0]+r*Math.cos((g.a1+sp)*D),o[1]-r*Math.sin((g.a1+sp)*D)];
+    svg.appendChild(el('path',{d:'M'+o[0]+' '+o[1]+' L'+p1[0]+' '+p1[1]+' A'+r+' '+r+' 0 '+(sp>180?1:0)+' 0 '+p2[0]+' '+p2[1]+' Z',fill:col,'fill-opacity':.16,stroke:col,'stroke-width':st==='now'?2.6:1.8}));
+    var lt=!st?g.pre:st==='given'?g.t:st==='now'?(g.q||'?'):(g.a||g.t);
+    if(lt){var mid=(g.a1+sp/2)*D,lr=r+(g.lr||16),x=o[0]+lr*Math.cos(mid),y=o[1]-lr*Math.sin(mid)+5;labs.push({x:x,y:y,t:lt,col:col,anchor:Math.abs(Math.cos(mid))<.35?'middle':(Math.cos(mid)>0?'start':'end')});}});
+  /* length labels */
+  (F.lens||[]).forEach(function(L){var st=live(L,idx);if(!st&&!L.pre)return;var a=T(L.P),b=T(L.Q),dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,sd=L.side||1,off=L.off||14,pos=L.pos==null?.5:L.pos;
+    var x=a[0]+dx*pos+nx*off*sd,y=a[1]+dy*pos+ny*off*sd+5,lt=!st?L.pre:st==='given'?L.t:st==='now'?(L.q||'?'):(L.a||L.t);if(!lt)return;
+    labs.push({x:x,y:y,t:lt,col:!st?PRE:st==='given'?COL.given:st==='now'?COL.now:COL.known,anchor:'middle'});});
+  /* points */
+  Object.keys(F.P||{}).forEach(function(k){if((F.nodot||[]).indexOf(k)>=0||k.charAt(0)==='_')return;var p=T(k);
+    svg.appendChild(el('circle',{cx:p[0],cy:p[1],r:3.6,fill:'#302e20',stroke:'#fff','stroke-width':1.2}));
+    if((F.nolab||[]).indexOf(k)>=0)return;var off=(F.lab||{})[k];
+    if(!off){var lc=F.labc||'O',c=(typeof lc==='string'?F.P[lc]:lc)?T(lc):[cx,cy];var ux=p[0]-c[0],uy=p[1]-c[1],l=Math.hypot(ux,uy);off=l<1?[-14,18]:[ux/l*17,uy/l*17+5];}
+    labs.push({x:p[0]+off[0],y:p[1]+off[1],t:k,col:'#302e20',anchor:'middle',it:true});});
+  (F.texts||[]).forEach(function(x){var st=live(x,idx);if(!st&&!x.pre)return;var p=T(x.at),lt=!st?x.pre:st==='given'?x.t:st==='now'?(x.q||'?'):(x.a||x.t);if(!lt)return;
+    labs.push({x:p[0]+(x.dx||0),y:p[1]+(x.dy||0),t:lt,col:!st?PRE:x.st==null||x.st<0?(x.col||'#302e20'):st==='now'?COL.now:COL.known,anchor:x.anchor||'middle',size:x.size});});
+  spread(labs,VW,VH);
+  labs.forEach(function(L){var a={x:L.x,y:L.y,'text-anchor':L.anchor,'font-size':L.size||15,'font-weight':800,fill:L.col,'paint-order':'stroke',stroke:'#fffdf8','stroke-width':3.6,'stroke-linejoin':'round'};if(L.it)a['font-style']='italic';svg.appendChild(el('text',a,L.t));});
+}
+
+/* ---------- formulas to choose from ---------- */
+AS.dg=function(x){return AS.nn(x)+'°';};
+/* arc length / sector area with the angle in degrees; L names what is found, th and r may be numbers or letters */
+AS.eArcD=function(L,th,r){var t=typeof th==='number'?AS.dg(th):th;return {ok:[L+' = ('+t+' ÷ 360°) × 2π × '+r],bad:[L+' = ('+t+' ÷ 360°) × π × '+r+'²',L+' = ('+t+' ÷ 180°) × 2π × '+r,L+' = (360° ÷ '+t+') × 2π × '+r,L+' = ('+t+' ÷ 360°) × π × '+r]};};
+AS.eAreaD=function(L,th,r){var t=typeof th==='number'?AS.dg(th):th;return {ok:[L+' = ('+t+' ÷ 360°) × π × '+r+'²'],bad:[L+' = ('+t+' ÷ 360°) × 2π × '+r,L+' = ('+t+' ÷ 360°) × π × '+r,L+' = ('+t+' ÷ 180°) × π × '+r+'²',L+' = (360° ÷ '+t+') × π × '+r+'²']};};
+AS.eArcR=function(L,th,r){return {ok:[L+' = '+r+' × '+th,L+' = '+r+th],bad:[L+' = ½ × '+r+'² × '+th,L+' = '+r+' ÷ '+th,L+' = 2π × '+r+' × '+th,L+' = ('+th+' ÷ 360) × 2π × '+r]};};
+AS.eAreaR=function(L,th,r){return {ok:[L+' = ½ × '+r+'² × '+th],bad:[L+' = '+r+' × '+th,L+' = ½ × '+r+' × '+th,L+' = '+r+'² × '+th,L+' = ('+th+' ÷ 360) × π × '+r+'²']};};
+AS.ePer=function(L,arc,r){return {ok:[L+' = '+arc+' + 2 × '+r,L+' = '+arc+' + '+r+' + '+r],bad:[L+' = '+arc+' + '+r,L+' = '+arc+' × 2 × '+r,L+' = 2π × '+r+' + 2 × '+r]};};
+AS.eTri=function(L,a,b,ang){return {ok:[L+' = ½ × '+a+' × '+b+' × sin '+ang],bad:[L+' = ½ × '+a+' × '+b,L+' = '+a+' × '+b+' × sin '+ang,L+' = ½ × '+a+' × '+b+' × cos '+ang]};};
+AS.eCirc=function(L,r){return {ok:[L+' = 2π × '+r],bad:[L+' = π × '+r+'²',L+' = π × '+r,L+' = 2 × '+r]};};
+AS.eCircA=function(L,r){return {ok:[L+' = π × '+r+'²'],bad:[L+' = 2π × '+r,L+' = π × '+r,L+' = 2π × '+r+'²']};};
+AS.eAt=function(L,whole,ang){return {ok:[L+' = '+whole+' − '+ang],bad:[L+' = 180° − '+ang,L+' = '+ang+' − 180°',L+' = '+whole+' + '+ang]};};
+
+/* ---------- step builders ---------- */
+/* nr: a value AND the formula used. o: {unit, tol, pre, done, pi (answer must be in terms of π), near(v), rhint} */
+AS.NR=function(q,ans,eq,w,hints,o){o=o||{};
+  var oks=eq.ok.slice(0,2),bads=AS.shuffle(eq.bad.filter(function(b){return oks.indexOf(b)<0;})).slice(0,4-oks.length);
+  return {kind:'nr',q:q,ans:ans,oks:oks,rs:AS.shuffle(oks.concat(bads)),tol:o.tol!=null?o.tol:AS.tolU(ans,o.unit),unit:o.unit==null?'cm':o.unit,w:w,hint:hints,rhint:o.rhint,pre:o.pre,done:o.done,pi:o.pi,near:o.near};
+};
+AS.tolU=function(a,u){return u==='°'?0.2:u==='rad'?Math.max(0.006,Math.abs(a)*0.006):AS.tl(a);};
+/* a sum or difference worked from printed 3 s.f. values (sector − triangle): the student's answer can differ from the exact key by the rounding of those values, which is more than 0.6% of a small result */
+AS.tolP=function(a,parts,u){var e=0;parts.forEach(function(p){p=Math.abs(p);if(p>0)e+=0.5*Math.pow(10,Math.floor(Math.log10(p))-2);});return Math.max(AS.tolU(a,u),e*1.05);};
+AS.NUM=function(q,ans,w,hint,o){o=o||{};var s={kind:'num',q:q,ans:ans,w:w,hint:hint,unit:o.unit==null?'':o.unit,tol:o.tol!=null?o.tol:AS.tolU(ans,o.unit),pre:o.pre,near:o.near,pi:o.pi};if(o.done)s.done=o.done;return s;};
+AS.RAD=function(q,opts,ci,w,hint,o){o=o||{};return {kind:'radio',q:q,opts:opts,ci:ci,w:w,hint:hint,bad:o.bad,done:o.done};};
+AS.RADS=function(q,opts,w,hint,o){var idx=AS.shuffle(opts.map(function(x,i){return i;}));return AS.RAD(q,idx.map(function(i){return opts[i];}),idx.indexOf(0),w,hint,o);};
+
+/* ---------- step-by-step question engine (kinds num | radio | nr = a value and the formula used) ---------- */
+AS.QE=function(host,spec){
+  host.classList.add('qe');
+  var steps=spec.steps,idx=0,doneHtml=[],hintN=0,showWork=false,inst={steps:steps};
+  if(!spec.work)spec.work=steps.filter(function(s){return s.w;}).map(function(s){return s.w;});
+  function btn(txt,cls,fn){var b=document.createElement('button');b.type='button';b.className='btn'+(cls?' '+cls:'');b.textContent=txt;b.onclick=fn;return b;}
+  function mkInput(w,label){var i=document.createElement('input');i.type='text';i.autocomplete='off';i.style.width=(w||110)+'px';i.setAttribute('aria-label',label||'answer');return i;}
+  function render(){
+    if(spec.onStep){try{spec.onStep(idx);}catch(e){if(window.console)console.error(e);}}
+    host.innerHTML='';
+    var d=document.createElement('div');d.className='dots';
+    steps.forEach(function(s,i){var sp=document.createElement('span');sp.className='dot'+(i<idx?' done':i===idx?' now':'');sp.textContent=i<idx?'✓':(i+1);d.appendChild(sp);});
+    host.appendChild(d);
+    if(spec.stem){var st=document.createElement('div');st.className='stem';st.innerHTML=spec.stem;host.appendChild(st);}
+    doneHtml.forEach(function(h){var e=document.createElement('div');e.className='done-step';e.innerHTML='✔ '+h;host.appendChild(e);});
+    if(idx<steps.length)renderStep(steps[idx]);
+    else{var f=document.createElement('div');f.className='msg ok fin';f.innerHTML='✔ All done. '+(spec.fin||'');host.appendChild(f);
+      if(spec.onDone&&!inst.fired){inst.fired=true;try{spec.onDone();}catch(e){}}}
+    if(spec.work&&spec.work.length){
+      var row=document.createElement('div');row.className='row';row.style.marginTop='8px';
+      row.appendChild(btn(showWork?'Hide the working':'Show the working','',function(){showWork=!showWork;render();}));host.appendChild(row);
+      if(showWork){var w=document.createElement('div');w.className='msg hint work';w.innerHTML=spec.work.join('<br>');host.appendChild(w);}
+    }
+  }
+  function renderStep(s){
+    var c=document.createElement('div');c.className='cur';
+    var q=document.createElement('div');q.className='q';q.innerHTML=s.q;c.appendChild(q);
+    var get,msg=document.createElement('p');msg.className='msg';msg.style.marginTop='8px';
+    if(s.kind==='radio'){
+      var box=document.createElement('div');box.className='mcq';var inputs=[],nm='qe'+Math.random();
+      s.opts.forEach(function(o,i){var l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name=nm;r.value=i;var sp=document.createElement('span');sp.innerHTML=o;l.appendChild(r);l.appendChild(sp);box.appendChild(l);inputs.push(r);});
+      c.appendChild(box);
+      get=function(){for(var i=0;i<inputs.length;i++)if(inputs[i].checked)return i;return -1;};
+      s._mark=function(ok){inputs.forEach(function(r){r.parentNode.className=r.checked?(ok?'ok':'bad'):'';});};
+      s._set=function(i){inputs[i].checked=true;};
+    }else if(s.kind==='nr'){
+      var er=document.createElement('div');er.className='nrrow';
+      var rl=document.createElement('span');rl.className='lbl';rl.textContent='Using';er.appendChild(rl);
+      var rse=document.createElement('select');rse.setAttribute('aria-label','formula used');
+      var o0=document.createElement('option');o0.value='';o0.textContent='— choose the formula —';rse.appendChild(o0);
+      s.rs.forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=o;rse.appendChild(op);});
+      er.appendChild(rse);c.appendChild(er);
+      var nr=document.createElement('div');nr.className='nrrow';nr.style.marginTop='6px';
+      var ni=mkInput(104,'value');
+      if(s.pre){var pl=document.createElement('span');pl.className='lbl';pl.innerHTML=s.pre;nr.appendChild(pl);}
+      nr.appendChild(ni);
+      if(s.unit){var un=document.createElement('span');un.className='lbl';un.innerHTML=s.unit;nr.appendChild(un);}
+      c.appendChild(nr);
+      get=function(){return [AS.num(ni.value),rse.value,ni.value];};
+      s._set=function(v){ni.value=v[0];rse.value=v[1];};
+      ni.onkeydown=function(e){if(e.key==='Enter')check();};
+    }else{
+      var rw2=document.createElement('div');rw2.className='row';
+      if(s.pre){var p=document.createElement('span');p.className='lbl';p.innerHTML=s.pre;rw2.appendChild(p);}
+      var inp=mkInput(110,'answer');rw2.appendChild(inp);
+      if(s.unit){var u2=document.createElement('span');u2.className='lbl';u2.innerHTML=s.unit;rw2.appendChild(u2);}
+      c.appendChild(rw2);
+      get=function(){return [AS.num(inp.value),inp.value];};s._set=function(v){inp.value=v;};
+      inp.onkeydown=function(e){if(e.key==='Enter')check();};
+    }
+    var row=document.createElement('div');row.className='row';row.style.marginTop='8px';
+    function advance(v){var dh=typeof s.done==='function'?s.done(v):(s.done||s.w||'Step '+(idx+1)+' complete.');doneHtml.push(dh);idx++;hintN=0;render();}
+    function piOk(raw){return !s.pi||/π|pi/i.test(String(raw));}
+    function check(){
+      var v=get(),res;
+      if(s.kind==='radio'){if(v<0){show('Choose an answer first.','warn');return;}res=v===s.ci;}
+      else if(s.kind==='nr'){
+        if(v[1]===''){show('Choose the formula you are using first.','warn');return;}
+        if(String(v[2]).trim()===''){show('Now type the value.','warn');return;}
+        if(v[0]===null){show('Type a number (a fraction such as 5/2, or a multiple of π such as 3π/4, is fine).','warn');return;}
+        var vok=Math.abs(v[0]-s.ans)<=s.tol,rok=s.oks.indexOf(v[1])>=0;
+        if(vok&&!piOk(v[2])){show('Not yet: give the answer in terms of π, for example 4.8π or 5π/6.','warn');return;}
+        if(vok&&rok){advance(v);return;}
+        if(vok&&!rok){show('Not yet: the value is right, but that formula is not. '+(s.rhint||'Check what the formula finds: an arc (a length) or a sector (an area), and whether the angle is in degrees or radians.'),'warn');return;}
+        if(!vok&&rok){var nm1=s.near&&s.near(v[0]);show('Not yet: that formula is right, but the value is not. '+(nm1||'Check your working, or press Hint.'),'warn');return;}
+        show(s.bad||'Not yet. Press Hint for a nudge.','warn');return;
+      }
+      else{
+        if(v[0]===null){show('Type a number (a fraction such as 5/2, or a multiple of π such as 3π/4, is fine).','warn');return;}
+        res=Math.abs(v[0]-s.ans)<=s.tol;
+        if(res&&!piOk(v[1])){show('Not yet: give the answer in terms of π, for example 4.8π or 5π/6.','warn');return;}
+        if(!res&&s.near){var nm2=s.near(v[0]);if(nm2){show('Not yet: '+nm2,'warn');return;}}
+      }
+      if(s._mark)s._mark(res);
+      if(res)advance(v);else show(s.bad||'Not yet. Press Hint for a nudge.','warn');
+    }
+    function show(t,cls){msg.className='msg'+(cls?' '+cls:'');msg.innerHTML=t;}
+    row.appendChild(btn('Check','pri',check));
+    var hints=s.hint==null?[]:[].concat(s.hint);
+    if(hints.length)row.appendChild(btn('Hint','',function(){msg.className='msg hint';msg.innerHTML=hints[Math.min(hintN,hints.length-1)];hintN++;}));
+    c.appendChild(row);c.appendChild(msg);host.appendChild(c);
+  }
+  function ansText(s){if(s.pi){var k=s.ans/Math.PI;for(var d=1;d<=360;d++){var n=k*d;if(Math.abs(n-Math.round(n))<1e-7)return AS.piT(Math.round(n),d).replace('−','-');}return AS.nn(k)+'π';}return String(Math.round(s.ans*1e4)/1e4);}
+  inst.solve=function(){
+    if(idx>=steps.length)return false;var s=steps[idx];
+    if(s.kind==='radio')s._set(s.ci);
+    else if(s.kind==='nr')s._set([ansText(s),s.oks[0]]);
+    else s._set(ansText(s));
+    host.querySelector('.cur .btn.pri').click();return true;
+  };
+  inst.done=function(){return idx>=steps.length;};
+  inst.index=function(){return idx;};
+  render();
+  return inst;
+};
+
+/* ---------- small UI helpers ---------- */
+AS.slider=function(host,o){
+  var wrap=document.createElement('span');wrap.className='sl';
+  var l=document.createElement('span');l.className='lbl';l.innerHTML=o.l;
+  var i=document.createElement('input');i.type='range';i.min=o.min;i.max=o.max;i.step=o.step||1;i.value=o.val;i.setAttribute('aria-label',o.l.replace(/<[^>]*>/g,''));
+  var v=document.createElement('b');v.className='v';
+  function upd(){v.textContent=o.fmt?o.fmt(+i.value):i.value;}
+  i.oninput=function(){upd();if(o.on)o.on();};upd();
+  wrap.appendChild(l);wrap.appendChild(i);wrap.appendChild(v);host.appendChild(wrap);
+  return {el:i,get:function(){return +i.value;},set:function(x){i.value=x;upd();}};
+};
+AS.check=function(host,o){
+  var l=document.createElement('label');l.className='tog';var i=document.createElement('input');i.type='checkbox';i.checked=!!o.val;
+  l.appendChild(i);l.appendChild(document.createTextNode(' '+o.l));i.onchange=function(){if(o.on)o.on();};host.appendChild(l);
+  return {el:i,get:function(){return i.checked;},set:function(x){i.checked=!!x;}};
+};
+AS.modes=function(host,list,cb,start){
+  var cur=start||list[0][0],btns={};
+  function paint(){Object.keys(btns).forEach(function(k){btns[k].setAttribute('aria-pressed',k===cur);});}
+  list.forEach(function(m){var b=document.createElement('button');b.type='button';b.className='pill';b.textContent=m[1];b.onclick=function(){cur=m[0];paint();cb(cur);};btns[m[0]]=b;host.appendChild(b);});
+  paint();
+  return {get:function(){return cur;},set:function(k){cur=k;paint();cb(cur);}};
+};
+AS.tbl=function(t,head,rows){
+  var h='<tr>'+head.map(function(x,i){return '<th'+(i===0?' class="l"':'')+'>'+x+'</th>';}).join('')+'</tr>';
+  rows.forEach(function(r){h+='<tr>'+r.map(function(c){return typeof c==='object'?'<td class="'+(c.c||'')+'">'+c.t+'</td>':'<td>'+c+'</td>';}).join('')+'</tr>';});
+  t.innerHTML=h;
+};
+/* a problem card: generator(kind, P) -> {F,text,steps,fin}; wires the select, New button, diagram and step engine.
+   Embedded in a lesson: the stem and the working are shown under the diagram, and the diagram fills in on "Show the working". */
+AS.card=function(pre,gen,kinds){
+  var V=AS.view($(pre+'_psvg')),inst=null,G=null;
+  function emb(){return MT.inQ();}
+  function make(k,P0,G0){
+    var sel=$(pre+'_sel'),kk=k||(sel?sel.value:'mix');if(kk==='mix')kk=AS.pick(kinds);
+    G=G0||gen(kk,P0);G.kind=kk;
+    var e=emb();V.set(G.F,e&&!MT.showAns()?-1:0);
+    inst=AS.QE($(pre+'_box'),{stem:G.text,steps:G.steps,fin:G.fin,onStep:function(i){if(!emb())V.step(i);}});
+    if($(pre+'_stem'))$(pre+'_stem').innerHTML=G.text;
+    if($(pre+'_wk'))$(pre+'_wk').innerHTML=G.steps.filter(function(s){return s.w;}).map(function(s){return '<div>'+s.w+'</div>';}).join('')+(G.fin?'<div><b>'+G.fin+'</b></div>':'');
+    if(e)V.step(MT.showAns()?G.steps.length:-1);
+    inst.G=G;inst.V=V;return inst;
+  }
+  if(MT.reveal)MT.reveal.push(function(){if(G&&emb())V.step(MT.showAns()?G.steps.length:-1);});
+  if($(pre+'_new'))$(pre+'_new').onclick=function(){make();};
+  if($(pre+'_sel'))$(pre+'_sel').onchange=function(){make();};
+  return {make:make,V:V};
+};
+})();
+</script>
+<script>
+/* ================= ARCS & SECTORS, RADIANS ================= */
+(function(){
+'use strict';
+var $=MT.$,S=window.AS,pick=S.pick,ri=S.ri,r3=S.r3,a1=S.a1,nn=S.nn,ds=S.ds,NR=S.NR,NUM=S.NUM,RAD=S.RAD,RADS=S.RADS,D=S.D,pol=S.pol,COL=S.COL;
+var PI=Math.PI;
+S.gen={};S.kinds={};
+
+/* ---------- a sector diagram: O at the centre, A at angle rot, B at rot + th (anticlockwise).
+   reg: 'in' (sector AOB the way round through P), 'out' (the rest, through Q), 'segIn', 'segOut', or null.
+   o: {r, th, rot, n:{O,A,B,P,Q}, reg, regSt, circle, P, Q, chord, rLab:{t,a,st,q}, angIn:{t,a,st,q}, angOut:{...}, arcIn:{t,a,st,q,col}, arcOut:{...}} ---------- */
+S.secF=function(o){
+  var r=o.r,th=o.th,rot=o.rot==null?0:o.rot,n=o.n||{},O=n.O||'O',A=n.A||'A',B=n.B||'B',Pn=n.P||'P',Qn=n.Q||'Q';
+  var F={P:{},regs:[],circles:[],arcs:[],lines:[],lens:[],angs:[],rights:[],labc:O};
+  F.P[O]=[0,0];F.P[A]=pol([0,0],r,rot);F.P[B]=pol([0,0],r,rot+th);
+  if(o.P)F.P[Pn]=pol([0,0],r,rot+th*(o.arcIn?0.27:0.5));
+  if(o.Q)F.P[Qn]=pol([0,0],r,rot+th+(360-th)*(o.arcOut?0.27:0.5));
+  if(o.circle!==false)F.circles.push({c:O,r:r,dash:o.reg==='in'||o.reg==='out'?'6 5':null,col:'#9aa5b1',w:1.6});
+  var fill=o.fill||'#ffc9c9';
+  if(o.reg==='in')F.regs.push({k:'sector',c:O,r:r,a1:rot,a2:rot+th,fill:fill,st:o.regSt});
+  if(o.reg==='out')F.regs.push({k:'sector',c:O,r:r,a1:rot+th,a2:rot+360,fill:o.fill||'#a5d8ff',st:o.regSt});
+  if(o.reg==='segIn')F.regs.push({k:'seg',c:O,r:r,a1:rot,a2:rot+th,fill:fill,st:o.regSt});
+  if(o.reg==='segOut')F.regs.push({k:'seg',c:O,r:r,a1:rot+th,a2:rot+360,fill:o.fill||'#a5d8ff',st:o.regSt});
+  if(o.radii!==false){F.lines.push({a:O,b:A,col:'#302e20',w:2.2});F.lines.push({a:O,b:B,col:'#302e20',w:2.2});}
+  if(o.chord)F.lines.push({a:A,b:B,col:o.chordCol||'#5f3dc4',w:2.4,st:o.chordSt,dash:o.chordDash});
+  function lab(x,base){if(!x)return;var q={};for(var k in base)q[k]=base[k];for(var k2 in x)q[k2]=x[k2];return q;}
+  if(o.rLab)F.lens.push(lab(o.rLab,{P:O,Q:A,side:1}));
+  if(o.angIn)F.angs.push(lab(o.angIn,{c:O,a1:rot,a2:rot+th,r:th<55?44:26,lr:th<55?20:16}));
+  if(o.angOut)F.angs.push(lab(o.angOut,{c:O,a1:rot+th,a2:rot+360,r:20}));
+  if(o.arcIn)F.arcs.push(lab(o.arcIn,{c:O,r:r,a1:rot,a2:rot+th,col:'#c2255c',w:5,off:o.P&&th<80?36:18}));
+  if(o.arcOut)F.arcs.push(lab(o.arcOut,{c:O,r:r,a1:rot+th,a2:rot+360,col:'#1971c2',w:5,off:o.Q&&th>280?36:18}));
+  return F;
+};
+var secF=S.secF;
+S.ang=function(th){return th<180?'minor':'major';};
+
+/* ================= explorer: a fraction of a circle ================= */
+var scV=S.view($('sc_svg')),scMode='arc',scR,scT;
+S.modes($('sc_modes'),[['arc','Arcs'],['sector','Sectors'],['segment','Segments']],function(m){scMode=m;scDraw();},'arc');
+scR=S.slider($('sc_ctl'),{l:'Radius OA',min:2,max:12,step:.5,val:6,fmt:function(v){return nn(v)+' cm';},on:function(){scDraw();}});
+scT=S.slider($('sc_ctl'),{l:'∠AOB',min:10,max:350,step:5,val:120,fmt:function(v){return v+'°';},on:function(){scDraw();}});
+function scDraw(){
+  var r=scR.get(),th=scT.get(),C=2*PI*r,Ar=PI*r*r,fin=th/360,fo=1-fin,m=scMode;
+  var arcI=fin*C,arcO=fo*C,secI=fin*Ar,secO=fo*Ar,tri=0.5*r*r*Math.sin(th*D),segI=secI-tri,segO=Ar-segI;
+  var o={r:r,th:th,rot:-10,P:true,Q:true,angIn:{t:th+'°'},angOut:{t:(360-th)+'°'},rLab:{t:nn(r)+' cm'}};
+  if(m==='arc'){o.arcIn={t:r3(arcI)+' cm'};o.arcOut={t:r3(arcO)+' cm'};}
+  if(m==='sector'){o.reg='in';}
+  if(m==='segment'){o.reg='segIn';o.chord=true;}
+  var F=secF(o);
+  if(m==='sector')F.regs.push({k:'sector',c:'O',r:r,a1:-10+th,a2:350,fill:'#a5d8ff'});
+  if(m==='segment')F.regs.push({k:'seg',c:'O',r:r,a1:-10+th,a2:350,fill:'#a5d8ff'});
+  scV.set(F,99);
+  var nI=S.ang(th),nO=th<180?'major':(th===180?'semicircle':'minor');
+  function cell(t,c){return {t:t,c:c};}
+  var rows=[[cell('Angle at the centre','l'),cell(th+'°','k'),cell((360-th)+'°','k')],
+    [cell('Fraction of the circle (angle ÷ 360°)','l'),cell(FR(th,360)+' = '+r3(fin),'g'),cell(FR(360-th,360)+' = '+r3(fo),'g')]];
+  if(m==='arc')rows.push([cell('Arc length (fraction × 2πr)','l'),cell(r3(arcI)+' cm','b'),cell(r3(arcO)+' cm','b')],[cell('Arc ÷ circumference ('+r3(C)+' cm)','l'),cell(r3(arcI/C),'g'),cell(r3(arcO/C),'g')]);
+  if(m==='sector')rows.push([cell('Sector area (fraction × πr²)','l'),cell(r3(secI)+' cm²','b'),cell(r3(secO)+' cm²','b')],[cell('Sector ÷ circle area ('+r3(Ar)+' cm²)','l'),cell(r3(secI/Ar),'g'),cell(r3(secO/Ar),'g')]);
+  if(m==='segment')rows.push([cell('Sector area','l'),cell(r3(secI)+' cm²','k'),cell(r3(secO)+' cm²','k')],[cell('△OAB = ½r² sin '+th+'°','l'),cell(r3(Math.abs(tri))+' cm²','k'),cell(r3(Math.abs(tri))+' cm²','k')],[cell('Segment area','l'),cell(r3(segI)+' cm²','b'),cell(r3(segO)+' cm²','b')]);
+  S.tbl($('sc_tbl'),['','Through P ('+nI+')','Through Q ('+nO+')'],rows);
+  $('sc_leg').innerHTML=m==='arc'?'<span><i style="background:#c2255c"></i>arc APB</span><span><i style="background:#1971c2"></i>arc AQB</span>':m==='sector'?'<span><i style="background:#ffc9c9"></i>sector OAPB</span><span><i style="background:#a5d8ff"></i>sector OAQB</span>':'<span><i style="background:#ffc9c9"></i>segment APB</span><span><i style="background:#a5d8ff"></i>segment AQB</span><span><i style="background:#5f3dc4"></i>chord AB</span>';
+  $('sc_msg').innerHTML=m==='arc'?'The arc is the same fraction of the circumference as the angle is of 360°: <b>arc length = '+FR('θ','360°')+' × 2πr</b>. The two arcs add up to the whole circumference, 2π × '+nn(r)+' = '+r3(C)+' cm.'
+    :m==='sector'?'A sector is the same fraction of the circle’s area: <b>sector area = '+FR('θ','360°')+' × πr²</b>. The minor sector has the angle less than 180°; the major sector has the reflex angle.'
+    :'A chord cuts the circle into two segments. The minor segment is the sector <b>minus</b> △OAB; the major segment is the whole circle minus the minor segment.'+(th>180?' (Here ∠AOB is reflex, so the segment through P is the major one.)':'');
+}
+scDraw();
+
+/* ================= problems: arcs, sectors and segments ================= */
+var PARTS=[['minor sector','sector OAPB','in','reg'],['major sector','sector OAQB','out','reg'],['minor segment','segment APB','segIn','reg'],['major segment','segment AQB','segOut','reg'],['minor arc','arc APB','in','arc'],['major arc','arc AQB','out','arc']];
+function scGen(k,Q){
+  var F,steps,text,fin,r,th;
+  if(k==='name'){
+    var p=pick(PARTS);th=pick([70,80,90,100,110,120,130,140]);r=6;
+    var o={r:r,th:th,rot:pick([-20,0,15,30]),P:true,Q:true};
+    if(p[3]==='reg'){o.reg=p[2];if(/seg/.test(p[2]))o.chord=true;}else if(p[2]==='in')o.arcIn={};else o.arcOut={col:'#c2255c'};
+    F=secF(o);if(p[3]==='reg'&&/seg/.test(p[2])){F.lines=F.lines.filter(function(L){return L.b!=='A'&&L.b!=='B'||L.a!=='O';});F.lines.push({a:'O',b:'A',col:'#adb5bd',w:1.4,dash:'5 4'},{a:'O',b:'B',col:'#adb5bd',w:1.4,dash:'5 4'});}
+    if(p[3]==='arc'){F.lines=[];F.P={O:F.P.O,A:F.P.A,B:F.P.B,P:F.P.P,Q:F.P.Q};}
+    var others=PARTS.filter(function(x){return x!==p;});
+    text='O is the centre of the circle. Look at the '+(p[3]==='arc'?'coloured arc':'shaded part')+'.';
+    steps=[RADS('What is it called?',[p[0]].concat(S.shuffle(others).slice(0,3).map(function(x){return x[0];})),null,[p[3]==='arc'?'An arc is part of the circumference. The minor arc is the shorter one.':'A sector is bounded by two radii and an arc; a segment is bounded by a chord and an arc.','Minor = the smaller part, major = the larger part.'],{done:'It is a <b>'+p[0]+'</b>.'}),
+      RADS('Name it with letters.',[p[1]].concat(S.shuffle(others).slice(0,3).map(function(x){return x[1];})),null,['A sector is named by the centre, the ends of the arc and a point on the arc: OAPB or OAQB.','An arc or a segment is named by its ends and a point on the arc: APB or AQB.'],{done:'It is <b>'+p[1]+'</b>.'})];
+    fin='The '+(p[3]==='arc'?'arc':'shaded part')+' is the '+p[0]+', '+p[1]+'.';
+  }else if(k==='frac'){
+    r=Q&&Q.r||ri(3,15);th=Q&&Q.a||pick([40,45,60,72,80,90,100,120,135,144,150,210,240,270]);
+    var fr=th/360,C=2*PI*r,arc=fr*C,ar=fr*PI*r*r,g=S.gcd(th,360);
+    F=secF({r:r,th:th,rot:0,P:true,reg:'in',regSt:3,angIn:{t:th+'°'},rLab:{t:nn(r)+' cm'},arcIn:{t:'',a:r3(arc)+' cm',st:2}});
+    text='O is the centre of a circle of radius '+nn(r)+' cm, and ∠AOB = '+th+'°. Find <b>(a)</b> the fraction of the circle that sector OAPB is, <b>(b)</b> the circumference, <b>(c)</b> the length of arc APB, <b>(d)</b> the area of sector OAPB.';
+    steps=[NUM('(a) What fraction of the whole circle is sector OAPB?',fr,'Fraction = '+FR(th+'°','360°')+' = '+FR(th/g,360/g),['A whole turn is 360°.','Fraction = angle ÷ 360°'],{tol:0.0015,done:'Fraction = '+FR(th,360)+' = '+FR(th/g,360/g)}),
+      NR('(b) Find the circumference of the circle.',C,S.eCirc('C',nn(r)),'Circumference = 2π × '+nn(r)+' = '+r3(C)+' cm',['Circumference = 2πr'],{pre:'C ='}),
+      NR('(c) Find the length of arc APB.',arc,S.eArcD('arc APB',th,nn(r)),'Arc APB = '+FR(th+'°','360°')+' × 2π × '+nn(r)+' = '+r3(arc)+' cm',['The arc is the same fraction of the circumference.'],{pre:'arc APB ='}),
+      NR('(d) Find the area of sector OAPB.',ar,S.eAreaD('area',th,nn(r)),'Area of sector OAPB = '+FR(th+'°','360°')+' × π × '+nn(r)+'² = '+r3(ar)+' cm²',['The sector is the same fraction of the area of the circle, πr².'],{unit:'cm²',pre:'Area ='})];
+    fin='Arc APB = '+r3(arc)+' cm and the sector area = '+r3(ar)+' cm².';
+  }else if(k==='ratio'){
+    var a=pick([20,30,36,40,50,60]),kk=pick([2,3,4,1.5,2.5]),b=a*kk;if(b>150){kk=2;b=a*2;}
+    r=ri(4,15);
+    F={P:{O:[0,0],A:pol([0,0],6,10),B:pol([0,0],6,10+a),C:pol([0,0],6,150),D:pol([0,0],6,150+b)},circles:[{c:'O',r:6,col:'#9aa5b1',w:1.6}],
+      regs:[],arcs:[{c:'O',r:6,a1:10,a2:10+a,col:'#c2255c',w:5},{c:'O',r:6,a1:150,a2:150+b,col:'#1971c2',w:5}],
+      lines:[{a:'O',b:'A'},{a:'O',b:'B'},{a:'O',b:'C'},{a:'O',b:'D'}],angs:[{c:'O',a1:10,a2:10+a,t:a+'°',r:30},{c:'O',a1:150,a2:150+b,t:nn(b)+'°',r:22}],labc:'O'};
+    var sum=(a+b)/360*2*PI*r,kpi=(a+b)/180*r;
+    text='O is the centre of the circle, ∠AOB = '+a+'° and ∠COD = '+nn(b)+'°. <b>(a)</b> Write the ratio arc AB : arc CD in the form 1 : k. <b>(b)</b> The radius is '+r+' cm. Find the sum of the lengths of arcs AB and CD, in terms of π.';
+    steps=[NUM('(a) arc AB : arc CD = 1 : k. Find k.',kk,'Arc lengths are proportional to the angles: arc AB : arc CD = '+a+' : '+nn(b)+' = 1 : '+nn(kk),['In the same circle, the arc length is proportional to the angle at the centre.','Divide both parts of '+a+' : '+nn(b)+' by '+a+'.'],{pre:'k =',done:'arc AB : arc CD = 1 : '+nn(kk)}),
+      NR('(b) Find arc AB + arc CD, in terms of π.',sum,{ok:['sum = ('+nn(a+b)+'° ÷ 360°) × 2π × '+r],bad:['sum = ('+nn(a+b)+'° ÷ 360°) × π × '+r+'²','sum = ('+nn(a+b)+'° ÷ 180°) × 2π × '+r,'sum = ('+a+'° × '+nn(b)+'° ÷ 360°) × 2π × '+r]},'Arc AB + arc CD = '+FR(nn(a+b)+'°','360°')+' × 2π × '+r+' = '+S.piT((a+b)*r,180)+' cm',['Add the angles: the two arcs together are '+nn(a+b)+'° out of 360°.','Leave π in the answer, e.g. 4.5π.'],{pre:'sum =',pi:true})];
+    fin='arc AB : arc CD = 1 : '+nn(kk)+', and the total length is '+S.piT((a+b)*r,180)+' cm.';
+  }else{ /* semi */
+    r=5;F=secF({r:r,th:180,rot:0,P:true,reg:'in',fill:'#ffd8a8'});F.lines.push({a:'A',b:'B',col:'#5f3dc4',w:2.6});
+    text='AB is a diameter of the circle with centre O, and the semicircle APB is shaded.';
+    steps=[RADS('Is the semicircle a <b>sector</b>?',['Yes: it is bounded by two radii, OA and OB, and the arc APB.','No: a sector must have an angle less than 180°.','No: a sector cannot contain a diameter.','Only if the radius is 1 unit.'],null,'A sector is the region between two radii and an arc.',{done:'Yes: the radii OA and OB with the arc APB make a sector (∠AOB = 180°).'}),
+      RADS('Is the semicircle also a <b>segment</b>?',['Yes: it is bounded by the chord AB (a diameter is a chord) and the arc APB.','No: a segment never contains the centre.','No: a segment is always smaller than a semicircle.','Only if AB is not a diameter.'],null,'A segment is the region between a chord and an arc. Is a diameter a chord?',{done:'Yes: the diameter AB is a chord, so the semicircle is also a segment.'}),
+      RADS('If a segment is also a sector, must it be a semicircle?',['Yes: the chord must pass through the centre O to be made of two radii, so it is a diameter.','No: any minor segment is also a sector.','No: only a major segment can be a sector.','It depends on the radius.'],null,'For the region to be a sector, its straight edge must be two radii, OA and OB, in a straight line.',{done:'Yes: its chord goes through O, so it is a diameter and the region is a semicircle.'})];
+    fin='A semicircle is both a sector and a segment, and it is the only region that is both.';
+  }
+  return {F:F,text:text,steps:steps,fin:fin};
+}
+var scCard=S.card('sc',scGen,['name','frac','ratio','semi']);
+window.__SC=function(k,Q){return scCard.make(k,Q);};
+S.gen.sec=scGen;S.kinds.sec=['name','frac','ratio','semi'];
+S.scSet=function(q){if(q.r)scR.set(Math.max(2,Math.min(12,+q.r)));if(q.a)scT.set(Math.max(10,Math.min(350,Math.round(+q.a/5)*5)));if(q.maj)scT.set(Math.max(190,scT.get()));scDraw();};
+
+/* ================= explorer: what is one radian? ================= */
+var rdV=S.view($('rd_svg')),rdMode='arc',rdR,rdS;
+rdR=S.slider($('rd_ctl'),{l:'Radius r',min:2,max:8,step:.5,val:4,fmt:function(v){return nn(v)+' cm';},on:function(){rdS.el.max=Math.round(2*PI*rdR.get()*10)/10;rdDraw();}});
+rdS=S.slider($('rd_ctl'),{l:'Arc length s',min:.5,max:25.1,step:.1,val:4,fmt:function(v){return nn(v)+' cm';},on:function(){rdDraw();}});
+S.modes($('rd_modes'),[['arc','θ = s ÷ r'],['wrap','Wrap the radius round the circle']],function(m){rdMode=m;rdDraw();},'arc');
+function rdDraw(){
+  var r=rdR.get(),s=Math.min(rdS.get(),2*PI*r),th=s/r,deg=th/D,F;
+  if(rdMode==='arc'){
+    F=secF({r:r,th:Math.min(deg,359.9),rot:0,reg:'in',fill:'#ffe8cc',angIn:{t:'θ = '+r3(th)+' rad'},rLab:{t:'r = '+nn(r)},arcIn:{t:'s = '+nn(s)}});
+    F.angs[0].r=34;
+  }else{
+    F={P:{O:[0,0],A:[r,0]},circles:[{c:'O',r:r,col:'#9aa5b1',w:1.4}],arcs:[],lines:[{a:'O',b:'A',col:'#c2255c',w:3}],regs:[{k:'sector',c:'O',r:r,a1:0,a2:1/D,fill:'#ffc9c9'}],angs:[{c:'O',a1:0,a2:1/D,r:30,t:'1 rad'}],texts:[],labc:'O',nolab:[]};
+    for(var i=0;i<7;i++){var a0=i/D,a2=Math.min((i+1)/D,360);if(a0>=360)break;F.arcs.push({c:'O',r:r,a1:a0,a2:a2,col:i%2?'#1971c2':'#c2255c',w:6});
+      F.P['_'+i]=pol([0,0],r*1.17,(a0+a2)/2);F.texts.push({at:'_'+i,t:i<6?String(i+1):'0.28',col:i%2?'#1971c2':'#c2255c',dy:5});}
+  }
+  rdV.set(F,99);
+  S.tbl($('rd_tbl'),['Arc length s','Radius r','θ = s ÷ r (radians)','θ in degrees (× 180° ÷ π)'],[[nn(s)+' cm',nn(r)+' cm',{t:r3(th)+' rad',c:'g'},{t:a1(deg)+'°',c:'b'}]]);
+  $('rd_msg').innerHTML=rdMode==='arc'?'One radian is the angle at the centre when the arc is as long as the radius. So the angle in radians is <b>θ = s ÷ r</b>: it does not depend on the size of the circle. Set s = r to see 1 rad ≈ 57.3°.'
+    :'Lay the radius along the circumference again and again: it fits <b>2π ≈ 6.28</b> times. So a whole turn is 2π radians = 360°, and <b>π rad = 180°</b>.';
+}
+rdDraw();
+S.rdSet=function(q){var r=q.r?Math.max(2,Math.min(8,+q.r)):rdR.get();rdR.set(r);rdS.el.max=Math.round(2*PI*r*10)/10;if(q.a)rdS.set(Math.round(r*q.a*D*10)/10);rdDraw();};
+
+/* ================= problems: angles in radians ================= */
+function rdGen(k,Q){
+  var F,steps,text,fin;
+  if(k==='theta'){
+    var r=Q&&Q.r||pick([2.5,3,3.2,4,5,6,7,8,10]),th=Q&&Q.th||pick([0.6,0.8,1.2,1.5,1.8,2.4,2.8,3.5,4,4.5,5.2,5.6]),s=Math.round(r*th*10)/10;th=s/r;
+    F=secF({r:r,th:th/D,rot:pick([0,10,25]),reg:'in',fill:'#ffe8cc',angIn:{t:'',a:r3(th)+' rad',st:0,q:'θ'},rLab:{t:nn(r)+' cm'},arcIn:{t:nn(s)+' cm'}});
+    text='In the diagram, O is the centre of the circle. The radius is '+nn(r)+' cm and the arc is '+nn(s)+' cm long. Find the angle θ, in radians, subtended at the centre O by the arc.';
+    steps=[NR('Find θ in radians.',th,{ok:['θ = '+nn(s)+' ÷ '+nn(r)],bad:['θ = '+nn(r)+' ÷ '+nn(s),'θ = '+nn(s)+' × '+nn(r),'θ = ('+nn(s)+' ÷ 2π × '+nn(r)+') × 360°']},'θ = '+FR('s','r')+' = '+FR(nn(s),nn(r))+' = '+r3(th)+' rad',['In radians, θ = arc length ÷ radius.','θ = '+nn(s)+' ÷ '+nn(r)],{unit:'rad',pre:'θ =',rhint:'In radians, θ = s ÷ r: arc length on top.'})];
+    fin='θ = '+r3(th)+' rad'+(th>PI?' (a reflex angle, more than π rad)':'')+'.';
+  }else if(k==='est'){
+    var opts=[0.5,1,2,3,4.5,6],v=pick([0.5,1,2,3,4.5]),r2=5,deg=v/D;
+    F=secF({r:r2,th:deg,rot:0,reg:'in',fill:'#e5dbff',angIn:{t:'?'},rLab:{t:'r'}});
+    F.arcs.push({c:'O',r:r2,a1:0,a2:1/D,col:'#c2255c',w:6});F.texts=[{at:pol([0,0],r2*1.22,-12),t:'red arc = r',col:'#c2255c'}];F.fitPts=[pol([0,0],r2*1.3,-12)];
+    text='O is the centre. The red arc is as long as the radius r, so it subtends 1 radian. Estimate the size of ∠AOB in radians by comparing arc AB with the radius.';
+    steps=[RADS('About how big is ∠AOB?',[v+' rad'].concat(S.shuffle(opts.filter(function(x){return Math.abs(x-v)>0.4;})).slice(0,3).map(function(x){return x+' rad';})),null,['How many radius-lengths fit along arc AB?','1 rad ≈ 57°, a right angle ≈ 1.57 rad, a straight angle = π ≈ 3.14 rad.'],{done:'∠AOB ≈ '+v+' rad (arc AB is about '+v+' times the radius)'}),
+      NUM('About how many degrees is that? (1 rad ≈ 57.3°)',deg,'∠AOB ≈ '+v+' × 57.3° ≈ '+Math.round(deg)+'°',['Multiply by 180° ÷ π ≈ 57.3°.'],{unit:'°',tol:Math.max(3,deg*0.03),done:'∠AOB ≈ '+Math.round(deg)+'°'})];
+    fin='∠AOB is about '+v+' rad, about '+Math.round(deg)+'°.';
+  }else if(k==='think'){
+    var dgs=pick([40,45,50,55,60,65,70,75,80]),rr=5,tr=dgs*D,big=tr>1;
+    F=secF({r:rr,th:dgs,rot:0,reg:'in',fill:'#d3f9d8',angIn:{t:dgs+'°'},rLab:{t:'r'},arcIn:{t:'s'}});F.circles=[];
+    text='OAB is a sector with centre O and ∠AOB = '+dgs+'°. The radius is r and the arc AB is s. Which is greater, r or s?';
+    steps=[NUM('Write '+dgs+'° in radians (3 s.f.).',tr,dgs+'° = '+dgs+' × '+FR('π','180')+' = '+r3(tr)+' rad',['Multiply by π ÷ 180.'],{unit:'rad',done:dgs+'° = '+r3(tr)+' rad'}),
+      RADS('So which is greater?',[big?'s, because θ = s ÷ r = '+r3(tr)+' is more than 1':'r, because θ = s ÷ r = '+r3(tr)+' is less than 1',big?'r, because θ = s ÷ r is less than 1':'s, because θ = s ÷ r is more than 1','They are equal, because the arc and the radius meet at A','You cannot tell without the radius'],null,'θ = s ÷ r. If θ > 1 then s > r; if θ < 1 then s < r.',{done:(big?'s > r':'r > s')+' because θ = '+r3(tr)+' rad'})];
+    fin=(big?'The arc s is longer than the radius':'The radius r is longer than the arc')+': 1 rad ≈ 57.3°, and '+dgs+'° is '+(big?'more':'less')+'.';
+  }else{ /* tom */
+    var T=pick([['tan','1',45,'π/4',PI/4],['sin','0.5',30,'π/6',PI/6],['cos','0.5',60,'π/3',PI/3]]);
+    F=secF({r:5,th:T[2],rot:0,reg:'in',fill:'#fff3bf',angIn:{t:'θ'}});F.circles=[];
+    text='It is given that '+T[0]+' θ = '+T[1]+' and θ is acute. Tom says θ = '+T[2]+' radians. Do you agree?';
+    steps=[RADS('Is Tom right?',['No: '+T[0]+' θ = '+T[1]+' gives θ = '+T[2]+'°, which is '+T[3]+' radians, not '+T[2]+' radians.','Yes: degrees and radians give the same number.','Yes: '+T[2]+' radians is acute.','No: θ = '+T[2]+'π radians.'],null,'Is '+T[2]+' rad the same as '+T[2]+'°? 1 rad ≈ 57.3°.',{done:'No: θ = '+T[2]+'°, and '+T[2]+' rad would be about '+Math.round(T[2]/D)+'°.'}),
+      NUM('Give θ in radians.',T[4],'θ = '+T[2]+'° = '+T[2]+' × '+FR('π','180')+' = '+T[3]+' rad ≈ '+r3(T[4])+' rad',['Multiply '+T[2]+'° by π ÷ 180.','You can type it as '+T[3]+'.'],{unit:'rad',done:'θ = '+T[3]+' rad'})];
+    fin='θ = '+T[3]+' ≈ '+r3(T[4])+' rad. Set the calculator to radian mode and '+T[0]+'⁻¹ '+T[1]+' gives '+r3(T[4])+' directly.';
+  }
+  return {F:F,text:text,steps:steps,fin:fin};
+}
+var rdCard=S.card('rd',rdGen,['theta','est','think','tom']);
+window.__RD=function(k,Q){return rdCard.make(k,Q);};
+S.gen.rad=rdGen;S.kinds.rad=['theta','est','think','tom'];
+})();
+</script>
+<script>
+/* ================= ARC, AREA, PERIMETER (forwards) and WORK BACKWARDS ================= */
+(function(){
+'use strict';
+var $=MT.$,S=window.AS,pick=S.pick,ri=S.ri,r3=S.r3,a1=S.a1,nn=S.nn,ds=S.ds,NR=S.NR,NUM=S.NUM,RAD=S.RAD,RADS=S.RADS,D=S.D,pol=S.pol,secF=S.secF;
+var PI=Math.PI;
+$('fd_f1').innerHTML=FR('x°','360°');$('fd_f2').innerHTML=FR('x°','360°');
+var ANGS=[40,50,60,72,75,80,96,100,105,108,110,120,135,144,150];
+var RADS_=[[0.6],[0.8],[1.1],[1.3],[1.5],[1.8],[2.1],[2.5],[PI/6,'π/6'],[PI/4,'π/4'],[PI/3,'π/3'],[2*PI/3,'2π/3'],[3*PI/4,'3π/4'],[5*PI/6,'5π/6']];
+function thR(Q){if(Q&&Q.th){return [+Q.th,Q.thTxt||S.radT(+Q.th)];}var t=pick(RADS_);return [t[0],t[1]||nn(t[0])];}
+/* the centroid of a sector, for an area label */
+function cen(r,a1_,a2){var sp=S.span(a1_,a2),h=sp*D/2,m=a1_+sp/2,d=sp>=359?0:(2*r*Math.sin(h))/(3*h);return sp<40?pol([0,0],r*1.3,m):sp>180?pol([0,0],r*.7,m+Math.min(40,sp/6)):pol([0,0],sp<70?r*.8:Math.max(d,r*.66),m);}
+
+function fdGen(k,Q){
+  var F,steps,text,fin,r,th,u='cm';
+  r=Q&&Q.r?+Q.r:ri(5,22);
+  if(k==='arcD'||k==='areaD'||k==='perimD'||k==='piD'){
+    th=Q&&Q.a?+Q.a:pick(ANGS);if(k==='piD'){r=pick([6,8,9,10,12,15,18]);th=pick([36,40,45,60,72,80,108,120,135,150,160]);}
+    var arc=th/360*2*PI*r,area=th/360*PI*r*r,per=arc+2*r,maj=th>180;
+    F=secF({r:r,th:th,rot:pick([0,10,20]),P:true,reg:'in',regSt:k==='areaD'?0:(k==='piD'?1:null),angIn:{t:th+'°'},rLab:{t:nn(r)+' cm'},
+      arcIn:k==='areaD'?null:{t:'',a:k==='piD'?S.piT(th*r,180):r3(arc)+' cm',st:0,pre:'arc APB'}});
+    if(k==='areaD'||k==='piD'){F.P._c=cen(r,F.angs[0].a1,F.angs[0].a2);F.texts=[{at:'_c',t:'',a:k==='piD'?S.piT(th*r*r,360)+' cm²':r3(area)+' cm²',st:k==='piD'?1:0,q:'area?'}];}
+    var ARC=NR('Find the length of arc APB'+(k==='piD'?', in terms of π':'')+'.',arc,S.eArcD('arc APB',th,nn(r)),'Length of arc APB = '+FR(th+'°','360°')+' × 2π × '+nn(r)+' = '+(k==='piD'?S.piT(th*r,180):r3(arc))+' cm',['The arc is '+FR(th+'°','360°')+' of the circumference 2πr.','Arc length = '+FR('θ','360°')+' × 2πr'],{pre:'arc APB =',pi:k==='piD'});
+    var AREA=NR('Find the area of sector OAPB'+(k==='piD'?', in terms of π':'')+'.',area,S.eAreaD('area',th,nn(r)),'Area of sector OAPB = '+FR(th+'°','360°')+' × π × '+nn(r)+'² = '+(k==='piD'?S.piT(th*r*r,360):r3(area))+' cm²',['The sector is '+FR(th+'°','360°')+' of the area of the circle, πr².','Sector area = '+FR('θ','360°')+' × πr²'],{pre:'Area =',unit:'cm²',pi:k==='piD'});
+    var base='The radius of a circle, centre O, is '+nn(r)+' cm. The arc APB subtends an angle of '+th+'° at the centre O.';
+    if(k==='arcD'){text=base+' Find the length of the arc APB.';steps=[ARC];fin='Arc APB = '+r3(arc)+' cm.';}
+    else if(k==='areaD'){text=base+' Find the area of the sector OAPB.';steps=[AREA];fin='Area of sector OAPB = '+r3(area)+' cm².';}
+    else if(k==='piD'){text=base+' Find, in terms of π, <b>(a)</b> the length of arc APB, <b>(b)</b> the area of sector OAPB.';steps=[ARC,AREA];fin='Arc APB = '+S.piT(th*r,180)+' cm and the area is '+S.piT(th*r*r,360)+' cm².';}
+    else{text=base+' Find the perimeter of the sector OAPB.';
+      F.lines.push({a:'O',b:'A',st:1,col:'#c2255c',w:4},{a:'O',b:'B',st:1,col:'#c2255c',w:4});
+      steps=[ARC,NR('Find the perimeter of sector OAPB.',per,S.ePer('P',r3(arc),nn(r)),'Perimeter = arc APB + OA + OB = '+r3(arc)+' + 2 × '+nn(r)+' = '+r3(per)+' cm',['The perimeter goes round the arc and back along both radii.'],{pre:'P =',rhint:'The perimeter is the arc plus the two radii OA and OB.'})];
+      fin='Perimeter of sector OAPB = '+r3(per)+' cm.';}
+  }else if(k==='reflexD'||k==='majorD'){
+    var mn=pick([96,100,104,110,115,123,130,140,150,160]),rf=360-mn;r=pick([9,10,12,14,15,18]);
+    var arM=mn/360*PI*r*r,arR=rf/360*PI*r*r,lnR=rf/360*2*PI*r,perR=lnR+2*r;
+    if(k==='reflexD'){
+      F=secF({r:r,th:mn,rot:-30,P:true,reg:'in',regSt:1,angIn:{t:'',a:mn+'°',st:0,q:'?'},angOut:{t:'reflex '+rf+'°'},rLab:{t:nn(r)+' cm'}});
+      F.P._c=cen(r,-30,-30+mn);F.texts=[{at:'_c',t:'',a:r3(arM)+' cm²',st:1}];
+      text='In the diagram, O is the centre of the circle with radius '+nn(r)+' cm. Given that reflex ∠AOB = '+rf+'°, find the area of the minor sector OAPB.';
+      steps=[NR('Arc APB subtends the obtuse ∠AOB. Find it.',mn,S.eAt('∠AOB','360°',rf+'°'),'Obtuse ∠AOB = 360° − '+rf+'° = '+mn+'° <span class="why">(∠s at a point)</span>',['The reflex angle and ∠AOB make a full turn.','Angles at a point add up to 360°.'],{unit:'°',pre:'∠AOB =',tol:0.01,rhint:'Angles at a point add up to 360°.'}),
+        NR('Find the area of the minor sector OAPB.',arM,S.eAreaD('area',mn,nn(r)),'Area of minor sector OAPB = '+FR(mn+'°','360°')+' × π × '+nn(r)+'² = '+r3(arM)+' cm²',['Use the angle of the minor sector, '+mn+'°, not the reflex angle.'],{unit:'cm²',pre:'Area =',rhint:'Use the sector area formula with the angle in degrees.'})];
+      fin='∠AOB = '+mn+'° and the minor sector has area '+r3(arM)+' cm².';
+    }else{
+      F=secF({r:r,th:mn,rot:-30,P:true,Q:true,reg:'out',regSt:1,angIn:{t:mn+'°'},angOut:{t:'',a:rf+'°',st:0},rLab:{t:nn(r)+' cm'},arcOut:{t:'',a:r3(lnR)+' cm',st:2,col:'#1971c2'}});
+      F.P._c=cen(r,-30+mn,330);F.texts=[{at:'_c',t:'',a:r3(arR)+' cm²',st:1}];
+      text='In the diagram, OAPB is a sector of the circle with centre O and radius '+nn(r)+' cm, and ∠AOB = '+mn+'°. Find <b>(a)</b> the area, <b>(b)</b> the perimeter, of the major sector OAQB.';
+      steps=[NR('The major sector has the reflex angle AOB. Find it.',rf,S.eAt('reflex ∠AOB','360°',mn+'°'),'Reflex ∠AOB = 360° − '+mn+'° = '+rf+'° <span class="why">(∠s at a point)</span>',['The major sector goes the long way round.','Angles at a point add up to 360°.'],{unit:'°',pre:'reflex ∠AOB =',tol:0.01,rhint:'Angles at a point add up to 360°.'}),
+        NR('(a) Find the area of the major sector OAQB.',arR,S.eAreaD('area',rf,nn(r)),'Area of major sector = '+FR(rf+'°','360°')+' × π × '+nn(r)+'² = '+r3(arR)+' cm²',['Use the reflex angle '+rf+'°.'],{unit:'cm²',pre:'Area ='}),
+        NR('Find the length of the major arc AQB.',lnR,S.eArcD('arc AQB',rf,nn(r)),'Arc AQB = '+FR(rf+'°','360°')+' × 2π × '+nn(r)+' = '+r3(lnR)+' cm',['Use the reflex angle '+rf+'°.'],{pre:'arc AQB ='}),
+        NR('(b) Find the perimeter of the major sector OAQB.',perR,S.ePer('P',r3(lnR),nn(r)),'Perimeter = '+r3(lnR)+' + 2 × '+nn(r)+' = '+r3(perR)+' cm',['Add the two radii to the major arc.'],{pre:'P =',rhint:'Perimeter = arc + the two radii.'})];
+      fin='Major sector: area '+r3(arR)+' cm², perimeter '+r3(perR)+' cm.';
+    }
+  }else if(k==='clock'){
+    var L=pick([8,9,10,12,14,15,16]),mins=pick([10,15,20,25,35,40,45,50]),ang=mins*6,arcC=ang/360*2*PI*L;
+    F=secF({r:L,th:ang,rot:90-ang,reg:'in',regSt:1,fill:'#e7f5ff',angIn:{t:'',a:ang+'°',st:0},rLab:{t:L+' cm'},arcIn:{t:'',a:r3(arcC)+' cm',st:1,col:'#1971c2'}});
+    F.P={O:F.P.O,A:F.P.A,B:F.P.B};F.nolab=['A','B'];F.lens[0].pos=.72;
+    for(var h=0;h<12;h++){F.P['_h'+h]=pol([0,0],L*0.86,90-h*30);}F.texts=[];for(var h2=0;h2<12;h2++)F.texts.push({at:'_h'+h2,t:String(h2===0?12:h2),col:'#868e96',dy:5,size:12});
+    text='The minute hand of a clock is '+L+' cm long. How far does the tip of the minute hand travel in '+mins+' minutes?';
+    steps=[NUM('Through what angle does the minute hand turn in '+mins+' minutes?',ang,'In 60 minutes the hand turns 360°, so in '+mins+' minutes it turns '+FR(mins,60)+' × 360° = '+ang+'°',['A full turn (360°) takes 60 minutes: 6° every minute.'],{unit:'°',tol:0.01,pre:'angle ='}),
+      NR('Find the distance travelled by the tip.',arcC,S.eArcD('arc',ang,L),'Distance = '+FR(ang+'°','360°')+' × 2π × '+L+' = '+r3(arcC)+' cm',['The tip moves along an arc of a circle of radius '+L+' cm.'],{pre:'distance ='})];
+    fin='The tip travels '+r3(arcC)+' cm.';
+  }else if(k==='arcR'||k==='areaR'||k==='perimR'){
+    r=Q&&Q.r?+Q.r:ri(4,20);var tt=thR(Q),t=tt[0],tx=tt[1],arcR=r*t,areaR=0.5*r*r*t,perR2=arcR+2*r;
+    F=secF({r:r,th:t/D,rot:pick([0,10,20]),P:true,reg:'in',regSt:k==='areaR'?0:null,fill:'#d3f9d8',angIn:{t:tx+' rad'},rLab:{t:nn(r)+' cm'},arcIn:k==='areaR'?null:{t:'',a:r3(arcR)+' cm',st:0,pre:'s'}});
+    if(k==='areaR'){F.P._c=cen(r,F.angs[0].a1,F.angs[0].a2);F.texts=[{at:'_c',t:'',a:r3(areaR)+' cm²',st:0,q:'area?'}];}
+    var base2='Points A, B and P lie on a circle with centre O and radius '+nn(r)+' cm. ∠AOB = '+tx+' rad.';
+    var ARC2=NR('Find the length of arc APB.',arcR,S.eArcR('s',tx,nn(r)),'s = rθ = '+nn(r)+' × '+tx+' = '+r3(arcR)+' cm',['With θ in radians, arc length s = rθ.'],{pre:'s =',rhint:'With θ in radians: arc length s = rθ, sector area = ½r²θ.'});
+    if(k==='arcR'){text=base2+' Find the length of the arc APB.';steps=[ARC2];fin='Arc APB = '+r3(arcR)+' cm.';}
+    else if(k==='areaR'){text=base2+' Find the area of the sector OAPB.';steps=[NR('Find the area of sector OAPB.',areaR,S.eAreaR('A',tx,nn(r)),'Area = ½r²θ = ½ × '+nn(r)+'² × '+tx+' = '+r3(areaR)+' cm²',['With θ in radians, sector area = ½r²θ.'],{unit:'cm²',pre:'A =',rhint:'With θ in radians: sector area = ½r²θ.'})];fin='Area of sector OAPB = '+r3(areaR)+' cm².';}
+    else{text=base2+' Find the perimeter of the sector OAPB.';steps=[ARC2,NR('Find the perimeter of sector OAPB.',perR2,S.ePer('P',r3(arcR),nn(r)),'Perimeter = '+r3(arcR)+' + 2 × '+nn(r)+' = '+r3(perR2)+' cm',['Add the two radii.'],{pre:'P =',rhint:'Perimeter = arc + the two radii.'})];fin='Perimeter = '+r3(perR2)+' cm.';}
+  }else{ /* reflexR: WE11 */
+    r=pick([5,6,7,8,9,10]);var t3=pick([1.8,2,2.2,2.4,2.6,2.8]),areaS=0.5*r*r*t3,rf3=2*PI-t3,arcM=r*rf3;
+    F=secF({r:r,th:t3/D,rot:-20,P:true,reg:'in',regSt:0,fill:'#d3f9d8',angIn:{t:t3+' rad'},angOut:{t:'',a:r3(rf3)+' rad',st:1},rLab:{t:nn(r)+' cm'},arcOut:{t:'',a:r3(arcM)+' cm',st:2,col:'#1971c2'}});
+    F.P.C=pol([0,0],r,-20+t3/D+(360-t3/D)*0.27);F.P._c=cen(r,-20,-20+t3/D);F.texts=[{at:'_c',t:'',a:r3(areaS)+' cm²',st:0}];
+    text='Points A, B, C and P lie on a circle with centre O and radius '+r+' cm. Angle AOB = '+t3+' rad. Find <b>(a)</b> the area of the sector OAPB, <b>(b)</b> the length of the arc ACB.';
+    steps=[NR('(a) Find the area of sector OAPB.',areaS,S.eAreaR('A',t3,r),'Area of sector OAPB = ½ × '+r+'² × '+t3+' = '+r3(areaS)+' cm²',['Sector area = ½r²θ with θ in radians.'],{unit:'cm²',pre:'A =',rhint:'Sector area = ½r²θ.'}),
+      NR('Arc ACB subtends the reflex angle AOB. Find it in radians.',rf3,S.eAt('reflex ∠AOB','2π',t3),'Reflex ∠AOB = (2π − '+t3+') rad = '+r3(rf3)+' rad <span class="why">(∠s at a point)</span>',['A full turn is 2π rad.'],{unit:'rad',pre:'reflex ∠AOB =',rhint:'A full turn is 2π radians.'}),
+      NR('(b) Find the length of arc ACB.',arcM,S.eArcR('arc ACB','(2π − '+t3+')',r),'Arc ACB = '+r+' × (2π − '+t3+') = '+r3(arcM)+' cm',['Arc length = rθ with the reflex angle.'],{pre:'arc ACB =',rhint:'Arc length = rθ.'})];
+    fin='Area of sector OAPB = '+r3(areaS)+' cm²; arc ACB = '+r3(arcM)+' cm.';
+  }
+  return {F:F,text:text,steps:steps,fin:fin};
+}
+var FD=['arcD','areaD','perimD','piD','reflexD','majorD','clock','arcR','areaR','perimR','reflexR'];
+var fdCard=S.card('fd',fdGen,FD);
+window.__FD=function(k,Q){return fdCard.make(k,Q);};
+S.gen.find=fdGen;S.kinds.find=FD;
+
+/* ================= work backwards ================= */
+function bkGen(k,Q){
+  var F,steps,text,fin,r,th,s,A;
+  if(k==='angD'||k==='radD'||k==='angAD'||k==='radA'){
+    r=Q&&Q.r?+Q.r:ri(6,25);th=Q&&Q.a?+Q.a:pick([40,48,50,60,72,80,100,110,120,135,150,210,240]);
+    s=Math.round(th/360*2*PI*r*10)/10;A=Math.round(th/360*PI*r*r*10)/10;
+    var unkA=k==='angD'||k==='angAD',useArc=k==='angD'||k==='radD';
+    var thT=unkA?(useArc?s/(2*PI*r)*360:A/(PI*r*r)*360):th,rT=unkA?r:(useArc?s/(th/360*2*PI):Math.sqrt(A/(th/360*PI)));
+    F=secF({r:rT,th:thT,rot:pick([0,15]),P:useArc,reg:useArc?null:'in',fill:'#e5dbff',angIn:unkA?{t:'',a:a1(thT)+'°',st:0,pre:'θ',q:'θ?'}:{t:th+'°'},rLab:unkA?{t:nn(r)+' cm'}:{t:'',a:r3(rT)+' cm',st:0,pre:'r',q:'r?'},arcIn:useArc?{t:nn(s)+' cm'}:null});
+    if(!useArc){F.P._c=cen(rT,F.angs[0].a1,F.angs[0].a2);F.texts=[{at:'_c',t:nn(A)+' cm²',col:'#5f3dc4'}];}
+    if(k==='angD'){text='An arc of length '+nn(s)+' cm is part of a circle of radius '+nn(r)+' cm. Find the angle θ that the arc subtends at the centre, correct to 1 decimal place.';
+      steps=[NR('Find θ.',thT,S.eArcD(nn(s),'θ',nn(r)),FR('θ','360°')+' × 2π × '+nn(r)+' = '+nn(s)+', so θ = '+FR(nn(s)+' × 360°','2π × '+nn(r))+' = '+a1(thT)+'°',['Put what you know into arc length = '+FR('θ','360°')+' × 2πr.','θ = arc × 360° ÷ (2πr)'],{unit:'°',pre:'θ =',rhint:'Start from the arc length formula, arc = (θ ÷ 360°) × 2πr.'})];fin='θ = '+a1(thT)+'°.';}
+    else if(k==='radD'){text='An arc of length '+nn(s)+' cm subtends an angle of '+th+'° at the centre of a circle. Find the radius of the circle.';
+      steps=[NR('Find the radius r.',rT,S.eArcD(nn(s),th,'r'),FR(th+'°','360°')+' × 2πr = '+nn(s)+', so r = '+FR(nn(s),FR(th,360)+' × 2π')+' = '+r3(rT)+' cm',['Put what you know into arc length = '+FR('θ','360°')+' × 2πr.','r = arc ÷ ('+FR(th,360)+' × 2π)'],{pre:'r =',rhint:'Start from the arc length formula.'})];fin='r = '+r3(rT)+' cm.';}
+    else if(k==='angAD'){text='The area of a sector of a circle of radius '+nn(r)+' cm is '+nn(A)+' cm². Find the angle of the sector, correct to 1 decimal place.';
+      steps=[NR('Find θ.',thT,S.eAreaD(nn(A),'θ',nn(r)),FR('θ','360°')+' × π × '+nn(r)+'² = '+nn(A)+', so θ = '+FR(nn(A)+' × 360°','π × '+nn(r)+'²')+' = '+a1(thT)+'°',['Put what you know into sector area = '+FR('θ','360°')+' × πr².'],{unit:'°',pre:'θ =',rhint:'Start from the sector area formula, area = (θ ÷ 360°) × πr².'})];fin='θ = '+a1(thT)+'°.';}
+    else{text='A sector with angle '+th+'° has an area of '+nn(A)+' cm². Find the radius of the circle.';
+      steps=[NR('Find r² first.',rT*rT,S.eAreaD(nn(A),th,'r'),FR(th+'°','360°')+' × πr² = '+nn(A)+', so r² = '+FR(nn(A),FR(th,360)+' × π')+' = '+r3(rT*rT),['Put what you know into sector area = '+FR('θ','360°')+' × πr².','Divide '+nn(A)+' by '+FR(th,360)+' × π.'],{unit:'cm²',pre:'r² =',rhint:'Start from the sector area formula.'}),
+        NUM('So find r.',rT,'r = √'+r3(rT*rT)+' = '+r3(rT)+' cm',['Take the square root.'],{unit:'cm',pre:'r ='})];fin='r = '+r3(rT)+' cm.';}
+  }else if(k==='wire'){
+    var Lw=pick([40,50,56,60,72,80,90,100]),tw=pick([50,60,70,80,90,100,110,120,130,140]),rw=Lw/(2+tw/360*2*PI);
+    F=secF({r:rw,th:tw,rot:0,reg:'in',fill:'#fff3bf',angIn:{t:tw+'°'},rLab:{t:'',a:r3(rw)+' cm',st:1,pre:'r'},circle:false});
+    F.lines.forEach(function(L){L.col='#e8590c';L.w=3.5;});F.arcs.push({c:'O',r:rw,a1:0,a2:tw,col:'#e8590c',w:3.5});
+    text='A piece of wire '+Lw+' cm long is bent to form a sector OAB of a circle with centre O. The radius is r cm and ∠AOB = '+tw+'°. Find the value of r.';
+    var eqs='r + r + ('+tw+'° ÷ 360°) × 2πr = '+Lw;
+    steps=[RADS('Which equation describes the wire?',[eqs,'r + ('+tw+'° ÷ 360°) × 2πr = '+Lw,'('+tw+'° ÷ 360°) × 2πr = '+Lw,'r + r + ('+tw+'° ÷ 360°) × πr² = '+Lw],null,['The wire goes along OA, the arc AB and BO.','Wire length = 2 radii + arc length.'],{done:'OA + OB + arc AB = '+Lw+': '+eqs}),
+      NR('Solve for r.',rw,{ok:['r = '+Lw+' ÷ (2 + ('+tw+'° ÷ 360°) × 2π)'],bad:['r = '+Lw+' ÷ (1 + ('+tw+'° ÷ 360°) × 2π)','r = '+Lw+' − 2 − ('+tw+'° ÷ 360°) × 2π','r = '+Lw+' × (2 + ('+tw+'° ÷ 360°) × 2π)']},'(2 + '+FR(tw+'°','360°')+' × 2π) r = '+Lw+', so r = '+FR(Lw,'2 + '+FR(tw,360)+' × 2π')+' = '+r3(rw)+' <span class="why">(factor out r)</span>',['Factor out r: r(2 + '+FR(tw,360)+' × 2π) = '+Lw+'.','Divide both sides by the bracket.'],{pre:'r =',unit:'',rhint:'Factor out r, then divide both sides by the bracket.'})];
+    fin='r = '+r3(rw)+'.';
+  }else if(k==='angR'||k==='radR'||k==='angA'){
+    r=Q&&Q.r?+Q.r:ri(4,16);th=Q&&Q.th?+Q.th:pick([0.5,0.75,0.9,1.1,1.2,1.4,1.6,2,2.4]);
+    s=Math.round(r*th*100)/100;A=Math.round(0.5*r*r*th*100)/100;
+    var thv=k==='angA'?2*A/(r*r):(k==='angR'?s/r:th),rv=k==='radR'?s/th:r;
+    F=secF({r:rv,th:thv/D,rot:pick([0,15]),P:k!=='angA',reg:k==='angA'?'in':null,fill:'#d3f9d8',angIn:k==='radR'?{t:nn(th)+' rad'}:{t:'',a:r3(thv)+' rad',st:0,pre:'θ',q:'θ?'},rLab:k==='radR'?{t:'',a:r3(rv)+' cm',st:0,pre:'r',q:'r?'}:{t:nn(r)+' cm'},arcIn:k==='angA'?null:{t:nn(s)+' cm'}});
+    if(k==='angA'){F.P._c=cen(rv,F.angs[0].a1,F.angs[0].a2);F.texts=[{at:'_c',t:nn(A)+' cm²',col:'#2b8a3e'}];}
+    if(k==='angR'){text='An arc of length '+nn(s)+' cm belongs to a circle of radius '+nn(r)+' cm. Find the angle at the centre in radians.';
+      steps=[NR('Find θ in radians.',thv,{ok:[nn(s)+' = '+nn(r)+' × θ',nn(s)+' = '+nn(r)+'θ'],bad:[nn(s)+' = ½ × '+nn(r)+'² × θ',nn(r)+' = '+nn(s)+' × θ',nn(s)+' = (θ ÷ 360) × 2π × '+nn(r)]},'s = rθ, so θ = '+FR(nn(s),nn(r))+' = '+r3(thv)+' rad',['In radians, s = rθ, so θ = s ÷ r.'],{unit:'rad',pre:'θ =',rhint:'In radians, arc length s = rθ.'})];fin='θ = '+r3(thv)+' rad.';}
+    else if(k==='radR'){text='An arc of length '+nn(s)+' cm subtends an angle of '+nn(th)+' rad at the centre of a circle. Find the radius.';
+      steps=[NR('Find r.',rv,{ok:[nn(s)+' = r × '+nn(th),nn(s)+' = '+nn(th)+'r'],bad:[nn(s)+' = ½ × r² × '+nn(th),nn(th)+' = r × '+nn(s),nn(s)+' = ('+nn(th)+' ÷ 360) × 2πr']},'s = rθ, so r = '+FR(nn(s),nn(th))+' = '+r3(rv)+' cm',['s = rθ, so r = s ÷ θ.'],{pre:'r =',rhint:'In radians, arc length s = rθ.'})];fin='r = '+r3(rv)+' cm.';}
+    else{text='A sector of a circle of radius '+nn(r)+' cm has an area of '+nn(A)+' cm². Find the angle of the sector in radians.';
+      steps=[NR('Find θ in radians.',thv,{ok:[nn(A)+' = ½ × '+nn(r)+'² × θ'],bad:[nn(A)+' = '+nn(r)+' × θ',nn(A)+' = ½ × '+nn(r)+' × θ',nn(A)+' = (θ ÷ 360) × π × '+nn(r)+'²']},'½ × '+nn(r)+'² × θ = '+nn(A)+', so θ = '+FR('2 × '+nn(A),nn(r)+'²')+' = '+r3(thv)+' rad',['Sector area = ½r²θ, so θ = 2 × area ÷ r².'],{unit:'rad',pre:'θ =',rhint:'In radians, sector area = ½r²θ.'})];fin='θ = '+r3(thv)+' rad.';}
+  }else if(k==='perR'){
+    r=pick([8,10,12,15,20,25]);var Pp=Math.round(r*(2+pick([0.5,0.64,0.8,1.1,1.3,1.6]))*10)/10,tp=(Pp-2*r)/r,ap=0.5*r*r*tp;
+    F=secF({r:r,th:tp/D,rot:10,reg:'in',regSt:1,fill:'#d3f9d8',angIn:{t:'',a:r3(tp)+' rad',st:0,pre:'θ'},rLab:{t:r+' cm'}});
+    F.P._c=cen(r,10,10+tp/D);F.texts=[{at:'_c',t:'',a:r3(ap)+' cm²',st:1}];
+    text='A sector OCD of radius '+r+' cm has a perimeter of '+nn(Pp)+' cm. Find <b>(a)</b> ∠COD in radians, <b>(b)</b> the area of the sector OCD.';
+    steps=[NR('(a) Find ∠COD in radians.',tp,{ok:[nn(Pp)+' = '+r+'θ + 2 × '+r],bad:[nn(Pp)+' = '+r+'θ + '+r,nn(Pp)+' = ½ × '+r+'² × θ + 2 × '+r,nn(Pp)+' = '+r+'θ']},r+'θ + 2 × '+r+' = '+nn(Pp)+', so θ = '+FR(nn(Pp)+' − '+(2*r),r)+' = '+r3(tp)+' rad',['Perimeter = arc + 2 radii = rθ + 2r.','Take away the two radii, then divide by r.'],{unit:'rad',pre:'∠COD =',rhint:'Perimeter = rθ + 2r.'}),
+      NR('(b) Find the area of the sector OCD.',ap,S.eAreaR('A',r3(tp),r),'Area = ½ × '+r+'² × '+r3(tp)+' = '+r3(ap)+' cm²',['Sector area = ½r²θ.'],{unit:'cm²',pre:'A =',rhint:'Sector area = ½r²θ.'})];
+    fin='∠COD = '+r3(tp)+' rad and the area is '+r3(ap)+' cm².';
+  }else if(k==='both'){
+    var rb=pick([4,5,6,8,10,12]),tb=pick([0.75,0.9,1.125,1.2,1.25,1.5,1.6,1.8]),sb=Math.round(rb*tb*100)/100,Ab=Math.round(0.5*rb*sb*100)/100;tb=sb/rb;
+    F=secF({r:rb,th:tb/D,rot:10,reg:'in',fill:'#d3f9d8',angIn:{t:'',a:r3(tb)+' rad',st:1,pre:'θ'},rLab:{t:'',a:nn(rb)+' cm',st:0,pre:'r'},arcIn:{t:nn(sb)+' cm'}});
+    F.P._c=cen(rb,10,10+tb/D);F.texts=[{at:'_c',t:nn(Ab)+' cm²',col:'#2b8a3e'}];
+    text='The area of a sector of a circle is '+nn(Ab)+' cm². The arc length of the sector is '+nn(sb)+' cm. Find <b>(a)</b> the radius of the circle, <b>(b)</b> the angle, in radians, subtended by the arc at the centre.';
+    steps=[NR('(a) ½r²θ = '+nn(Ab)+' and rθ = '+nn(sb)+'. Since ½r²θ = ½r(rθ), find r.',rb,{ok:[nn(Ab)+' = ½ × r × '+nn(sb)],bad:[nn(Ab)+' = ½ × r² × '+nn(sb),nn(Ab)+' = r × '+nn(sb),nn(sb)+' = ½ × r × '+nn(Ab)]},'½r²θ = ½r(rθ) = ½ × r × '+nn(sb)+' = '+nn(Ab)+', so r = '+FR('2 × '+nn(Ab),nn(sb))+' = '+nn(rb)+' cm',['Substitute rθ = '+nn(sb)+' into ½r²θ = ½ × r × (rθ).','½ × r × '+nn(sb)+' = '+nn(Ab)],{pre:'r =',rhint:'Write ½r²θ as ½ × r × (rθ) and put in rθ = '+nn(sb)+'.'}),
+      NR('(b) Find θ.',tb,{ok:[nn(sb)+' = '+nn(rb)+'θ'],bad:[nn(sb)+' = ½ × '+nn(rb)+'² × θ',nn(rb)+' = '+nn(sb)+'θ',nn(Ab)+' = '+nn(rb)+'θ']},'rθ = '+nn(sb)+', so θ = '+FR(nn(sb),nn(rb))+' = '+r3(tb)+' rad',['Arc length rθ = '+nn(sb)+'.'],{unit:'rad',pre:'θ =',rhint:'Arc length = rθ.'})];
+    fin='r = '+nn(rb)+' cm and θ = '+r3(tb)+' rad.';
+  }else{ /* chord: WE12 */
+    var rc=pick([5,6.2,7,8,9.1,10,12]),tc=pick([0.9,1.1,1.28,1.5,1.7,1.9,2.2]),cc=Math.round(2*rc*Math.sin(tc/2)*10)/10;tc=2*Math.asin(cc/(2*rc));
+    var arcc=rc*tc,perc=arcc+2*rc,cosv=(2*rc*rc-cc*cc)/(2*rc*rc);
+    F=secF({r:rc,th:tc/D,rot:90-tc/D/2,P:true,circle:false,chord:true,angIn:{t:'',a:r3(tc)+' rad',st:0,pre:'∠AOB'},rLab:{t:nn(rc)+' cm'},arcIn:{t:'',a:r3(arcc)+' cm',st:1,col:'#c2255c'}});
+    F.lens.push({P:'A',Q:'B',t:nn(cc)+' cm',side:-1});F.lab={O:[0,22]};
+    text='In the diagram, OAPB is a sector of a circle with centre O, radius '+nn(rc)+' cm and AB = '+nn(cc)+' cm. Find <b>(a)</b> ∠AOB in radians, <b>(b)</b> the perimeter of the sector OAPB.';
+    steps=[NR('(a) Find ∠AOB in radians (cosine rule in △OAB).',tc,{ok:['cos ∠AOB = ('+nn(rc)+'² + '+nn(rc)+'² − '+nn(cc)+'²) ÷ (2 × '+nn(rc)+' × '+nn(rc)+')'],bad:['cos ∠AOB = ('+nn(rc)+'² + '+nn(cc)+'² − '+nn(rc)+'²) ÷ (2 × '+nn(rc)+' × '+nn(cc)+')','∠AOB = '+nn(cc)+' ÷ '+nn(rc),'cos ∠AOB = ('+nn(rc)+'² + '+nn(rc)+'² + '+nn(cc)+'²) ÷ (2 × '+nn(rc)+' × '+nn(rc)+')']},'cos ∠AOB = '+FR(nn(rc)+'² + '+nn(rc)+'² − '+nn(cc)+'²','2('+nn(rc)+')('+nn(rc)+')')+' = '+r3(cosv)+', so ∠AOB = '+r3(tc)+' rad',['OA = OB = '+nn(rc)+' cm (radii) and AB = '+nn(cc)+' cm: three sides, so use the cosine rule.','Set the calculator to <b>radian</b> mode before cos⁻¹.'],{unit:'rad',pre:'∠AOB =',rhint:'Cosine rule for the angle between OA and OB: cos ∠AOB = (OA² + OB² − AB²) ÷ (2 × OA × OB).',near:function(v){return Math.abs(v-tc/D)<0.3?'that is in degrees. Set the calculator to radian mode.':null;}}),
+      NR('Find the length of arc APB.',arcc,S.eArcR('arc APB',r3(tc),nn(rc)),'Arc APB = '+nn(rc)+' × '+r3(tc)+' = '+r3(arcc)+' cm',['Arc length = rθ.'],{pre:'arc APB =',rhint:'Arc length = rθ.'}),
+      NR('(b) Find the perimeter of sector OAPB.',perc,S.ePer('P',r3(arcc),nn(rc)),'Perimeter = '+r3(arcc)+' + '+nn(rc)+' + '+nn(rc)+' = '+r3(perc)+' cm',['Add the two radii to the arc.'],{pre:'P =',rhint:'Perimeter = arc + the two radii.'})];
+    fin='∠AOB = '+r3(tc)+' rad and the perimeter is '+r3(perc)+' cm.';
+  }
+  return {F:F,text:text,steps:steps,fin:fin};
+}
+var BK=['angD','radD','angAD','radA','wire','angR','radR','angA','perR','both','chord'];
+var bkCard=S.card('bk',bkGen,BK);
+window.__BK=function(k,Q){return bkCard.make(k,Q);};
+S.gen.back=bkGen;S.kinds.back=BK;
+S.cen=cen;
+})();
+</script>
+<script>
+/* ================= SEGMENTS and CONVERT & CALCULATE ================= */
+(function(){
+'use strict';
+var $=MT.$,S=window.AS,pick=S.pick,ri=S.ri,r3=S.r3,a1=S.a1,nn=S.nn,ds=S.ds,NR=S.NR,NUM=S.NUM,RAD=S.RAD,RADS=S.RADS,D=S.D,pol=S.pol,secF=S.secF,cen=S.cen;
+var PI=Math.PI;
+function degNear(trueV,degV,what){return function(v){return Math.abs(v-degV)<Math.max(0.02,Math.abs(degV)*0.01)&&Math.abs(trueV-degV)>0.05?'that is the value in degree mode. '+(what||'There is no ° sign, so the angle is in radians: set the calculator to radian mode.'):null;};}
+
+/* ---------- a segment diagram: the sector, then the triangle, then the segment ---------- */
+function segFig(r,thDeg,rot,o){
+  o=o||{};var F=secF({r:r,th:thDeg,rot:rot,P:true,Q:o.Q,circle:true,chord:true,chordCol:'#302e20',angIn:o.angIn,angOut:o.angOut,rLab:o.rLab});
+  if(F.lens[0])F.lens[0].pos=.74;
+  var s0=o.s0==null?0:o.s0,major=o.major;
+  if(major){F.regs.push({k:'sector',c:'O',r:r,a1:rot+thDeg,a2:rot+360,fill:'#a5d8ff',st:s0,until:s0});
+    F.regs.push({k:'poly',pts:['O','A','B'],fill:'#ffe066',st:s0+1,until:s0+1});
+    F.regs.push({k:'seg',c:'O',r:r,a1:rot+thDeg,a2:rot+360,fill:'#ffc9c9',st:s0+2});}
+  else{F.regs.push({k:'sector',c:'O',r:r,a1:rot,a2:rot+thDeg,fill:'#a5d8ff',st:s0,until:s0});
+    F.regs.push({k:'poly',pts:['O','A','B'],fill:'#ffe066',st:s0+1,until:s0+1});
+    F.regs.push({k:'seg',c:'O',r:r,a1:rot,a2:rot+thDeg,fill:'#ffc9c9',st:s0+2});}
+  return F;
+}
+function segEq(L,sec,tri,plus){return plus?{ok:[L+' = '+sec+' + '+tri],bad:[L+' = '+sec+' − '+tri,L+' = '+tri+' − '+sec,L+' = '+sec+' × '+tri]}:{ok:[L+' = '+sec+' − '+tri],bad:[L+' = '+sec+' + '+tri,L+' = '+tri+' − '+sec,L+' = π × r² − '+sec]};}
+
+function sgGen(k,Q){
+  var F,steps,text,fin,r,th;
+  if(k==='minD'||k==='majD'){
+    r=Q&&Q.r?+Q.r:pick([6,7,8,9,10,11,12,14]);th=Q&&Q.a?+Q.a:pick([60,70,76.4,80,90,96,100,110,113.5,120,130]);
+    var sec=th/360*PI*r*r,tri=0.5*r*r*Math.sin(th*D),seg=sec-tri;
+    if(k==='minD'){
+      F=segFig(r,th,90-th/2,{angIn:{t:nn(th)+'°'},rLab:{t:nn(r)+' cm'}});
+      text='In the diagram, OAPB is a sector of a circle with centre O and radius '+nn(r)+' cm. ∠AOB = '+nn(th)+'°. Find the area of the segment APB.';
+      steps=[NR('Find the area of sector OAPB.',sec,S.eAreaD('sector',th,nn(r)),'Area of sector OAPB = '+FR(nn(th)+'°','360°')+' × π × '+nn(r)+'² = '+r3(sec)+' cm²',['Sector area = '+FR('θ','360°')+' × πr²'],{unit:'cm²',pre:'sector ='}),
+        NR('Find the area of △OAB.',tri,S.eTri('△OAB',nn(r),nn(r),nn(th)+'°'),'Area of △OAB = ½ × '+nn(r)+' × '+nn(r)+' × sin '+nn(th)+'° = '+r3(tri)+' cm²',['Two sides are radii, OA = OB = '+nn(r)+' cm, and ∠AOB is the angle between them.','Area = ½ab sin C'],{unit:'cm²',pre:'△OAB =',rhint:'Area of a triangle = ½ × OA × OB × sin ∠AOB.'}),
+        NR('Find the area of the segment APB.',seg,segEq('segment',r3(sec),r3(tri)),'Area of segment APB = '+r3(sec)+' − '+r3(tri)+' = '+r3(seg)+' cm²',['Area of △OAB + area of segment APB = area of sector OAPB.'],{unit:'cm²',tol:S.tolP(seg,[sec,tri],'cm²'),pre:'segment =',rhint:'Segment = sector − triangle.'})];
+      fin='Area of segment APB = '+r3(seg)+' cm².';
+    }else{
+      var rf=360-th,msec=rf/360*PI*r*r,mseg=msec+tri;
+      F=segFig(r,th,270-th/2,{major:true,Q:true,angIn:{t:nn(th)+'°'},angOut:{t:'',a:nn(rf)+'°',st:0},rLab:{t:nn(r)+' cm'},s0:1});
+      text='The diagram shows a major segment AQB, where O is the centre of a circle, and OA and OB are radii with length '+nn(r)+' cm. ∠AOB = '+nn(th)+'°. Find the area of the segment AQB.';
+      steps=[NR('Find the reflex angle AOB.',rf,S.eAt('reflex ∠AOB','360°',nn(th)+'°'),'Reflex ∠AOB = 360° − '+nn(th)+'° = '+nn(rf)+'° <span class="why">(∠s at a point)</span>',['Angles at a point add up to 360°.'],{unit:'°',tol:0.01,pre:'reflex ∠AOB =',rhint:'Angles at a point add up to 360°.'}),
+        NR('Find the area of the major sector OAQB.',msec,S.eAreaD('major sector',rf,nn(r)),'Area of major sector OAQB = '+FR(nn(rf)+'°','360°')+' × π × '+nn(r)+'² = '+r3(msec)+' cm²',['Use the reflex angle.'],{unit:'cm²',pre:'major sector ='}),
+        NR('Find the area of △OAB.',tri,S.eTri('△OAB',nn(r),nn(r),nn(th)+'°'),'Area of △OAB = ½ × '+nn(r)+' × '+nn(r)+' × sin '+nn(th)+'° = '+r3(tri)+' cm²',['Area = ½ab sin C with the angle '+nn(th)+'° inside the triangle.'],{unit:'cm²',pre:'△OAB =',rhint:'Area of a triangle = ½ × OA × OB × sin ∠AOB.'}),
+        NR('Find the area of the major segment AQB.',mseg,segEq('major segment',r3(msec),r3(tri),true),'Area of major segment AQB = '+r3(msec)+' + '+r3(tri)+' = '+r3(mseg)+' cm²',['The major segment is the major sector <b>plus</b> the triangle OAB.'],{unit:'cm²',tol:S.tolP(mseg,[msec,tri],'cm²'),pre:'segment =',rhint:'Major segment = major sector + triangle (the triangle is outside the major sector).'})];
+      fin='Area of segment AQB = '+r3(mseg)+' cm².';
+    }
+  }else if(k==='perD'){
+    r=pick([5,6,7,8,9,10,12]);th=pick([50,60,70,80,90,100,110,120]);
+    var arc=th/360*2*PI*r,ch=2*r*Math.sin(th*D/2),per=arc+ch;
+    F=secF({r:r,th:th,rot:90-th/2,P:true,chord:true,chordSt:1,chordCol:'#5f3dc4',angIn:{t:th+'°'},rLab:{t:nn(r)+' cm'},arcIn:{t:'',a:r3(arc)+' cm',st:0,col:'#c2255c'}});
+    F.regs.push({k:'seg',c:'O',r:r,a1:90-th/2,a2:90+th/2,fill:'#ffc9c9',st:2});F.lens.push({P:'A',Q:'B',t:'',a:r3(ch)+' cm',st:1,side:th>=90?1:-1});
+    text='O is the centre of a circle of radius '+nn(r)+' cm, and ∠AOB = '+th+'°. Find the perimeter of the minor segment APB.';
+    steps=[NR('Find the length of arc APB.',arc,S.eArcD('arc APB',th,nn(r)),'Arc APB = '+FR(th+'°','360°')+' × 2π × '+nn(r)+' = '+r3(arc)+' cm',['Arc length = '+FR('θ','360°')+' × 2πr'],{pre:'arc APB ='}),
+      NR('Find the length of the chord AB.',ch,{ok:['AB² = '+nn(r)+'² + '+nn(r)+'² − 2('+nn(r)+')('+nn(r)+') cos '+th+'°','AB = 2 × '+nn(r)+' × sin '+(th/2)+'°'],bad:['AB² = '+nn(r)+'² + '+nn(r)+'²','AB = '+nn(r)+' × sin '+th+'°','AB² = '+nn(r)+'² + '+nn(r)+'² + 2('+nn(r)+')('+nn(r)+') cos '+th+'°']},'AB² = '+nn(r)+'² + '+nn(r)+'² − 2('+nn(r)+')('+nn(r)+') cos '+th+'°, so AB = '+r3(ch)+' cm <span class="why">(cosine rule)</span>',['In △OAB you know OA, OB and the angle between them: use the cosine rule.','Or: the perpendicular from O bisects AB and ∠AOB, so AB = 2r sin('+(th/2)+'°).'],{pre:'AB =',rhint:'Cosine rule in △OAB, or AB = 2r sin(θ ÷ 2).'}),
+      NR('Find the perimeter of the segment APB.',per,{ok:['P = '+r3(arc)+' + '+r3(ch)],bad:['P = '+r3(arc)+' + 2 × '+nn(r),'P = '+r3(arc)+' + '+r3(ch)+' + 2 × '+nn(r),'P = '+r3(ch)+' + 2 × '+nn(r)]},'Perimeter of segment APB = arc APB + AB = '+r3(arc)+' + '+r3(ch)+' = '+r3(per)+' cm',['The segment is bounded by the arc and the chord only (no radii).'],{pre:'P =',rhint:'A segment is bounded by the arc and the chord.'})];
+    fin='Perimeter of segment APB = '+r3(per)+' cm.';
+  }else if(k==='fromArea'){
+    r=pick([5,6,7,8,9,10]);var thf=pick([70,80,90,100,110,120]),Af=Math.round(thf/360*PI*r*r);th=Af/(PI*r*r)*360;
+    var trf=0.5*r*r*Math.sin(th*D),sgf=Af-trf;
+    F=segFig(r,th,90-th/2,{angIn:{t:'',a:a1(th)+'°',st:0,pre:'θ'},rLab:{t:nn(r)+' cm'},s0:0});F.regs[0].st=-1;F.regs[0].until=0;
+    F.P._c=cen(r,90-th/2,90+th/2);F.texts=[{at:'_c',t:'sector '+Af+' cm²',col:'#1864ab',until:0}];
+    text='In the diagram, O is the centre of the circle of radius '+r+' cm. The area of the sector OAPB is '+Af+' cm². Find <b>(a)</b> ∠AOB, <b>(b)</b> the area of the shaded segment APB.';
+    steps=[NR('(a) Find ∠AOB.',th,S.eAreaD(String(Af),'θ',r),FR('θ','360°')+' × π × '+r+'² = '+Af+', so θ = '+FR(Af+' × 360°','π × '+r+'²')+' = '+a1(th)+'°',['Put what you know into sector area = '+FR('θ','360°')+' × πr².'],{unit:'°',pre:'∠AOB =',rhint:'Start from the sector area formula with θ unknown.'}),
+      NR('Find the area of △OAB.',trf,S.eTri('△OAB',r,r,a1(th)+'°'),'Area of △OAB = ½ × '+r+' × '+r+' × sin '+a1(th)+'° = '+r3(trf)+' cm²',['Use the unrounded angle.','Area = ½ab sin C.'],{unit:'cm²',pre:'△OAB =',rhint:'Area of a triangle = ½ × OA × OB × sin ∠AOB.'}),
+      NR('(b) Find the area of the segment APB.',sgf,segEq('segment',String(Af),r3(trf)),'Area of segment APB = '+Af+' − '+r3(trf)+' = '+r3(sgf)+' cm²',['Segment = sector − triangle.'],{unit:'cm²',tol:S.tolP(sgf,[trf],'cm²'),pre:'segment =',rhint:'Segment = sector − triangle.'})];
+    fin='∠AOB = '+a1(th)+'° and the segment has area '+r3(sgf)+' cm².';
+  }else if(k==='minR'){
+    r=pick([5,6,8,9.1,10,12]);var tr=pick([0.8,1,1.2,1.5,1.8,2,2.2,2.5]),secR=0.5*r*r*tr,triR=0.5*r*r*Math.sin(tr),sgR=secR-triR;
+    F=segFig(r,tr/D,90-tr/D/2,{angIn:{t:tr+' rad'},rLab:{t:nn(r)+' cm'}});
+    text='OAPB is a sector of a circle with centre O and radius '+nn(r)+' cm, and ∠AOB = '+tr+' rad. Find the area of the segment APB.';
+    steps=[NR('Find the area of sector OAPB.',secR,S.eAreaR('sector',tr,nn(r)),'Area of sector = ½ × '+nn(r)+'² × '+tr+' = '+r3(secR)+' cm²',['With θ in radians, sector area = ½r²θ.'],{unit:'cm²',pre:'sector =',rhint:'With θ in radians, sector area = ½r²θ.'}),
+      NR('Find the area of △OAB.',triR,S.eTri('△OAB',nn(r),nn(r),tr),'Area of △OAB = ½ × '+nn(r)+' × '+nn(r)+' × sin '+tr+' = '+r3(triR)+' cm² <span class="why">(radian mode)</span>',['Area = ½ab sin C.','sin '+tr+' has no ° sign: radian mode.'],{unit:'cm²',pre:'△OAB =',rhint:'Area of a triangle = ½ × OA × OB × sin ∠AOB.',near:degNear(triR,0.5*r*r*Math.sin(tr*D))}),
+      NR('Find the area of the segment APB.',sgR,segEq('segment',r3(secR),r3(triR)),'Area of segment = '+r3(secR)+' − '+r3(triR)+' = '+r3(sgR)+' cm²',['Segment = sector − triangle = ½r²(θ − sin θ).'],{unit:'cm²',tol:S.tolP(sgR,[secR,triR],'cm²'),pre:'segment =',rhint:'Segment = sector − triangle.'})];
+    fin='Area of segment APB = '+r3(sgR)+' cm².';
+  }else{ /* triArea: PE 9.4 Q10 */
+    var V=pick([[0.5,'5π/6',5*PI/6,'π/6'],[Math.sqrt(3)/2,'2π/3',2*PI/3,'π/3']]);r=pick([4,6,8,10]);
+    var At=0.5*r*r*V[0],At_t=V[0]===0.5?nn(At):(nn(r*r/4)+'√3'),tt=V[2],sgT=0.5*r*r*tt-At,arcQ=r*(2*PI-tt);
+    F=segFig(r,tt/D,90-tt/D/2,{angIn:{t:'',a:V[1],st:1,pre:'obtuse'},rLab:{t:nn(r)+' cm'},s0:1});F.regs[0].st=99;F.regs[1].st=-1;F.regs[1].until=1;F.regs[2].st=2;
+    F.P._t=[0,-r*0.32];F.texts=[{at:'_t',t:'△OAB = '+At_t+' cm²',col:'#8a6d00',until:1}];
+    text='In the diagram, O is the centre of the circle and ∠AOB is obtuse. The radius of the circle is '+r+' cm and the area of △OAB is '+At_t+' cm². Find <b>(a)</b> ∠AOB, in terms of π radians, <b>(b)</b> the area of the shaded segment APB.';
+    steps=[NUM('½ × '+r+' × '+r+' × sin ∠AOB = '+At_t+'. Find sin ∠AOB.',V[0],'½ × '+r+' × '+r+' × sin ∠AOB = '+At_t+', so sin ∠AOB = '+(V[0]===0.5?'½':'√3 ÷ 2'),['Area of △OAB = ½ × OA × OB × sin ∠AOB.','Divide '+At_t+' by ½ × '+(r*r)+'.'],{pre:'sin ∠AOB =',tol:0.002}),
+      NUM('(a) ∠AOB is obtuse. Find it in terms of π.',tt,'sin⁻¹('+(V[0]===0.5?'½':'√3 ÷ 2')+') = '+V[3]+', and ∠AOB is obtuse, so ∠AOB = π − '+V[3]+' = '+V[1]+' rad',['sin⁻¹ gives the acute angle '+V[3]+'.','An obtuse angle with the same sine is π minus the acute angle.'],{unit:'rad',pre:'∠AOB =',pi:true,tol:0.002}),
+      NR('(b) Find the area of the segment APB.',sgT,segEq('segment','½ × '+r+'² × '+V[1],At_t),'Area of segment = ½ × '+r+'² × '+V[1]+' − '+At_t+' = '+r3(sgT)+' cm²',['Segment = sector − triangle.','Sector = ½r²θ with θ = '+V[1]+'.'],{unit:'cm²',pre:'segment =',rhint:'Segment = sector − triangle.'})];
+    fin='∠AOB = '+V[1]+' rad and the segment has area '+r3(sgT)+' cm².';
+  }
+  return {F:F,text:text,steps:steps,fin:fin};
+}
+var SG=['minD','majD','perD','fromArea','minR','triArea'];
+var sgCard=S.card('sg',sgGen,SG);
+window.__SG=function(k,Q){return sgCard.make(k,Q);};
+S.gen.seg=sgGen;S.kinds.seg=SG;
+
+/* ================= convert and calculate ================= */
+$('cv_f1').innerHTML=FR('180°','π');$('cv_f2').innerHTML=FR('π','180');$('cv_f3').innerHTML=FR('π','180°');$('cv_f4').innerHTML=FR('180°','π');
+function angF(deg,inLab,outLab,st){
+  var F=secF({r:5,th:Math.min(deg,359),rot:0,reg:'in',fill:'#fff3bf',circle:false,angIn:{t:inLab}});
+  F.P={O:F.P.O,A:F.P.A,B:F.P.B};F.nolab=['A','B'];
+  if(outLab)F.texts=[{at:pol([0,0],6.8,Math.min(deg,359)/2),t:'',a:outLab,st:st==null?0:st,q:'?'}];
+  F.fitPts=[[-5,-5],[5,5]];if(outLab)F.fitPts.push(pol([0,0],8,Math.min(deg,359)/2));return F;
+}
+function cvGen(k,Q){
+  var F,steps,text,fin;
+  if(k==='d2pi'){
+    var a=Q&&Q.a?+Q.a:pick([15,18,20,24,30,36,40,45,60,72,75,90,120,135,144,150,210,225,240,270,300,315,330]),g=S.gcd(a,180),pt=S.piT(a/g,180/g);
+    F=angF(a,a+'°',pt+' rad');
+    text='Express '+a+'° in radians, giving your answer in terms of π.';
+    steps=[NR('Write '+a+'° in radians, in terms of π.',a*PI/180,{ok:[a+'° = '+a+' × (π ÷ 180) rad'],bad:[a+'° = '+a+' × (180 ÷ π) rad',a+'° = '+a+' ÷ π rad',a+'° = '+a+'π rad']},a+'° = '+a+' × '+FR('π','180')+' rad = '+pt+' rad',['180° = π rad, so 1° = '+FR('π','180')+' rad.','Simplify the fraction '+FR(a,180)+' = '+FR(a/g,180/g)+'.'],{unit:'rad',pre:a+'° =',pi:true,tol:0.0005,rhint:'Degrees to radians: multiply by π ÷ 180.'})];
+    fin=a+'° = '+pt+' rad.';
+  }else if(k==='pi2d'){
+    var d=Q&&Q.d?+Q.d:pick([2,3,4,5,6,8,9,10,12,18]),n=Q&&Q.n?+Q.n:ri(1,2*d-1);if(!(Q&&Q.n))while(S.gcd(n,d)!==1)n=ri(1,2*d-1);
+    var deg=n/d*180,pt2=S.piT(n,d);
+    F=angF(deg,pt2+' rad',nn(deg)+'°');
+    text='Express '+pt2+' rad in degrees.';
+    steps=[NR('Write '+pt2+' rad in degrees.',deg,{ok:[pt2+' rad = '+pt2+' × (180° ÷ π)'],bad:[pt2+' rad = '+pt2+' × (π ÷ 180°)',pt2+' rad = '+pt2+' ÷ 180°',pt2+' rad = '+pt2+' × 360°']},pt2+' rad = '+pt2+' × '+FR('180°','π')+' = '+nn(deg)+'°',['π rad = 180°, so replace π by 180°.','Radians to degrees: multiply by 180° ÷ π.'],{unit:'°',pre:pt2+' rad =',tol:0.05,rhint:'Radians to degrees: multiply by 180° ÷ π.'})];
+    fin=pt2+' rad = '+nn(deg)+'°.';
+  }else if(k==='d2rad'){
+    var a2=Q&&Q.a?+Q.a:pick([25,37,48,75,110,140,200,218,236,316,320,345]),rv=a2*D;
+    F=angF(a2,a2+'°',r3(rv)+' rad');
+    text='Express '+a2+'° in radians, correct to 3 significant figures.';
+    steps=[NR('Write '+a2+'° in radians.',rv,{ok:[a2+'° = '+a2+' × (π ÷ 180) rad'],bad:[a2+'° = '+a2+' × (180 ÷ π) rad',a2+'° = '+a2+' ÷ 180 rad',a2+'° = '+a2+' ÷ π rad']},a2+'° = '+a2+' × '+FR('π','180')+' rad = '+r3(rv)+' rad',['Multiply by π ÷ 180 (1° ≈ 0.0175 rad).'],{unit:'rad',pre:a2+'° =',rhint:'Degrees to radians: multiply by π ÷ 180.'})];
+    fin=a2+'° = '+r3(rv)+' rad.';
+  }else if(k==='rad2d'){
+    var x=Q&&Q.x?+Q.x:pick([0.4,0.8,1.2,2,2.8,3.8,4.7,5.7,7]),dv=x/D;
+    F=angF(dv%360,x+' rad',a1(dv)+'°');
+    text='Express '+x+' rad in degrees, correct to 1 decimal place.';
+    steps=[NR('Write '+x+' rad in degrees.',dv,{ok:[x+' rad = '+x+' × (180° ÷ π)'],bad:[x+' rad = '+x+' × (π ÷ 180°)',x+' rad = '+x+' × 180°',x+' rad = '+x+' ÷ π']},x+' rad = '+x+' × '+FR('180°','π')+' = '+a1(dv)+'°',['Multiply by 180° ÷ π (1 rad ≈ 57.3°).'],{unit:'°',pre:x+' rad =',rhint:'Radians to degrees: multiply by 180° ÷ π.'})];
+    fin=x+' rad = '+a1(dv)+'°.';
+  }else if(k==='trig'){
+    var f=pick(['sin','cos','tan']),X=pick([[PI/3,'π/3'],[PI/4,'π/4'],[PI/6,'π/6'],[2*PI/7,'2π/7'],[0.8,'0.8'],[1.2,'1.2'],[1.3,'1.3'],[0.75,'0.75'],[1.57,'1.57']]);
+    var val=Math[f](X[0]),dval=Math[f](X[0]*D);
+    F=angF(X[0]/D,X[1]+' rad',null);
+    text='Find the value of '+f+' '+X[1]+' using a calculator, correct to 4 decimal places.';
+    steps=[RADS('There is no degree sign. Which mode should the calculator be in?',['Radian mode','Degree mode','Either: the answer is the same','Gradian mode'],null,'An angle with no ° sign is in radians.',{done:'Radian mode: '+X[1]+' has no ° sign.'}),
+      NUM('Find '+f+' '+X[1]+'.',val,f+' '+X[1]+' = '+val.toFixed(4),['Key in '+f+' ( '+X[1]+' ) with the calculator in radian mode.'],{pre:f+' '+X[1]+' =',tol:0.00006,near:function(v){return Math.abs(v-dval)<0.0002&&Math.abs(val-dval)>0.001?'that is '+f+' '+X[1]+'° (degree mode). Switch to radian mode.':(Math.abs(v-val)<0.002?'give 4 decimal places: '+val.toFixed(4).slice(0,-1)+'…':null);}})];
+    fin=f+' '+X[1]+' = '+val.toFixed(4)+'.';
+  }else if(k==='inv'){
+    var f2=pick(['sin','cos','tan']),vv=f2==='tan'?pick([0.5,1.386,2.561,0.8,3]):pick([0.2,0.35,4/7,0.6,0.663,0.8,0.92,10/27]),tt=Math['a'+f2](vv);
+    var vT=Math.abs(vv-4/7)<1e-9?'4/7':Math.abs(vv-10/27)<1e-9?'10/27':String(vv);
+    F=angF(tt/D,'θ',r3(tt)+' rad');
+    text='Find the size of the angle θ in radians, where 0 < θ < π/2, if '+f2+' θ = '+vT+'.';
+    steps=[NUM('Find θ in radians (3 s.f.).',tt,'θ = '+f2+'⁻¹('+vT+') = '+r3(tt)+' rad',['Set the calculator to radian mode, then use '+f2+'⁻¹.'],{unit:'rad',pre:'θ =',near:function(v){return Math.abs(v-tt/D)<0.3?'that is '+a1(tt/D)+'°, in degrees. Set the calculator to radian mode (or multiply by π ÷ 180).':null;}})];
+    fin='θ = '+r3(tt)+' rad (= '+a1(tt/D)+'°).';
+  }else if(k==='tri'){
+    var Ps=pick([[[1,3],[1,4]],[[1,6],[1,4]],[[1,5],[2,5]],[[1,3],[1,6]],[[2,9],[1,3]],[[1,12],[5,12]]]),A=Ps[0][0]/Ps[0][1],B=Ps[1][0]/Ps[1][1],C=1-A-B;
+    var cn=Math.round(C*36),cd=36,gg=S.gcd(cn,cd),cT=S.piT(cn/gg,cd/gg),aT=S.piT(Ps[0][0],Ps[0][1]),bT=S.piT(Ps[1][0],Ps[1][1]);
+    var Ax=[0,0],Bx=[8,0],tA=A*PI,tB=B*PI,cA=8*Math.sin(tB)/Math.sin(tA+tB),Cx=[cA*Math.cos(tA),cA*Math.sin(tA)];
+    F={P:{A:Ax,B:Bx,C:Cx},regs:[{k:'poly',pts:['A','B','C'],fill:'#e7f5ff'}],lines:[{a:'A',b:'B'},{a:'B',b:'C'},{a:'C',b:'A'}],
+      angs:[{c:'A',a1:0,a2:tA/D,t:aT,r:30},{c:'B',a1:180-tB/D,a2:180,t:bT,r:30},{c:'C',a1:180+tA/D,a2:360-tB/D,t:'',a:cT,st:0,r:26}],labc:[4,cA*Math.sin(tA)/3]};
+    text='In △ABC, ∠BAC = '+aT+' rad and ∠ABC = '+bT+' rad. Express ∠ACB in terms of π radians.';
+    steps=[NUM('Find ∠ACB in terms of π.',C*PI,'∠ACB = π − '+aT+' − '+bT+' = '+cT+' rad <span class="why">(∠ sum of △ = π rad)</span>',['The angles of a triangle add up to 180° = π rad.','π − '+aT+' − '+bT],{unit:'rad',pre:'∠ACB =',pi:true,tol:0.0005})];
+    fin='∠ACB = '+cT+' rad.';
+  }else{ /* right: PE 9.3 Q9 */
+    var hyp=pick([8,10,12,15,20]),ta=pick([0.5,0.6,0.7,0.8,0.9,1.0,1.1]),bc=hyp*Math.sin(ta),ab=hyp*Math.cos(ta),ar=0.5*ab*bc;
+    F={P:{A:[0,0],B:[ab,0],C:[ab,bc]},regs:[{k:'poly',pts:['A','B','C'],fill:'#fff3bf',st:2}],lines:[{a:'A',b:'B'},{a:'B',b:'C'},{a:'C',b:'A'}],rights:[['B','A','C']],
+      angs:[{c:'A',a1:0,a2:ta/D,t:ta+' rad',r:34}],lens:[{P:'A',Q:'C',t:hyp+' cm',side:-1},{P:'B',Q:'C',t:'',a:r3(bc)+' cm',st:0,side:-1},{P:'A',Q:'B',t:'',a:r3(ab)+' cm',st:1,side:1}],labc:[ab*0.6,bc*0.35]};
+    text='In △ABC, AC = '+hyp+' cm, ∠BAC = '+ta+' rad and AB is perpendicular to BC. Find <b>(a)</b> the length of BC, <b>(b)</b> the area of △ABC.';
+    steps=[NR('(a) Find BC.',bc,{ok:['BC = '+hyp+' × sin '+ta],bad:['BC = '+hyp+' × cos '+ta,'BC = '+hyp+' × tan '+ta,'BC = '+hyp+' ÷ sin '+ta]},'sin '+ta+' = '+FR('BC',hyp)+', so BC = '+hyp+' sin '+ta+' = '+r3(bc)+' cm',['BC is opposite the angle; AC is the hypotenuse.','Radian mode: there is no ° sign.'],{pre:'BC =',rhint:'Opposite = hypotenuse × sin.',near:degNear(bc,hyp*Math.sin(ta*D))}),
+      NR('Find AB.',ab,{ok:['AB = '+hyp+' × cos '+ta],bad:['AB = '+hyp+' × sin '+ta,'AB = '+hyp+' × tan '+ta,'AB = '+hyp+' ÷ cos '+ta]},'AB = '+hyp+' cos '+ta+' = '+r3(ab)+' cm',['AB is adjacent to the angle.'],{pre:'AB =',rhint:'Adjacent = hypotenuse × cos.',near:degNear(ab,hyp*Math.cos(ta*D))}),
+      NR('(b) Find the area of △ABC.',ar,{ok:['area = ½ × '+r3(ab)+' × '+r3(bc)],bad:[r3(ab)+' × '+r3(bc),'area = ½ × '+hyp+' × '+r3(bc),'area = ½ × '+hyp+' × '+r3(ab)]},'Area = ½ × AB × BC = ½ × '+r3(ab)+' × '+r3(bc)+' = '+r3(ar)+' cm²',['The two shorter sides are perpendicular: base and height.'],{unit:'cm²',pre:'area =',rhint:'Area = ½ × base × height, with the two perpendicular sides.'})];
+    fin='BC = '+r3(bc)+' cm and the area is '+r3(ar)+' cm².';
+  }
+  return {F:F,text:text,steps:steps,fin:fin};
+}
+var CV=['d2pi','pi2d','d2rad','rad2d','trig','inv','tri','right'];
+var cvCard=S.card('cv',cvGen,CV);
+window.__CV=function(k,Q){return cvCard.make(k,Q);};
+S.gen.conv=cvGen;S.kinds.conv=CV;
+})();
+</script>
+<script>
+/* ================= THE FIVE RADIAN FORMULAS (arc, chord, sector, triangle, segment) and WHY RADIANS ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,S=window.AS,pick=S.pick,r3=S.r3,nn=S.nn,NR=S.NR,NUM=S.NUM,RADS=S.RADS,D=S.D,pol=S.pol,secF=S.secF;
+var PI=Math.PI,sin=Math.sin,cos=Math.cos;
+function degNear(trueV,degV){return function(v){return Math.abs(v-degV)<Math.max(0.02,Math.abs(degV)*0.01)&&Math.abs(trueV-degV)>0.05?'that is the degree-mode value. The angle is in radians: set the calculator to radian mode.':null;};}
+function cell(t,c){return {t:t,c:c};}
+var CL={arc:'#c2255c',chord:'#5f3dc4',tri:'#f08c00',triF:'#ffd8a8',segF:'#d0bfff',secF:'#ffec99'};
+function thT(th){return S.radT(th);}
+
+/* formulas written as the choices in a question */
+function eChord(L,r,th){return {ok:[L+' = 2 × '+r+' × sin('+th+' ÷ 2)'],bad:[L+' = 2 × '+r+' × sin '+th,L+' = '+r+' × sin('+th+' ÷ 2)',L+' = 2 × '+r+' × cos('+th+' ÷ 2)',L+' = '+r+' × '+th]};}
+function eSeg(L,r,th){return {ok:[L+' = ½ × '+r+'² × '+th+' − ½ × '+r+'² × sin '+th,L+' = ½ × '+r+'² × ('+th+' − sin '+th+')'],bad:[L+' = ½ × '+r+'² × '+th+' + ½ × '+r+'² × sin '+th,L+' = ½ × '+r+'² × '+th+' − sin '+th,L+' = '+r+' × '+th+' − ½ × '+r+'² × sin '+th,L+' = ½ × '+r+'² × sin '+th+' − ½ × '+r+'² × '+th]};}
+
+/* ---------- the diagram: O at the centre, A and B placed symmetrically about the vertical.
+   mode: arc | chord | sector | tri | seg | all.  o.sym: letters only (no numbers); o.only: segment alone ---------- */
+function fvF(mode,r,th,o){
+  o=o||{};
+  var deg=th/D,rot=90-deg/2,a2=rot+deg,s=r*th,ch=2*r*sin(th/2);
+  var ext=Math.min(80,(340-deg)/2),F={P:{O:[0,0],A:pol([0,0],r,rot),B:pol([0,0],r,a2)},regs:[],circles:[],arcs:[{c:'O',r:r,a1:rot-ext,a2:a2+ext,col:'#9aa5b1',w:1.6}],lines:[],lens:[],angs:[],rights:[],texts:[],labc:'O',lab:{O:[0,20]}};
+  function L(sym,num){return o.sym?sym:sym+' = '+num;}
+  function radii(c){F.lines.push({a:'O',b:'A',col:c||'#302e20',w:2.2},{a:'O',b:'B',col:c||'#302e20',w:2.2});}
+  function angT(t){F.angs.push({c:'O',a1:rot,a2:a2,t:t,r:th<1.3?52:30,lr:th<1.3?18:16});}
+  function rLab(t){F.lens.push({P:'O',Q:'A',t:t,side:1,pos:.4,off:18});}
+  var thL=o.sym?'θ':'θ = '+thT(th)+' rad';
+  if(mode==='arc'){
+    radii();F.arcs.push({c:'O',r:r,a1:rot,a2:a2,col:CL.arc,w:6,t:L('s',r3(s)+' cm'),off:20});angT(thL);rLab(L('r',nn(r)+' cm'));
+  }else if(mode==='sector'){
+    F.regs.push({k:'sector',c:'O',r:r,a1:rot,a2:a2,fill:CL.secF,op:.75});radii();angT(thL);rLab(L('r',nn(r)+' cm'));
+  }else if(mode==='tri'){
+    var H=[r*cos(th)*cos(rot*D),r*cos(th)*sin(rot*D)];F.P._H=H;
+    F.regs.push({k:'poly',pts:['O','A','B'],fill:CL.triF,op:.85});radii();
+    F.lines.push({a:'A',b:'B',col:CL.tri,w:2.4},{a:'B',b:'_H',col:CL.tri,w:2,dash:'6 4'});
+    if(cos(th)<0)F.lines.push({a:'O',b:'_H',col:'#868e96',w:1.6,dash:'3 4'});
+    if(th>0.05&&th<PI-0.05)F.rights.push(['_H','B','A']);
+    angT(thL);rLab(o.sym?'r (base)':'r = '+nn(r)+' cm');
+    F.lens.push({P:'_H',Q:'B',t:L('h',r3(r*sin(th))+' cm'),side:1,pos:.55,off:16});
+  }else if(mode==='chord'){
+    var M=[(F.P.A[0]+F.P.B[0])/2,(F.P.A[1]+F.P.B[1])/2];F.P._M=M;
+    F.regs.push({k:'poly',pts:['O','A','B'],fill:'#e5dbff',op:.5});radii();
+    F.lines.push({a:'A',b:'B',col:CL.chord,w:4.4},{a:'O',b:'_M',col:'#495057',w:1.8,dash:'6 4'});F.rights.push(['_M','O','B']);
+    F.angs.push({c:'O',a1:rot,a2:a2,t:o.sym?'θ':'θ',r:66,lr:14},{c:'O',a1:rot,a2:rot+deg/2,t:'½θ',r:36,lr:12});
+    rLab(o.sym?'r':'r = '+nn(r)+' cm');
+    F.lens.push({P:'A',Q:'B',t:L('l',r3(ch)+' cm'),side:1,off:14});
+  }else{ /* seg and all */
+    if(!o.only)F.regs.push({k:'sector',c:'O',r:r,a1:rot,a2:a2,fill:CL.secF,op:.45},{k:'poly',pts:['O','A','B'],fill:CL.triF,op:.7});
+    F.regs.push({k:'seg',c:'O',r:r,a1:rot,a2:a2,fill:CL.segF,op:.95});
+    if(o.only)F.lines.push({a:'A',b:'B',col:CL.chord,w:2.4});
+    else{radii('#6b6f5a');F.lines.push({a:'A',b:'B',col:CL.chord,w:3.4});F.arcs.push({c:'O',r:r,a1:rot,a2:a2,col:CL.arc,w:5});angT(thL);rLab(o.sym?'r':'r = '+nn(r)+' cm');}
+  }
+  return F;
+}
+var LEG={
+  arc:'<span><i style="background:'+CL.arc+'"></i>arc AB (length s)</span>',
+  chord:'<span><i style="background:'+CL.chord+'"></i>chord AB (length l)</span><span><i style="background:#e5dbff"></i>△OAB cut in two by the dashed line</span>',
+  sector:'<span><i style="background:'+CL.secF+'"></i>sector OAB</span>',
+  tri:'<span><i style="background:'+CL.triF+'"></i>△OAB, height h from B</span>',
+  seg:'<span><i style="background:'+CL.segF+'"></i>segment</span><span><i style="background:'+CL.triF+'"></i>triangle OAB</span><span><i style="background:'+CL.secF+'"></i>sector OAB</span>',
+  all:'<span><i style="background:'+CL.arc+'"></i>arc</span><span><i style="background:'+CL.chord+'"></i>chord</span><span><i style="background:'+CL.secF+'"></i>sector</span><span><i style="background:'+CL.triF+'"></i>triangle</span><span><i style="background:'+CL.segF+'"></i>segment</span>'
+};
+
+/* ================= explorer ================= */
+var fvV=S.view($('fv_svg')),fvMode='all',fvR,fvT,fvTh=1.2;
+var fvModes=S.modes($('fv_modes'),[['all','All five'],['arc','Arc length'],['chord','Chord length'],['sector','Sector area'],['tri','Triangle area'],['seg','Segment area']],function(m){fvMode=m;fvDraw();},'all');
+fvR=S.slider($('fv_ctl'),{l:'Radius r',min:2,max:12,step:.5,val:6,fmt:function(v){return nn(v)+' cm';},on:function(){fvDraw();}});
+fvT=S.slider($('fv_ctl'),{l:'Angle θ',min:.1,max:3.1,step:.01,val:1.2,fmt:function(v){return thT(fvTh)+' rad';},on:function(){fvTh=fvT.get();fvDraw();}});
+(function(){var wrap=document.createElement('span');wrap.className='sl';var l=document.createElement('span');l.className='lbl';l.textContent='or choose θ =';wrap.appendChild(l);
+  [['π/6',PI/6],['π/4',PI/4],['π/3',PI/3],['π/2',PI/2],['2π/3',2*PI/3],['π',PI]].forEach(function(p){var b=document.createElement('button');b.type='button';b.className='pill';b.textContent=p[0];b.onclick=function(){fvTh=p[1];fvT.set(p[1]);fvDraw();};wrap.appendChild(b);});
+  $('fv_ctl').appendChild(wrap);})();
+function fvDraw(){
+  var r=fvR.get(),th=fvTh,m=fvMode,deg=th/D;
+  var s=r*th,ch=2*r*sin(th/2),sec=.5*r*r*th,tri=.5*r*r*sin(th),seg=sec-tri,rs=nn(r),ts=r3(th),xs=S.a1(deg)+'°';
+  fvT.el.parentNode.querySelector('.v').textContent=thT(th)+' rad';
+  fvV.set(fvF(m,r,th),99);
+  $('fv_leg').innerHTML=LEG[m];
+  var heads=['','Formula','Substituting','Value'];
+  var row={
+    arc:[cell('Length of arc','l'),cell('s = rθ','k'),cell(rs+' × '+ts,'g'),cell(r3(s)+' cm','b')],
+    chord:[cell('Length of chord','l'),cell('l = 2r sin(θ ÷ 2)','k'),cell('2 × '+rs+' × sin('+ts+' ÷ 2)','g'),cell(r3(ch)+' cm','b')],
+    sector:[cell('Area of sector','l'),cell('A = ½r²θ','k'),cell('½ × '+rs+'² × '+ts,'g'),cell(r3(sec)+' cm²','b')],
+    tri:[cell('Area of triangle','l'),cell('A = ½r² sin θ','k'),cell('½ × '+rs+'² × sin '+ts,'g'),cell(r3(tri)+' cm²','b')],
+    seg:[cell('Area of segment','l'),cell('A = ½r²(θ − sin θ)','k'),cell('½ × '+rs+'² × ('+ts+' − sin '+ts+')','g'),cell(r3(seg)+' cm²','b')]
+  };
+  var rows,msg;
+  if(m==='all'){
+    rows=[row.arc,row.chord,row.sector,row.tri,row.seg,[cell('Check','l'),cell('triangle + segment','k'),cell(r3(tri)+' + '+r3(seg),'g'),cell(r3(tri+seg)+' cm² = sector ✓','b')]];
+    msg='All five parts of one circle. The <b>sector</b> is the <b>triangle</b> plus the <b>segment</b>, so segment = ½r²θ − ½r² sin θ. Drag θ: for small angles the segment is very thin; at θ = π the chord is a diameter and the triangle has no area.';
+  }else{
+    rows=[row[m]];
+    var dd={arc:['Same in degrees','(x° ÷ 360°) × 2πr','('+S.a1(deg)+' ÷ 360) × 2π × '+rs,r3(s)+' cm'],
+      chord:['Same in degrees','2r sin(x° ÷ 2)','2 × '+rs+' × sin('+S.a1(deg/2)+'°)',r3(ch)+' cm'],
+      sector:['Same in degrees','(x° ÷ 360°) × πr²','('+S.a1(deg)+' ÷ 360) × π × '+rs+'²',r3(sec)+' cm²'],
+      tri:['Same in degrees','½r² sin x°','½ × '+rs+'² × sin '+S.a1(deg)+'°',r3(tri)+' cm²'],
+      seg:['Same in degrees','(x° ÷ 360°) × πr² − ½r² sin x°','('+S.a1(deg)+' ÷ 360) × π × '+rs+'² − ½ × '+rs+'² × sin '+S.a1(deg)+'°',r3(seg)+' cm²']}[m];
+    rows.push([cell(dd[0],'l'),cell(dd[1],'k'),cell(dd[2],'g'),cell(dd[3],'b')]);
+    msg={
+      arc:'<div class="big2">s = rθ</div>The arc is the fraction θ ÷ 2π of the circumference 2πr, so s = (θ ÷ 2π) × 2πr = <b>rθ</b>. The 2π cancels: no π and no 360 is left. This is why radians are used.',
+      chord:'<div class="big2">l = 2r sin(θ/2)</div>Drop a perpendicular from O to the chord (dashed). It bisects the chord and the angle, so you get a right-angled triangle with hypotenuse r and angle θ/2. Half the chord is r sin(θ/2), so the chord is <b>2r sin(θ/2)</b>. Use radian mode for sin('+ts+' ÷ 2).',
+      sector:'<div class="big2">A = ½r²θ</div>The sector is the fraction θ ÷ 2π of the circle’s area πr²: (θ ÷ 2π) × πr² = <b>½r²θ</b>. Compare: with degrees you need (x° ÷ 360°) × πr².',
+      tri:'<div class="big2">A = ½r² sin θ</div>Area = ½ × base × height. The base is OA = r and the height is h = r sin θ, so A = ½ × r × r sin θ = <b>½r² sin θ</b>. (The same as ½ab sin C with a = b = r.)',
+      seg:'<div class="big2">A = ½r²(θ − sin θ)</div>Segment = sector − triangle = ½r²θ − ½r² sin θ = <b>½r²(θ − sin θ)</b>. Here: '+r3(sec)+' − '+r3(tri)+' = '+r3(seg)+' cm². Taking away the triangle leaves just the part between the chord and the arc.'
+    }[m];
+  }
+  S.tbl($('fv_tbl'),heads,rows);
+  $('fv_msg').innerHTML=msg;
+}
+fvDraw();
+S.fvSet=function(q){if(q.r)fvR.set(Math.max(2,Math.min(12,+q.r)));if(q.th){fvTh=Math.max(.1,Math.min(3.1,+q.th));fvT.set(fvTh);}if(q.mode){var ok=['all','arc','chord','sector','tri','seg'];if(ok.indexOf(q.mode)>=0){fvModes.set(q.mode);return;}}fvDraw();};
+
+/* ================= problems ================= */
+var TH=[0.6,0.8,1,1.2,1.4,1.5,1.8,2,2.2,2.5,2.8];
+var WH=[['arc','the length of the arc AB','s = rθ'],['chord','the length of the chord AB','l = 2r sin(θ ÷ 2)'],['sector','the area of the sector OAB','A = ½r²θ'],['tri','the area of the triangle OAB','A = ½r² sin θ'],['seg','the area of the shaded segment','A = ½r²(θ − sin θ)']];
+function fvGen(k,Q){
+  var r=Q&&Q.r||pick([3,4,5,6,8,10,12]),th=Q&&Q.th||pick(TH),F,steps,text,fin,deg=th/D,rot=90-deg/2,rs=nn(r),ts=nn(th);
+  var s=r*th,ch=2*r*sin(th/2),sec=.5*r*r*th,tri=.5*r*r*sin(th),seg=sec-tri;
+  var chD=2*r*sin(th/2*D),triD=.5*r*r*sin(th*D),segD=sec-triD;
+  function base(o){o=o||{};o.r=r;o.th=deg;o.rot=rot;o.angIn={t:ts+' rad'};o.rLab={t:rs+' cm'};o.circle=false;var F0=secF(o);F0.texts=F0.texts||[];var ex=Math.min(80,(340-deg)/2);F0.arcs.unshift({c:'O',r:r,a1:rot-ex,a2:rot+deg+ex,col:'#9aa5b1',w:1.6});return F0;}
+  function txtAt(pt,a,st,anchor){return {at:pt,t:'',a:a,st:st,dy:5,anchor:anchor};}
+  var intro='O is the centre of a circle of radius '+rs+' cm and ∠AOB = '+ts+' radians.';
+  if(k==='arc'){
+    F=base({reg:'in',fill:CL.secF,arcIn:{t:'',a:r3(s)+' cm',st:0,col:CL.arc}});
+    text=intro+' Find the length of arc AB.';
+    steps=[NR('Find the length of arc AB.',s,S.eArcR('arc AB',ts,rs),'Arc AB = rθ = '+rs+' × '+ts+' = '+r3(s)+' cm',['In radians the arc length is s = rθ.','No π and no 360 are needed.'],{pre:'arc AB =',rhint:'In radians, arc length = radius × angle: s = rθ.'}),
+      RADS('The radius is doubled but ∠AOB stays the same. What happens to the arc length?',['It doubles, because s = rθ is proportional to r','It stays the same','It is halved','It is multiplied by 4'],null,['s = rθ. If r becomes 2r, what happens to rθ?'],{done:'It doubles: s = (2r)θ = 2 × rθ.'})];
+    fin='Arc AB = '+r3(s)+' cm.';
+  }else if(k==='chord'){
+    F=base({chord:true,chordSt:1,chordCol:CL.chord});
+    F.P._M=[(F.P.A[0]+F.P.B[0])/2,(F.P.A[1]+F.P.B[1])/2];
+    F.lines.push({a:'O',b:'_M',col:'#495057',w:1.8,dash:'6 4',st:0});F.rights.push(['_M','O','B',0]);
+    F.angs.push({c:'O',a1:rot,a2:rot+deg/2,t:'',a:nn(th/2)+' rad',st:0,r:34,lr:12});
+    F.lens.push({P:'A',Q:'B',t:'',a:r3(ch)+' cm',st:1,side:-1,off:16});
+    text=intro+' M is the midpoint of the chord AB, so OM is perpendicular to AB. Find the length of the chord AB.';
+    steps=[NUM('OM bisects ∠AOB. Find ∠AOM in radians.',th/2,'∠AOM = '+ts+' ÷ 2 = '+nn(th/2)+' rad',['The perpendicular from the centre to a chord bisects the angle at the centre.'],{unit:'rad',pre:'∠AOM ='}),
+      NR('Find the length of chord AB.',ch,eChord('AB',rs,ts),'In △OAM, AM = r sin(θ/2), so AB = 2 × '+rs+' × sin('+nn(th/2)+') = '+r3(ch)+' cm',['AM = OA × sin ∠AOM, and AB = 2 × AM.','Radian mode: there is no ° sign.'],{pre:'AB =',rhint:'Chord = 2r sin(θ ÷ 2): twice the half-chord r sin(θ/2).',near:degNear(ch,chD)})];
+    fin='Chord AB = 2r sin(θ/2) = '+r3(ch)+' cm.';
+  }else if(k==='sector'){
+    F=base({reg:'in',regSt:1,fill:CL.secF});F.texts.push(txtAt(pol([0,0],r*.55,90),r3(sec)+' cm²',1));
+    text=intro+' Find the area of sector OAB.';
+    steps=[NUM('What fraction of the whole circle is sector OAB? (θ ÷ 2π, 3 s.f.)',th/(2*PI),'Fraction = θ ÷ 2π = '+ts+' ÷ 2π = '+r3(th/(2*PI)),['A whole turn is 2π radians.'],{tol:0.003,pre:'fraction ='}),
+      NR('Find the area of sector OAB.',sec,S.eAreaR('sector',ts,rs),'Area = ½r²θ = ½ × '+rs+'² × '+ts+' = '+r3(sec)+' cm²  <span class="why">(= '+r3(th/(2*PI))+' × π × '+rs+'²)</span>',['Area of a sector = ½r²θ for θ in radians.','It is the fraction θ ÷ 2π of πr².'],{unit:'cm²',pre:'sector =',rhint:'Sector area = ½r²θ (not rθ: that is the arc length).'})];
+    fin='Sector area = '+r3(sec)+' cm².';
+  }else if(k==='tri'){
+    F=base({});F.regs.push({k:'poly',pts:['O','A','B'],fill:CL.triF,st:1});F.lines.push({a:'A',b:'B',col:CL.tri,w:2.4});
+    var H=[r*cos(th)*cos(rot*D),r*cos(th)*sin(rot*D)];F.P._H=H;F.lines.push({a:'B',b:'_H',col:CL.tri,w:2,dash:'6 4',st:0});
+    if(cos(th)<0)F.lines.push({a:'O',b:'_H',col:'#868e96',w:1.6,dash:'3 4',st:0});
+    F.lens.push({P:'_H',Q:'B',t:'',a:r3(r*sin(th))+' cm',st:0,side:-1,off:16});F.texts.push(txtAt(pol([0,0],r*.42,90),r3(tri)+' cm²',1));
+    text=intro+' Find the area of triangle OAB.';
+    steps=[NUM('Take OA as the base. Find the height h of the triangle, from B to the line OA.',r*sin(th),'h = r sin θ = '+rs+' × sin '+ts+' = '+r3(r*sin(th))+' cm',['In the right-angled triangle, h is opposite θ and the hypotenuse is r.','Radian mode.'],{unit:'cm',pre:'h =',near:degNear(r*sin(th),r*sin(th*D))}),
+      NR('Find the area of triangle OAB.',tri,S.eTri('area',rs,rs,ts),'Area = ½ × '+rs+' × '+rs+' × sin '+ts+' = '+r3(tri)+' cm²',['Area = ½ab sin C with a = b = r and C = θ.','Or ½ × base × height = ½ × '+rs+' × '+r3(r*sin(th))+'.'],{unit:'cm²',pre:'area =',rhint:'Area of a triangle = ½ × a × b × sin C, with both sides r.',near:degNear(tri,triD)})];
+    fin='Triangle OAB = '+r3(tri)+' cm².';
+  }else if(k==='seg'){
+    F=base({});F.regs.push({k:'sector',c:'O',r:r,a1:rot,a2:rot+deg,fill:CL.secF,st:0,until:0},{k:'poly',pts:['O','A','B'],fill:CL.triF,st:1,until:1},{k:'seg',c:'O',r:r,a1:rot,a2:rot+deg,fill:CL.segF,st:2});
+    F.lines.push({a:'A',b:'B',col:CL.chord,w:2.4});F.fitPts=[[r*2.2,0]];
+    F.texts.push({at:[r*1.15,r*.55],t:'',a:'sector '+r3(sec)+' cm²',st:0,anchor:'start',dy:5},{at:[r*1.15,r*.2],t:'',a:'triangle '+r3(tri)+' cm²',st:1,anchor:'start',dy:5},{at:[r*1.15,-r*.15],t:'',a:'segment '+r3(seg)+' cm²',st:2,anchor:'start',dy:5});
+    text=intro+' Find the area of the shaded segment, which lies between the chord AB and the arc AB.';
+    steps=[NR('Find the area of sector OAB.',sec,S.eAreaR('sector',ts,rs),'Sector = ½r²θ = ½ × '+rs+'² × '+ts+' = '+r3(sec)+' cm²',['Sector area = ½r²θ.'],{unit:'cm²',pre:'sector =',rhint:'Sector area = ½r²θ.'}),
+      NR('Find the area of triangle OAB.',tri,S.eTri('area',rs,rs,ts),'Triangle = ½r² sin θ = ½ × '+rs+'² × sin '+ts+' = '+r3(tri)+' cm²',['Area = ½ab sin C with a = b = r.','Radian mode.'],{unit:'cm²',pre:'triangle =',rhint:'Triangle area = ½ × r × r × sin θ.',near:degNear(tri,triD)}),
+      NR('Find the area of the segment.',seg,eSeg('segment',rs,ts),'Segment = sector − triangle = '+r3(sec)+' − '+r3(tri)+' = '+r3(seg)+' cm²  <span class="why">(½r²(θ − sin θ))</span>',['The segment is the sector with the triangle taken away.'],{unit:'cm²',pre:'segment =',rhint:'Segment = sector − triangle = ½r²θ − ½r² sin θ.',near:degNear(seg,segD)})];
+    fin='Segment area = '+r3(seg)+' cm².';
+  }else if(k==='which'){
+    var w=pick(WH),others=S.shuffle(WH.filter(function(x){return x!==w;})).slice(0,3);
+    F=fvF(w[0]==='seg'?'seg':w[0],r,th,{sym:true,only:w[0]==='seg'});
+    text='In the diagram, O is the centre of a circle of radius r and ∠AOB = θ radians. The red or coloured part shows '+w[1]+'.';
+    var eqs={arc:S.eArcR('arc',ts,rs),chord:eChord('chord',rs,ts),sector:S.eAreaR('sector',ts,rs),tri:S.eTri('triangle',rs,rs,ts),seg:eSeg('segment',rs,ts)};
+    var vals={arc:[s,'cm'],chord:[ch,'cm'],sector:[sec,'cm²'],tri:[tri,'cm²'],seg:[seg,'cm²']},dg={arc:null,chord:chD,sector:null,tri:triD,seg:segD};
+    steps=[RADS('Which formula gives '+w[1]+'?',[w[2]].concat(others.map(function(x){return x[2];})),null,[w[0]==='arc'||w[0]==='chord'?'A length: the formula has no square (no r²).':'An area: the formula has r² in it.','Sector and segment: the segment is the sector minus the triangle, so it has a sin θ.'],{done:w[1].charAt(0).toUpperCase()+w[1].slice(1)+': <b>'+w[2]+'</b>'}),
+      NR('Now use it. Take r = '+rs+' cm and θ = '+ts+' radians. Find '+w[1]+'.',vals[w[0]][0],eqs[w[0]],w[2]+' gives '+r3(vals[w[0]][0])+' '+vals[w[0]][1],['Substitute r = '+rs+' and θ = '+ts+'.','Radian mode.'],{unit:vals[w[0]][1],pre:'value =',near:dg[w[0]]!=null?degNear(vals[w[0]][0],dg[w[0]]):null})];
+    fin=w[1].charAt(0).toUpperCase()+w[1].slice(1)+' = '+r3(vals[w[0]][0])+' '+vals[w[0]][1]+'.';
+  }else{ /* all */
+    F=fvF('all',r,th,{sym:true});F.fitPts=[[r*2.3,0]];
+    var items=[['arc',s,'cm'],['chord',ch,'cm'],['sector',sec,'cm²'],['triangle',tri,'cm²'],['segment',seg,'cm²']];
+    items.forEach(function(it,i){F.texts.push({at:[r*1.2,r*(.8-i*.38)],t:'',a:it[0]+' '+r3(it[1])+' '+it[2],st:i,anchor:'start',dy:5});});
+    text=intro+' Find (a) the arc AB, (b) the chord AB, (c) the area of sector OAB, (d) the area of triangle OAB, (e) the area of the segment.';
+    steps=[NR('(a) Find the length of arc AB.',s,S.eArcR('arc AB',ts,rs),'Arc = rθ = '+rs+' × '+ts+' = '+r3(s)+' cm',['s = rθ.'],{pre:'arc =',rhint:'Arc length s = rθ.'}),
+      NR('(b) Find the length of chord AB.',ch,eChord('AB',rs,ts),'Chord = 2r sin(θ/2) = 2 × '+rs+' × sin('+nn(th/2)+') = '+r3(ch)+' cm',['Chord = 2r sin(θ ÷ 2).','Radian mode.'],{pre:'chord =',rhint:'Chord = 2r sin(θ ÷ 2).',near:degNear(ch,chD)}),
+      NR('(c) Find the area of sector OAB.',sec,S.eAreaR('sector',ts,rs),'Sector = ½r²θ = '+r3(sec)+' cm²',['A = ½r²θ.'],{unit:'cm²',pre:'sector =',rhint:'Sector area = ½r²θ.'}),
+      NR('(d) Find the area of triangle OAB.',tri,S.eTri('triangle',rs,rs,ts),'Triangle = ½r² sin θ = '+r3(tri)+' cm²',['A = ½r² sin θ.','Radian mode.'],{unit:'cm²',pre:'triangle =',rhint:'Triangle = ½ × r × r × sin θ.',near:degNear(tri,triD)}),
+      NR('(e) Find the area of the segment.',seg,eSeg('segment',rs,ts),'Segment = '+r3(sec)+' − '+r3(tri)+' = '+r3(seg)+' cm²',['Segment = sector − triangle.'],{unit:'cm²',pre:'segment =',rhint:'Segment = sector − triangle.',near:degNear(seg,segD)})];
+    fin='Arc '+r3(s)+' cm, chord '+r3(ch)+' cm, sector '+r3(sec)+' cm², triangle '+r3(tri)+' cm², segment '+r3(seg)+' cm².';
+  }
+  return {F:F,text:text,steps:steps,fin:fin};
+}
+var FVK=['which','arc','chord','sector','tri','seg','all'];
+var fvCard=S.card('fv',fvGen,FVK);
+window.__FV=function(k,Q){return fvCard.make(k,Q);};
+S.gen.fv=fvGen;S.kinds.fv=FVK;
+
+/* ================= why radians ================= */
+/* 1: the same angle, circles of different sizes */
+var w1T=S.slider($('wy1_ctl'),{l:'Angle at the centre',min:20,max:360,step:10,val:70,fmt:function(v){return v+'°';},on:function(){w1();}});
+function w1(){
+  var d=w1T.get(),th=d*D;
+  S.tbl($('wy1_tbl'),['Radius r','Arc length s','s ÷ r','Angle in degrees'],[2,4,6].map(function(r){return [nn(r)+' cm',r3(r*th)+' cm',cell(r3(th),'g'),cell(d+'°','k')];}));
+  $('wy1_msg').innerHTML='Three circles, the same angle. The arc is longer in a bigger circle, but <b>arc ÷ radius is always '+r3(th)+'</b>. That number <i>is</i> the angle in radians: it comes from the circle, with no 360 chosen by anyone. A full turn gives 2πr ÷ r = <b>2π</b>, so π radians is a half turn. (The 360 in degrees is just a convenient number, from a base-60 counting system.)';
+}
+w1();
+/* 2: the formulas, degrees against radians */
+var w2R=S.slider($('wy2_ctl'),{l:'Radius r',min:2,max:12,step:.5,val:5,fmt:function(v){return nn(v)+' cm';},on:function(){w2();}});
+var w2T=S.slider($('wy2_ctl'),{l:'Angle θ',min:.2,max:3.1,step:.1,val:1.2,fmt:function(v){return nn(v)+' rad';},on:function(){w2();}});
+function w2(){
+  var r=w2R.get(),th=w2T.get(),x=th/D,rs=nn(r),xs=S.a1(x),ts=nn(th),s=r*th,sec=.5*r*r*th,tri=.5*r*r*sin(th),seg=sec-tri;
+  function two(a,b){return '<div>'+a+'</div><div>'+b+'</div>';}
+  S.tbl($('wy2_tbl'),['','Using degrees (x = '+xs+'°)','Using radians (θ = '+ts+')','Answer'],[
+    [cell('Arc length','l'),cell(two('(x° ÷ 360°) × 2πr','= ('+xs+' ÷ 360) × 2π × '+rs),'k'),cell(two('s = rθ','= '+rs+' × '+ts),'g'),cell(r3(s)+' cm','b')],
+    [cell('Sector area','l'),cell(two('(x° ÷ 360°) × πr²','= ('+xs+' ÷ 360) × π × '+rs+'²'),'k'),cell(two('A = ½r²θ','= ½ × '+rs+'² × '+ts),'g'),cell(r3(sec)+' cm²','b')],
+    [cell('Segment area','l'),cell(two('(x° ÷ 360°) × πr² − ½r² sin x°','= ('+xs+' ÷ 360) × π × '+rs+'² − ½ × '+rs+'² × sin '+xs+'°'),'k'),cell(two('A = ½r²(θ − sin θ)','= ½ × '+rs+'² × ('+ts+' − sin '+ts+')'),'g'),cell(r3(seg)+' cm²','b')]]);
+  $('wy2_msg').innerHTML='The answers are <b>identical</b>, but the radian formulas have <b>no π, no 360 and no conversion</b> to write or to get wrong. (The angle of '+ts+' rad is '+xs+'°; the 360 and the π in the degree formulas only exist to convert the angle to a fraction of a turn.)';
+}
+w2();
+/* 3: sin θ ≈ θ, and the gradient of sin */
+var w3T=S.slider($('wy3_ctl'),{l:'Angle θ',min:.05,max:1.5,step:.05,val:.4,fmt:function(v){return nn(v)+' rad';},on:function(){w3();}});
+function w3(){
+  var th=w3T.get(),svg=$('wy3_svg');MT.clear(svg);
+  var W=640,H=300,L=46,R=20,T=16,B=34,xm=1.6,ym=1.6;
+  function X(x){return L+x/xm*(W-L-R);}function Y(y){return H-B-y/ym*(H-T-B);}
+  function ln(a,b,c,d,col,w,dash){var at={x1:X(a),y1:Y(b),x2:X(c),y2:Y(d),stroke:col,'stroke-width':w};if(dash)at['stroke-dasharray']=dash;svg.appendChild(el('line',at));}
+  function tx(x,y,t,anc,col,sz){svg.appendChild(el('text',{x:x,y:y,'text-anchor':anc||'middle','font-size':sz||13,'font-weight':800,fill:col||'#555','paint-order':'stroke',stroke:'#fffdf8','stroke-width':3},t));}
+  [0,.5,1,1.5].forEach(function(v){ln(v,0,v,ym,'#e6e3d3',1);ln(0,v,xm,v,'#e6e3d3',1);tx(X(v),H-B+16,String(v));tx(L-8,Y(v)+4,String(v),'end');});
+  ln(0,0,xm,0,'#302e20',1.8);ln(0,0,0,ym,'#302e20',1.8);
+  var pts=[],i;for(i=0;i<=80;i++){var x=xm*i/80;pts.push(X(x)+','+Y(sin(x)));}
+  svg.appendChild(el('polyline',{points:pts.join(' '),fill:'none',stroke:'#1c6fb0','stroke-width':3.2}));
+  ln(0,0,1.6,1.6,'#e8590c',2.4,'7 5');
+  ln(th,0,th,th,'#7c6f9b',1.6,'3 4');
+  svg.appendChild(el('circle',{cx:X(th),cy:Y(sin(th)),r:5.5,fill:'#1c6fb0',stroke:'#fff','stroke-width':1.5}));
+  svg.appendChild(el('circle',{cx:X(th),cy:Y(th),r:5.5,fill:'#e8590c',stroke:'#fff','stroke-width':1.5}));
+  tx(X(th),H-B+30,'θ = '+nn(th),'middle','#7c6f9b',13);
+  tx(X(1.12),Y(sin(1.12))+22,'y = sin x','start','#1c6fb0',14);tx(X(.72),Y(.95),'y = x','end','#e8590c',14);
+  var x=th/D,sd=sin(th),h=1e-5,grad=(sin(th+h)-sin(th))/h,gradD=(sin((x+h)*D)-sin(x*D))/h;
+  S.tbl($('wy3_tbl'),['','θ in radians','Same angle in degrees'],[
+    [cell('Angle','l'),cell(nn(th),'k'),cell(S.a1(x)+'°','k')],
+    [cell('sin of the angle','l'),cell(r3(sd),'g'),cell(r3(sd),'g')],
+    [cell('sin ÷ angle (is it close to 1?)','l'),cell(r3(sd/th),'b'),cell(r3(sd/x)+' (close to π ÷ 180 ≈ 0.0175)','b')],
+    [cell('Gradient of sin at this angle','l'),cell(r3(grad)+' (cos '+nn(th)+' = '+r3(cos(th))+')','b'),cell(r3(gradD)+' (cos × π ÷ 180 = '+r3(PI/180*cos(th))+')','b')]]);
+  $('wy3_msg').innerHTML='In <b>radians</b> the curves y = sin x and y = x almost touch near 0: sin θ ≈ θ (at θ = '+nn(th)+' they differ by only '+r3(th-sd)+'). In <b>degrees</b> this fails: sin '+S.a1(x)+'° = '+r3(sd)+', which is nothing like '+S.a1(x)+'. The same happens with gradients (calculus, which you meet later): the gradient of sin x is simply cos x <b>only</b> in radians. In degrees an extra factor π ÷ 180 ≈ 0.0175 appears in every formula.';
+}
+w3();
+
+/* quiz: why radians matter */
+function whyGen(k){
+  var F,steps,text,fin;
+  if(k==='why1'){
+    F=fvF('arc',5,1.1,{sym:true});
+    text='In radians, the arc length of a sector is simply s = rθ, but in degrees it is (x° ÷ 360°) × 2πr.';
+    steps=[RADS('Why is the radian formula so much shorter?',['A radian is defined as arc ÷ radius, so the arc is just radius × angle: nothing needs converting','Because radians are always smaller numbers than degrees','Because the formula only works for small angles','Because 2π radians is the same as 360 radians'],null,['What does θ = s ÷ r say about s?','Rearrange it for s.'],{done:'θ = s ÷ r, so s = rθ: the angle is already the arc measured in radius-lengths.'})];
+    fin='A radian is built from the circle’s own radius, so s = rθ needs no 2π or 360.';
+  }else if(k==='why2'){
+    F=fvF('sector',5,1.1,{sym:true});
+    text='An angle θ at the centre of a circle of radius r is measured in degrees or in radians.';
+    steps=[RADS('Which formula would give a WRONG answer if θ is in degrees?',['s = rθ','s = (θ ÷ 360) × 2πr','The area of the whole circle, πr²','The chord length, 2r sin(θ ÷ 2), with the calculator in degree mode'],null,['Which formulas are written for radians, and which are written for degrees (with 360 in them)?','The area of a whole circle has no angle in it.'],{done:'s = rθ only works when θ is in radians. In degrees you need (θ ÷ 360) × 2πr.'})];
+    fin='s = rθ and A = ½r²θ are radian formulas. With degrees, use the fraction θ ÷ 360 instead.';
+  }else if(k==='why3'){
+    var r=pick([20,25,30,40]),th=pick([1.5,2,2.5,3]),s=r*th;
+    F=secF({r:r,th:th/D,rot:90-th/D/2,reg:'in',fill:CL.secF,rLab:{t:r+' cm'},angIn:{t:th+' rad'},arcIn:{t:'',a:r3(s)+' cm',st:0,col:CL.arc}});
+    text='A wheel of radius '+r+' cm turns through '+th+' radians. How far does a point on the rim travel? (Radians let you do this in one step.)';
+    steps=[NUM('Find the distance travelled by a point on the rim.',s,'Distance = rθ = '+r+' × '+th+' = '+s+' cm',['In radians, arc length = radius × angle.'],{unit:'cm',pre:'distance ='}),
+      NUM('For comparison: '+th+' radians is '+S.a1(th/D)+'°. In degrees you would calculate (x ÷ 360) × 2π × '+r+'. What does that give?',s,'('+S.a1(th/D)+' ÷ 360) × 2π × '+r+' = '+r3(s)+' cm: the same, in more steps.',['Fraction of a turn = '+S.a1(th/D)+' ÷ 360, times the circumference 2π × '+r+'.'],{unit:'cm',pre:'distance ='})];
+    fin='Both give '+s+' cm, but the radian route is one line: s = rθ.';
+  }else{ /* why4 */
+    var a=pick([0.5,0.8,1.2,1.5]);
+    F=secF({r:5,th:a/D,rot:90-a/D/2,reg:'in',fill:'#e5dbff',angIn:{t:a+''},circle:false});
+    text='A student types sin '+a+' into a calculator that is in <b>degree</b> mode and gets '+r3(sin(a*D))+'. The question is about an angle of '+a+' radians.';
+    steps=[NUM('What is sin '+a+' with the calculator in radian mode? (3 s.f.)',sin(a),'sin '+a+' = '+r3(sin(a))+' (radian mode). In degree mode the calculator treats '+a+' as '+a+'°.',['Set the calculator to RAD (radian) mode, then type sin '+a+'.'],{pre:'sin '+a+' ='}),
+      RADS('How can you tell that an angle is in radians?',['There is no degree sign (°), or it is written with π (such as π/3) or as "rad"','It is always less than 360','It is always a decimal','It is always between 0 and 1'],null,['Look at how the angle is written.'],{done:'No degree sign, π, or "rad" means radians: set the calculator to radian mode.'})];
+    fin='sin '+a+' = '+r3(sin(a))+' in radian mode.';
+  }
+  return {F:F,text:text,steps:steps,fin:fin};
+}
+var WYK=['why1','why2','why3','why4'];
+var wyCard=S.card('wy',whyGen,WYK);
+window.__WY=function(k,Q){return wyCard.make(k,Q);};
+S.gen.why=whyGen;S.kinds.why=WYK;
+})();
+</script>
+<script>
+/* ================= SHADED REGIONS, MIXED PROBLEMS, QUESTIONS FROM THE LESSONS ================= */
+(function(){
+'use strict';
+var $=MT.$,S=window.AS,pick=S.pick,ri=S.ri,r3=S.r3,a1=S.a1,nn=S.nn,ds=S.ds,NR=S.NR,NUM=S.NUM,RAD=S.RAD,RADS=S.RADS,D=S.D,pol=S.pol,secF=S.secF,cen=S.cen;
+var PI=Math.PI;
+function degNear(trueV,degV){return function(v){return Math.abs(v-degV)<Math.max(0.02,Math.abs(degV)*0.01)&&Math.abs(trueV-degV)>0.05?'that is the degree-mode value. The angle is in radians: set the calculator to radian mode.':null;};}
+
+/* two arcs with the same centre O: inner radius a, outer radius b, angle th (degrees) */
+function annF(a,b,th,rot,o){
+  o=o||{};var F={P:{O:[0,0],A:pol([0,0],a,rot),B:pol([0,0],b,rot),D:pol([0,0],a,rot+th),C:pol([0,0],b,rot+th)},
+    regs:[{k:'ann',c:'O',r:b,r2:a,a1:rot,a2:rot+th,fill:'#a5d8ff',st:o.regSt}],arcs:[],lines:[{a:'O',b:'B',col:'#302e20',w:2},{a:'O',b:'C',col:'#302e20',w:2}],lens:[],angs:[{c:'O',a1:rot,a2:rot+th,t:o.angT||(nn(th)+'°'),r:20}],labc:'O'};
+  F.arcs.push({c:'O',r:b,a1:rot,a2:rot+th,col:'#1864ab',w:2.6},{c:'O',r:a,a1:rot,a2:rot+th,col:'#1864ab',w:2.6});
+  /* names beside the radial lines, not on them */
+  function side(ang){return [Math.cos(ang*D)*17,-Math.sin(ang*D)*17+5];}
+  F.lab={A:side(rot-90),B:side(rot-90),D:side(rot+th+90),C:side(rot+th+90),O:[0,20]};
+  return F;
+}
+function cpGen(k,Q){
+  var F,steps,text,fin;
+  if(k==='ann'){
+    var a=pick([4,5,6,8,10]),w=pick([3,4,5,6,8]),b=a+w,th=pick([60,72,80,90,100,120,135,144]);
+    var Lb=th/360*2*PI*b,La=th/360*2*PI*a,P=Lb+La+2*w,Ar=th/360*PI*(b*b-a*a);
+    F=annF(a,b,th,90-th/2,{regSt:3});F.lens=[{P:'O',Q:'A',t:a+' cm',side:1,pos:.45},{P:'A',Q:'B',t:w+' cm',side:1,pos:.62,off:18}];
+    F.arcs[0].t='';F.arcs[0].a=r3(Lb)+' cm';F.arcs[0].st=0;F.arcs[0].always=true;F.arcs[1].t='';F.arcs[1].a=r3(La)+' cm';F.arcs[1].st=1;F.arcs[1].always=true;F.arcs[1].off=-22;F.arcs[1].lpos=.22;
+    text='In the diagram, AD and BC are arcs of two circles with a common centre O. OA = '+a+' cm, AB = '+w+' cm and ∠BOC = '+th+'°. Find <b>(a)</b> the perimeter, <b>(b)</b> the area, of the shaded region ABCD.';
+    steps=[NR('Find the length of arc BC (radius OB = '+b+' cm).',Lb,S.eArcD('arc BC',th,b),'Arc BC = '+FR(th+'°','360°')+' × 2π × '+b+' = '+r3(Lb)+' cm',['OB = OA + AB = '+a+' + '+w+' = '+b+' cm.'],{pre:'arc BC ='}),
+      NR('Find the length of arc AD.',La,S.eArcD('arc AD',th,a),'Arc AD = '+FR(th+'°','360°')+' × 2π × '+a+' = '+r3(La)+' cm',['The radius of arc AD is OA = '+a+' cm.'],{pre:'arc AD ='}),
+      NR('(a) Find the perimeter of the shaded region.',P,{ok:['P = '+r3(Lb)+' + '+r3(La)+' + 2 × '+w],bad:['P = '+r3(Lb)+' + '+r3(La),'P = '+r3(Lb)+' + '+r3(La)+' + 2 × '+b,'P = '+r3(Lb)+' − '+r3(La)+' + 2 × '+w]},'Perimeter = arc BC + arc AD + AB + DC = '+r3(Lb)+' + '+r3(La)+' + '+w+' + '+w+' = '+r3(P)+' cm',['Go round the edge: arc BC, CD, arc DA, AB.','AB = DC = '+w+' cm.'],{pre:'P =',rhint:'The edge is two arcs and two straight pieces of length '+w+' cm.'}),
+      NR('(b) Find the area of the shaded region.',Ar,{ok:['area = ('+th+'° ÷ 360°) × π × '+b+'² − ('+th+'° ÷ 360°) × π × '+a+'²'],bad:['area = ('+th+'° ÷ 360°) × π × '+w+'²','area = ('+th+'° ÷ 360°) × π × ('+b+' − '+a+')²','area = ('+th+'° ÷ 360°) × π × '+b+'² + ('+th+'° ÷ 360°) × π × '+a+'²']},'Area = area of sector OBC − area of sector OAD = '+FR(th+'°','360°')+' × π × ('+b+'² − '+a+'²) = '+r3(Ar)+' cm²',['Big sector minus small sector.','Careful: '+b+'² − '+a+'² is not ('+b+' − '+a+')².'],{unit:'cm²',pre:'area =',rhint:'Area = sector OBC − sector OAD.'})];
+    fin='Perimeter = '+r3(P)+' cm, area = '+r3(Ar)+' cm².';
+  }else if(k==='annr'){
+    var sets=[[120,6,4,28],[144,5,3,13],[90,4,5,14],[60,6,3,9],[120,3,5,13],[150,4,4,10],[72,5,2,9],[135,4,6,24]],sv=pick(sets),th2=sv[0],w2=sv[1],r=sv[2],kk=sv[3];
+    kk=th2/360*(2*r*w2+w2*w2);
+    F=annF(r,r+w2,th2,90-th2/2,{});F.P={O:F.P.O,D:F.P.A,C:F.P.B,A:F.P.D,B:F.P.C};var lb=F.lab;F.lab={O:lb.O,D:lb.A,C:lb.B,A:lb.D,B:lb.C};
+    F.lines=[{a:'O',b:'C'},{a:'O',b:'B'}];F.lens=[{P:'O',Q:'D',t:'',a:r+' cm',st:1,pre:'r',side:1},{P:'D',Q:'C',t:w2+' cm',side:1}];
+    text='In the diagram, AD and BC are arcs of two circles with a common centre O. OA = r cm, AB = '+w2+' cm and ∠BOC = '+th2+'°. The area of the shaded part is '+nn(kk)+'π cm². Find the value of r.';
+    var eq=FR(th2+'°','360°')+' × π × (r + '+w2+')² − '+FR(th2+'°','360°')+' × πr² = '+nn(kk)+'π';
+    steps=[RADS('Which equation describes the shaded area?',['('+th2+'° ÷ 360°) × π(r + '+w2+')² − ('+th2+'° ÷ 360°) × πr² = '+nn(kk)+'π','('+th2+'° ÷ 360°) × π × '+w2+'² = '+nn(kk)+'π','('+th2+'° ÷ 360°) × π(r + '+w2+')² + ('+th2+'° ÷ 360°) × πr² = '+nn(kk)+'π','('+th2+'° ÷ 360°) × 2π(r + '+w2+') − ('+th2+'° ÷ 360°) × 2πr = '+nn(kk)+'π'],null,['Area of sector OBC − area of sector OAD = area of the shaded part.','The outer radius is OB = r + '+w2+'.'],{done:eq}),
+      NUM('Solve for r.',r,FR(th2,360)+'(r² + '+(2*w2)+'r + '+(w2*w2)+' − r²) = '+nn(kk)+', so '+FR(th2,360)+'('+(2*w2)+'r + '+(w2*w2)+') = '+nn(kk)+', so r = '+r,['Divide both sides by π first.','(r + '+w2+')² − r² = '+(2*w2)+'r + '+(w2*w2)+': the r² cancels, leaving a linear equation.'],{pre:'r =',unit:''})];
+    fin='r = '+r+'.';
+  }else if(k==='wiper'){
+    var L=pick([80,90,100,60]),bl=pick([44,50,56,66]),tw=pick([70,80,90,100,110]);if(bl>=L)bl=L-24;var ia=L-bl,dist=tw/360*2*PI*L,swept=tw/360*PI*(L*L-ia*ia);
+    F=annF(ia,L,tw,90-tw/2+5,{regSt:2,angT:tw+'°'});F.P={O:F.P.O,A:F.P.A,B:F.P.B};F.lines=[{a:'O',b:'B',col:'#495057',w:3},{a:'A',b:'B',col:'#212529',w:6}];
+    F.arcs[0].dash='6 5';F.arcs[0].t='';F.arcs[0].a=r3(dist)+' cm';F.arcs[0].st=1;F.arcs[0].always=true;F.arcs[1].dash='6 5';
+    F.lens=[{P:'O',Q:'A',t:'',a:ia+' cm',st:0,side:-1},{P:'A',Q:'B',t:bl+' cm',side:1,pos:.6}];
+    text='The diagram shows a windscreen wiper of a car. O is the pivot, OB = '+L+' cm and the blade AB = '+bl+' cm. The wiper rotates through an angle of '+tw+'°. Find <b>(a)</b> the distance travelled by the tip B, <b>(b)</b> the area swept by the blade.';
+    steps=[NUM('Find OA.',ia,'OA = OB − AB = '+L+' − '+bl+' = '+ia+' cm',['The blade is the part of OB from A to B.'],{unit:'cm',pre:'OA =',tol:0.01}),
+      NR('(a) Find the distance travelled by B.',dist,S.eArcD('arc',tw,L),'Distance = '+FR(tw+'°','360°')+' × 2π × '+L+' = '+r3(dist)+' cm',['B moves along an arc of radius OB = '+L+' cm.'],{pre:'distance ='}),
+      NR('(b) Find the area swept by the blade.',swept,{ok:['area = ('+tw+'° ÷ 360°) × π × '+L+'² − ('+tw+'° ÷ 360°) × π × '+ia+'²'],bad:['area = ('+tw+'° ÷ 360°) × π × '+bl+'²','area = ('+tw+'° ÷ 360°) × π × '+L+'²','area = ('+tw+'° ÷ 360°) × π × ('+L+' − '+ia+')²']},'Area = '+FR(tw+'°','360°')+' × π × ('+L+'² − '+ia+'²) = '+r3(swept)+' cm²',['The blade sweeps the big sector (radius '+L+') minus the small sector (radius '+ia+').'],{unit:'cm²',pre:'area =',rhint:'Swept area = big sector − small sector.'})];
+    fin='B travels '+r3(dist)+' cm; the blade sweeps '+r3(swept)+' cm².';
+  }else if(k==='triR'){
+    var tR=pick([0.6,0.7,0.8,0.9,1.0]),p=pick([8,10,12,14]),OA=p/Math.cos(tR),AP=OA*Math.sin(tR),tri=0.5*p*AP,sec=0.5*OA*OA*tR,sh=sec-tri;
+    F={P:{O:[0,0],P:[p,0],B:[OA,0],A:pol([0,0],OA,tR/D)},
+      regs:[{k:'xor',parts:[{k:'sector',c:'O',r:OA,a1:0,a2:tR/D},{k:'poly',pts:['O','A','P']}],fill:'#ffc9c9',st:4},{k:'poly',pts:['O','A','P'],fill:'#ffe066',st:2,until:2},{k:'sector',c:'O',r:OA,a1:0,a2:tR/D,fill:'#a5d8ff',st:3,until:3}],
+      arcs:[{c:'O',r:OA,a1:0,a2:tR/D,col:'#302e20',w:2.4,always:true}],lines:[{a:'O',b:'B'},{a:'O',b:'A'},{a:'A',b:'P'}],rights:[['P','O','A']],
+      angs:[{c:'O',a1:0,a2:tR/D,t:tR+' rad',r:36}],lens:[{P:'O',Q:'P',t:p+' cm',side:1},{P:'O',Q:'A',t:'',a:r3(OA)+' cm',st:0,side:-1},{P:'A',Q:'P',t:'',a:r3(AP)+' cm',st:1,side:-1}],labc:[OA*0.5,OA*0.2]};
+    text='The diagram shows a sector OAB with centre O and ∠AOB = '+tR+' rad. P is a point on OB such that OP = '+p+' cm and AP is perpendicular to OB. Find the area of the shaded region APB.';
+    steps=[NR('Find the radius OA.',OA,{ok:['OA = '+p+' ÷ cos '+tR],bad:['OA = '+p+' × cos '+tR,'OA = '+p+' ÷ sin '+tR,'OA = '+p+' × tan '+tR]},'cos '+tR+' = '+FR(p,'OA')+', so OA = '+FR(p,'cos '+tR)+' = '+r3(OA)+' cm',['In △OAP, OP is adjacent to the angle and OA is the hypotenuse.','Radian mode: no ° sign.'],{pre:'OA =',rhint:'In △OAP: cos ∠AOP = OP ÷ OA.',near:degNear(OA,p/Math.cos(tR*D))}),
+      NR('Find AP.',AP,{ok:['AP = '+p+' × tan '+tR,'AP = '+r3(OA)+' × sin '+tR],bad:['AP = '+p+' × sin '+tR,'AP = '+p+' ÷ tan '+tR,'AP = '+r3(OA)+' × cos '+tR]},'AP = '+p+' tan '+tR+' = '+r3(AP)+' cm',['AP is opposite the angle at O.'],{pre:'AP =',rhint:'Opposite = adjacent × tan, or hypotenuse × sin.',near:degNear(AP,p*Math.tan(tR*D))}),
+      NR('Find the area of △OAP.',tri,{ok:['area = ½ × '+p+' × '+r3(AP)],bad:['area = '+p+' × '+r3(AP),'area = ½ × '+r3(OA)+' × '+r3(AP),'area = ½ × '+r3(OA)+'² × '+tR]},'Area of △OAP = ½ × '+p+' × '+r3(AP)+' = '+r3(tri)+' cm²',['OP and AP are perpendicular: base × height ÷ 2.'],{unit:'cm²',pre:'△OAP =',rhint:'Right-angled triangle: ½ × base × height.'}),
+      NR('Find the area of sector OAB.',sec,S.eAreaR('sector',tR,r3(OA)),'Area of sector OAB = ½ × '+r3(OA)+'² × '+tR+' = '+r3(sec)+' cm²',['Sector area = ½r²θ with r = OA.'],{unit:'cm²',pre:'sector =',rhint:'Sector area = ½r²θ.'}),
+      NR('Find the area of the shaded region APB.',sh,{ok:['shaded = '+r3(sec)+' − '+r3(tri)],bad:['shaded = '+r3(sec)+' + '+r3(tri),'shaded = '+r3(tri)+' − '+r3(sec),'shaded = '+r3(sec)+' − 2 × '+r3(tri)]},'Shaded area = '+r3(sec)+' − '+r3(tri)+' = '+r3(sh)+' cm²',['Shaded region = sector − △OAP.'],{unit:'cm²',pre:'shaded =',rhint:'Shaded region = sector OAB − △OAP.'})];
+    fin='Shaded area = '+r3(sh)+' cm².';
+  }else if(k==='tan'){
+    var al=pick([0.8,1,1.2,1.4]),rr=pick([8,10,12]),aob=PI-al,AT=rr/Math.tan(al/2),OT=rr/Math.sin(al/2),per=2*AT+rr*aob,kite=rr*AT,secT=0.5*rr*rr*aob,shT=kite-secT,hb=aob/2/D;
+    F={P:{O:[0,0],T:[OT,0],A:pol([0,0],rr,hb),B:pol([0,0],rr,-hb)},circles:[{c:'O',r:rr,col:'#9aa5b1',w:1.6}],
+      regs:[{k:'xor',parts:[{k:'poly',pts:['O','A','T','B']},{k:'sector',c:'O',r:rr,a1:-hb,a2:hb}],fill:'#a5d8ff',st:4}],
+      lines:[{a:'T',b:'A'},{a:'T',b:'B'},{a:'O',b:'A',col:'#495057',w:1.8},{a:'O',b:'B',col:'#495057',w:1.8}],rights:[['A','O','T'],['B','O','T']],
+      arcs:[{c:'O',r:rr,a1:-hb,a2:hb,col:'#c2255c',w:4,st:2}],
+      angs:[{c:'T',a1:180-al/2/D,a2:180+al/2/D,t:al+' rad',r:30},{c:'O',a1:-hb,a2:hb,t:'',a:r3(aob)+' rad',st:0,r:22}],
+      lens:[{P:'O',Q:'A',t:rr+' cm',side:-1},{P:'A',Q:'T',t:'',a:r3(AT)+' cm',st:1,side:-1}],labc:[OT*0.45,0]};
+    text='In the diagram, lines TA and TB touch the circle with centre O at A and B respectively, so ∠OAT = ∠OBT = π/2 rad. OA = '+rr+' cm and ∠ATB = '+al+' rad. Find <b>(a)</b> ∠AOB, <b>(b)</b> the length of AT, <b>(c)</b> the perimeter, <b>(d)</b> the area, of the shaded region.';
+    steps=[NR('(a) Find ∠AOB in radians.',aob,{ok:['∠AOB = π − '+al,'∠AOB = 2π − π/2 − π/2 − '+al],bad:['∠AOB = 2π − '+al,'∠AOB = π/2 − '+al,'∠AOB = '+al]},'∠AOB = 2π − π/2 − π/2 − '+al+' = π − '+al+' = '+r3(aob)+' rad <span class="why">(∠ sum of quadrilateral = 2π)</span>',['The angles of quadrilateral OATB add up to 2π rad.','The tangent is perpendicular to the radius: π/2 at A and at B.'],{unit:'rad',pre:'∠AOB =',rhint:'Angles in quadrilateral OATB add up to 2π.'}),
+      NR('(b) Find AT. (OT bisects ∠ATB.)',AT,{ok:['AT = '+rr+' ÷ tan '+(al/2)],bad:['AT = '+rr+' × tan '+(al/2),'AT = '+rr+' ÷ sin '+(al/2),'AT = '+rr+' × tan '+al]},'In △OAT, tan '+(al/2)+' = '+FR(rr,'AT')+', so AT = '+FR(rr,'tan '+(al/2))+' = '+r3(AT)+' cm',['△OAT ≡ △OBT, so ∠ATO = '+al+' ÷ 2 = '+(al/2)+' rad.','OA is opposite ∠ATO and AT is adjacent. Radian mode.'],{pre:'AT =',rhint:'In △OAT: tan ∠ATO = OA ÷ AT.',near:degNear(AT,rr/Math.tan(al/2*D))}),
+      NR('(c) Find the perimeter of the shaded region.',per,{ok:['P = 2 × '+r3(AT)+' + '+rr+' × '+r3(aob)],bad:['P = 2 × '+r3(AT)+' + 2 × '+rr,'P = '+r3(AT)+' + '+rr+' × '+r3(aob),'P = 2 × '+r3(AT)+' + ½ × '+rr+'² × '+r3(aob)]},'Perimeter = AT + TB + arc AB = 2 × '+r3(AT)+' + '+rr+' × '+r3(aob)+' = '+r3(per)+' cm',['The edge is TA, TB and the minor arc AB (s = rθ).'],{pre:'P =',rhint:'Perimeter = TA + TB + arc AB.'}),
+      NR('Find the area of the kite OATB.',kite,{ok:['area = 2 × ½ × '+rr+' × '+r3(AT)],bad:['area = ½ × '+rr+' × '+r3(AT),'area = '+rr+' × '+r3(OT),'area = 2 × '+rr+' × '+r3(AT)]},'Area of OATB = 2 × area of △OAT = 2 × ½ × '+rr+' × '+r3(AT)+' = '+r3(kite)+' cm²',['OATB is made of two right-angled triangles, OAT and OBT.'],{unit:'cm²',pre:'kite =',rhint:'Two right-angled triangles, each ½ × OA × AT.'}),
+      NR('(d) Find the area of the shaded region.',shT,{ok:['shaded = '+r3(kite)+' − ½ × '+rr+'² × '+r3(aob)],bad:['shaded = '+r3(kite)+' + ½ × '+rr+'² × '+r3(aob),'shaded = '+r3(kite)+' − '+rr+' × '+r3(aob),'shaded = ½ × '+rr+'² × '+r3(aob)+' − '+r3(kite)]},'Shaded area = '+r3(kite)+' − ½ × '+rr+'² × '+r3(aob)+' = '+r3(kite)+' − '+r3(secT)+' = '+r3(shT)+' cm²',['Shaded = kite OATB − sector OAB.'],{unit:'cm²',pre:'shaded =',rhint:'Shaded = kite − sector (sector area ½r²θ).'})];
+    fin='∠AOB = '+r3(aob)+' rad, AT = '+r3(AT)+' cm, perimeter '+r3(per)+' cm, area '+r3(shT)+' cm².';
+  }else{ /* cone */
+    var Rc=pick([10,12,15,18,20]),tc=pick([120,144,150,180,216,240,270]),arcK=tc/360*2*PI*Rc,rb=arcK/(2*PI),hc=Math.sqrt(Rc*Rc-rb*rb),vol=PI*rb*rb*hc/3;
+    F=secF({r:Rc,th:tc,rot:90-tc/2,reg:'in',fill:'#ffe8cc',angIn:{t:tc+'°'},rLab:{t:Rc+' cm'},arcIn:{t:'',a:r3(arcK)+' cm',st:0,col:'#e8590c'},circle:false});
+    text='A paper sector OAB has centre O, radius '+Rc+' cm and ∠AOB = '+tc+'°. It is folded into a cone by joining OA and OB. Find <b>(a)</b> the base radius of the cone, <b>(b)</b> the volume of the cone.';
+    steps=[NR('Find the length of arc AB.',arcK,S.eArcD('arc AB',tc,Rc),'Arc AB = '+FR(tc+'°','360°')+' × 2π × '+Rc+' = '+r3(arcK)+' cm',['The arc becomes the rim of the base of the cone.'],{pre:'arc AB ='}),
+      NR('(a) Find the base radius r of the cone.',rb,{ok:['2πr = '+r3(arcK)],bad:['πr² = '+r3(arcK),'2πr = '+Rc,'r = '+r3(arcK)+' ÷ π']},'Circumference of the base = arc AB: 2πr = '+r3(arcK)+', so r = '+r3(rb)+' cm',['The arc wraps round to make the circumference of the base.'],{pre:'r =',rhint:'Base circumference 2πr = arc length.'}),
+      NR('Find the height h of the cone.',hc,{ok:['h² = '+Rc+'² − '+r3(rb)+'²'],bad:['h² = '+Rc+'² + '+r3(rb)+'²','h = '+Rc+' − '+r3(rb),'h² = '+r3(rb)+'² − '+Rc+'²']},'The slant height is OA = '+Rc+' cm, so h² = '+Rc+'² − '+r3(rb)+'², h = '+r3(hc)+' cm <span class="why">(Pythagoras’ Theorem)</span>',['The radius of the sector becomes the slant height.','Slant height² = h² + r².'],{pre:'h =',rhint:'Pythagoras: slant height² = h² + r².'}),
+      NR('(b) Find the volume of the cone.',vol,{ok:['V = ⅓ × π × '+r3(rb)+'² × '+r3(hc)],bad:['V = π × '+r3(rb)+'² × '+r3(hc),'V = ⅓ × π × '+Rc+'² × '+r3(hc),'V = ⅓ × π × '+r3(rb)+' × '+r3(hc)]},'Volume = ⅓πr²h = ⅓ × π × '+r3(rb)+'² × '+r3(hc)+' = '+r3(vol)+' cm³',['Volume of a cone = ⅓πr²h.'],{unit:'cm³',pre:'V =',rhint:'Volume of a cone = ⅓πr²h.'})];
+    fin='Base radius '+r3(rb)+' cm, volume '+r3(vol)+' cm³.';
+  }
+  return {F:F,text:text,steps:steps,fin:fin};
+}
+var CP=['ann','annr','wiper','triR','tan','cone'];
+var cpCard=S.card('cp',cpGen,CP);
+window.__CP=function(k,Q){return cpCard.make(k,Q);};
+S.gen.comp=cpGen;S.kinds.comp=CP;
+
+/* ================= mixed problems ================= */
+var GROUPS=['find','back','seg','rad','fv','conv','comp'];
+$('mx_facts').innerHTML='<b>Degrees:</b> arc = '+FR('x°','360°')+' × 2πr, sector = '+FR('x°','360°')+' × πr². <b>Radians:</b> s = rθ, sector = ½r²θ, chord = 2r sin(θ/2), triangle = ½r² sin θ, segment = ½r²(θ − sin θ). Perimeter of a sector = arc + 2r. π rad = 180°.';
+var mxCard=S.card('mx',function(g){var gg=GROUPS.indexOf(g)>=0?g:pick(GROUPS);var kk=pick(S.kinds[gg]);var G=S.gen[gg](kk);G.group=gg;return G;},GROUPS);
+window.__MX=function(g,k,Q){if(g&&k&&S.gen[g]){var G=S.gen[g](k,Q);return mxCard.make(g,null,G);}return mxCard.make(g||null);};
+
+/* ================= questions sent by the lessons =================
+   legacy: {tab:'sec',r,a,maj} {tab:'rad',a,r} {tab:'conv',kind:'d2pi'|'pi2d'|'d2rad'|'rad2d',a|n,d|x}
+           {tab:'find',kind:'arcD'|'areaD'|'perimD'|'arcR'|'areaR'|'perimR',r,a,th,thTxt} {tab:'back',kind,r,a,th} {tab:'seg',r,a,which}
+   new:    {tab:'find'|'back'|'seg'|'rad'|'conv'|'comp'|'sec', k:kind, ...numbers} or {tab:'mix', g, k} */
+var CARDS={sec:window.__SC,find:window.__FD,back:window.__BK,seg:window.__SG,rad:window.__RD,fv:window.__FV,why:window.__WY,conv:window.__CV,comp:window.__CP};
+function kindsOf(t){return t==='sec'?S.kinds.sec:t==='rad'?S.kinds.rad:S.kinds[t]||[];}
+MT.onQ=function(q){
+  if(!q)return;var b=document.body;
+  try{
+    if(q.tab==='mix'){b.classList.add('mt-prob');window.__MX(q.g,q.k,q);return;}
+    var k=q.k||q.kind;
+    if(q.tab==='seg'&&!k)k=q.which==='maj'?'majD':'minD';
+    if((q.tab==='sec'||q.tab==='rad'||q.tab==='fv')&&!k){b.classList.add('mt-expl');if(q.tab==='sec')S.scSet(q);else if(q.tab==='fv')S.fvSet(q);else S.rdSet(q);return;}
+    if(CARDS[q.tab]&&k&&kindsOf(q.tab).indexOf(k)>=0){b.classList.add('mt-prob');CARDS[q.tab](k,q);}
+  }catch(e){if(window.console)console.error(e);}
+};
+})();
+</script>
+<script>
+(function(){
+var S=window.AS;
+['__SC','__FD','__BK','__SG','__RD','__FV','__WY','__CV','__CP'].forEach(function(f){try{window[f]();}catch(e){if(window.console)console.error(f,e);}});
+try{window.__MX();}catch(e){if(window.console)console.error(e);}
+MT.tabs();
+setTimeout(S.redrawAll,0);
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

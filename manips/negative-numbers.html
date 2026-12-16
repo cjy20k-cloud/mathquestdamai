@@ -1,0 +1,455 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Negative &amp; Real Numbers — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fffdf7;--ink:#302e20;--muted:#52563e;--card:#fffefa;--line:#d8dac5;--worked:#385943;--worked-bg:#eef2de;--gold:#a76b00;--gold-bg:#fff7d9;--good:#256536;--good-bg:#E6F7EA;--bad:#9b2c2c;--soft:0 1px 3px rgba(48,46,32,.08);--pos:#3ec28f;--neg:#f06595;--p1:#ffd43b;--n1:#ff922b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:20px 14px 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.homebtn{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px 13px;font-weight:700;font-size:.88rem;color:var(--ink);text-decoration:none;box-shadow:var(--soft)}
+.homebtn:hover{border-color:var(--worked)}
+h1{font-weight:800;font-size:1.35rem;letter-spacing:-.01em}
+.tabs{display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer;color:var(--ink)}
+.tab[aria-selected=true]{background:var(--worked);color:#fff;border-color:var(--worked)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--soft);margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--worked)}
+.btn.pri{background:var(--worked);color:#fff;border-color:var(--worked)}
+.btn.sm{padding:4px 9px;font-size:.82rem}
+.btn:focus-visible,.tab:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #5C7CFA;outline-offset:1px}
+.lbl{font-weight:800;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+select,input[type=number],input[type=text]{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:9px;padding:5px 8px;background:#fff;color:var(--ink)}
+input[type=number]{width:70px}
+input[type=text]{width:110px}
+.eqtxt{font-size:1.7rem;font-weight:800;text-align:center;margin:4px 0 10px;min-height:2.2rem}
+.panel[hidden],[hidden]{display:none!important}
+.msg{min-height:1.6em;font-weight:700;margin-top:10px}
+.msg.ok{color:var(--good);background:var(--good-bg);padding:8px 12px;border-radius:10px}
+.msg.warn{color:var(--bad)}
+.msg.hint{color:var(--gold);background:var(--gold-bg);padding:8px 12px;border-radius:10px}
+.lead{color:var(--muted);font-weight:600;margin-bottom:6px}
+svg.nl{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:12px}
+svg text{font-family:'Nunito',system-ui,sans-serif}
+.mat{border:2px dashed var(--line);border-radius:14px;background:#fff;min-height:150px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.mat .empty{color:#8a8d78;font-weight:700;margin:auto}
+.chip{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.1rem;color:rgba(0,0,0,.7);border:2px solid rgba(0,0,0,.25)}
+.chip.pos{background:var(--p1)}
+.chip.neg{background:repeating-linear-gradient(45deg,var(--n1),var(--n1) 5px,#ffc078 5px,#ffc078 10px)}
+.chip.zp{outline:3px solid #7048e8;outline-offset:1px}
+.val{font-size:1.2rem;font-weight:800;margin-top:8px}
+.badge{display:inline-block;border-radius:999px;padding:3px 11px;font-weight:800;font-size:.85rem;margin:2px 4px 2px 0;border:1px solid var(--line);background:#fff;color:var(--muted)}
+.badge.on{background:var(--worked);color:#fff;border-color:var(--worked)}
+.numchips{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.nchip{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 16px;font:inherit;font-size:1.3rem;font-weight:800;cursor:pointer;color:var(--ink)}
+.nchip:hover{border-color:var(--worked)}
+.nchip.picked{background:var(--worked-bg);border-color:var(--worked);color:var(--worked)}
+.nchip .o{font-size:.75rem;display:block;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+</style>
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Negative &amp; Real Numbers</h1>
+  </header>
+  <p class="lead">See negative numbers on a number line and with counters, put numbers in order, and find out where real numbers live.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tabNl" aria-selected="true" aria-controls="pNl">Number line</button>
+    <button class="tab" role="tab" id="tabCt" aria-selected="false" aria-controls="pCt">Counters (zero pairs)</button>
+    <button class="tab" role="tab" id="tabOrd" aria-selected="false" aria-controls="pOrd">Compare &amp; order</button>
+    <button class="tab" role="tab" id="tabReal" aria-selected="false" aria-controls="pReal">Real numbers</button>
+  </div>
+
+  <!-- NUMBER LINE -->
+  <section class="panel" id="pNl">
+    <div class="card">
+      <div class="row">
+        <span class="lbl">Start</span><input type="number" id="nlA" min="-20" max="20" value="3" aria-label="Start number">
+        <select id="nlOp" aria-label="Operation"><option value="+">+</option><option value="-">&minus;</option></select>
+        <input type="number" id="nlB" min="-20" max="20" value="-4" aria-label="Second number">
+        <button class="btn pri" id="nlNew">New question</button>
+        <button class="btn" id="nlStep">Step</button>
+        <button class="btn" id="nlAll">Show all</button>
+        <button class="btn" id="nlReset">Restart</button>
+      </div>
+      <div class="eqtxt" id="nlEq"></div>
+      <svg class="nl" id="nlSvg" viewBox="0 0 900 150" role="img" aria-label="Number line"></svg>
+      <p class="msg hint" id="nlMsg"></p>
+      <div class="row" style="margin-top:10px">
+        <span class="lbl">Your answer</span><input type="number" id="nlAns" aria-label="Your answer">
+        <button class="btn pri" id="nlCheck">Check</button>
+        <span class="msg" id="nlRes" style="margin:0"></span>
+      </div>
+      <p class="lead" style="margin-top:10px">Rules: adding a positive &rarr; right. Adding a negative &rarr; left. Subtracting a positive &rarr; left. Subtracting a negative &rarr; right (it works like adding the positive).</p>
+    </div>
+  </section>
+
+  <!-- COUNTERS -->
+  <section class="panel" id="pCt" hidden>
+    <div class="card">
+      <div class="row">
+        <span class="lbl">Problem</span><input type="number" id="ctA" min="-8" max="8" value="3" aria-label="Start number">
+        <select id="ctOp" aria-label="Operation"><option value="+">+</option><option value="-">&minus;</option></select>
+        <input type="number" id="ctB" min="-8" max="8" value="-5" aria-label="Second number">
+        <button class="btn pri" id="ctNew">New question</button>
+        <button class="btn" id="ctSet">Set up the start</button>
+        <button class="btn" id="ctDo">Do the operation</button>
+      </div>
+      <div class="eqtxt" id="ctEq"></div>
+      <div class="mat" id="ctMat" aria-live="polite"></div>
+      <div class="val" id="ctVal"></div>
+      <div class="row" style="margin-top:10px">
+        <span class="lbl">Add</span>
+        <button class="btn sm" data-ct="addP">+1</button><button class="btn sm" data-ct="addN">&minus;1</button><button class="btn sm" data-ct="addZ">Zero pair</button>
+        <span class="lbl">Take away</span>
+        <button class="btn sm" data-ct="subP">+1</button><button class="btn sm" data-ct="subN">&minus;1</button>
+        <button class="btn sm" data-ct="cancel">Cancel zero pairs</button><button class="btn sm" data-ct="clear">Clear</button>
+      </div>
+      <p class="msg hint" id="ctMsg">A +1 and a &minus;1 together make a <b>zero pair</b> (outlined purple): they add up to 0.</p>
+      <div class="row" style="margin-top:10px">
+        <span class="lbl">Your answer</span><input type="number" id="ctAns" aria-label="Your answer">
+        <button class="btn pri" id="ctCheck">Check</button>
+        <span class="msg" id="ctRes" style="margin:0"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARE & ORDER -->
+  <section class="panel" id="pOrd" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="ordNew">New set</button><button class="btn" id="ordUndo">Undo</button><button class="btn" id="ordClear">Clear</button>
+        <span class="lbl">Order</span><select id="ordDir"><option value="up">Least to greatest</option><option value="down">Greatest to least</option></select></div>
+      <p class="lead" style="margin-top:8px" id="ordTask"></p>
+      <div class="numchips" id="ordChips"></div>
+      <div class="eqtxt" id="ordSeq" style="font-size:1.3rem"></div>
+      <svg class="nl" id="ordSvg" viewBox="0 0 900 150" role="img" aria-label="Number line showing the numbers"></svg>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="ordCheck">Check order</button><button class="btn" id="ordShow">Show on number line</button></div>
+      <p class="msg" id="ordMsg"></p>
+    </div>
+  </section>
+
+  <!-- REAL NUMBERS -->
+  <section class="panel" id="pReal" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Number</span><select id="rSel" aria-label="Choose a number"></select>
+        <span class="lbl">Zoom</span><input type="range" id="rZoom" min="0" max="6" value="0" step="1" aria-label="Zoom level"><span id="rZoomTxt" class="lbl"></span></div>
+      <div class="eqtxt" id="rBig"></div>
+      <svg class="nl" id="rSvg" viewBox="0 0 900 150" role="img" aria-label="Zoomable number line"></svg>
+      <p class="msg hint" id="rZoomMsg"></p>
+      <div id="rBadges" style="margin-top:6px"></div>
+      <p class="msg" id="rWhy"></p>
+    </div>
+    <div class="card">
+      <div class="row"><span class="lbl">Classify it</span><button class="btn pri" id="rNew">New number</button></div>
+      <div class="eqtxt" id="qNum"></div>
+      <div class="opts" id="qOpts"></div>
+      <p class="msg" id="qMsg"></p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var MINUS='−';
+function sg(n){return n<0?MINUS+(-n):''+n;}
+function paren(n){return n<0?'('+sg(n)+')':''+n;}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+var NS='http://www.w3.org/2000/svg';
+function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e;}
+
+/* ---------- tabs ---------- */
+function showTab(w){
+  var T={nl:['tabNl','pNl'],ct:['tabCt','pCt'],ord:['tabOrd','pOrd'],real:['tabReal','pReal']};
+  Object.keys(T).forEach(function(k){$(T[k][0]).setAttribute('aria-selected',k===w);$(T[k][1]).hidden=k!==w;});
+}
+$('tabNl').onclick=function(){showTab('nl');};
+$('tabCt').onclick=function(){showTab('ct');};
+$('tabOrd').onclick=function(){showTab('ord');};
+$('tabReal').onclick=function(){showTab('real');};
+
+/* ---------- generic number line ---------- */
+function drawLine(svg,lo,hi,step,opts){
+  opts=opts||{};
+  svg.innerHTML='';
+  var W=900,m=30,y=opts.y||95;
+  function X(v){return m+(v-lo)/(hi-lo)*(W-2*m);}
+  svg.appendChild(el('line',{x1:m-10,y1:y,x2:W-m+10,y2:y,stroke:'#302e20','stroke-width':3,'stroke-linecap':'round'}));
+  var dec=opts.dec||0;
+  var start=Math.ceil(lo/step-1e-9)*step;
+  for(var v=start;v<=hi+step*1e-6;v+=step){
+    var vv=Math.round(v/step)*step;
+    var big=Math.abs(vv)<step*1e-6;
+    svg.appendChild(el('line',{x1:X(vv),y1:y-(big?13:8),x2:X(vv),y2:y+(big?13:8),stroke:'#302e20','stroke-width':big?3:2}));
+    if(!opts.sparse||Math.round(vv/step)%opts.sparse===0){
+      var txt=dec?(vv<0?MINUS:'')+Math.abs(vv).toFixed(dec):sg(Math.round(vv));
+      svg.appendChild(el('text',{x:X(vv),y:y+32,'text-anchor':'middle','font-size':16,'font-weight':big?900:700,fill:'#302e20'},txt));
+    }
+  }
+  return X;
+}
+
+/* ---------- 1. NUMBER LINE ---------- */
+var nl={k:0};
+function nlVals(){
+  var a=Math.max(-20,Math.min(20,Math.round(+$('nlA').value||0)));
+  var b=Math.max(-20,Math.min(20,Math.round(+$('nlB').value||0)));
+  var op=$('nlOp').value;
+  return {a:a,b:b,op:op,d:op==='+'?b:-b};
+}
+function nlDraw(){
+  var v=nlVals(),n=Math.abs(v.d);
+  if(nl.k>n)nl.k=n;
+  $('nlEq').textContent=sg(v.a)+' '+(v.op==='+'?'+':MINUS)+' '+paren(v.b)+' = ?';
+  var X=drawLine($('nlSvg'),-20,20,1,{sparse:2});
+  var svg=$('nlSvg'),dir=v.d>=0?1:-1,col=dir>0?'#256536':'#d6336c';
+  for(var i=0;i<nl.k;i++){
+    var x1=X(v.a+dir*i),x2=X(v.a+dir*(i+1)),mid=(x1+x2)/2;
+    svg.appendChild(el('path',{d:'M'+x1+' 95 Q'+mid+' 30 '+x2+' 95',fill:'none',stroke:col,'stroke-width':3}));
+  }
+  var cur=v.a+dir*nl.k;
+  svg.appendChild(el('circle',{cx:X(v.a),cy:95,r:7,fill:'#4c9aff',stroke:'#fff','stroke-width':2}));
+  svg.appendChild(el('text',{x:X(v.a),y:70,'text-anchor':'middle','font-size':14,'font-weight':800,fill:'#2b6cb0'},'start'));
+  if(nl.k>0)svg.appendChild(el('circle',{cx:X(cur),cy:95,r:8,fill:col,stroke:'#fff','stroke-width':2}));
+  var why;
+  if(v.op==='+')why=v.b>=0?'Adding a positive: move RIGHT '+v.b+'.':'Adding a negative: move LEFT '+(-v.b)+'.';
+  else why=v.b>=0?'Subtracting a positive: move LEFT '+v.b+'.':'Subtracting a negative: move RIGHT '+(-v.b)+'. It is the same as adding '+(-v.b)+'.';
+  if(n===0)why='Nothing to move: the answer is the start number.';
+  var done=nl.k>=n;
+  $('nlMsg').textContent=why+(done?'  So '+sg(v.a)+' '+(v.op==='+'?'+':MINUS)+' '+paren(v.b)+' = '+sg(v.a+v.d)+'.':'  Hops: '+nl.k+' of '+n+'.');
+}
+['nlA','nlB','nlOp'].forEach(function(i){$(i).onchange=function(){nl.k=0;$('nlRes').textContent='';$('nlRes').className='msg';nlDraw();};});
+$('nlStep').onclick=function(){nl.k++;nlDraw();};
+$('nlAll').onclick=function(){nl.k=99;nlDraw();};
+$('nlReset').onclick=function(){nl.k=0;nlDraw();};
+$('nlNew').onclick=function(){
+  $('nlA').value=ri(-9,9);$('nlB').value=ri(-9,9);$('nlOp').value=Math.random()<.5?'+':'-';
+  $('nlAns').value='';nl.k=0;$('nlRes').textContent='';$('nlRes').className='msg';nlDraw();
+};
+$('nlCheck').onclick=function(){
+  var v=nlVals(),r=$('nlRes'),x=$('nlAns').value;
+  if(x===''){r.textContent='Type your answer first.';r.className='msg warn';return;}
+  if(+x===v.a+v.d){r.textContent='Correct! '+sg(v.a+v.d);r.className='msg ok';}
+  else{r.textContent='Not yet. Use Step to hop along the number line.';r.className='msg warn';}
+};
+
+/* ---------- 2. COUNTERS ---------- */
+var ct={P:0,N:0};
+function ctVals(){
+  var a=Math.max(-8,Math.min(8,Math.round(+$('ctA').value||0)));
+  var b=Math.max(-8,Math.min(8,Math.round(+$('ctB').value||0)));
+  return {a:a,b:b,op:$('ctOp').value};
+}
+function ctMsg(t){$('ctMsg').textContent=t;}
+function ctDraw(){
+  var v=ctVals();
+  $('ctEq').textContent=sg(v.a)+' '+(v.op==='+'?'+':MINUS)+' '+paren(v.b)+' = ?';
+  var m=$('ctMat');m.innerHTML='';
+  var pairs=Math.min(ct.P,ct.N);
+  if(!ct.P&&!ct.N){var e=document.createElement('span');e.className='empty';e.textContent='No counters yet. Press "Set up the start".';m.appendChild(e);}
+  for(var i=0;i<ct.P;i++){var c=document.createElement('div');c.className='chip pos'+(i<pairs?' zp':'');c.textContent='+';m.appendChild(c);}
+  for(var j=0;j<ct.N;j++){var d=document.createElement('div');d.className='chip neg'+(j<pairs?' zp':'');d.textContent=MINUS;m.appendChild(d);}
+  $('ctVal').textContent='Value: '+ct.P+' '+MINUS+' '+ct.N+' = '+sg(ct.P-ct.N)+(pairs?'   ('+pairs+' zero pair'+(pairs>1?'s':'')+')':'');
+}
+function ctSetNum(n){ct.P=n>0?n:0;ct.N=n<0?-n:0;}
+$('ctSet').onclick=function(){var v=ctVals();ctSetNum(v.a);ctMsg('Start: '+sg(v.a)+' is shown with '+Math.abs(v.a)+(v.a<0?' negative':' positive')+' counter'+(Math.abs(v.a)===1?'':'s')+'.');ctDraw();};
+$('ctDo').onclick=function(){
+  var v=ctVals();
+  if(!ct.P&&!ct.N&&v.a!==0)ctSetNum(v.a);
+  var cur=ct.P-ct.N;
+  if(cur!==v.a&&(ct.P||ct.N)){/* keep what the student built */}
+  var isP=v.b>0,k=Math.abs(v.b);
+  if(v.b===0){ctMsg('Zero means nothing changes.');ctDraw();return;}
+  if(v.op==='+'){
+    if(isP)ct.P+=k;else ct.N+=k;
+    ctMsg('Adding '+paren(v.b)+': put in '+k+(isP?' positive':' negative')+' counter'+(k>1?'s':'')+'.');
+  }else{
+    var have=isP?ct.P:ct.N,need=Math.max(0,k-have);
+    if(need>0){
+      ct.P+=need;ct.N+=need;
+      ctMsg('To take away '+k+(isP?' positive':' negative')+' counters we only had '+have+', so we added '+need+' zero pair'+(need>1?'s':'')+' (value unchanged). Then we took away '+k+(isP?' positive':' negative')+'.');
+    }else ctMsg('Taking away '+k+(isP?' positive':' negative')+' counter'+(k>1?'s':'')+'.');
+    if(isP)ct.P-=k;else ct.N-=k;
+  }
+  ctDraw();
+};
+document.querySelectorAll('[data-ct]').forEach(function(b){b.onclick=function(){
+  var a=b.getAttribute('data-ct');
+  if(a==='addP')ct.P++;
+  else if(a==='addN')ct.N++;
+  else if(a==='addZ'){ct.P++;ct.N++;ctMsg('A zero pair has been added. The value did not change.');}
+  else if(a==='subP'){if(ct.P)ct.P--;else ctMsg('No +1 counters to take away. Try adding a zero pair first!');}
+  else if(a==='subN'){if(ct.N)ct.N--;else ctMsg('No '+MINUS+'1 counters to take away. Try adding a zero pair first!');}
+  else if(a==='cancel'){var p=Math.min(ct.P,ct.N);ct.P-=p;ct.N-=p;ctMsg(p?'Removed '+p+' zero pair'+(p>1?'s':'')+'.':'There are no zero pairs to cancel.');}
+  else if(a==='clear'){ct.P=0;ct.N=0;}
+  ctDraw();
+};});
+['ctA','ctB','ctOp'].forEach(function(i){$(i).onchange=function(){ct.P=0;ct.N=0;$('ctRes').textContent='';$('ctRes').className='msg';ctMsg('Press "Set up the start", then "Do the operation".');ctDraw();};});
+$('ctNew').onclick=function(){
+  $('ctA').value=ri(-6,6);$('ctB').value=ri(-6,6);$('ctOp').value=Math.random()<.5?'+':'-';
+  $('ctAns').value='';ct.P=0;ct.N=0;$('ctRes').textContent='';$('ctRes').className='msg';
+  ctMsg('Press "Set up the start", then "Do the operation".');ctDraw();
+};
+$('ctCheck').onclick=function(){
+  var v=ctVals(),r=$('ctRes'),x=$('ctAns').value,ans=v.a+(v.op==='+'?v.b:-v.b);
+  if(x===''){r.textContent='Type your answer first.';r.className='msg warn';return;}
+  if(+x===ans){r.textContent='Correct! '+sg(ans);r.className='msg ok';}
+  else{r.textContent='Not yet. Build it with counters and read the value.';r.className='msg warn';}
+};
+
+/* ---------- 3. COMPARE & ORDER ---------- */
+var SPECIAL=[{t:'√2',v:Math.SQRT2},{t:'π',v:Math.PI},{t:MINUS+'√3',v:-Math.sqrt(3)},{t:MINUS+'π',v:-Math.PI},{t:'√5',v:Math.sqrt(5)}];
+var ord={items:[],picked:[]},ordR={lo:-10,hi:10,step:1,sp:2};
+function ordFit(){var lo=-10,hi=10;ord.items.forEach(function(i){if(i.v<lo)lo=Math.floor(i.v);if(i.v>hi)hi=Math.ceil(i.v);});var span=hi-lo,step=span>60?5:span>30?2:1;lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;ordR={lo:lo,hi:hi,step:step,sp:step===1?2:1};}
+function genNum(){
+  var r=Math.random();
+  if(r<.35){var n=ri(-9,9);return {t:sg(n),v:n};}
+  if(r<.6){var d=ri(-90,90)/10;return {t:(d<0?MINUS:'')+Math.abs(d).toFixed(1),v:d};}
+  if(r<.85){var den=ri(2,5),num=ri(-9,9);if(num===0)num=1;return {t:(num<0?MINUS:'')+Math.abs(num)+'/'+den,v:num/den};}
+  return SPECIAL[ri(0,SPECIAL.length-1)];
+}
+function ordNew(){
+  var items=[];
+  while(items.length<5){var x=genNum();if(!items.some(function(i){return Math.abs(i.v-x.v)<1e-9;}))items.push(x);}
+  ord.items=items;ord.picked=[];ordFit();ordDraw();
+  $('ordMsg').textContent='';$('ordMsg').className='msg';
+  drawLine($('ordSvg'),ordR.lo,ordR.hi,ordR.step,{sparse:ordR.sp});
+}
+function ordDraw(){
+  var up=$('ordDir').value==='up';
+  $('ordTask').textContent='Click the numbers in order, from the '+(up?'least to the greatest':'greatest to the least')+'.';
+  var box=$('ordChips');box.innerHTML='';
+  ord.items.forEach(function(it,ix){
+    var b=document.createElement('button');b.className='nchip'+(ord.picked.indexOf(ix)>=0?' picked':'');b.type='button';
+    b.innerHTML=it.t+(ord.picked.indexOf(ix)>=0?'<span class="o">#'+(ord.picked.indexOf(ix)+1)+'</span>':'');
+    b.onclick=function(){if(ord.picked.indexOf(ix)<0){ord.picked.push(ix);ordDraw();}};
+    box.appendChild(b);
+  });
+  $('ordSeq').textContent=ord.picked.map(function(i){return ord.items[i].t;}).join(up?'  <  ':'  >  ');
+}
+function ordPlot(){
+  var X=drawLine($('ordSvg'),ordR.lo,ordR.hi,ordR.step,{sparse:ordR.sp}),svg=$('ordSvg');
+  ord.items.forEach(function(it,ix){
+    var x=X(it.v),lvl=ix%2?-1:1;
+    svg.appendChild(el('circle',{cx:x,cy:95,r:7,fill:'#3ec28f',stroke:'#fff','stroke-width':2}));
+    svg.appendChild(el('text',{x:x,y:lvl>0?62:134,'text-anchor':'middle','font-size':17,'font-weight':900,fill:'#256536'},it.t));
+  });
+}
+$('ordNew').onclick=ordNew;
+$('ordDir').onchange=function(){ord.picked=[];ordDraw();};
+$('ordUndo').onclick=function(){ord.picked.pop();ordDraw();};
+$('ordClear').onclick=function(){ord.picked=[];ordDraw();};
+$('ordShow').onclick=ordPlot;
+$('ordCheck').onclick=function(){
+  var m=$('ordMsg');
+  if(ord.picked.length<ord.items.length){m.textContent='Pick all '+ord.items.length+' numbers first.';m.className='msg warn';return;}
+  var up=$('ordDir').value==='up',vals=ord.picked.map(function(i){return ord.items[i].v;}),ok=true;
+  for(var i=1;i<vals.length;i++)if(up?vals[i]<vals[i-1]:vals[i]>vals[i-1])ok=false;
+  ordPlot();
+  if(ok){m.textContent='Correct! Numbers further to the right are greater.';m.className='msg ok';}
+  else{m.textContent='Not quite. Look at the number line: the one further right is greater, so '+MINUS+'5 is less than '+MINUS+'2.';m.className='msg warn';}
+};
+
+/* ---------- 4. REAL NUMBERS ---------- */
+var REAL=[
+ {t:'5',v:5,c:'nat',why:'5 is a counting number, so it is a natural number. Natural numbers are also integers and rational numbers.'},
+ {t:'0',v:0,c:'int',why:'0 is an integer but not a natural (counting) number.'},
+ {t:MINUS+'3',v:-3,c:'int',why:'Negative whole numbers are integers. They are also rational: '+MINUS+'3 = '+MINUS+'3/1.'},
+ {t:'2/3',v:2/3,c:'rat',why:'2/3 is a fraction of two integers, so it is rational. Its decimal 0.666… repeats.'},
+ {t:MINUS+'0.75',v:-0.75,c:'rat',why:MINUS+'0.75 = '+MINUS+'3/4, so it is rational. Its decimal stops (terminates).'},
+ {t:'1.5',v:1.5,c:'rat',why:'1.5 = 3/2, so it is rational.'},
+ {t:'22/7',v:22/7,c:'rat',why:'22/7 is a fraction, so it is rational (it is only close to π, not equal).'},
+ {t:'√9',v:3,c:'nat',why:'√9 = 3, so it is a natural number (a perfect square root).'},
+ {t:'√0.25',v:0.5,c:'rat',why:'√0.25 = 0.5 = 1/2, so it is rational.'},
+ {t:'√2',v:Math.SQRT2,c:'irr',why:'√2 ≈ 1.41421356… never ends and never repeats, so it cannot be written as a fraction. It is irrational.'},
+ {t:'π',v:Math.PI,c:'irr',why:'π ≈ 3.14159265… never ends and never repeats. It is irrational.'},
+ {t:MINUS+'√5',v:-Math.sqrt(5),c:'irr',why:MINUS+'√5 ≈ '+MINUS+'2.2360679… never ends or repeats. It is irrational.'}
+];
+var CL={nat:'Natural number',int:'Integer (not natural)',rat:'Rational (not an integer)',irr:'Irrational'};
+function sets(c){return {nat:['Natural','Integer','Rational','Real'],int:['Integer','Rational','Real'],rat:['Rational','Real'],irr:['Irrational','Real']}[c];}
+var ALLSETS=['Natural','Integer','Rational','Irrational','Real'];
+var rs=$('rSel');
+REAL.forEach(function(r,i){var o=document.createElement('option');o.value=i;o.textContent=r.t;rs.appendChild(o);});
+function realDraw(){
+  var r=REAL[+rs.value],z=+$('rZoom').value,hw=5*Math.pow(10,-z),step=Math.pow(10,-z),lo=r.v-hw,hi=r.v+hw;
+  $('rBig').textContent=r.t;
+  $('rZoomTxt').textContent='×'+Math.pow(10,z).toLocaleString();
+  var X=drawLine($('rSvg'),lo,hi,step,{dec:z,sparse:z>3?2:1});
+  var svg=$('rSvg'),x=X(r.v);
+  svg.appendChild(el('circle',{cx:x,cy:95,r:8,fill:r.c==='irr'?'#d6336c':'#256536',stroke:'#fff','stroke-width':2}));
+  svg.appendChild(el('text',{x:x,y:65,'text-anchor':'middle','font-size':17,'font-weight':900,fill:r.c==='irr'?'#d6336c':'#256536'},r.t));
+  var dec=r.v.toFixed(Math.min(z+4,10)).replace('-',MINUS);
+  var exact=Math.abs(r.v*Math.pow(10,z)-Math.round(r.v*Math.pow(10,z)))<1e-6;
+  $('rZoomMsg').textContent='Value ≈ '+dec+(r.c==='irr'?'…':'')+'.  '+(exact?'At this zoom it lands exactly on a tick mark.':'It falls between two ticks. Zoom in more and it is still between ticks'+(r.c==='irr'?': an irrational number never lands exactly on a decimal tick.':'.'));
+  var b=$('rBadges');b.innerHTML='';
+  var on=sets(r.c);
+  ALLSETS.forEach(function(s){var sp=document.createElement('span');sp.className='badge'+(on.indexOf(s)>=0?' on':'');sp.textContent=s;b.appendChild(sp);});
+  $('rWhy').textContent=r.why;
+}
+rs.onchange=realDraw;$('rZoom').oninput=realDraw;
+var qi=0;
+function qNew(){
+  qi=ri(0,REAL.length-1);
+  $('qNum').textContent=REAL[qi].t;$('qMsg').textContent='';$('qMsg').className='msg';
+  var o=$('qOpts');o.innerHTML='';
+  Object.keys(CL).forEach(function(k){var b=document.createElement('button');b.className='btn';b.textContent=CL[k];b.onclick=function(){
+    var m=$('qMsg');
+    if(k===REAL[qi].c){m.textContent='Correct! '+REAL[qi].why;m.className='msg ok';}
+    else{m.textContent='Not quite. Hint: can it be written as a fraction of two integers? Is it a whole number?';m.className='msg warn';}
+  };o.appendChild(b);});
+}
+$('rNew').onclick=qNew;
+
+/* ---------- embed mode (?embed=1&tabs=nl,ct) ---------- */
+(function(){
+  var p=new URLSearchParams(location.search);
+  if(p.get('embed')!=='1')return;
+  var h=document.querySelector('header .homebtn');if(h)h.style.display='none';
+  var ids={nl:'tabNl',ct:'tabCt',ord:'tabOrd',real:'tabReal'};
+  var want=(p.get('tabs')||'').split(',').filter(function(k){return ids[k];});
+  if(!want.length)return;
+  Object.keys(ids).forEach(function(k){if(want.indexOf(k)<0)$(ids[k]).style.display='none';});
+  if(want.length===1)document.querySelector('.tabs').style.display='none';
+  showTab(want[0]);
+})();
+
+nlDraw();ctDraw();ordNew();realDraw();qNew();
+/*MRQP*/ (function(){
+  var qp=null;try{qp=JSON.parse(new URLSearchParams(location.search).get('qp')||'null');}catch(e){}
+  if(qp&&qp.tab==='ord'&&qp.nums&&qp.nums.length){
+    /* a list of numbers to put in order (Daily revision): the chips, the order buttons and the number line; no new-set button */
+    var so=document.createElement('style');so.textContent='body.qmode header,body.qmode .wrap>.lead,body.qmode .tabs,body.qmode #ordNew,body.qmode #ordDir,body.qmode .lbl{display:none}';
+    document.head.appendChild(so);document.body.classList.add('qmode');
+    ord.items=qp.nums.map(function(v){return {t:sg(v),v:v};});ord.picked=[];ordFit();
+    showTab('ord');$('ordDir').value=qp.dir==='down'?'down':'up';ordDraw();drawLine($('ordSvg'),ordR.lo,ordR.hi,ordR.step,{sparse:ordR.sp});
+    return;
+  }
+  if(!qp||qp.tab!=='nl')return;
+  var st=document.createElement('style');st.textContent='body.qmode header,body.qmode .wrap>.lead,body.qmode .tabs,body.qmode #nlNew{display:none}body.qmode:not(.reveal) #nlMsg{display:none}.qbtn{margin-bottom:8px}';
+  document.head.appendChild(st);document.body.classList.add('qmode');
+  showTab('nl');$('nlA').value=qp.a;$('nlOp').value=qp.op;$('nlB').value=qp.b;nl.k=0;nlDraw();
+  var ar=$('nlAns').closest('.row');if(ar)ar.style.display='none';
+  var b=document.createElement('button');b.type='button';b.className='btn qbtn';b.textContent='Show the working';
+  b.onclick=function(){var on=document.body.classList.toggle('reveal');b.textContent=on?'Hide the working':'Show the working';};
+  var w=document.querySelector('.wrap');w.insertBefore(b,w.firstChild);
+})();
+
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

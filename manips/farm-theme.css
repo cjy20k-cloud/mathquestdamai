@@ -1,0 +1,104 @@
+/* Pip's farm: shared presentation only. Maths, progress and game engines remain native. */
+body[data-mr-farm-prototype]{--ink:#302e20;--muted:#52563e;--canvas:#fffdf7;--paper:#fffefa;--line:#d8dac5;background:#fffdf7}
+body[data-mr-farm-prototype] .side{background:#f7f6e9;color:#3b4d30;border-right:1px solid #d8dac5}
+body[data-mr-farm-prototype] :is(.brand,.brand small,.side-foot,.side-nav button){color:#3b4d30}
+body[data-mr-farm-prototype] .side-nav button.active{background:#e6ebcd;color:#304628}
+body[data-mr-farm-prototype] .brand-mark{background:#fff4cc url('pip-chicken.svg') center/contain no-repeat;color:transparent;box-shadow:none}
+body[data-mr-farm-prototype] .topbar{background:#fff7d9;padding:14px;border-radius:14px}
+body[data-mr-ui]{--farm-ink:#302e20;--farm-muted:#52563e;--farm-green:#385943;--farm-line:#d8dac5;--farm-paper:#fffdf7;--mr-text:#302e20;--mr-muted:#52563e;--mr-canvas:#fffdf7;--mr-surface:#fffefa;--mr-border:#d8dac5;--mr-focus:#36512d;--mr-shadow:0 8px 26px #34452512}
+body[data-mr-ui]:not([data-mr-surface="game"]){--paper:#fffdf7!important;--bg:#fffdf7!important;--ink:#302e20!important;--muted:#52563e!important;--card:#fffefa!important;--line:#d8dac5!important;--worked:#385943!important;--worked-bg:#eef2de!important;--worked-tx:#324a29!important;--active:#385943!important;--active-bg:#edf1dc!important;--btn:#385943!important;--btn-tx:#fffdf4!important;--blue:#385943!important;--blue-deep:#2b4634!important;--blue-bg:#edf1dc!important;--blue-tx:#324a29!important;background:#fffdf7!important;color:#302e20}
+body[data-mr-ui] .mr-shell{background:#fff7d9;color:#302e20;border-bottom:1px solid #d7cea4;box-shadow:0 2px 9px #4b4b2110;backdrop-filter:none}
+body[data-mr-ui] .mr-shell .mr-brand{color:#302e20!important}
+body[data-mr-ui] .mr-brand-mark{background:transparent;border-radius:0;box-shadow:none;width:42px;height:44px;flex:0 0 42px}
+body[data-mr-ui] .mr-brand-mark img{display:block;width:42px;height:44px;object-fit:contain}
+body[data-mr-ui] .mr-shell :is(.mr-brand-copy small,.mr-context span){color:#52563e;letter-spacing:0;text-transform:none}
+body[data-mr-ui] .mr-context{border-color:#cec99f}
+body[data-mr-ui] .mr-shell :is(.mr-nav a,.mr-menu,.mr-apps-toggle,.mr-role button){color:#35452c!important;background:transparent;border-color:#9aab80}
+body[data-mr-ui] .mr-shell :is(.mr-nav a:hover,.mr-apps-toggle:hover,.mr-menu:hover){background:#eef0d5}
+body[data-mr-ui] .mr-shell .mr-role{background:#e9eccf;border-color:#a5af85}
+body[data-mr-ui] .mr-shell .mr-role button[aria-pressed=true]{background:#fffefa;color:#302e20!important}
+body[data-mr-ui] .mr-shell :is(a,button):focus-visible{outline-color:#36512d!important;box-shadow:0 0 0 5px #fffdf7!important}
+body[data-mr-ui] :is(.mr-sidebar,.mr-app-drawer){background:#f7f6e9;color:#302e20;border-color:#d8dac5}
+body[data-mr-ui] .mr-library :is(.mr-library-heading,label,.mr-library-count,.mr-library-close){color:#414b34}
+body[data-mr-ui] .mr-library :is(a,a small){color:#414b34}
+body[data-mr-ui] .mr-library :is(input,select){color:#302e20;background:#fffef8;border-color:#899775}
+body[data-mr-ui] .mr-library-tools{border-color:#d8dac5}
+body[data-mr-ui] .mr-library-tools a[aria-current=page],body[data-mr-ui] .mr-library-links a:hover{background:#e6ebcd;color:#304628}
+body[data-mr-ui] .mr-library-mode{background:#e9edda}
+body[data-mr-ui] .mr-library-mode button{color:#3e5132}
+body[data-mr-ui] .mr-library-mode button[aria-pressed=true]{background:#fffefa;color:#302e20}
+body[data-mr-ui] :is(.mr-flow,.mr-level-intro,.mr-welcome,.mr-teacher-intro){background:#f7f2d9;border-color:#d8d6b6;color:#35452c}
+body[data-mr-ui] :is(.mr-flow a,.mr-level-intro a,.mr-welcome a){color:#344f2e}
+/* Index pages: scenery behind entry panels, never behind questions or inputs. */
+body[data-mr-ui].mr-index-shell{--mr-navy:#385943;--mr-text:#302e20;--mr-muted:#52563e}
+body[data-mr-ui].mr-index-shell,body[data-mr-ui] .mr-shell,body[data-mr-ui] .mr-library{font-family:'Segoe UI',system-ui,sans-serif}
+body[data-mr-ui].mr-index-shell :is(h1,h2,h3,.card .nm,.lvl){font-family:inherit;font-weight:700}
+body[data-mr-ui].mr-index-shell :is(h1,h2,.secttl,.browsehd,.card .nm,.lvl,.lower-card-arrow,.exp .ft){color:#302e20}
+body[data-mr-ui].mr-index-shell :is(.tag,.progtxt,.home-heading p,.home-heading-tag,.home-eyebrow,.lower-eyebrow,.upper-eyebrow,.course-count,.course-features,.sec,.optxt,.ch h2,.exp .fs,.tiptxt,footer,#topic-count,#lower-result-count){color:#52563e}
+body[data-mr-ui].mr-index-shell :is(.card,.exp,.tip,.qbtn){background:#fffefa;border-color:#d8dac5;box-shadow:none}
+body[data-mr-ui].mr-index-shell .card:hover{background:#fffdf2;border-color:#7c925f;box-shadow:0 5px 18px #4051260b}
+body[data-mr-ui].mr-index-shell :is(.ghost,.lower-explore,.upper-secondary,.hsecondary){background:#fffefa;color:#3c4d32;border-color:#a5b08d}
+body[data-mr-ui].mr-index-shell :is(.lower-start,.upper-primary,.hcta){background:#385943;color:#fffdf4;border-color:#385943;box-shadow:none}
+body[data-mr-ui].mr-index-shell :is(.lower-start,.upper-primary,.hcta):hover{background:#2c4834}
+body[data-mr-ui].mr-index-shell :is(.hlink,.chip,.open,.qbtn){color:#385333}
+body[data-mr-ui].mr-index-shell :is(.course-filters,.tabs){background:#edf0dc;border-color:#d8dac5}
+body[data-mr-ui].mr-index-shell :is(.tab,.course-filters button,.course-filters a.course-tab-link){color:#3b4d30}
+body[data-mr-ui].mr-index-shell :is(.tab.on,.course-filters button[aria-pressed=true]){background:#fffefa;color:#30492a;border-color:#6d8755}
+body[data-mr-ui].mr-index-shell :is(.search,#topic-search,.lower-filters input,.lower-filters select){background:#fffefa;color:#302e20;border-color:#8f9c7d}
+body[data-mr-ui].mr-index-shell :is(.lower-filters label,.b-new,.b-soon,.pill){color:#3b4d30}
+body[data-mr-ui].mr-index-shell :is(.b-new,.b-soon,.pill,.fic){background:#edf0dd}
+body[data-mr-ui].mr-index-shell .note{background:#f2f4e3;border-color:#d4ddbf;color:#3b5030}
+body[data-mr-ui].mr-index-shell :is(.prog,.minitrack){background:#e7ebd5}
+body[data-mr-ui].mr-index-shell :is(.prog>i,.minitrack>i){background:#6e8d4b}
+body[data-mr-ui].mr-home-index .hero,body[data-mr-ui].mr-lower-dashboard header.top,body[data-mr-ui].mr-upper-index .upper-start{background:#f7edbe url('farm-landscape.svg') no-repeat right bottom;background-size:auto 100%;border:1px solid #d9d2a3;border-radius:20px;isolation:isolate}
+body[data-mr-ui].mr-home-index .hero::after{display:none}
+body[data-mr-ui].mr-lower-dashboard header.top{display:block}
+body[data-mr-ui].mr-lower-dashboard .lower-primary{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:10px;margin-top:20px;min-width:0}
+@media(max-width:600px){body[data-mr-ui].mr-lower-dashboard header.top{padding-bottom:150px}body[data-mr-ui].mr-lower-dashboard .lower-primary{align-items:flex-start}body[data-mr-ui].mr-lower-dashboard .lower-primary a{flex:0 1 auto}}
+body[data-mr-ui].mr-home-index .hero :is(.eyebrow,.home-label){color:#354a2d}
+body[data-mr-ui].mr-home-index .hero .streakchip{color:#354a2d!important;border-color:#b5bc8f!important;background:#fffdf2!important}
+body[data-mr-ui].mr-home-index #grid .card{background:#fffefa;border-color:#d8dac5}
+body[data-mr-ui].mr-home-index #grid :is(.pill,.chip,.open){color:#354a2d}
+body[data-mr-ui].mr-home-index #grid .pill{background:#eef0dd}
+body[data-mr-ui].mr-home-index #grid .art{background:#fbefb5}
+body[data-mr-ui].mr-home-index #grid .foot{border-color:#e2e4d0}
+body[data-mr-ui].mr-upper-index header.top{background:#fff9e3;border:1px solid #ddd5b0;border-radius:18px;padding:24px;margin-bottom:18px}
+body[data-mr-ui].mr-upper-index h1 span{color:#385943}
+body[data-mr-ui].mr-upper-index .upper-start p{color:#424d33;background:#f9f1d3;border-radius:8px;padding:4px 8px 4px 0}
+body[data-mr-ui].mr-upper-index .logo{background:#f4df8c}
+/* Native lesson/quiz surfaces retain their mathematical colour meanings. */
+body[data-mr-ui][data-mr-surface=app] :is(header.top,.app-header),body[data-mr-ui][data-mr-surface=reference] header.top{border-color:#dad5b3;background:#fff9e7;border-radius:14px}
+body[data-mr-ui][data-mr-surface=app] :is(.card,.panel,.qcard),body[data-mr-ui][data-mr-surface=reference] :is(.card,.qcard){border-color:#d8dac5}
+body[data-mr-ui] .g3-dialog{background:#fffdf7;color:#302e20;border-color:#d8dac5}
+body[data-mr-ui] .g3-dialog :is(.g3-top,.g3-bottom){background:#fff7dc;border-color:#d8dac5}
+body[data-mr-ui] .g3-dialog :is(h2,h3,h4,.g3-card>strong,.g3-reason-label){color:#302e20}
+body[data-mr-ui] .g3-dialog :is(.g3-eyebrow,.g3-save,.g3-intro p,.g3-progress,.g3-focus,.g3-note,.g3-question-nav,.g3-question-heading>p,.g3-input-help,.g3-reason-prompt,.g3-self-review>p,.g3-hints small){color:#4b573e}
+body[data-mr-ui] .g3-dialog :is(.g3-card,.g3-problem,.g3-work,.g3-solution,.g3-close,.g3-tags span){border-color:#d5dbc4;background:#fffefa;color:#302e20}
+body[data-mr-ui] .g3-dialog .g3-card-top span{background:#edf1d7;color:#3b522b}
+body[data-mr-ui] .g3-dialog :is(.g3-card-top b,.g3-card-arrow,.g3-text-button,.g3-level){color:#456032}
+body[data-mr-ui] .g3-dialog .g3-primary{background:#385943;border-color:#385943;color:#fffdf4}
+body[data-mr-ui] .g3-dialog .g3-secondary{background:#fffefa;color:#385333;border-color:#8f9f7a}
+body[data-mr-ui] .g3-launch{background:#f5f1d4;border-color:#bbb98c;color:#3c4d2c}
+body[data-mr-ui] .g2-mode-bar{background:#f4f4e4;border-color:#c8d3b0}
+body[data-mr-ui] .mr-floating-tools :is(.sheet-h,.mlt-h){background:#fff7db}
+/* Pip remains the same controlled coach; only its surrounding palette changes. */
+body[data-mr-ui] #mr-math-coach{background:#fffdf7;color:#302e20;border-color:#c9c7a6}
+body[data-mr-ui] #mr-math-coach header{background:#fff4cb;border-color:#d9d0a0}
+body[data-mr-ui] #mr-math-coach :is(.mr-coach-message,.mr-coach-example,.mr-coach-shadow){background:#f3f5e7;color:#303e26;border-color:#c5d1ad}
+body[data-mr-ui] #mr-math-coach .mr-coach-user{background:#f8efd4}
+body[data-mr-ui] #mr-math-coach :is(button,select,input){border-color:#879572;color:#33452b}
+body[data-mr-ui] #mr-math-coach .mr-coach-form button{background:#385943;color:#fffdf4}
+body[data-mr-ui] #mr-math-coach .mr-coach-close{background:#fffdf3}
+body[data-mr-ui] :is(.mr-coach-launch,.mr-coach-avatar) svg>circle{fill:#fff4cc}
+body[data-mr-ui] #mr-math-coach :is(.mr-coach-actions [data-coach=encourage],.mr-coach-actions [data-coach=reflect]){background:#faf2d9;color:#514728;border-color:#b9ab77}
+body[data-mr-ui] .pip-home-reminder{background:#fffdf2;color:#39492e;border-color:#d8d4b3}
+body[data-mr-ui] .pip-home-reminder a,body[data-mr-ui] .mr-pip-next-action{background:#385943;color:#fffdf4;border-color:#385943}
+/* Games retain their gameplay artwork; the farm frames their entry and navigation. */
+body[data-mr-ui][data-mr-game-index=mathquest]> .wrap>header.top,body[data-mr-ui][data-mr-game-index=mathquest] #app :is(.mr-game-entry,.mr-game-start){background:#fff9e4;border-color:#d8d2ad;color:#302e20}
+body[data-mr-ui][data-mr-game-index=mathquest] #app .mr-game-entry :is(h2,.hs-t,.hs-d,.sub){color:#35452c}
+body[data-mr-ui][data-mr-game-index=mathquest] #app .mr-game-entry .how-step{background:#f1f4df;color:#35452c;border-color:#cdd9b7}
+body[data-mr-ui][data-mr-game-index=mathquest] #app .mr-game-start .btn{background:#385943;border-color:#385943;color:#fffdf4}
+body[data-mr-ui][data-mr-game-index=mythbound] .mr-game-links{background:#fff6d7;border-color:#d8d2ad}
+body[data-mr-ui][data-mr-game-index=mythbound] .mr-game-links a{background:#eef1d9;color:#354b2a}
+@media(max-width:600px){body[data-mr-ui].mr-home-index .hero,body[data-mr-ui].mr-lower-dashboard header.top,body[data-mr-ui].mr-upper-index .upper-start{background-size:auto 155px;background-position:right bottom}body[data-mr-ui].mr-upper-index header.top{padding:18px}}
+@media print{body[data-mr-ui]{background:#fff!important}body[data-mr-ui].mr-index-shell :is(.hero,header.top,.upper-start){background:#fff!important}}

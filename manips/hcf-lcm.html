@@ -1,0 +1,446 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>HCF &amp; LCM Factor Trees — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fffdf7;--ink:#302e20;--muted:#52563e;--card:#fffefa;--line:#d8dac5;--worked:#385943;--accent:#5C7CFA;--bad:#c92a2a;--prime:#d6246e;--primebg:#ffe3f0;--hl:#fff3bf;--soft:0 1px 2px rgba(46,44,63,.05),0 10px 30px rgba(46,44,63,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 14px 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.homebtn{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px 13px;font-weight:700;font-size:.88rem;color:var(--ink);text-decoration:none;box-shadow:var(--soft)}
+.homebtn:hover{border-color:var(--worked)}
+h1{font-weight:800;font-size:1.35rem}
+.lead{color:var(--muted);font-weight:600;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--soft);margin-bottom:14px}
+.card h2{font-size:1rem;font-weight:800;margin-bottom:8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,input{font:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:700;font-size:.88rem;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--worked)}
+button.primary{background:var(--worked);color:#fff;border-color:var(--worked)}
+button.danger{color:var(--bad)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=number]{width:92px;border:2px solid var(--line);border-radius:10px;padding:6px 9px;background:#fff;color:var(--ink);font-weight:800;font-size:1.05rem}
+.numchip{display:inline-flex;align-items:center;gap:6px;font-weight:800}
+.numchip i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.warn{color:var(--bad);font-weight:700;font-size:.9rem}
+.ok{color:var(--worked);font-weight:700;font-size:.9rem}
+.hint{color:var(--muted);font-size:.88rem;font-weight:600}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{padding:9px 18px;font-size:.98rem;border-radius:12px 12px 12px 12px}
+.tabs button[aria-selected=true]{background:var(--worked);color:#fff;border-color:var(--worked)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--worked);color:#fff}
+.treebox{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;margin-bottom:10px}
+.treehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 2px}
+.treehead b{font-size:1.05rem}
+svg text{font-family:'Nunito',system-ui,sans-serif}
+.nd circle{fill:#fff;stroke:#8d9575;stroke-width:2}
+.nd text{font-weight:800;font-size:16px;text-anchor:middle;dominant-baseline:central;pointer-events:none;fill:var(--ink)}
+.nd.comp{cursor:pointer}
+.nd.comp:hover circle{stroke:var(--worked)}
+.nd.comp.open circle{stroke-dasharray:4 3}
+.nd.kids{cursor:pointer}
+.nd.sel circle{stroke:var(--accent);stroke-width:4}
+.nd.prime circle{fill:var(--primebg);stroke:var(--prime)}
+.nd.prime text{fill:var(--prime);font-weight:900}
+.edge{stroke:#8d9575;stroke-width:2;fill:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 2px}
+.chips button{font-weight:800}
+.chips button.pr{border-color:var(--prime)}
+.sub{margin-bottom:14px}
+.sbs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+.sbs .treebox{margin-bottom:0}
+.divcol{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:170px}
+.lad.still .lrow{animation:none}
+.lc.todo{color:var(--muted);border:2px dashed var(--line);border-radius:8px;margin:3px 0}
+@media (max-width:640px){.sbs{grid-template-columns:1fr}}
+.ladders{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start}
+.lad{min-width:150px}
+.lad .cap{font-weight:800;margin-bottom:6px}
+.lrow{display:flex;align-items:stretch;min-height:44px;animation:drop .35s both}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.lp{width:38px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.35rem;color:var(--prime)}
+.lcells{display:flex;border-left:3px solid var(--worked);border-bottom:3px solid var(--worked)}
+.lcells.last{border-bottom:0}
+.lc{min-width:78px;padding:0 12px;display:flex;align-items:center;justify-content:flex-end;font-weight:800;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.lc.dim{color:#a9ad92}
+.lrow.common .lcells{background:var(--hl)}
+.lrow.common .lp{background:var(--hl);border-radius:8px 0 0 8px}
+.lrow.last .lp{visibility:hidden}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;font-weight:700;font-size:.88rem}
+.legend span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;border:1px solid var(--line)}
+.legend .l1::before{background:var(--hl)}
+.legend .l2::before{background:#fff}
+.work{background:#f4f7ee;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:700;overflow-wrap:anywhere}
+.work.big{font-size:1.15rem}
+.work small{display:block;color:var(--muted);font-weight:600;font-size:.86rem;margin-bottom:2px}
+.fz b.p{color:var(--prime)}
+table{border-collapse:collapse;width:100%;font-size:.98rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:center}
+th{font-weight:800;color:var(--muted)}
+td.l,th.l{text-align:left}
+td.min{background:var(--hl);font-weight:900}
+td.max{background:#e3f2fd;font-weight:900}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:10px}
+.res .work{margin:0}
+.ans{font-size:1.2rem;font-weight:900;color:var(--worked)}
+sup{font-size:.7em;font-weight:900}
+[hidden]{display:none!important}
+@media (max-width:560px){.lc{min-width:62px;padding:0 8px;font-size:1.1rem}}
+@media print{.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}[role=tabpanel][hidden]{display:block!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="noprint">
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>HCF &amp; LCM — Factor Tree &amp; Short Division</h1>
+  </header>
+  <p class="lead noprint">Break each number into primes with a factor tree, switch to short division with one click, then read off the HCF and LCM in index notation.</p>
+
+  <section class="card noprint" aria-label="Choose numbers">
+    <div class="bar" id="inputs"></div>
+    <div class="bar" style="margin-top:10px">
+      <button id="addNum">+ Add a number</button>
+      <button id="autoAll" class="primary">Finish all trees for me</button>
+      <button id="resetAll" class="danger">Reset trees</button>
+      <span class="seg" role="group" aria-label="Answer style">
+        <button data-fmt="index" class="on">Index notation</button><button data-fmt="exp">Expanded</button>
+      </span>
+    </div>
+    <p id="msg" class="warn" role="status" style="margin-top:6px"></p>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Method">
+    <button role="tab" id="tab-tree" aria-selected="true" aria-controls="p-tree">1 · Tree + Division</button>
+    <button role="tab" id="tab-div" aria-selected="false" aria-controls="p-div">2 · Division Only</button>
+    <button role="tab" id="tab-ans" aria-selected="false" aria-controls="p-ans">3 · HCF &amp; LCM</button>
+  </div>
+
+  <section class="card" id="p-tree" role="tabpanel" aria-labelledby="tab-tree">
+    <p class="hint">Tap a number that is not yet prime and choose a factor pair to split it. Each prime you find on the tree is added to the short division beside it. Tap a split number again to undo.</p>
+    <div id="trees"></div>
+    <div id="bothres"></div>
+  </section>
+
+  <section class="card" id="p-div" role="tabpanel" aria-labelledby="tab-div" hidden>
+    <div class="bar noprint">
+      <span class="seg" role="group" aria-label="Division layout">
+        <button data-mode="each" class="on">Each number</button><button data-mode="joint">Together (HCF &amp; LCM)</button>
+      </span>
+      <button id="stepStart">Step through</button>
+      <button id="stepNext" hidden class="primary">Next step</button>
+      <button id="stepAll" hidden>Show all</button>
+    </div>
+    <p class="hint" id="divhint" style="margin-top:6px"></p>
+    <div id="ladders" class="ladders" style="margin-top:12px"></div>
+    <div id="divnote"></div>
+  </section>
+
+  <section class="card" id="p-ans" role="tabpanel" aria-labelledby="tab-ans" hidden>
+    <div id="answers"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+'use strict';
+var COLORS=['#4c9aff','#f08c00','#3ec28f'];
+var MAXN=9999;
+var st={nums:[720,540],trees:[],sel:null,tab:'tree',fmt:'index',mode:'each',step:Infinity};
+var uid=0;
+
+/* ---------- maths ---------- */
+function isPrime(n){if(n<2)return false;for(var i=2;i*i<=n;i++)if(n%i===0)return false;return true}
+function smallestPrime(n){for(var i=2;i*i<=n;i++)if(n%i===0)return i;return n}
+function factorise(n){var m={};while(n>1){var p=smallestPrime(n);m[p]=(m[p]||0)+1;n/=p}return m}
+function primeList(n){var a=[];while(n>1){var p=smallestPrime(n);a.push(p);n/=p}return a}
+function sup(e){return e>1?'<sup>'+e+'</sup>':''}
+function facStr(map,fmt){
+  var ps=Object.keys(map).map(Number).filter(function(p){return map[p]>0}).sort(function(a,b){return a-b});
+  if(!ps.length)return '1';
+  var parts=[];
+  ps.forEach(function(p){
+    if(fmt==='index')parts.push('<b class="p">'+p+'</b>'+sup(map[p]));
+    else for(var i=0;i<map[p];i++)parts.push('<b class="p">'+p+'</b>');
+  });
+  return '<span class="fz">'+parts.join(' × ')+'</span>';
+}
+function valOf(map){var v=1;for(var p in map)v*=Math.pow(+p,map[p]);return v}
+function powParts(map){ // "4 × 9 × 5" working
+  var ps=Object.keys(map).map(Number).sort(function(a,b){return a-b}),a=[],any=false;
+  ps.forEach(function(p){if(map[p]>1)any=true;a.push(Math.pow(p,map[p]))});
+  return any&&a.length>1?a.join(' × '):null;
+}
+
+/* ---------- trees ---------- */
+function mk(n){return {id:++uid,n:n,kids:null}}
+function newTrees(){st.trees=st.nums.map(mk);st.sel=null}
+function find(node,id){if(node.id===id)return node;if(node.kids)for(var i=0;i<2;i++){var r=find(node.kids[i],id);if(r)return r}return null}
+function autoSplit(node){
+  if(isPrime(node.n))return;
+  var p=smallestPrime(node.n);
+  node.kids=[mk(p),mk(node.n/p)];
+  autoSplit(node.kids[1]);
+}
+function leaves(node,out){out=out||[];if(!node.kids)out.push(node);else node.kids.forEach(function(k){leaves(k,out)});return out}
+function layoutTree(root){
+  var W=56,H=66,R=20,c=0,maxd=0;
+  (function go(nd,d){
+    nd.d=d;if(d>maxd)maxd=d;
+    if(!nd.kids){nd.x=c++*W;}
+    else{go(nd.kids[0],d+1);go(nd.kids[1],d+1);nd.x=(nd.kids[0].x+nd.kids[1].x)/2}
+    nd.y=d*H;
+  })(root,0);
+  return {w:Math.max(c,1)*W+20,h:maxd*H+2*R+16,R:R,pad:W/2};
+}
+function treeSVG(ti){
+  var root=st.trees[ti],L=layoutTree(root),R=L.R,ox=L.pad-18+10,oy=R+8,col=COLORS[ti];
+  var edges='',nodes='';
+  (function go(nd){
+    if(nd.kids)nd.kids.forEach(function(k){
+      edges+='<line class="edge" style="stroke:'+col+'" x1="'+(nd.x+ox)+'" y1="'+(nd.y+oy+R)+'" x2="'+(k.x+ox)+'" y2="'+(k.y+oy-R)+'"/>';
+      go(k);
+    });
+    var prime=isPrime(nd.n),cls='nd '+(prime?'prime':'comp')+(nd.kids?' kids':'')+(!prime&&!nd.kids?' open':'')+(st.sel===nd.id?' sel':'');
+    var clickable=(!prime||nd.kids)?' tabindex="0" role="button" aria-label="'+nd.n+(nd.kids?', split. Activate to undo':', not prime. Activate to split')+'"':'';
+    nodes+='<g class="'+cls+'" data-t="'+ti+'" data-id="'+nd.id+'"'+clickable+'><circle cx="'+(nd.x+ox)+'" cy="'+(nd.y+oy)+'" r="'+R+'"/><text x="'+(nd.x+ox)+'" y="'+(nd.y+oy)+'">'+nd.n+'</text></g>';
+  })(root);
+  return '<svg width="'+L.w+'" height="'+L.h+'" viewBox="0 0 '+L.w+' '+L.h+'" role="img" aria-label="Factor tree of '+st.nums[ti]+'">'+edges+nodes+'</svg>';
+}
+function divisorPairs(n){var a=[];for(var d=2;d*d<=n;d++)if(n%d===0)a.push([d,n/d]);return a}
+function renderTrees(){
+  var h='';
+  st.trees.forEach(function(root,ti){
+    var lv=leaves(root),done=lv.every(function(x){return isPrime(x.n)});
+    h+='<div class="sub"><div class="treehead"><span class="numchip"><i style="background:'+COLORS[ti]+'"></i><b>'+st.nums[ti]+'</b></span>'+
+      (done?'<span class="ok">✓ Every branch ends in a prime: '+lv.map(function(x){return x.n}).sort(function(a,b){return a-b}).join(' × ')+'</span>'
+           :'<span class="hint">Tap a dashed number to split it.</span>')+'</div>';
+    h+='<div class="sbs"><div class="treecol"><div class="treebox">'+treeSVG(ti)+'</div></div><div class="divcol">'+partialLadder(ti,lv)+'</div></div>';
+    if(st.sel&&st.sel.t===ti){
+      var nd=find(root,st.sel.id);
+      if(nd){
+        if(nd.kids)h+='<div class="chips"><span class="hint">'+nd.n+' is split.</span><button data-act="undo" data-t="'+ti+'" data-id="'+nd.id+'">Undo split</button></div>';
+        else if(!isPrime(nd.n)){
+          h+='<div class="chips"><span class="hint">Split '+nd.n+' into:</span>';
+          divisorPairs(nd.n).forEach(function(pr){
+            var hp=isPrime(pr[0])||isPrime(pr[1]);
+            h+='<button class="'+(hp?'pr':'')+'" data-act="split" data-t="'+ti+'" data-id="'+nd.id+'" data-d="'+pr[0]+'">'+pr[0]+' × '+pr[1]+'</button>';
+          });
+          h+='</div>';
+        }
+      }
+    }
+    h+='</div>';
+  });
+  document.getElementById('trees').innerHTML=h;
+  var all=st.trees.every(function(r){return leaves(r).every(function(x){return isPrime(x.n)})}),box=document.getElementById('bothres');
+  if(all){var a=analyse();box.innerHTML='<div class="res"><div class="work"><small>HCF</small>'+a.hcfLine+'</div><div class="work"><small>LCM</small>'+a.lcmLine+'</div></div>'}
+  else box.innerHTML='<p class="hint">Finish every tree to see the HCF and LCM.</p>';
+}
+/* ladder that fills as primes are found on the tree */
+function partialLadder(ti,lv){
+  var found=lv.map(function(x){return x.n}).filter(isPrime).sort(function(a,b){return a-b}),cur=st.nums[ti],h='<div class="lad still"><div class="cap">Short division</div>';
+  found.forEach(function(p){
+    h+='<div class="lrow"><div class="lp">'+p+'</div><div class="lcells"><div class="lc">'+cur+'</div></div></div>';
+    cur/=p;
+  });
+  h+='<div class="lrow last"><div class="lp"></div><div class="lcells last"><div class="lc'+(cur>1?' todo':'')+'">'+cur+'</div></div></div>';
+  if(cur>1)h+='<p class="hint" style="margin-top:6px">'+cur+' still needs splitting on the tree.</p>';
+  return h+'</div>';
+}
+
+/* ---------- short division ---------- */
+function ladderRows(nums){
+  var cur=nums.slice(),rows=[],pset={};
+  nums.forEach(function(n){primeList(n).forEach(function(p){pset[p]=1})});
+  Object.keys(pset).map(Number).sort(function(a,b){return a-b}).forEach(function(p){
+    while(cur.some(function(x){return x%p===0})){
+      rows.push({p:p,vals:cur.slice(),common:cur.every(function(x){return x%p===0})});
+      cur=cur.map(function(x){return x%p===0?x/p:x});
+    }
+  });
+  rows.push({p:null,vals:cur.slice(),last:true});
+  return rows;
+}
+function ladderHTML(rows,cap,color){
+  var shown=Math.min(rows.length,st.step),h='<div class="lad"><div class="cap" style="color:'+color+'">'+cap+'</div>';
+  for(var i=0;i<shown;i++){
+    var r=rows[i];
+    h+='<div class="lrow'+(r.common&&rows.length>0&&st.nums.length>0&&st.mode==='joint'?' common':'')+(r.last?' last':'')+'" style="animation-delay:'+(st.step===Infinity?i*0.12:0)+'s">'+
+      '<div class="lp">'+(r.p===null?'':r.p)+'</div><div class="lcells'+(r.last?' last':'')+'">';
+    r.vals.forEach(function(v,j){
+      var dim=r.p!==null&&v%r.p!==0;
+      h+='<div class="lc'+(dim?' dim':'')+'">'+v+'</div>';
+    });
+    h+='</div></div>';
+  }
+  return h+'</div>';
+}
+function renderDiv(){
+  var el=document.getElementById('ladders'),h='',maxRows=0;
+  if(st.mode==='each'){
+    st.nums.forEach(function(n,i){var rows=ladderRows([n]);maxRows=Math.max(maxRows,rows.length);h+=ladderHTML(rows,String(n),COLORS[i])});
+    document.getElementById('divhint').textContent='Divide by the smallest prime that goes in, again and again, until you reach 1. The primes down the left are the same primes as on the factor tree.';
+    document.getElementById('divnote').innerHTML='';
+  }else{
+    var rows=ladderRows(st.nums);maxRows=rows.length;
+    h=ladderHTML(rows,st.nums.join(', '),'#385943');
+    h=h.replace('<div class="lad">','<div class="lad"><div class="legend"><span class="l1">All numbers divide: HCF</span><span class="l2">Keep dividing: LCM</span></div>');
+    document.getElementById('divhint').textContent='Divide by a prime that goes into at least one number. Copy down any number that does not divide. Yellow rows are the primes that divide every number.';
+    var a=analyse(),shown=st.step>=rows.length;
+    document.getElementById('divnote').innerHTML=shown?
+      '<div class="res"><div class="work"><small>HCF = primes in the yellow rows multiplied</small>'+a.hcfLine+'</div><div class="work"><small>LCM = every prime down the left multiplied</small>'+a.lcmLine+'</div></div>':'';
+  }
+  el.innerHTML=h;
+  var max=maxRows,done=st.step>=max;
+  document.getElementById('stepStart').hidden=st.step!==Infinity;
+  document.getElementById('stepNext').hidden=st.step===Infinity||done;
+  document.getElementById('stepAll').hidden=st.step===Infinity||done;
+}
+
+/* ---------- answers ---------- */
+function analyse(){
+  var maps=st.nums.map(factorise),pset={};
+  maps.forEach(function(m){for(var p in m)pset[p]=1});
+  var ps=Object.keys(pset).map(Number).sort(function(a,b){return a-b});
+  var hm={},lm={};
+  ps.forEach(function(p){
+    var es=maps.map(function(m){return m[p]||0});
+    hm[p]=Math.min.apply(null,es);lm[p]=Math.max.apply(null,es);
+  });
+  var hv=valOf(hm),lv=valOf(lm);
+  function line(label,m,v){
+    var w=powParts(m),s=label+' = '+facStr(m,st.fmt);
+    if(w&&st.fmt==='index')s+=' = '+w;
+    if(Object.keys(m).some(function(p){return m[p]>0}))s+=' = '+v;else s+=' = 1';
+    return s;
+  }
+  var hcfClean={};ps.forEach(function(p){if(hm[p]>0)hcfClean[p]=hm[p]});
+  return {maps:maps,ps:ps,hm:hcfClean,lm:lm,hv:hv,lv:lv,
+    hcfLine:'<span class="ans">'+line('HCF',hcfClean,hv)+'</span>'+(hv===1?'<br><span class="hint">No prime appears in every number.</span>':''),
+    lcmLine:'<span class="ans">'+line('LCM',lm,lv)+'</span>'};
+}
+function renderAns(){
+  var a=analyse(),h='<h2>Prime factorisations</h2>';
+  st.nums.forEach(function(n,i){
+    h+='<div class="work big"><span class="numchip"><i style="background:'+COLORS[i]+'"></i>'+n+'</span> = '+facStr(a.maps[i],st.fmt)+'</div><div style="height:6px"></div>';
+  });
+  h+='<h2 style="margin-top:14px">Compare the powers of each prime</h2><div style="overflow:auto"><table><thead><tr><th class="l">Prime</th>';
+  st.nums.forEach(function(n,i){h+='<th style="color:'+COLORS[i]+'">'+n+'</th>'});
+  h+='<th>Smaller power<br>(for HCF)</th><th>Larger power<br>(for LCM)</th></tr></thead><tbody>';
+  a.ps.forEach(function(p){
+    h+='<tr><td class="l"><b style="color:var(--prime);font-size:1.1rem">'+p+'</b></td>';
+    function cell(e){return e?(st.fmt==='index'?p+sup(e):Array(e).fill(p).join('×')):'<span class="hint">—</span>'}
+    a.maps.forEach(function(m){h+='<td>'+cell(m[p]||0)+'</td>'});
+    var hm=a.hm[p]||0,lm=a.lm[p];
+    h+='<td class="min">'+cell(hm)+'</td><td class="max">'+cell(lm)+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  h+='<div class="res"><div class="work"><small>HCF — take the SMALLER power of each common prime</small>'+a.hcfLine+'</div>'+
+     '<div class="work"><small>LCM — take the LARGER power of every prime</small>'+a.lcmLine+'</div></div>';
+  if(st.nums.length===2){
+    h+='<div class="work" style="margin-top:12px"><small>Check</small>HCF × LCM = '+a.hv+' × '+a.lv+' = '+(a.hv*a.lv)+' and '+st.nums[0]+' × '+st.nums[1]+' = '+(st.nums[0]*st.nums[1])+' <span class="ok">✓</span></div>';
+  }
+  document.getElementById('answers').innerHTML=h;
+}
+
+/* ---------- inputs ---------- */
+function renderInputs(){
+  var h='';
+  st.nums.forEach(function(n,i){
+    h+='<label class="numchip"><i style="background:'+COLORS[i]+'"></i>'+
+       '<input type="number" inputmode="numeric" min="2" max="'+MAXN+'" value="'+n+'" data-i="'+i+'" aria-label="Number '+(i+1)+'"></label>';
+    if(st.nums.length>2)h+='<button data-rm="'+i+'" aria-label="Remove number '+(i+1)+'">✕</button>';
+  });
+  document.getElementById('inputs').innerHTML=h;
+  document.getElementById('addNum').hidden=st.nums.length>=3;
+}
+function setNum(i,raw){
+  var v=Number(raw),msg=document.getElementById('msg');
+  if(!Number.isInteger(v)||v<2||v>MAXN){msg.textContent='Enter a whole number from 2 to '+MAXN+'.';return}
+  msg.textContent='';
+  st.nums[i]=v;st.trees[i]=mk(v);st.sel=null;st.step=Infinity;renderAll(false);
+}
+
+/* ---------- tabs / render ---------- */
+function setTab(t){
+  st.tab=t;
+  ['tree','div','ans'].forEach(function(k){
+    var on=k===t;
+    document.getElementById('tab-'+k).setAttribute('aria-selected',on);
+    document.getElementById('p-'+k).hidden=!on;
+  });
+  if(t==='div'){st.step=Infinity;renderDiv()}
+  if(t==='ans')renderAns();
+}
+function renderAll(inputs){
+  if(inputs!==false)renderInputs();
+  renderTrees();renderDiv();renderAns();
+}
+
+document.addEventListener('click',function(e){
+  var t=e.target.closest('button,g.nd');if(!t)return;
+  if(t.matches('g.nd')){nodeClick(t);return}
+  if(t.id&&t.id.indexOf('tab-')===0){setTab(t.id.slice(4));return}
+  if(t.dataset.fmt){st.fmt=t.dataset.fmt;document.querySelectorAll('[data-fmt]').forEach(function(b){b.classList.toggle('on',b===t)});renderDiv();renderAns();return}
+  if(t.dataset.mode){st.mode=t.dataset.mode;st.step=Infinity;document.querySelectorAll('[data-mode]').forEach(function(b){b.classList.toggle('on',b===t)});renderDiv();return}
+  if(t.dataset.act==='split'){
+    var nd=find(st.trees[+t.dataset.t],+t.dataset.id),d=+t.dataset.d;
+    nd.kids=[mk(d),mk(nd.n/d)];st.sel=null;renderTrees();return;
+  }
+  if(t.dataset.act==='undo'){var n2=find(st.trees[+t.dataset.t],+t.dataset.id);n2.kids=null;st.sel={t:+t.dataset.t,id:n2.id};renderTrees();return}
+  if(t.dataset.rm!==undefined){var i=+t.dataset.rm;st.nums.splice(i,1);st.trees.splice(i,1);st.sel=null;renderAll();return}
+  switch(t.id){
+    case 'addNum':var x=st.nums.length===2?60:36;st.nums.push(x);st.trees.push(mk(x));renderAll();break;
+    case 'autoAll':st.trees=st.nums.map(function(n){var r=mk(n);autoSplit(r);return r});st.sel=null;renderTrees();break;
+    case 'resetAll':newTrees();renderTrees();break;
+    case 'stepStart':st.step=1;renderDiv();break;
+    case 'stepNext':st.step++;renderDiv();break;
+    case 'stepAll':st.step=Infinity;renderDiv();break;
+  }
+});
+function nodeClick(g){
+  var ti=+g.dataset.t,id=+g.dataset.id,nd=find(st.trees[ti],id);
+  if(nd.kids){nd.kids=null;st.sel={t:ti,id:id};}
+  else if(!isPrime(nd.n)){st.sel=(st.sel&&st.sel.id===id)?null:{t:ti,id:id};}
+  renderTrees();
+}
+document.addEventListener('keydown',function(e){
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('g.nd')){e.preventDefault();nodeClick(e.target)}
+  if(e.key==='Enter'&&e.target.matches&&e.target.matches('#inputs input'))e.target.blur();
+});
+document.getElementById('inputs').addEventListener('change',function(e){
+  if(e.target.matches('input'))setNum(+e.target.dataset.i,e.target.value);
+});
+
+/*MRQP*/ (function(){
+  var qp=null;try{qp=JSON.parse(new URLSearchParams(location.search).get('qp')||'null');}catch(e){}
+  if(qp&&qp.nums&&qp.nums.length>=2){
+    st.nums=qp.nums.slice(0,3).filter(function(v){return Number.isInteger(v)&&v>=2&&v<=MAXN;});
+    if(st.nums.length<2)st.nums=[720,540];
+    var css=document.createElement('style');css.textContent='.homebtn,header h1+*,#tab-ans,#tab-div,.lead{display:none!important}header{margin:0}';
+    document.head.appendChild(css);
+    var hd=document.querySelector('header');if(hd)hd.style.display='none';
+    var lp=document.querySelector('p.lead');if(lp)lp.style.display='none';
+    ['tab-div','tab-ans'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});
+  }
+})();
+newTrees();renderAll();
+})();
+</script>
+<script>if(new URLSearchParams(location.search).get("embed")==="1"){var hb=document.querySelector(".homebtn");if(hb)hb.style.display="none";}</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

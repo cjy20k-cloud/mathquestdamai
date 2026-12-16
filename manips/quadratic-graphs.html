@@ -1,0 +1,1551 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Quadratic Graphs — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<style>
+/* Plot & solve tab */
+.qtype{font-weight:800;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;text-align:center}
+.coach{margin-top:10px;line-height:1.55}
+.dots{margin-bottom:6px}
+.dot{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;margin-right:5px;font-weight:800;font-size:.82rem;background:#fff;border:1px solid var(--line);color:#8a8d78}
+.dot.done{background:#2b8a3e;color:#fff;border-color:#2b8a3e}
+.dot.now{background:#a76b00;color:#fff;border-color:#a76b00}
+.sech{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sech b{font-size:1.02rem}
+.tog{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.88rem;cursor:pointer}
+.tog input{width:17px;height:17px;accent-color:var(--worked)}
+.tblwrap{overflow-x:auto;padding-bottom:4px}
+table.vt{border-collapse:collapse;font-weight:700;margin:4px 0}
+table.vt th,table.vt td{border:1px solid var(--line);padding:4px 6px;text-align:center;min-width:50px;white-space:nowrap;height:34px}
+table.vt th.rl{background:var(--worked-bg);font-weight:800;text-align:right;padding:4px 10px}
+table.vt tr.rx td{background:#f4f6e8}
+table.vt tr.ry td{background:#fffbe8}
+table.vt input{width:54px;padding:3px 4px;text-align:center;border-radius:7px}
+table.vt input.ok{background:#d3f9d8;border-color:#2b8a3e;color:#1b5e20}
+table.vt input.bad{background:#ffe3e3;border-color:#c92a2a}
+.grid-ctl{gap:6px 10px;margin-bottom:8px}
+.grid-ctl input[type=number]{width:70px}
+.grid-ctl .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.status{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:700;font-size:.9rem;color:var(--muted);margin-top:8px}
+.status b{color:var(--ink)}
+#sp_gSvg{cursor:crosshair;touch-action:manipulation}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;font-weight:700;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#sp_ans .row{margin-top:6px}
+#sp_ans input[type=number]{width:90px}
+/* Tangent tab */
+#tg_svg{cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}
+.tg-in{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.tg-in input[type=text]{width:84px;text-align:center}
+.tg-pts{font-weight:800;font-size:1.02rem;margin:2px 0 6px}
+.tg-eq{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px;font-weight:800}
+.tg-name{font-size:.95rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.tg-op{font-size:1.4rem;color:var(--muted)}
+.tg-eq .frac{display:inline-flex;flex-direction:column;align-items:center;gap:3px;font-size:1.05rem}
+.tg-eq .frac .bar{align-self:stretch;height:2px;background:var(--ink);border-radius:1px}
+.tg-eq .frac input[type=text]{width:72px;text-align:center}
+.tg-eq .f-formula,.tg-eq .f-sub{padding:0 2px;white-space:nowrap}
+.tg-eq .f-sub{color:#a14a00}
+.tg-eq input.tg-g{width:84px;text-align:center}
+.tg-note{font-size:.8rem;font-weight:700;color:var(--muted);margin-top:6px}
+.tg-card.off{opacity:.55}
+details.tg-own{margin-top:8px}
+details.tg-own summary{cursor:pointer;font-weight:800;font-size:.88rem;color:var(--muted)}
+details.tg-own input[type=number]{width:70px}
+/* Embedded in a question: hide what the question itself replaces, keep the coaching and warnings */
+body.mt-q .emb-hide{display:none!important}
+html body.mt-q .panel[data-panel="plot"] :is(.coach,.msg.warn,.msg.ok,.msg.hint),html body.mt-q .panel[data-panel="free"] :is(.msg.warn,.msg.ok,.msg.hint){display:block!important}
+html body.mt-q .panel[data-panel="plot"] #sp_qText.emb-hide{display:none!important}
+html body.mt-q .panel[data-panel="tan"] :is(.coach,.msg.warn,.msg.ok,.msg.hint){display:block!important}
+html body.mt-q .panel[data-panel="tan"] #tg_qText.emb-hide,body.mt-q.mt-tan .mt-reveal-btn{display:none!important}
+/* Free plot tab */
+#fp_svg{cursor:crosshair;touch-action:manipulation}
+.fp-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.fp-row .sw{width:14px;height:14px;border-radius:50%;flex:none}
+.fp-row input[type=text]{flex:1 1 240px;max-width:380px;width:auto;font-size:1rem}
+.fp-row .st{font-weight:700;font-size:.85rem;color:var(--bad)}
+.fp-row .st.good{color:var(--muted)}
+.fp-row .x{padding:3px 9px}
+.fp-add{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:6px}
+.fp-add input[type=number]{width:76px}
+details.fp-help{margin-top:8px;font-size:.88rem;font-weight:600;color:var(--muted)}
+details.fp-help summary{cursor:pointer;font-weight:800}
+details.fp-help code{background:#f0f1e3;border-radius:5px;padding:1px 5px;font-weight:700;color:var(--ink)}
+.fp-tg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}
+#fp_marks{font-weight:700;font-size:.9rem}
+</style>
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Quadratic Graphs</h1>
+  </header>
+  <p class="lead">Explore y = ax² + bx + c, plot from a table to solve random Type 1–3 equations, draw tangents to a curve, or freely plot any graph with lines, symmetry and turning points.</p>
+  <div class="tabs" role="tablist">
+    <!-- "legacy" tabs are hidden on the standalone page but kept for lessons/questions that embed them (see script) -->
+    <button class="tab" role="tab" data-tab="exp" aria-selected="false">Explore y = ax² + bx + c</button>
+    <button class="tab legacy" role="tab" data-tab="sol" aria-selected="false">Solve graphically</button>
+    <button class="tab" role="tab" data-tab="plot" aria-selected="false">Plot &amp; solve (Types 1–3)</button>
+    <button class="tab" role="tab" data-tab="ch" aria-selected="false">Challenge problems</button>
+    <button class="tab legacy" role="tab" data-tab="prac" aria-selected="false">Practice</button>
+    <button class="tab" role="tab" data-tab="tan" aria-selected="false">Tangent to a curve</button>
+    <button class="tab" role="tab" data-tab="free" aria-selected="false">Free plot</button>
+  </div>
+  <section class="panel" data-panel="exp" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">a</span><input type="range" id="eA" min="-3" max="3" step="0.5" value="1" aria-label="a"><b id="eAt"></b>
+        <span class="lbl">b</span><input type="range" id="eB" min="-8" max="8" step="1" value="-2" aria-label="b"><b id="eBt"></b>
+        <span class="lbl">c</span><input type="range" id="eC" min="-9" max="9" step="1" value="-3" aria-label="c"><b id="eCt"></b></div>
+      <svg class="fig" id="eSvg" viewBox="0 0 440 440" style="max-width:520px;margin:10px auto" role="img" aria-label="Graph of a quadratic"></svg>
+      <div class="big" id="eEq"></div>
+      <p class="msg hint" id="eMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="sol" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Curve y = x² + <input type="number" id="gB" min="-6" max="6" value="-2" style="width:60px"> x + <input type="number" id="gC" min="-8" max="8" value="-3" style="width:60px"></span>
+        <span class="lbl">Line y =</span><input type="range" id="gK" min="-10" max="10" step="0.5" value="0" aria-label="Line y equals k"><b id="gKt"></b></div>
+      <svg class="fig" id="gSvg" viewBox="0 0 440 440" style="max-width:520px;margin:10px auto" role="img" aria-label="Curve and horizontal line"></svg>
+      <div class="big" id="gEq"></div>
+      <p class="msg hint" id="gMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="plot" hidden>
+  
+  
+    <div class="card emb-hide">
+      <div class="row">
+        <span class="lbl">Question type</span>
+        <select id="sp_selType" aria-label="Question type">
+          <option value="mix">Mixed (Types 1–3)</option>
+          <option value="1">Type 1 · ax² + bx + c = 0</option>
+          <option value="2">Type 2 · ax² + bx + c = d</option>
+          <option value="3">Type 3 · ax² + bx + c = mx + d</option>
+        </select>
+        <span class="lbl">Solutions</span>
+        <select id="sp_selOut" aria-label="Kind of solutions">
+          <option value="mix">Mixed</option>
+          <option value="roots">Integer solutions only</option>
+          <option value="none">No real solutions only</option>
+        </select>
+        <button class="btn pri" id="sp_bNew">New question</button>
+      </div>
+    </div>
+  
+    <div class="card">
+      <div class="qtype emb-hide" id="sp_qType"></div>
+      <div class="big emb-hide" id="sp_qText" style="font-size:1.55rem"></div>
+      <div class="msg hint coach" id="sp_coach"></div>
+    </div>
+  
+    <div class="card">
+      <div class="sech"><b id="sp_tTitle">Table of values</b>
+        <span class="row">
+          <label class="tog"><input type="checkbox" id="sp_oWork"> Show working rows</label>
+          <label class="tog"><input type="checkbox" id="sp_oCalc"> I will calculate the values</label>
+        </span>
+      </div>
+      <div class="tblwrap" id="sp_tHost"></div>
+      <p class="msg" id="sp_tMsg" style="margin-top:4px"></p>
+    </div>
+  
+    <div class="card">
+      <div class="sech"><b>Grid and graph</b><span class="lbl">Click a grid point to plot it · click it again to remove it</span></div>
+      <div class="row grid-ctl">
+        <span class="lbl">x from</span><input type="number" id="sp_gX0" step="1" aria-label="x minimum">
+        <span class="lbl">to</span><input type="number" id="sp_gX1" step="1" aria-label="x maximum">
+        <span class="lbl">1 square =</span>
+        <select id="sp_gXs" aria-label="x scale"><option>0.5</option><option>1</option><option>2</option><option>5</option></select>
+        <span class="sep"></span>
+        <span class="lbl">y from</span><input type="number" id="sp_gY0" step="1" aria-label="y minimum">
+        <span class="lbl">to</span><input type="number" id="sp_gY1" step="1" aria-label="y maximum">
+        <span class="lbl">1 square =</span>
+        <select id="sp_gYs" aria-label="y scale"><option>1</option><option>2</option><option>5</option><option>10</option></select>
+        <button class="btn" id="sp_bSuggest">Suggested grid</button>
+      </div>
+      <svg class="fig" id="sp_gSvg" viewBox="0 0 640 480" role="img" aria-label="Graph grid. Click to plot points."></svg>
+      <div class="status">
+        <span>Pointer: <b id="sp_read">move over the grid</b></span>
+        <span id="sp_cnt"></span>
+      </div>
+      <div class="legend"><span><i style="background:#2b8a3e"></i>curve point (in table)</span><span id="sp_lgL" hidden><i style="background:#e8590c"></i>line point</span><span><i style="background:#e03131"></i>not in a table</span></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn pri" id="sp_bCurve">Draw the curve</button>
+        <button class="btn" id="sp_bClear">Clear plot</button>
+        <label class="tog"><input type="checkbox" id="sp_oLab" checked> Label points</label>
+      </div>
+      <p class="msg" id="sp_gMsg"></p>
+    </div>
+  
+    <div class="card" id="sp_lCard" hidden>
+      <div class="sech"><b id="sp_lTitle">Table for the line</b></div>
+      <div class="tblwrap" id="sp_lHost"></div>
+      <div class="row" style="margin-top:6px"><button class="btn pri" id="sp_bLine">Draw the line</button></div>
+      <p class="msg" id="sp_lMsg"></p>
+    </div>
+  
+    <div class="card answer emb-hide" id="sp_ans">
+      <div class="sech"><b>Read the solutions from your graph</b></div>
+      <div class="row">
+        <span class="lbl">x =</span><input type="number" id="sp_aR1" step="any" aria-label="First solution">
+        <span class="lbl">and x =</span><input type="number" id="sp_aR2" step="any" aria-label="Second solution">
+        <label class="tog"><input type="checkbox" id="sp_aNone"> There are no real solutions</label>
+        <button class="btn pri" id="sp_bChk">Check</button>
+      </div>
+      <p class="msg" id="sp_aMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="ch" hidden></section>
+  <section class="panel" data-panel="prac" hidden>
+
+    <div class="card">
+      <div class="row"><button class="btn pri" id="pNew">New question</button></div>
+      <svg class="fig" id="pSvg" viewBox="0 0 440 440" style="max-width:520px;margin:10px auto" role="img" aria-label="Quadratic graph for the question"></svg>
+      <div class="big" id="pQ" style="font-size:1.2rem"></div>
+      <div class="row"><span class="lbl">Smaller root</span><input type="number" id="pR1" step="any"><span class="lbl">Larger root</span><input type="number" id="pR2" step="any"><span class="lbl">Vertex x</span><input type="number" id="pV" step="any"><button class="btn pri" id="pChk">Check</button><span class="msg" id="pRes" style="margin:0"></span></div>
+      <p class="msg hint" id="pMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="tan" hidden>
+
+    <div class="card emb-hide">
+      <div class="row">
+        <button class="btn pri" id="tg_bNew">New question</button>
+        <span class="lbl" style="margin-left:6px">Gradients</span>
+        <select id="tg_selG" aria-label="Kind of gradient">
+          <option value="mix" selected>Mixed</option>
+          <option value="int">Whole numbers</option>
+          <option value="frac">Not whole numbers (e.g. 2.5)</option>
+        </select>
+        <span class="lbl" style="margin-left:6px">Draw a tangent, then find its gradient and equation</span>
+      </div>
+      <details class="tg-own"><summary>Set up my own curve</summary>
+        <div class="row" style="margin-top:8px">
+          <span class="lbl">y =</span><input type="number" id="tg_sa" step="0.5" value="1" aria-label="a"><span class="lbl">x² +</span>
+          <input type="number" id="tg_sb" step="1" value="-2" aria-label="b"><span class="lbl">x +</span>
+          <input type="number" id="tg_sc" step="1" value="-3" aria-label="c">
+          <span class="lbl">tangent at x =</span><input type="number" id="tg_sx" step="1" value="2" aria-label="x of the point of contact">
+          <button class="btn" id="tg_bSet">Use this</button>
+        </div>
+        <p class="msg" id="tg_setMsg" style="margin-top:4px"></p>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="qtype">Tangent to a curve</div>
+      <div class="big emb-hide" id="tg_qText" style="font-size:1.45rem"></div>
+      <div class="msg hint coach" id="tg_coach"></div>
+    </div>
+
+    <div class="card">
+      <div class="sech"><b>Grid and graph</b><span class="lbl">Click or drag to place the two ends of your ruler (A and B)</span></div>
+      <div class="row grid-ctl">
+        <span class="lbl">x from</span><input type="number" id="tg_gX0" step="1" aria-label="x minimum">
+        <span class="lbl">to</span><input type="number" id="tg_gX1" step="1" aria-label="x maximum">
+        <span class="lbl">1 square =</span>
+        <select id="tg_gXs" aria-label="x scale"><option>0.5</option><option>1</option><option>2</option><option>5</option></select>
+        <span class="sep"></span>
+        <span class="lbl">y from</span><input type="number" id="tg_gY0" step="1" aria-label="y minimum">
+        <span class="lbl">to</span><input type="number" id="tg_gY1" step="1" aria-label="y maximum">
+        <span class="lbl">1 square =</span>
+        <select id="tg_gYs" aria-label="y scale"><option>1</option><option>2</option><option>5</option><option>10</option></select>
+        <button class="btn" id="tg_bSuggest">Suggested grid</button>
+      </div>
+      <svg class="fig" id="tg_svg" viewBox="0 0 640 480" role="img" aria-label="Curve with a point P. Click or drag on the grid to place a ruler line."></svg>
+      <div class="status">
+        <span>Pointer: <b id="tg_read">move over the grid</b></span>
+      </div>
+      <div class="msg" id="tg_info" style="margin-top:6px"></div>
+      <div class="legend"><span><i style="background:#212529"></i>point P</span><span><i style="background:#1c7ed6"></i>your ruler line (A, B)</span><span><i style="background:#fff;border:2px solid #7048e8;width:9px;height:9px"></i>where your line cuts the curve</span></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="tg_bHint">Hint</button>
+        <button class="btn" id="tg_bReset">Reset ruler</button>
+        <label class="tog"><input type="checkbox" id="tg_oCuts" checked> Show where my line cuts the curve</label>
+        <label class="tog"><input type="checkbox" id="tg_oTbl"> Show table of values</label>
+      </div>
+      <p class="msg hint" id="tg_hint" hidden></p>
+      <div class="tblwrap" id="tg_tbl" hidden></div>
+    </div>
+
+    <div class="card tg-card" id="tg_gCard">
+      <div class="sech"><b>Gradient of the tangent</b></div>
+      <div class="tg-pts" id="tg_pts"></div>
+      <div class="tg-eq" aria-label="gradient equals rise over run, equals y2 minus y1 over x2 minus x1">
+        <span class="tg-name">gradient&nbsp;=</span>
+        <span class="frac"><input type="text" id="tg_rise" placeholder="rise" aria-label="rise (change in y)" autocomplete="off"><span class="bar"></span><input type="text" id="tg_run" placeholder="run" aria-label="run (change in x)" autocomplete="off"></span>
+        <span class="tg-op">=</span>
+        <span class="frac f-formula"><span>y₂ − y₁</span><span class="bar"></span><span>x₂ − x₁</span></span>
+        <span class="tg-op">=</span>
+        <span class="frac f-sub" id="tg_sub"><span>…</span><span class="bar"></span><span>…</span></span>
+        <span class="tg-op">=</span>
+        <input type="text" id="tg_grad" aria-label="gradient" placeholder="m" autocomplete="off" class="tg-g">
+        <button class="btn pri" id="tg_bGrad" style="margin-left:6px">Check gradient</button>
+      </div>
+      <div class="tg-note">rise = change in y &nbsp;·&nbsp; run = change in x &nbsp;·&nbsp; (x₁, y₁) is point A and (x₂, y₂) is point B</div>
+      <p class="msg" id="tg_gMsg"></p>
+    </div>
+
+    <div class="card tg-card" id="tg_eCard">
+      <div class="sech"><b>Equation of the tangent</b></div>
+      <div class="tg-in">
+        <span class="lbl">y =</span><input type="text" id="tg_eM" aria-label="gradient m" autocomplete="off"><span class="lbl">x +</span><input type="text" id="tg_eC" aria-label="constant c" autocomplete="off">
+        <button class="btn pri" id="tg_bEq">Check equation</button>
+      </div>
+      <p class="msg" id="tg_eMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="free" hidden>
+
+    <div class="card">
+      <div class="sech"><b>Equations and lines</b>
+        <span class="row emb-hide"><span class="lbl">Examples</span>
+          <select id="fp_ex" aria-label="Example equations">
+            <option value="">Choose…</option>
+            <option>y = x² − 4x + 3</option>
+            <option>y = −x² + 2x + 3</option>
+            <option>y = 2x² + 4x − 6</option>
+            <option>y = (x − 1)(x + 3)</option>
+            <option>y = x³ − 3x</option>
+            <option>y = 1/x</option>
+            <option>y = sqrt(x)</option>
+          </select>
+        </span>
+      </div>
+      <div id="fp_rows"></div>
+      <div class="fp-add">
+        <button class="btn" id="fp_bAdd">+ Add equation</button>
+        <span class="lbl">Add a line</span>
+        <span class="lbl">x =</span><input type="number" id="fp_vx" step="any" value="1" aria-label="constant for the vertical line x = k"><button class="btn" id="fp_bV">Add vertical line</button>
+        <span class="lbl">y =</span><input type="number" id="fp_hy" step="any" value="2" aria-label="constant for the horizontal line y = k"><button class="btn" id="fp_bH">Add horizontal line</button>
+        <button class="btn emb-hide" id="fp_bReset">Reset all</button>
+      </div>
+      <details class="fp-help emb-hide"><summary>How to type equations</summary>
+        <p style="margin-top:6px">Write <code>y = …</code> using x: <code>x^2 - 4x + 3</code>, <code>2x^2 + 3x - 5</code>, <code>(x-1)(x+3)</code>, <code>x^3 - 3x</code>, <code>1/x</code>, <code>sqrt(x)</code>, <code>abs(x)</code>, <code>sin(x)</code> (degrees). Use <code>^</code> for powers. Type <code>x = 3</code> for a vertical line or <code>y = 2</code> for a horizontal line.</p>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="sech"><b>Grid and graph</b><span class="lbl">Click the grid to mark a point · click it again to remove it</span></div>
+      <div class="row grid-ctl">
+        <span class="lbl">x from</span><input type="number" id="fp_gX0" step="1" aria-label="x minimum">
+        <span class="lbl">to</span><input type="number" id="fp_gX1" step="1" aria-label="x maximum">
+        <span class="lbl">1 square =</span>
+        <select id="fp_gXs" aria-label="x scale"><option>0.5</option><option>1</option><option>2</option><option>5</option><option>10</option></select>
+        <span class="sep"></span>
+        <span class="lbl">y from</span><input type="number" id="fp_gY0" step="1" aria-label="y minimum">
+        <span class="lbl">to</span><input type="number" id="fp_gY1" step="1" aria-label="y maximum">
+        <span class="lbl">1 square =</span>
+        <select id="fp_gYs" aria-label="y scale"><option>0.5</option><option>1</option><option>2</option><option>5</option><option>10</option></select>
+        <button class="btn" id="fp_bFit">Fit grid to graphs</button>
+      </div>
+      <svg class="fig" id="fp_svg" viewBox="0 0 640 480" role="img" aria-label="Graph of the equations you typed. Click to mark points."></svg>
+      <div class="status"><span>Pointer: <b id="fp_read">move over the grid</b></span></div>
+      <div class="fp-tg">
+        <label class="tog qans"><input type="checkbox" id="fp_tSym"> Line of symmetry</label>
+        <label class="tog qans"><input type="checkbox" id="fp_tTp"> Maximum / minimum points</label>
+        <label class="tog qans"><input type="checkbox" id="fp_tRoots"> Roots (x-intercepts)</label>
+        <label class="tog qans"><input type="checkbox" id="fp_tYint"> y-intercept</label>
+        <label class="tog qans"><input type="checkbox" id="fp_tInt"> Where graphs and lines meet</label>
+        <label class="tog"><input type="checkbox" id="fp_tTbl"> Table of values</label>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="fp_bClear">Clear my marked points</button></div>
+      <p class="msg" id="fp_info" style="margin-top:8px"></p>
+      <div id="fp_marks"></div>
+    </div>
+
+    <div class="card" id="fp_tblCard" hidden>
+      <div class="sech"><b>Table of values</b></div>
+      <div class="row">
+        <span class="lbl">For</span><select id="fp_tSel" aria-label="Equation for the table"></select>
+        <span class="lbl">x from</span><input type="number" id="fp_tx0" step="any" value="-3">
+        <span class="lbl">to</span><input type="number" id="fp_tx1" step="any" value="5">
+        <span class="lbl">step</span><input type="number" id="fp_tst" step="any" value="1" min="0.1">
+      </div>
+      <div class="tblwrap" id="fp_tHost" style="margin-top:8px"></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script src="challenge.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS;
+
+var S=20,O=220,YM=10;
+function X(x){return O+x*S;}function Y(y){return O-y*S;}
+function axes(svg){
+  MT.clear(svg);
+  for(var i=-10;i<=10;i++){svg.appendChild(el('line',{x1:X(i),y1:0,x2:X(i),y2:440,stroke:i%5?'#ececdc':'#d8dac5'}));svg.appendChild(el('line',{x1:0,y1:Y(i),x2:440,y2:Y(i),stroke:i%5?'#ececdc':'#d8dac5'}));}
+  svg.appendChild(el('line',{x1:0,y1:O,x2:440,y2:O,stroke:'#302e20','stroke-width':2}));svg.appendChild(el('line',{x1:O,y1:0,x2:O,y2:440,stroke:'#302e20','stroke-width':2}));
+  [-10,-5,5,10].forEach(function(v){svg.appendChild(el('text',{x:X(v),y:O+16,'text-anchor':'middle','font-size':11,fill:'#52563e'},sg(v)));svg.appendChild(el('text',{x:O-4,y:Y(v)+4,'text-anchor':'end','font-size':11,fill:'#52563e'},sg(v)));});
+}
+function curve(svg,a,b,c,col){
+  var pts=[];for(var x=-11;x<=11;x+=0.1){var y=a*x*x+b*x+c;if(y>-12&&y<12)pts.push(X(x)+','+Y(y));}
+  svg.appendChild(el('polyline',{points:pts.join(' '),fill:'none',stroke:col||'#d6336c','stroke-width':3}));
+}
+function roots(a,b,c){var d=b*b-4*a*c;if(d<0)return [];if(d===0)return [-b/(2*a)];var s=Math.sqrt(d);return [(-b-s)/(2*a),(-b+s)/(2*a)].sort(function(p,q){return p-q;});}
+function poly(a,b,c){var s='y = ';var t=[];if(a!==0)t.push((a===1?'':a===-1?MINUS:sg(a))+'x²');if(b!==0)t.push((t.length?(b<0?' '+MINUS+' ':' + '):(b<0?MINUS:''))+(Math.abs(b)===1?'':Math.abs(b))+'x');if(c!==0||!t.length)t.push((t.length?(c<0?' '+MINUS+' ':' + '):(c<0?MINUS:''))+Math.abs(c));return s+t.join('');}
+function eDraw(){
+  var a=+$('eA').value,b=+$('eB').value,c=+$('eC').value,svg=$('eSvg');
+  if(a===0){a=0.5;$('eA').value=0.5;}
+  $('eAt').textContent=a;$('eBt').textContent=b;$('eCt').textContent=c;axes(svg);curve(svg,a,b,c);
+  var vx=-b/(2*a),vy=a*vx*vx+b*vx+c,r=roots(a,b,c);
+  svg.appendChild(el('line',{x1:X(vx),y1:0,x2:X(vx),y2:440,stroke:'#2f9e55','stroke-width':1.5,'stroke-dasharray':'6 4'}));
+  svg.appendChild(el('circle',{cx:X(vx),cy:Y(vy),r:6,fill:'#2f9e55',stroke:'#fff','stroke-width':2}));
+  r.forEach(function(x){svg.appendChild(el('circle',{cx:X(x),cy:Y(0),r:6,fill:'#4c9aff',stroke:'#fff','stroke-width':2}));});
+  svg.appendChild(el('circle',{cx:X(0),cy:Y(c),r:5,fill:'#ff922b',stroke:'#fff','stroke-width':2}));
+  $('eEq').textContent=poly(a,b,c);
+  var disc=b*b-4*a*c;
+  $('eMsg').textContent=(a>0?'a > 0: the curve opens UP (minimum point). ':'a < 0: the curve opens DOWN (maximum point). ')+'Vertex ('+MT.round(vx,2)+', '+MT.round(vy,2)+'), axis of symmetry x = '+MT.round(vx,2)+', y-intercept '+c+'. Discriminant b² − 4ac = '+MT.round(disc,2)+': '+(disc>0?'2 roots at x = '+r.map(function(x){return MT.round(x,2);}).join(' and ')+'.':disc===0?'1 root (the curve touches the x-axis).':'no real roots (the curve never meets the x-axis).');
+}
+['eA','eB','eC'].forEach(function(i){$(i).oninput=eDraw;});
+function gDraw(){
+  var b=Math.round(MT.num('gB',-6,6,-2)),c=Math.round(MT.num('gC',-8,8,-3)),k=+$('gK').value,svg=$('gSvg');$('gKt').textContent=k;
+  axes(svg);curve(svg,1,b,c);
+  svg.appendChild(el('line',{x1:0,y1:Y(k),x2:440,y2:Y(k),stroke:'#4c9aff','stroke-width':3}));
+  var r=roots(1,b,c-k);
+  r.forEach(function(x){svg.appendChild(el('circle',{cx:X(x),cy:Y(k),r:6,fill:'#ff922b',stroke:'#fff','stroke-width':2}));});
+  $('gEq').textContent='x² '+(b<0?MINUS+' '+(-b):'+ '+b)+'x '+(c<0?MINUS+' '+(-c):'+ '+c)+' = '+sg(k);
+  $('gMsg').textContent=r.length?'The line meets the curve at x = '+r.map(function(x){return MT.round(x,2);}).join(' and ')+'. These are the solutions of the equation.':'The line does not meet the curve, so there are no real solutions.';
+}
+['gB','gC','gK'].forEach(function(i){$(i).oninput=gDraw;});
+var pq=null;
+function pNew(){
+  var r1=ri(-6,3),r2=r1+ri(1,6),a=1,b=-(r1+r2),c=r1*r2;pq={r1:r1,r2:r2,vx:(r1+r2)/2,b:b,c:c};
+  var svg=$('pSvg');axes(svg);curve(svg,1,b,c);
+  $('pQ').textContent='The graph of y = x² '+(b<0?MINUS+' '+(-b):'+ '+b)+'x '+(c<0?MINUS+' '+(-c):'+ '+c)+' is shown. Read the roots (where it crosses the x-axis) and the x-coordinate of the vertex.';
+  ['pR1','pR2','pV'].forEach(function(i){$(i).value='';});$('pRes').textContent='';$('pRes').className='msg';$('pMsg').textContent='';
+}
+$('pNew').onclick=pNew;
+$('pChk').onclick=function(){
+  var r=$('pRes'),a=$('pR1').value,b=$('pR2').value,v=$('pV').value;if(a===''||b===''||v===''){r.textContent='Fill all three boxes.';r.className='msg warn';return;}
+  var ok=+a===pq.r1&&+b===pq.r2&&Math.abs(+v-pq.vx)<0.01;
+  if(ok){r.textContent='Correct!';r.className='msg ok';$('pMsg').textContent='Factorised: (x '+(pq.r1<=0?'+ '+(-pq.r1):MINUS+' '+pq.r1)+')(x '+(pq.r2<=0?'+ '+(-pq.r2):MINUS+' '+pq.r2)+'). The vertex is halfway between the roots: '+FR(pq.r1+' + '+pq.r2,2)+' = '+pq.vx+'.';}
+  else{r.textContent='Not yet. The roots are where the curve crosses the x-axis. The vertex is halfway between them.';r.className='msg warn';}
+};
+MT.onQ=function(q){
+  if(q.tab==='exp'){$('eA').value=q.a;$('eB').value=q.b;$('eC').value=q.c;eDraw();}
+  else if(q.tab==='sol'){$('gB').value=q.b;$('gC').value=q.c;$('gK').value=q.k||0;gDraw();}
+};
+eDraw();gDraw();pNew();
+
+if(window.CH){var CHM=CH.mount(document.querySelector('[data-panel="ch"]'),'quad');CH.hook(CHM);window.__CH=CHM;}else{var chb=document.querySelector('[data-tab="ch"]');if(chb)chb.style.display='none';}
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+// Hide the Solve graphically and Practice tabs, except when a question (?qp=...) or a tabs list (?tabs=...) asks for them.
+if(!MT.qp()){
+  var wantTabs=(new URLSearchParams(location.search).get('tabs')||'').split(',');
+  [].forEach.call(document.querySelectorAll('.tab.legacy'),function(b){if(wantTabs.indexOf(b.dataset.tab)<0)b.hidden=true;});
+}
+})();
+</script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,MINUS=MT.MINUS,sgn=MT.sg;
+
+/* ---------- text helpers ---------- */
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function termStr(c,v,first){
+  if(!c)return '';
+  var ab=Math.abs(c),body=(v&&ab===1)?v:(ab+v);
+  return first?((c<0?MINUS:'')+body):((c<0?' '+MINUS+' ':' + ')+body);
+}
+function polyStr(a,b,c){var o='';[[a,'x²'],[b,'x'],[c,'']].forEach(function(t){o+=termStr(t[0],t[1],o==='');});return o||'0';}
+function lineStr(m,d){var o='';[[m,'x'],[d,'']].forEach(function(t){o+=termStr(t[0],t[1],o==='');});return o||'0';}
+function coefLbl(c,v){return (c<0?MINUS:'')+(Math.abs(c)===1?'':Math.abs(c))+v;}
+function facStr(a,r1,r2){
+  function f(r){return r===0?'x':'(x '+(r<0?'+ '+(-r):MINUS+' '+r)+')';}
+  return (a===1?'':a===-1?MINUS:a)+f(r1)+f(r2);
+}
+function eq(p,q){return Math.abs(p-q)<1e-6;}
+
+/* ---------- question generator ----------
+   The rearranged equation D(x) = f(x) - g(x) = 0 is built first, so the solutions are
+   integers (or there are none), then f and the line g are back-solved from it.        */
+function fy(q,x){return q.a*x*x+q.b*x+q.c;}
+function gy(q,x){return q.m*x+q.d;}
+function genQ(typeSel,outSel){
+  for(var tries=0;tries<2000;tries++){
+    var type=typeSel==='mix'?ri(1,3):+typeSel;
+    var none=outSel==='none'?true:outSel==='roots'?false:Math.random()<0.35;
+    var a=pick([1,1,1,1,-1,2]),B,C,roots=[],r1,r2,h,k;
+    if(none){h=ri(-3,3);k=ri(1,4)*(a>0?1:-1);B=-2*a*h;C=a*h*h+k;}
+    else if(a===2){r1=ri(-3,2);r2=r1+ri(1,4);if(r2>3)continue;B=-a*(r1+r2);C=a*r1*r2;roots=[r1,r2];}
+    else{r1=ri(-5,3);r2=r1+ri(1,7);if(r2>5)continue;B=-a*(r1+r2);C=a*r1*r2;roots=[r1,r2];}
+    var m=0,d=0;
+    if(type===2)d=pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]);
+    if(type===3){m=pick([-2,-1,1,2]);d=ri(-6,6);}
+    var q={type:type,a:a,b:B+m,c:C+d,m:m,d:d,none:none,roots:roots,B:B,C:C};
+    if(Math.abs(q.b)>12||Math.abs(q.c)>20)continue;
+    var vx=-q.b/(2*q.a),half=3;
+    roots.forEach(function(r){half=Math.max(half,Math.ceil(Math.abs(r-vx))+1);});
+    q.lo=Math.floor(vx-half);q.hi=Math.ceil(vx+half);
+    if(q.hi-q.lo>10)continue;
+    var ymn=1e9,ymx=-1e9,bad=false,x;
+    for(x=q.lo;x<=q.hi;x++){var y=fy(q,x);ymn=Math.min(ymn,y);ymx=Math.max(ymx,y);if(Math.abs(y)>24)bad=true;if(type>1&&Math.abs(gy(q,x))>24)bad=true;}
+    if(bad||ymx-ymn>34)continue;
+    q.xs=[];for(x=q.lo;x<=q.hi;x++)q.xs.push(x);
+    // line table: avoid the solutions themselves, so the table does not give the answer away
+    var mid=Math.round((q.lo+q.hi)/2),off=0;
+    while(roots.indexOf(mid+off)>=0&&roots.indexOf(mid-off)>=0)off++;
+    if(roots.indexOf(mid)>=0)mid=roots.indexOf(mid+off)<0?mid+off:mid-off;
+    q.lxs=[q.lo,mid,q.hi];
+    return q;
+  }
+}
+
+/* ---------- state ---------- */
+var Q,G,pts,curveDrawn,lineDrawn,solved,typed,cells;
+var VW=640,VH=480,ML=46,MR=16,MT0=14,MB=32,PW=VW-ML-MR,PH=VH-MT0-MB;
+var SUB={'0.5':5,'1':5,'2':2,'5':5,'10':5};
+function sub(s){return SUB[String(s)]||5;}
+function minorX(){return G.xs/sub(G.xs);}
+function minorY(){return G.ys/sub(G.ys);}
+function X(x){return ML+(x-G.xmin)/(G.xmax-G.xmin)*PW;}
+function Y(y){return MT0+(G.ymax-y)/(G.ymax-G.ymin)*PH;}
+function snap(v,m){return Number((Math.round(v/m)*m).toFixed(6));}
+function num(v){var n=parseFloat(String(v).replace(/\s/g,'').replace(/−/g,'-'));return isNaN(n)?null:n;}
+
+function suggest(q){
+  var ymn=0,ymx=0,x;
+  for(x=q.lo;x<=q.hi;x++){var y=fy(q,x);ymn=Math.min(ymn,y);ymx=Math.max(ymx,y);
+    if(q.type>1){var g=gy(q,x);ymn=Math.min(ymn,g);ymx=Math.max(ymx,g);}}
+  var span=ymx-ymn+2,st=span<=14?1:span<=28?2:5;
+  return {xs:1,ys:st,xmin:Math.min(q.lo,0)-1,xmax:Math.max(q.hi,0)+1,ymin:Math.floor((ymn-1)/st)*st,ymax:Math.ceil((ymx+1)/st)*st};
+}
+function putGridInputs(){
+  $('sp_gX0').value=G.xmin;$('sp_gX1').value=G.xmax;$('sp_gY0').value=G.ymin;$('sp_gY1').value=G.ymax;
+  $('sp_gXs').value=String(G.xs);$('sp_gYs').value=String(G.ys);
+}
+function readGridInputs(){
+  var x0=num($('sp_gX0').value),x1=num($('sp_gX1').value),y0=num($('sp_gY0').value),y1=num($('sp_gY1').value);
+  var xs=+$('sp_gXs').value,ys=+$('sp_gYs').value;
+  if(x0===null||x1===null||y0===null||y1===null||x1-x0<2||y1-y0<2||x1-x0>60||y1-y0>80){
+    msg('sp_gMsg','Choose a grid at least 2 units wide and tall (and not enormous).','warn');putGridInputs();return;}
+  G={xmin:x0,xmax:x1,ymin:y0,ymax:y1,xs:xs,ys:ys};msg('sp_gMsg','');drawGraph();status();
+}
+function msg(id,t,c){var e=$(id);e.textContent=t;e.className='msg'+(c?' '+c:'');}
+
+/* ---------- tables ---------- */
+function cellRec(key,exp,inp){return {key:key,exp:exp,inp:inp};}
+function cmp(rec){var v=num(rec.inp.value);if(rec.inp.value.trim()==='')return null;return v!==null&&eq(v,rec.exp);}
+function makeCell(kind,k,x,exp){
+  var key=kind+'|'+k+'|'+x,inp=document.createElement('input');
+  inp.type='text';inp.autocomplete='off';inp.setAttribute('aria-label',k+' when x = '+x);
+  inp.value=typed[key]||'';
+  var rec=cellRec(key,exp,inp);cells[kind].push(rec);
+  if(cmp(rec)===true)inp.className='ok';
+  inp.oninput=function(){typed[key]=inp.value;inp.className=cmp(rec)===true?'ok':'';status();};
+  inp.onchange=function(){var r=cmp(rec);inp.className=r===true?'ok':r===false?'bad':'';status();};
+  return inp;
+}
+function buildTable(host,kind,xs,rows){
+  host.innerHTML='';cells[kind]=[];
+  var t=document.createElement('table');t.className='vt';
+  rows.forEach(function(r){
+    var tr=t.insertRow();tr.className=r.cls||'';
+    var th=document.createElement('th');th.className='rl';th.textContent=r.label;tr.appendChild(th);
+    xs.forEach(function(x,i){
+      var td=tr.insertCell();
+      if(r.edit)td.appendChild(makeCell(kind,r.k,x,r.vals[i]));else td.textContent=sgn(r.vals[i]);
+    });
+  });
+  host.appendChild(t);
+}
+function curveRows(){
+  var work=$('sp_oWork').checked,calc=$('sp_oCalc').checked,xs=Q.xs,a=Q.a,b=Q.b,c=Q.c;
+  function v(fn){return xs.map(fn);}
+  var rows=[{k:'x',label:'x',vals:xs,cls:'rx'}];
+  if(work){
+    rows.push({k:'x²',label:'x²',vals:v(function(x){return x*x;}),edit:calc});
+    if(a!==1)rows.push({k:'ax²',label:coefLbl(a,'x²'),vals:v(function(x){return a*x*x;}),edit:calc});
+    if(b!==0)rows.push({k:'bx',label:coefLbl(b,'x'),vals:v(function(x){return b*x;}),edit:calc});
+    if(c!==0)rows.push({k:'c',label:'constant',vals:v(function(){return c;})});
+  }
+  rows.push({k:'y',label:'y',vals:v(function(x){return fy(Q,x);}),edit:calc,cls:'ry'});
+  return rows;
+}
+function lineRows(){
+  var work=$('sp_oWork').checked,calc=$('sp_oCalc').checked,xs=Q.lxs,m=Q.m,d=Q.d;
+  function v(fn){return xs.map(fn);}
+  var rows=[{k:'x',label:'x',vals:xs,cls:'rx'}];
+  if(work&&m!==0){rows.push({k:'mx',label:coefLbl(m,'x'),vals:v(function(x){return m*x;}),edit:calc});}
+  if(work&&d!==0&&m!==0)rows.push({k:'d',label:'constant',vals:v(function(){return d;})});
+  rows.push({k:'y',label:'y',vals:v(function(x){return gy(Q,x);}),edit:calc,cls:'ry'});
+  return rows;
+}
+function renderTables(){
+  $('sp_tTitle').textContent='Table of values for  y = '+polyStr(Q.a,Q.b,Q.c);
+  buildTable($('sp_tHost'),'C',Q.xs,curveRows());
+  if(Q.type>1){
+    $('sp_lTitle').textContent='Table of values for the line  y = '+lineStr(Q.m,Q.d);
+    buildTable($('sp_lHost'),'L',Q.lxs,lineRows());
+  }
+}
+
+/* ---------- graph ---------- */
+var svg,hovC;
+function drawGraph(){
+  svg=$('sp_gSvg');MT.clear(svg);
+  var defs=el('defs',{}),cp=el('clipPath',{id:'sp_clip'});cp.appendChild(el('rect',{x:ML,y:MT0,width:PW,height:PH}));defs.appendChild(cp);svg.appendChild(defs);
+  svg.appendChild(el('rect',{x:ML,y:MT0,width:PW,height:PH,fill:'#fff'}));
+  var mx=minorX(),my=minorY(),sx=sub(G.xs),sy=sub(G.ys),i,v;
+  var i0=Math.ceil(G.xmin/mx-1e-9),i1=Math.floor(G.xmax/mx+1e-9),j0=Math.ceil(G.ymin/my-1e-9),j1=Math.floor(G.ymax/my+1e-9);
+  var showMinor=(i1-i0)+(j1-j0)<=260,grid=el('g',{});
+  for(i=i0;i<=i1;i++){var maj=((i%sx)+sx)%sx===0;if(!maj&&!showMinor)continue;v=Number((i*mx).toFixed(6));
+    grid.appendChild(el('line',{x1:X(v),y1:MT0,x2:X(v),y2:MT0+PH,stroke:maj?'#bfc3a4':'#e6e8d6','stroke-width':maj?1.2:.7}));}
+  for(i=j0;i<=j1;i++){var majy=((i%sy)+sy)%sy===0;if(!majy&&!showMinor)continue;v=Number((i*my).toFixed(6));
+    grid.appendChild(el('line',{x1:ML,y1:Y(v),x2:ML+PW,y2:Y(v),stroke:majy?'#bfc3a4':'#e6e8d6','stroke-width':majy?1.2:.7}));}
+  svg.appendChild(grid);
+  var ax0=G.xmin<=0&&G.xmax>=0,ay0=G.ymin<=0&&G.ymax>=0;
+  var xAxisY=ay0?Y(0):MT0+PH,yAxisX=ax0?X(0):ML;
+  svg.appendChild(el('line',{x1:ML,y1:xAxisY,x2:ML+PW,y2:xAxisY,stroke:'#302e20','stroke-width':2}));
+  svg.appendChild(el('line',{x1:yAxisX,y1:MT0,x2:yAxisX,y2:MT0+PH,stroke:'#302e20','stroke-width':2}));
+  // tick labels on the major lines
+  for(i=i0;i<=i1;i++){if(((i%sx)+sx)%sx!==0)continue;v=Number((i*mx).toFixed(6));if(v===0)continue;
+    svg.appendChild(el('text',{x:X(v),y:xAxisY+14,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#52563e'},sgn(v)));}
+  for(i=j0;i<=j1;i++){if(((i%sy)+sy)%sy!==0)continue;v=Number((i*my).toFixed(6));if(v===0)continue;
+    svg.appendChild(el('text',{x:yAxisX-5,y:Y(v)+4,'text-anchor':'end','font-size':11,'font-weight':700,fill:'#52563e'},sgn(v)));}
+  if(ax0&&ay0)svg.appendChild(el('text',{x:yAxisX-5,y:xAxisY+14,'text-anchor':'end','font-size':11,'font-weight':700,fill:'#52563e'},'0'));
+  svg.appendChild(el('text',{x:ML+PW-4,y:xAxisY-6,'text-anchor':'end','font-size':14,'font-style':'italic','font-weight':800,fill:'#302e20'},'x'));
+  svg.appendChild(el('text',{x:yAxisX+8,y:MT0+13,'font-size':14,'font-style':'italic','font-weight':800,fill:'#302e20'},'y'));
+  svg.appendChild(el('rect',{x:ML,y:MT0,width:PW,height:PH,fill:'none',stroke:'#9aa07f','stroke-width':1}));
+
+  var clip=el('g',{'clip-path':'url(#sp_clip)'});svg.appendChild(clip);
+  if(curveDrawn){var p=[];for(var x=Q.lo;x<=Q.hi+1e-9;x+=0.05)p.push(X(x).toFixed(1)+','+Y(fy(Q,x)).toFixed(1));
+    clip.appendChild(el('polyline',{points:p.join(' '),fill:'none',stroke:'#d6336c','stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'}));}
+  if(lineDrawn){clip.appendChild(el('line',{x1:X(G.xmin),y1:Y(gy(Q,G.xmin)),x2:X(G.xmax),y2:Y(gy(Q,G.xmax)),stroke:'#e8590c','stroke-width':3,'stroke-linecap':'round'}));}
+  if(solved&&!Q.none){
+    Q.roots.forEach(function(r){var yy=Q.type===1?0:gy(Q,r);
+      clip.appendChild(el('line',{x1:X(r),y1:Y(yy),x2:X(r),y2:xAxisY,stroke:'#7048e8','stroke-width':1.6,'stroke-dasharray':'5 4'}));
+      clip.appendChild(el('circle',{cx:X(r),cy:Y(yy),r:8,fill:'none',stroke:'#7048e8','stroke-width':3}));});
+  }
+  // plotted points
+  pts.forEach(function(pt){
+    if(pt.x<G.xmin-1e-9||pt.x>G.xmax+1e-9||pt.y<G.ymin-1e-9||pt.y>G.ymax+1e-9)return;
+    var st=ptStatus(pt),cx=X(pt.x),cy=Y(pt.y);
+    if(st==='w'){
+      svg.appendChild(el('path',{d:'M'+(cx-6)+' '+(cy-6)+'L'+(cx+6)+' '+(cy+6)+'M'+(cx+6)+' '+(cy-6)+'L'+(cx-6)+' '+(cy+6),stroke:'#e03131','stroke-width':3,'stroke-linecap':'round'}));
+    }else svg.appendChild(el('circle',{cx:cx,cy:cy,r:5.5,fill:st==='c'?'#2b8a3e':'#e8590c',stroke:'#fff','stroke-width':1.8}));
+    if($('sp_oLab').checked){
+      var right=cx<ML+PW-70,t=el('text',{x:cx+(right?8:-8),y:cy-8,'text-anchor':right?'start':'end','font-size':10.5,'font-weight':800,fill:st==='w'?'#c92a2a':'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3},'('+sgn(pt.x)+', '+sgn(pt.y)+')');
+      svg.appendChild(t);}
+  });
+  hovC=el('circle',{cx:-20,cy:-20,r:7,fill:'rgba(92,124,250,.15)',stroke:'#5c7cfa','stroke-width':2,'pointer-events':'none'});svg.appendChild(hovC);
+}
+function ptStatus(pt){
+  if(Q.xs.some(function(x){return eq(x,pt.x)&&eq(fy(Q,x),pt.y);}))return 'c';
+  if(Q.type>1&&curveDrawn&&Q.lxs.some(function(x){return eq(x,pt.x)&&eq(gy(Q,x),pt.y);}))return 'l';
+  return 'w';
+}
+function plotted(kind){
+  var xs=kind==='C'?Q.xs:Q.lxs,fn=kind==='C'?fy:gy;
+  return xs.filter(function(x){return pts.some(function(p){return eq(p.x,x)&&eq(p.y,fn(Q,x));});}).length;
+}
+function evPt(e){
+  var r=svg.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*VW,sy=(e.clientY-r.top)/r.height*VH;
+  if(sx<ML||sx>ML+PW||sy<MT0||sy>MT0+PH)return null;
+  var x=G.xmin+(sx-ML)/PW*(G.xmax-G.xmin),y=G.ymax-(sy-MT0)/PH*(G.ymax-G.ymin);
+  return {x:snap(x,minorX()),y:snap(y,minorY())};
+}
+$('sp_gSvg').addEventListener('mousemove',function(e){
+  var p=evPt(e);if(!p){if(hovC){hovC.setAttribute('cx',-20);hovC.setAttribute('cy',-20);}$('sp_read').textContent='move over the grid';return;}
+  hovC.setAttribute('cx',X(p.x));hovC.setAttribute('cy',Y(p.y));$('sp_read').textContent='('+sgn(p.x)+', '+sgn(p.y)+')';
+});
+$('sp_gSvg').addEventListener('mouseleave',function(){if(hovC){hovC.setAttribute('cx',-20);hovC.setAttribute('cy',-20);}$('sp_read').textContent='move over the grid';});
+$('sp_gSvg').addEventListener('click',function(e){
+  var p=evPt(e);if(!p)return;
+  var k=-1;pts.forEach(function(q,i){if(eq(q.x,p.x)&&eq(q.y,p.y))k=i;});
+  if(k>=0)pts.splice(k,1);else pts.push(p);
+  msg('sp_gMsg','');msg('sp_lMsg','');drawGraph();status();
+  var q2=evPt(e);if(q2&&hovC){hovC.setAttribute('cx',X(q2.x));hovC.setAttribute('cy',Y(q2.y));}
+});
+
+/* ---------- progress and coaching ---------- */
+function tableDone(kind){
+  if(!$('sp_oCalc').checked)return true;
+  return cells[kind].every(function(r){return cmp(r)===true;});
+}
+function wrongCount(){return pts.filter(function(p){return ptStatus(p)==='w';}).length;}
+function status(){
+  var N=Q.xs.length,n=plotted('C'),w=wrongCount(),txt='Curve points plotted: <b>'+n+' of '+N+'</b>';
+  if(Q.type>1&&curveDrawn)txt+=' &nbsp; Line points: <b>'+plotted('L')+' of '+Q.lxs.length+'</b>';
+  if(w)txt+=' &nbsp; <span style="color:#c92a2a">'+w+' point'+(w>1?'s':'')+' not in a table</span>';
+  var hidden=pts.filter(function(p){return p.x<G.xmin-1e-9||p.x>G.xmax+1e-9||p.y<G.ymin-1e-9||p.y>G.ymax+1e-9;}).length;
+  if(hidden)txt+=' &nbsp; <span style="color:#a76b00">'+hidden+' outside the grid</span>';
+  $('sp_cnt').innerHTML=txt;
+  if($('sp_oCalc').checked){
+    var ok=cells.C.filter(function(r){return cmp(r)===true;}).length;
+    msg('sp_tMsg',ok+' of '+cells.C.length+' cells correct'+(ok===cells.C.length?' ✔':''),ok===cells.C.length?'ok':'');
+  }else msg('sp_tMsg','');
+  if(Q.type>1){
+    var cl=cells.L||[];
+    if($('sp_oCalc').checked&&cl.length){var ok2=cl.filter(function(r){return cmp(r)===true;}).length;msg('sp_lMsg',ok2+' of '+cl.length+' cells correct'+(ok2===cl.length?' ✔':''),ok2===cl.length?'ok':'');}
+  }
+  coach();
+}
+function coach(){
+  var N=Q.type===0?3:Q.type===1?4:5,cur,html,eqn='y = '+polyStr(Q.a,Q.b,Q.c);
+  var allC=plotted('C')===Q.xs.length,allL=Q.type>1&&plotted('L')===Q.lxs.length;
+  if(solved){cur=N+1;html='<b>Well done.</b> '+solutionText();}
+  else if(!tableDone('C')){cur=1;html='<b>Step 1 &middot; Complete the table.</b> Substitute each value of x into <b>'+eqn+'</b>. Tick “Show working rows” to calculate one term at a time (x², then the x term, then add).';}
+  else if(!allC){cur=2;html='<b>Step 2 &middot; Plot the points.</b> Set the grid so every x and y value in the table fits — the largest y is '+Math.max.apply(null,Q.xs.map(function(x){return fy(Q,x);}))+' and the smallest is '+Math.min.apply(null,Q.xs.map(function(x){return fy(Q,x);}))+'. Then click each point (x, y) on the grid.';}
+  else if(!curveDrawn){cur=3;html='<b>Step 3 &middot; Draw the curve.</b> All '+Q.xs.length+' points are plotted. Join them with a smooth curve (not straight segments) — press “Draw the curve”.';}
+  else if(Q.type===0){cur=N+1;html='<b>Graph drawn.</b> Your curve passes through every point of the table. Use it to answer the question.';}
+  else if(Q.type>1&&!lineDrawn){cur=4;html='<b>Step 4 &middot; Add the line.</b> '+meaning()+' Complete the line’s table, plot its points, then press “Draw the line”.';}
+  else{cur=N;html='<b>Step '+N+' &middot; Read the solutions.</b> '+(Q.type===1?'Solutions of '+polyStr(Q.a,Q.b,Q.c)+' = 0 are the x-values where the curve crosses the x-axis (where y = 0).':meaning())+' Read the x-coordinates, or tick “no real solutions” if they never meet.';}
+  var dots='';for(var i=1;i<=N;i++)dots+='<span class="dot'+(i<cur?' done':i===cur?' now':'')+'">'+(i<cur?'✓':i)+'</span>';
+  $('sp_coach').innerHTML='<div class="dots">'+dots+'</div>'+html;
+}
+function meaning(){
+  var lhs=polyStr(Q.a,Q.b,Q.c);
+  return 'The solutions of <b>'+lhs+' = '+(Q.type===2?sgn(Q.d):lineStr(Q.m,Q.d))+'</b> are the x-coordinates of the points where the curve <b>y = '+lhs+'</b> meets the line <b>y = '+(Q.type===2?sgn(Q.d):lineStr(Q.m,Q.d))+'</b>.';
+}
+function solutionText(){
+  var Dq=polyStr(Q.a,Q.B,Q.C),disc=Q.B*Q.B-4*Q.a*Q.C;
+  if(Q.none)return 'The curve never meets '+(Q.type===1?'the x-axis':'the line')+', so there are no real solutions. Check: '+Dq+' = 0 has b² − 4ac = '+sgn(disc)+' < 0.';
+  var r=Q.roots;
+  return 'x = '+sgn(r[0])+' or x = '+sgn(r[1])+'. Check by algebra: '+Dq+' = 0 &nbsp;→&nbsp; '+facStr(Q.a,r[0],r[1])+' = 0.';
+}
+
+/* ---------- actions ---------- */
+function newQ(){setQ(genQ($('sp_selType').value,$('sp_selOut').value));}
+/* a question's own curve: draw-only (type 0) for 'complete the table and draw the graph' questions */
+function customQ(o){
+  var lo=Math.ceil(o.lo),hi=Math.floor(o.hi);
+  if(!(hi>lo))return null;
+  if(hi-lo>14)hi=lo+14;
+  var q={type:0,a:o.a,b:o.b,c:o.c,m:0,d:0,none:true,roots:[],B:o.b,C:o.c,lo:lo,hi:hi,xs:[]};
+  for(var x=lo;x<=hi;x++)q.xs.push(x);
+  q.lxs=[lo,Math.round((lo+hi)/2),hi];
+  return q;
+}
+function setQ(q0){
+  Q=q0;
+  pts=[];curveDrawn=false;lineDrawn=false;solved=false;typed={};cells={C:[],L:[]};
+  G=suggest(Q);putGridInputs();
+  $('sp_aR1').value='';$('sp_aR2').value='';$('sp_aNone').checked=false;msg('sp_aMsg','');msg('sp_gMsg','');msg('sp_lMsg','');
+  var t=Q.type,rhs=t===1?'0':t===2?sgn(Q.d):lineStr(Q.m,Q.d);
+  if(t===0){$('sp_qType').textContent='Draw the graph';$('sp_qText').textContent='Draw the graph of  y = '+polyStr(Q.a,Q.b,Q.c)+'  for  '+Q.lo+' ≤ x ≤ '+Q.hi+'.';}
+  else{
+  $('sp_qType').textContent='Type '+t+' · '+(t===1?'ax² + bx + c = 0':t===2?'ax² + bx + c = d':'ax² + bx + c = mx + d');
+  $('sp_qText').textContent='Solve  '+polyStr(Q.a,Q.b,Q.c)+' = '+rhs+'  by a graphical method.';}
+  $('sp_ans').hidden=t===0;
+  $('sp_lCard').hidden=true;$('sp_lgL').hidden=t<=1;
+  renderTables();drawGraph();status();
+}
+$('sp_bNew').onclick=newQ;
+$('sp_selType').onchange=newQ;$('sp_selOut').onchange=newQ;
+$('sp_oWork').onchange=function(){renderTables();status();};
+$('sp_oCalc').onchange=function(){renderTables();status();};
+$('sp_oLab').onchange=function(){drawGraph();};
+$('sp_bSuggest').onclick=function(){G=suggest(Q);putGridInputs();msg('sp_gMsg','');drawGraph();status();};
+['sp_gX0','sp_gX1','sp_gY0','sp_gY1','sp_gXs','sp_gYs'].forEach(function(id){$(id).onchange=readGridInputs;});
+$('sp_bClear').onclick=function(){pts=[];curveDrawn=false;lineDrawn=false;solved=false;$('sp_lCard').hidden=true;msg('sp_gMsg','');msg('sp_aMsg','');drawGraph();status();};
+$('sp_bCurve').onclick=function(){
+  var N=Q.xs.length,n=plotted('C');
+  if(n<N){msg('sp_gMsg','Plot all '+N+' table points first — '+(N-n)+' to go.','warn');return;}
+  if(wrongCount()){msg('sp_gMsg','Remove the red ✕ points first — they are not in the table.','warn');return;}
+  curveDrawn=true;msg('sp_gMsg','');
+  if(Q.type>1)$('sp_lCard').hidden=false;
+  drawGraph();status();
+};
+$('sp_bLine').onclick=function(){
+  var N=Q.lxs.length,n=plotted('L');
+  if(n<N){msg('sp_lMsg','Plot all '+N+' points of the line first (on the grid above) — '+(N-n)+' to go.','warn');return;}
+  if(wrongCount()){msg('sp_lMsg','Remove the red ✕ points first — they are not in either table.','warn');return;}
+  lineDrawn=true;msg('sp_lMsg','Line drawn.','ok');drawGraph();status();
+};
+$('sp_bChk').onclick=function(){
+  if(!curveDrawn){msg('sp_aMsg','Draw the curve first.','warn');return;}
+  if(Q.type>1&&!lineDrawn){msg('sp_aMsg','Draw the line first — the solutions are where it meets the curve.','warn');return;}
+  var none=$('sp_aNone').checked,a=num($('sp_aR1').value),b=num($('sp_aR2').value),ok=false;
+  if(Q.none){
+    if(none)ok=true;
+    else{msg('sp_aMsg','Look at the graph again: does the curve ever meet '+(Q.type===1?'the x-axis':'the line')+'?','warn');return;}
+  }else{
+    if(none){msg('sp_aMsg','The curve does meet '+(Q.type===1?'the x-axis':'the line')+' — look for the crossing points.','warn');return;}
+    if(a===null||b===null){msg('sp_aMsg','Type both x-values (there are two solutions).','warn');return;}
+    var u=[a,b].sort(function(p,q){return p-q;}),r=Q.roots;
+    if(Math.abs(u[0]-r[0])<0.05&&Math.abs(u[1]-r[1])<0.05)ok=true;
+    else if(u.some(function(v){return Math.abs(v-r[0])<0.05||Math.abs(v-r[1])<0.05;})){msg('sp_aMsg','One of your values is right. Check the other crossing point.','warn');return;}
+    else{msg('sp_aMsg','Not yet. Read the x-coordinate of each crossing point on the x-axis.','warn');return;}
+  }
+  if(ok){solved=true;drawGraph();status();msg('sp_aMsg','','ok');$('sp_aMsg').innerHTML='Correct! '+solutionText();}
+};
+
+/* test hook (harmless in production) */
+window.__SP={setCustom:function(o){var q=customQ(o);if(q)setQ(q);},state:function(){return {Q:Q,G:G,pts:pts,curveDrawn:curveDrawn};},plot:function(x,y){pts.push({x:x,y:y});drawGraph();status();}};
+newQ();
+/* embedded in a question: the question's own curve and x-range */
+(function(){var qp=MT.qp();if(qp&&qp.tab==='plot'&&qp.a!=null){var q=customQ({a:qp.a,b:qp.b,c:qp.c,lo:qp.lo,hi:qp.hi});if(q){$('sp_oCalc').checked=true;$('sp_oWork').checked=true;setQ(q);}}})();
+})();
+</script>
+<script>
+/* ================= Tangent to a curve ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,MINUS=MT.MINUS;
+
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function r4(n){return Math.round(n*1e4)/1e4;}
+function fmt(n){n=r4(n);return n<0?MINUS+(-n):''+n;}
+function termStr(c,v,first){
+  if(!c)return '';
+  var ab=r4(Math.abs(c)),body=(v&&ab===1)?v:(ab+v);
+  return first?((c<0?MINUS:'')+body):((c<0?' '+MINUS+' ':' + ')+body);
+}
+function polyStr(a,b,c){var o='';[[a,'x²'],[b,'x'],[c,'']].forEach(function(t){o+=termStr(t[0],t[1],o==='');});return o||'0';}
+function lineStr(m,c){var o='';[[m,'x'],[c,'']].forEach(function(t){o+=termStr(t[0],t[1],o==='');});return o||'0';}
+function eq(p,q){return Math.abs(p-q)<1e-6;}
+function numF(v){
+  v=String(v).replace(/\s/g,'').replace(/−/g,'-');if(v==='')return null;
+  var m=v.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
+  if(m){var d=+m[2];return d===0?null:(+m[1])/d;}
+  var n=Number(v);return isNaN(n)?null:n;
+}
+function msg(id,t,c){var e=$(id);e.textContent=t;e.className='msg'+(c?' '+c:'');}
+
+/* ---------- question ---------- */
+var Q,G,A,B,drag,hintN,gDone,eDone,hover;
+function fy(x){return Q.a*x*x+Q.b*x+Q.c;}
+function mkQ(a,b,c,x0){
+  var m=2*a*x0+b,y0=a*x0*x0+b*x0+c,vx=-b/(2*a);
+  return {a:a,b:b,c:c,x0:x0,y0:y0,m:m,vx:vx,lo:Math.floor(Math.min(vx,x0))-2,hi:Math.ceil(Math.max(vx,x0))+2};
+}
+/* mode: 'int' whole-number gradients, 'frac' gradients such as 2.5 or −1.5, 'mix' either.
+   Non-integer gradients come from a half-integer point of contact (x = k + 0.5) on a curve
+   with a = ±0.5 or ±1.5, so m = 2ax + b is always a half-integer and never a whole number. */
+function genQ(mode){
+  mode=mode||'int';
+  var frac=mode==='frac'||(mode==='mix'&&Math.random()<.5);
+  for(var t=0;t<4000;t++){
+    var a,b,c,x0,vx;
+    if(frac){
+      a=pick([0.5,0.5,-0.5,-0.5,1.5,-1.5]);b=ri(-5,5);c=ri(-6,6);vx=-b/(2*a);
+      x0=ri(Math.floor(vx)-3,Math.ceil(vx)+3)+0.5;
+      if(Math.abs(x0)>5.5)continue;
+    }else{
+      a=pick([1,1,1,-1,-1,2,-2]);b=ri(-6,6);c=ri(-8,8);vx=-b/(2*a);
+      x0=ri(Math.floor(vx)-3,Math.ceil(vx)+3);
+      if(Math.abs(x0)>6)continue;
+    }
+    var q=mkQ(a,b,c,x0);
+    if(Math.abs(q.m)>8||(q.m===0&&Math.random()<.75)||q.hi-q.lo>10||Math.abs(q.y0)>20)continue;
+    var ok=true,x;
+    for(x=q.lo;x<=q.hi;x++)if(Math.abs(a*x*x+b*x+c)>24)ok=false;
+    if(!ok)continue;
+    return q;
+  }
+}
+function suggest(q){
+  var ymn=0,ymx=0,x,y;
+  for(x=q.lo;x<=q.hi;x++){y=q.a*x*x+q.b*x+q.c;ymn=Math.min(ymn,y);ymx=Math.max(ymx,y);}
+  [q.x0-1,q.x0+1].forEach(function(x){var y=q.y0+q.m*(x-q.x0);ymn=Math.min(ymn,y);ymx=Math.max(ymx,y);});
+  var span=ymx-ymn+2,st=span<=14?1:span<=28?2:5;
+  // a point of contact at x = k + 0.5 needs 0.1-wide snapping, so use a 0.5 x-scale for those
+  return {xs:Number.isInteger(q.x0)?1:0.5,ys:st,xmin:Math.min(Math.floor(q.lo),0)-1,xmax:Math.max(Math.ceil(q.hi),0)+1,ymin:Math.floor((ymn-1)/st)*st,ymax:Math.ceil((ymx+1)/st)*st};
+}
+
+/* ---------- grid geometry ---------- */
+var VW=640,VH=480,ML=46,MR=16,MT0=14,MB=32,PW=VW-ML-MR,PH=VH-MT0-MB;
+var SUB={'0.5':5,'1':5,'2':2,'5':5,'10':5};
+function sub(s){return SUB[String(s)]||5;}
+function minorX(){return G.xs/sub(G.xs);}
+function minorY(){return G.ys/sub(G.ys);}
+function X(x){return ML+(x-G.xmin)/(G.xmax-G.xmin)*PW;}
+function Y(y){return MT0+(G.ymax-y)/(G.ymax-G.ymin)*PH;}
+function snap(v,m){return Number((Math.round(v/m)*m).toFixed(6));}
+function putGrid(){$('tg_gX0').value=G.xmin;$('tg_gX1').value=G.xmax;$('tg_gY0').value=G.ymin;$('tg_gY1').value=G.ymax;$('tg_gXs').value=String(G.xs);$('tg_gYs').value=String(G.ys);}
+function readGrid(){
+  var x0=numF($('tg_gX0').value),x1=numF($('tg_gX1').value),y0=numF($('tg_gY0').value),y1=numF($('tg_gY1').value);
+  if(x0===null||x1===null||y0===null||y1===null||x1-x0<2||y1-y0<2||x1-x0>60||y1-y0>80){msg('tg_info','Choose a grid at least 2 units wide and tall (and not enormous).','warn');putGrid();return;}
+  G={xmin:x0,xmax:x1,ymin:y0,ymax:y1,xs:+$('tg_gXs').value,ys:+$('tg_gYs').value};
+  // keep the ruler inside the new grid
+  [A,B].forEach(function(p){if(p){p.x=Math.max(G.xmin,Math.min(G.xmax,p.x));p.y=Math.max(G.ymin,Math.min(G.ymax,p.y));}});
+  redraw();
+}
+
+/* ---------- the student's ruler line ---------- */
+function analyse(){
+  var r={L:null,xs:[],accepted:false,touches:false,nearP:false,xc:null};
+  if(!A||!B||(eq(A.x,B.x)&&eq(A.y,B.y)))return r;
+  if(eq(A.x,B.x)){r.L={vert:true,x:A.x};r.xs=[A.x];return r;}
+  var m=(B.y-A.y)/(B.x-A.x),c=A.y-m*A.x;r.L={m:m,c:c};
+  var bb=Q.b-m,cc=Q.c-c,d=bb*bb-4*Q.a*cc;
+  if(d>=-1e-9){var s=Math.sqrt(Math.max(d,0));r.xs=[(-bb-s)/(2*Q.a),(-bb+s)/(2*Q.a)].sort(function(p,q){return p-q;});
+    var gap=r.xs[1]-r.xs[0];r.touches=gap<0.35;r.xc=(r.xs[0]+r.xs[1])/2;r.nearP=Math.abs(r.xc-Q.x0)<=0.35;}
+  r.accepted=Math.abs(m-Q.m)<=tolG()&&Math.abs(m*Q.x0+c-Q.y0)<=tolP();
+  return r;
+}
+/* tolerances follow the grid's snapping: on a coarse y-scale points can only be placed to the nearest whole unit */
+function tolG(){return Math.max(0.3,0.12*Math.abs(Q.m),0.4*minorY());}
+function tolP(){return Math.max(0.35,0.75*minorY());}
+function P(){return 'P('+fmt(Q.x0)+', '+fmt(Q.y0)+')';}
+function infoText(an){
+  if(!A)return {t:'Click the grid to place the first end of your ruler (point A).',c:''};
+  if(!B)return {t:'Now place the second end (point B).',c:''};
+  if(!an.L)return {t:'A and B are the same point — move one of them.',c:'warn'};
+  if(an.L.vert)return {t:'A vertical line cannot be a tangent here. Move A or B.',c:'warn'};
+  if(an.accepted)return {t:'✔ Your line just touches the curve at P — that is the tangent at P.',c:'ok'};
+  if(!an.xs.length)return {t:'Your line does not meet the curve. Move it closer.',c:'warn'};
+  if(an.touches)return {t:an.nearP?'Your line is touching the curve near P but its steepness is a little off — adjust it.':'Your line touches the curve at x ≈ '+fmt(MT.round(an.xc,1))+', not at P. Move it so it touches at P.',c:'warn'};
+  return {t:'Your line cuts the curve twice (x ≈ '+fmt(MT.round(an.xs[0],1))+' and x ≈ '+fmt(MT.round(an.xs[1],1))+'). A tangent touches at just one point — move or turn the ruler so the two cuts come together at P.',c:'warn'};
+}
+
+/* ---------- drawing ---------- */
+var svg;
+function drawGraph(an){
+  svg=$('tg_svg');MT.clear(svg);
+  var defs=el('defs',{}),cp=el('clipPath',{id:'tg_clip'});cp.appendChild(el('rect',{x:ML,y:MT0,width:PW,height:PH}));defs.appendChild(cp);svg.appendChild(defs);
+  svg.appendChild(el('rect',{x:ML,y:MT0,width:PW,height:PH,fill:'#fff'}));
+  var mx=minorX(),my=minorY(),sx=sub(G.xs),sy=sub(G.ys),i,v;
+  var i0=Math.ceil(G.xmin/mx-1e-9),i1=Math.floor(G.xmax/mx+1e-9),j0=Math.ceil(G.ymin/my-1e-9),j1=Math.floor(G.ymax/my+1e-9);
+  var showMinor=(i1-i0)+(j1-j0)<=260,grid=el('g',{});
+  for(i=i0;i<=i1;i++){var maj=((i%sx)+sx)%sx===0;if(!maj&&!showMinor)continue;v=Number((i*mx).toFixed(6));
+    grid.appendChild(el('line',{x1:X(v),y1:MT0,x2:X(v),y2:MT0+PH,stroke:maj?'#bfc3a4':'#e6e8d6','stroke-width':maj?1.2:.7}));}
+  for(i=j0;i<=j1;i++){var majy=((i%sy)+sy)%sy===0;if(!majy&&!showMinor)continue;v=Number((i*my).toFixed(6));
+    grid.appendChild(el('line',{x1:ML,y1:Y(v),x2:ML+PW,y2:Y(v),stroke:majy?'#bfc3a4':'#e6e8d6','stroke-width':majy?1.2:.7}));}
+  svg.appendChild(grid);
+  var ax0=G.xmin<=0&&G.xmax>=0,ay0=G.ymin<=0&&G.ymax>=0,xAxisY=ay0?Y(0):MT0+PH,yAxisX=ax0?X(0):ML;
+  svg.appendChild(el('line',{x1:ML,y1:xAxisY,x2:ML+PW,y2:xAxisY,stroke:'#302e20','stroke-width':2}));
+  svg.appendChild(el('line',{x1:yAxisX,y1:MT0,x2:yAxisX,y2:MT0+PH,stroke:'#302e20','stroke-width':2}));
+  for(i=i0;i<=i1;i++){if(((i%sx)+sx)%sx!==0)continue;v=Number((i*mx).toFixed(6));if(v===0)continue;
+    svg.appendChild(el('text',{x:X(v),y:xAxisY+14,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#52563e'},fmt(v)));}
+  for(i=j0;i<=j1;i++){if(((i%sy)+sy)%sy!==0)continue;v=Number((i*my).toFixed(6));if(v===0)continue;
+    svg.appendChild(el('text',{x:yAxisX-5,y:Y(v)+4,'text-anchor':'end','font-size':11,'font-weight':700,fill:'#52563e'},fmt(v)));}
+  if(ax0&&ay0)svg.appendChild(el('text',{x:yAxisX-5,y:xAxisY+14,'text-anchor':'end','font-size':11,'font-weight':700,fill:'#52563e'},'0'));
+  svg.appendChild(el('text',{x:ML+PW-4,y:xAxisY-6,'text-anchor':'end','font-size':14,'font-style':'italic','font-weight':800,fill:'#302e20'},'x'));
+  svg.appendChild(el('text',{x:yAxisX+8,y:MT0+13,'font-size':14,'font-style':'italic','font-weight':800,fill:'#302e20'},'y'));
+  svg.appendChild(el('rect',{x:ML,y:MT0,width:PW,height:PH,fill:'none',stroke:'#9aa07f','stroke-width':1}));
+
+  var clip=el('g',{'clip-path':'url(#tg_clip)'});svg.appendChild(clip);
+  // the curve (given)
+  var pp=[],step=(G.xmax-G.xmin)/320;
+  for(var x=G.xmin;x<=G.xmax+1e-9;x+=step)pp.push(X(x).toFixed(1)+','+Y(fy(x)).toFixed(1));
+  clip.appendChild(el('polyline',{points:pp.join(' '),fill:'none',stroke:'#d6336c','stroke-width':3,'stroke-linejoin':'round'}));
+  // exact tangent, shown once the equation is found
+  if(eDone)clip.appendChild(el('line',{x1:X(G.xmin),y1:Y(Q.y0+Q.m*(G.xmin-Q.x0)),x2:X(G.xmax),y2:Y(Q.y0+Q.m*(G.xmax-Q.x0)),stroke:'#2b8a3e','stroke-width':4,'stroke-dasharray':'9 6','stroke-linecap':'round'}));
+  // the student's ruler line
+  if(an.L){
+    if(an.L.vert)clip.appendChild(el('line',{x1:X(an.L.x),y1:MT0,x2:X(an.L.x),y2:MT0+PH,stroke:'#1c7ed6','stroke-width':2.6}));
+    else clip.appendChild(el('line',{x1:X(G.xmin),y1:Y(an.L.m*G.xmin+an.L.c),x2:X(G.xmax),y2:Y(an.L.m*G.xmax+an.L.c),stroke:'#1c7ed6','stroke-width':2.6}));
+    if($('tg_oCuts').checked&&!an.accepted)an.xs.forEach(function(x){
+      var y=an.L.vert?fy(x):an.L.m*x+an.L.c;
+      clip.appendChild(el('circle',{cx:X(x),cy:Y(y),r:8,fill:'rgba(112,72,232,.12)',stroke:'#7048e8','stroke-width':2.4}));});
+  }
+  // gradient triangle once the tangent is accepted
+  if(an.accepted&&A&&B&&Math.abs(A.x-B.x)>=1-1e-9){
+    var L1=A.x<B.x?A:B,R1=A.x<B.x?B:A,cx=X(R1.x),cy=Y(L1.y);
+    svg.appendChild(el('polyline',{points:X(L1.x)+','+Y(L1.y)+' '+cx+','+cy+' '+X(R1.x)+','+Y(R1.y),fill:'none',stroke:'#e8590c','stroke-width':2,'stroke-dasharray':'6 4'}));
+    svg.appendChild(el('text',{x:(X(L1.x)+cx)/2,y:cy+(R1.y>=L1.y?17:-7),'text-anchor':'middle','font-size':12,'font-weight':800,fill:'#e8590c'},'run'));
+    svg.appendChild(el('text',{x:cx+8,y:(cy+Y(R1.y))/2+4,'font-size':12,'font-weight':800,fill:'#e8590c'},'rise'));
+  }
+  // point P
+  svg.appendChild(el('circle',{cx:X(Q.x0),cy:Y(Q.y0),r:7,fill:'#212529',stroke:'#fff','stroke-width':2.2}));
+  svg.appendChild(el('text',{x:X(Q.x0)+(X(Q.x0)<ML+PW-90?10:-10),y:Y(Q.y0)+(Q.a>0?-10:16),'text-anchor':X(Q.x0)<ML+PW-90?'start':'end','font-size':12,'font-weight':800,fill:'#212529','paint-order':'stroke',stroke:'#fff','stroke-width':3},P()));
+  // handles
+  [['A',A],['B',B]].forEach(function(h){
+    var p=h[1];if(!p)return;
+    svg.appendChild(el('circle',{cx:X(p.x),cy:Y(p.y),r:8.5,fill:'#e8590c',stroke:'#fff','stroke-width':2,style:'cursor:grab'}));
+    svg.appendChild(el('text',{x:X(p.x),y:Y(p.y)+4,'text-anchor':'middle','font-size':11,'font-weight':900,fill:'#fff','pointer-events':'none'},h[0]));
+    svg.appendChild(el('text',{x:X(p.x)+(X(p.x)<ML+PW-90?12:-12),y:Y(p.y)+(h[0]==='A'?-10:18),'text-anchor':X(p.x)<ML+PW-90?'start':'end','font-size':10.5,'font-weight':800,fill:'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3},h[0]+'('+fmt(p.x)+', '+fmt(p.y)+')'));
+  });
+  hover=el('circle',{cx:-20,cy:-20,r:7,fill:'rgba(92,124,250,.15)',stroke:'#5c7cfa','stroke-width':2,'pointer-events':'none'});svg.appendChild(hover);
+}
+
+/* ---------- pointer interaction ---------- */
+function raw(e){var r=svg.getBoundingClientRect();return {sx:(e.clientX-r.left)/r.width*VW,sy:(e.clientY-r.top)/r.height*VH};}
+function inPlot(s){return s.sx>=ML&&s.sx<=ML+PW&&s.sy>=MT0&&s.sy<=MT0+PH;}
+function toPt(s){
+  var sx=Math.max(ML,Math.min(ML+PW,s.sx)),sy=Math.max(MT0,Math.min(MT0+PH,s.sy));
+  var x=G.xmin+(sx-ML)/PW*(G.xmax-G.xmin),y=G.ymax-(sy-MT0)/PH*(G.ymax-G.ymin);
+  return {x:snap(x,minorX()),y:snap(y,minorY())};
+}
+function dist(s,p){return Math.hypot(s.sx-X(p.x),s.sy-Y(p.y));}
+function setHover(p){
+  if(!hover)return;
+  if(!p){hover.setAttribute('cx',-20);hover.setAttribute('cy',-20);$('tg_read').textContent='move over the grid';return;}
+  hover.setAttribute('cx',X(p.x));hover.setAttribute('cy',Y(p.y));$('tg_read').textContent='('+fmt(p.x)+', '+fmt(p.y)+')';
+}
+var tsvg=$('tg_svg');
+tsvg.addEventListener('pointerdown',function(e){
+  var s=raw(e);if(!inPlot(s))return;
+  e.preventDefault();
+  var p=toPt(s),dA=A?dist(s,A):1e9,dB=B?dist(s,B):1e9;
+  if(Math.min(dA,dB)<=16){drag=dA<=dB?'A':'B';}
+  else if(!A){A=p;drag='A';}
+  else if(!B){B=p;drag='B';}
+  else{drag=dA<=dB?'A':'B';if(drag==='A')A=p;else B=p;}
+  try{tsvg.setPointerCapture(e.pointerId);}catch(err){}
+  clearHint();redraw();
+});
+tsvg.addEventListener('pointermove',function(e){
+  var s=raw(e);
+  if(drag){var p=toPt(s);var h=drag==='A'?A:B;if(!eq(h.x,p.x)||!eq(h.y,p.y)){h.x=p.x;h.y=p.y;redraw();}setHover(p);return;}
+  setHover(inPlot(s)?toPt(s):null);
+});
+function endDrag(){drag=null;}
+tsvg.addEventListener('pointerup',endDrag);
+tsvg.addEventListener('pointercancel',endDrag);
+tsvg.addEventListener('mouseleave',function(){if(!drag)setHover(null);});
+
+/* ---------- coaching and status ---------- */
+function clearHint(){$('tg_hint').hidden=true;}
+function redraw(){var an=analyse();drawGraph(an);status(an);}
+function status(an){
+  var it=infoText(an);msg('tg_info',it.t,it.c);
+  var acc=an.accepted;
+  $('tg_pts').innerHTML=(A&&B)?'Your ruler passes through <b>A('+fmt(A.x)+', '+fmt(A.y)+')</b> and <b>B('+fmt(B.x)+', '+fmt(B.y)+')</b>.':'Place points A and B on the tangent first.';
+  // the formula (y₂ − y₁)/(x₂ − x₁) with the student's own coordinates substituted (not worked out)
+  function sb(v){return v<0?'('+fmt(v)+')':fmt(v);}
+  $('tg_sub').innerHTML=(A&&B)?'<span>'+sb(B.y)+' − '+sb(A.y)+'</span><span class="bar"></span><span>'+sb(B.x)+' − '+sb(A.x)+'</span>':'<span>…</span><span class="bar"></span><span>…</span>';
+  $('tg_gCard').classList.toggle('off',!acc);$('tg_eCard').classList.toggle('off',!acc);
+  var N=3,cur,html;
+  if(eDone){cur=N+1;html='<b>Well done.</b> The tangent at '+P()+' is <b>y = '+lineStr(Q.m,Q.y0-Q.m*Q.x0)+'</b>. Its gradient, '+fmt(Q.m)+', is the steepness of the curve at P.';}
+  else if(!acc){cur=1;html='<b>Step 1 &middot; Draw the tangent.</b> A tangent is a straight line that <b>just touches</b> the curve at one point without cutting through it. Place the two ends of your ruler (A and B) so the line touches the curve at <b>'+P()+'</b>. The purple rings show where your line cuts the curve — make them come together at P.';}
+  else if(!gDone){cur=2;html='<b>Step 2 &middot; Find the gradient.</b> Gradient = '+FR('rise','run')+'. Use the two points on your tangent, A and B (drag them far apart for a more accurate answer): '
+    +'<b>rise</b> = change in y, <b>run</b> = change in x.'+(Number.isInteger(Q.m)?'':' The gradient here is <b>not a whole number</b> — give it as a decimal or a fraction (for example 2.5 or 5/2).')+'';}
+  else{cur=3;html='<b>Step 3 &middot; Write the equation.</b> The tangent is a straight line y = mx + c with m = '+fmt(Q.m)+'. Put the point '+P()+' into the equation to find c (or read where the line crosses the y-axis).'+(Number.isInteger(Q.m)&&Number.isInteger(Q.y0)?'':' c may be a decimal.');}
+  var dots='';for(var i=1;i<=N;i++)dots+='<span class="dot'+(i<cur?' done':i===cur?' now':'')+'">'+(i<cur?'✓':i)+'</span>';
+  $('tg_coach').innerHTML='<div class="dots">'+dots+'</div>'+html;
+}
+
+/* ---------- gradient and equation checks ---------- */
+$('tg_bGrad').onclick=function(){
+  var an=analyse();
+  if(!an.accepted){msg('tg_gMsg','Draw the tangent at P first, then use two points on it.','warn');return;}
+  var rise=numF($('tg_rise').value),run=numF($('tg_run').value),g=numF($('tg_grad').value);
+  if(g===null){msg('tg_gMsg','Type the gradient (a number or a fraction such as 3/2).','warn');return;}
+  if(rise!==null&&run!==null){
+    if(run===0){msg('tg_gMsg','The run cannot be 0 — pick two points with different x-values.','warn');return;}
+    if(Math.abs(rise/run-g)>0.03){msg('tg_gMsg','The gradient should equal '+FR('rise','run')+'. Check your division.','warn');return;}
+  }
+  if(Math.abs(g-Q.m)<=tolG()){
+    gDone=true;msg('tg_gMsg','','ok');$('tg_gMsg').innerHTML='Correct! The gradient of the tangent at '+P()+' is <b>'+fmt(Q.m)+'</b>.';
+    $('tg_eM').value=$('tg_eM').value||'';redraw();
+  }else if(Q.m!==0&&(g>0)!==(Q.m>0)){msg('tg_gMsg','Look at the slope of the tangent: going to the right, does it go up or down? That decides the sign of the gradient.','warn');}
+  else if(Q.m===0&&Math.abs(g)>tolG()){msg('tg_gMsg','Look again — at the turning point the tangent is flat (horizontal).','warn');}
+  else msg('tg_gMsg','Not quite. Choose two points far apart on your tangent and divide rise by run.','warn');
+};
+$('tg_bEq').onclick=function(){
+  var an=analyse();
+  if(!an.accepted){msg('tg_eMsg','Draw the tangent at P first.','warn');return;}
+  var m=numF($('tg_eM').value),c=numF($('tg_eC').value);
+  if(m===null||c===null){msg('tg_eMsg','Fill in both m and c (use 0 if there is no constant term).','warn');return;}
+  var okM=Math.abs(m-Q.m)<=tolG(),okP=Math.abs(m*Q.x0+c-Q.y0)<=tolP();
+  if(okM&&okP){
+    eDone=true;gDone=true;redraw();
+    var c0=Q.y0-Q.m*Q.x0;
+    msg('tg_eMsg','','ok');
+    $('tg_eMsg').innerHTML='Correct! Using y − y₁ = m(x − x₁) at '+P()+': y − '+(Q.y0<0?'('+fmt(Q.y0)+')':fmt(Q.y0))+' = '+fmt(Q.m)+'(x '+(Q.x0<0?'+ '+fmt(-Q.x0):MINUS+' '+fmt(Q.x0))+') &nbsp;→&nbsp; <b>y = '+lineStr(Q.m,c0)+'</b>. The green dashed line is the exact tangent.';
+  }else if(!okM)msg('tg_eMsg','The gradient m in your equation should be the gradient you found for the tangent.','warn');
+  else msg('tg_eMsg','The tangent must pass through '+P()+'. Substitute x = '+fmt(Q.x0)+' and y = '+fmt(Q.y0)+' into y = mx + c and solve for c.','warn');
+};
+
+/* ---------- buttons ---------- */
+function buildTable(){
+  var h=$('tg_tbl');h.innerHTML='';
+  var t=document.createElement('table'),rx,ry;t.className='vt';
+  rx=t.insertRow();ry=t.insertRow();rx.className='rx';ry.className='ry';
+  [['x',rx],['y',ry]].forEach(function(r){var th=document.createElement('th');th.className='rl';th.textContent=r[0];r[1].appendChild(th);});
+  for(var x=Math.ceil(Q.lo);x<=Math.floor(Q.hi);x++){rx.insertCell().textContent=fmt(x);ry.insertCell().textContent=fmt(fy(x));}
+  h.appendChild(t);
+}
+function setQ(q){
+  Q=q;G=suggest(Q);A=null;B=null;drag=null;hintN=0;gDone=false;eDone=false;
+  putGrid();
+  ['tg_rise','tg_run','tg_grad','tg_eM','tg_eC'].forEach(function(i){$(i).value='';});
+  msg('tg_gMsg','');msg('tg_eMsg','');clearHint();
+  $('tg_qText').textContent='The curve y = '+polyStr(Q.a,Q.b,Q.c)+' is drawn. Draw the tangent at '+P()+', then find its gradient and equation.';
+  buildTable();
+  redraw();
+}
+$('tg_bNew').onclick=function(){setQ(genQ($('tg_selG').value));msg('tg_setMsg','');};
+$('tg_selG').onchange=function(){setQ(genQ($('tg_selG').value));msg('tg_setMsg','');};
+$('tg_bReset').onclick=function(){A=null;B=null;drag=null;eDone=false;clearHint();redraw();};
+$('tg_bSuggest').onclick=function(){G=suggest(Q);putGrid();redraw();};
+['tg_gX0','tg_gX1','tg_gY0','tg_gY1','tg_gXs','tg_gYs'].forEach(function(id){$(id).onchange=readGrid;});
+$('tg_oCuts').onchange=redraw;
+$('tg_oTbl').onchange=function(){$('tg_tbl').hidden=!$('tg_oTbl').checked;};
+$('tg_bHint').onclick=function(){
+  var an=analyse(),hs=[
+    'Put point A exactly on P — find P on the grid and click it.',
+    'Now place B so the line just touches the curve at P. Watch the purple rings: when your line is nearly a tangent they merge into one.',
+    'Near P the tangent follows the direction of the curve. Try B one square to the right of A and move it up or down until the two rings meet.'];
+  var h=$('tg_hint');h.textContent=hs[Math.min(hintN,hs.length-1)];h.hidden=false;hintN++;
+  if(an.accepted)h.textContent='You already have the tangent — move on to the gradient.';
+};
+$('tg_bSet').onclick=function(){
+  var a=numF($('tg_sa').value),b=numF($('tg_sb').value),c=numF($('tg_sc').value),x0=numF($('tg_sx').value);
+  if(a===null||b===null||c===null||x0===null||a===0){msg('tg_setMsg','Enter a, b, c and x (a cannot be 0).','warn');return;}
+  if(Math.abs(a)>3||Math.abs(b)>12||Math.abs(c)>20||Math.abs(x0)>8){msg('tg_setMsg','Keep |a| ≤ 3, |b| ≤ 12, |c| ≤ 20 and |x| ≤ 8 so the graph fits.','warn');return;}
+  var q=mkQ(a,b,c,x0),ok=true,x;
+  for(x=q.lo;x<=q.hi;x++)if(Math.abs(a*x*x+b*x+c)>60)ok=false;
+  if(!ok){msg('tg_setMsg','That curve gets too tall to draw here. Try smaller coefficients.','warn');return;}
+  msg('tg_setMsg','');setQ(q);
+};
+
+/* test hook */
+window.__TG={state:function(){return {Q:Q,G:G,A:A,B:B,eDone:eDone,gDone:gDone};},genQ:genQ,setQ:setQ,mkQ:mkQ,
+  setAB:function(a,b){A=a;B=b;redraw();},analyse:analyse};
+setQ(genQ($('tg_selG').value));
+/* opened from a lesson question: ?qp={"tab":"tan","a":1,"b":-6,"c":10,"x0":5,"lo":0,"hi":8} puts that curve and point of contact on the grid */
+(function(){
+  var qp=MT.qp();if(!qp||qp.tab!=='tan'||qp.a==null)return;
+  var a=numF(String(qp.a)),b=numF(String(qp.b==null?0:qp.b)),c=numF(String(qp.c==null?0:qp.c)),x0=numF(String(qp.x0));
+  if(a===null||b===null||c===null||x0===null||a===0)return;
+  document.body.classList.add('mt-tan');
+  var q=mkQ(a,b,c,x0);
+  if(qp.lo!=null&&qp.hi!=null&&+qp.hi>+qp.lo&&+qp.hi-+qp.lo<=30){q.lo=+qp.lo;q.hi=+qp.hi;}
+  setQ(q);
+})();
+})();
+</script>
+<script>
+/* ================= Free plot ================= */
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,MINUS=MT.MINUS;
+var PAL=['#d6336c','#1c7ed6','#2b8a3e','#e8590c','#7048e8','#0c8599','#b08900','#495057'];
+
+function f2(n){n=Math.round(n*100)/100;if(n===0)n=0;return n<0?MINUS+(-n):''+n;}
+function fmtPt(x,y){return '('+f2(x)+', '+f2(y)+')';}
+
+/* ---------- expression parser ----------
+   numbers, x, + - * / ^, brackets, implicit multiplication, sqrt abs sin cos tan (degrees) ln pi */
+var FUNCS={sqrt:Math.sqrt,abs:Math.abs,sin:function(v){return Math.sin(v*Math.PI/180);},cos:function(v){return Math.cos(v*Math.PI/180);},tan:function(v){return Math.tan(v*Math.PI/180);},ln:Math.log};
+function normalise(s){return s.replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/²/g,'^2').replace(/³/g,'^3').replace(/\s+/g,'').toLowerCase();}
+function tokenize(s){
+  var out=[],i=0,m;
+  while(i<s.length){
+    var rest=s.slice(i);
+    if((m=rest.match(/^(\d+\.?\d*|\.\d+)/))){out.push({t:'n',v:parseFloat(m[1])});i+=m[1].length;}
+    else if(/^[-+*\/^()]/.test(rest)){out.push({t:'op',v:rest.charAt(0)});i++;}
+    else if(/^[a-z]/.test(rest)){
+      if(rest.charAt(0)==='x'){out.push({t:'x'});i++;}
+      else if((m=rest.match(/^(sqrt|abs|sin|cos|tan|ln)/))){out.push({t:'id',v:m[1]});i+=m[1].length;}
+      else if(rest.indexOf('pi')===0){out.push({t:'n',v:Math.PI});i+=2;}
+      else if(rest.charAt(0)==='y')throw 'Write the equation as y = … using x.';
+      else throw 'I do not know “'+rest.match(/^[a-z]+/)[0]+'”. Use x as the variable.';
+    }
+    else throw 'I cannot read “'+rest.charAt(0)+'”.';
+  }
+  return out;
+}
+function parseExpr(str){
+  var toks=tokenize(str),i=0,usesX=false;
+  function pk(){return toks[i];}
+  function isOp(t,v){return t&&t.t==='op'&&t.v===v;}
+  function startsFactor(t){return t&&(t.t==='x'||t.t==='id'||isOp(t,'('));}
+  function expr(){
+    var f=term();
+    while(isOp(pk(),'+')||isOp(pk(),'-')){var op=toks[i++].v,g=term();f=(function(f,g,op){return op==='+'?function(x){return f(x)+g(x);}:function(x){return f(x)-g(x);};})(f,g,op);}
+    return f;
+  }
+  function term(){
+    var f=unary();
+    for(;;){
+      var t=pk();if(!t)break;
+      if(isOp(t,'*')||isOp(t,'/')){i++;var g=unary();f=(function(f,g,op){return op==='*'?function(x){return f(x)*g(x);}:function(x){return f(x)/g(x);};})(f,g,t.v);}
+      else if(startsFactor(t)){var h=power();f=(function(f,h){return function(x){return f(x)*h(x);};})(f,h);}
+      else break;
+    }
+    return f;
+  }
+  function unary(){
+    if(isOp(pk(),'-')){i++;var g=unary();return function(x){return -g(x);};}
+    if(isOp(pk(),'+')){i++;return unary();}
+    return power();
+  }
+  function power(){
+    var b=atom();
+    if(isOp(pk(),'^')){i++;var e=unary();return function(x){return Math.pow(b(x),e(x));};}
+    return b;
+  }
+  function atom(){
+    var t=toks[i++];
+    if(!t)throw 'The expression ends too soon.';
+    if(t.t==='n'){var v=t.v;return function(){return v;};}
+    if(t.t==='x'){usesX=true;return function(x){return x;};}
+    if(isOp(t,'(')){var f=expr();if(!isOp(toks[i],')'))throw 'A bracket is not closed.';i++;return f;}
+    if(t.t==='id'){
+      if(!isOp(toks[i],'('))throw 'Put brackets after '+t.v+', e.g. '+t.v+'(x).';
+      i++;var g=expr();if(!isOp(toks[i],')'))throw 'A bracket is not closed.';i++;
+      var fn=FUNCS[t.v];return function(x){return fn(g(x));};
+    }
+    throw 'Check the expression near “'+(t.v||'')+'”.';
+  }
+  var f=expr();
+  if(i<toks.length){
+    if(toks[i].t==='n')throw 'Two numbers side by side — use ^ for powers (x^2) or * to multiply.';
+    throw 'Check the expression near “'+(toks[i].v||'x')+'”.';
+  }
+  return {f:f,usesX:usesX};
+}
+function compile(src){
+  var s=normalise(src);
+  if(s==='')return null;
+  s=s.replace(/^y=/,'');
+  var m=s.match(/^x=(.+)$/);
+  if(m){
+    var p=parseExpr(m[1]);
+    if(p.usesX)throw 'For a vertical line type x = a number, e.g. x = 3.';
+    var k=p.f(0);if(!isFinite(k))throw 'That constant is not a number.';
+    return {kind:'v',k:k};
+  }
+  if(s.indexOf('=')>=0)throw 'Write it as y = … (or x = a number for a vertical line).';
+  return {kind:'f',f:parseExpr(s).f};
+}
+/* a quadratic is recognised numerically, so (x-1)(x+3) and x^2-4x+3 are both found */
+function detectQuad(f){
+  var c=f(0),p=f(1),m=f(-1);
+  if(!isFinite(c)||!isFinite(p)||!isFinite(m))return null;
+  var a=(p+m)/2-c,b=(p-m)/2;
+  if(Math.abs(a)<1e-9)return null;
+  var ok=[2,-2,3,0.5,-3,5].every(function(x){var v=f(x),e=a*x*x+b*x+c;return isFinite(v)&&Math.abs(v-e)<1e-7*(1+Math.abs(e));});
+  return ok?{a:a,b:b,c:c}:null;
+}
+
+/* ---------- numeric helpers (roots, turning points) ---------- */
+function numRoots(f,x0,x1){
+  var n=1200,xs=[],ys=[],out=[],i,k;
+  for(i=0;i<=n;i++){var x=x0+(x1-x0)*i/n;xs.push(x);ys.push(f(x));}
+  for(i=0;i<n;i++){
+    var y0=ys[i],y1=ys[i+1];
+    if(!isFinite(y0)||!isFinite(y1))continue;
+    if(y0===0){out.push(xs[i]);continue;}
+    if(y0*y1<0){
+      var a=xs[i],b=xs[i+1],fa=y0;
+      for(k=0;k<60;k++){var mid=(a+b)/2,fm=f(mid);if(fm*fa<=0)b=mid;else{a=mid;fa=fm;}}
+      var r=(a+b)/2;if(Math.abs(f(r))<1e-5)out.push(r);
+    }
+  }
+  if(ys[n]===0)out.push(xs[n]);
+  return out;
+}
+function numExtrema(f,x0,x1){
+  var n=1200,xs=[],ys=[],out=[],i,k;
+  for(i=0;i<=n;i++){var x=x0+(x1-x0)*i/n;xs.push(x);ys.push(f(x));}
+  for(i=1;i<n;i++){
+    var a=ys[i-1],b=ys[i],c=ys[i+1];
+    if(!isFinite(a)||!isFinite(b)||!isFinite(c)||Math.abs(b)>1e6)continue;
+    var isMax=b>a&&b>=c,isMin=b<a&&b<=c;
+    if(!isMax&&!isMin)continue;
+    var lo=xs[i-1],hi=xs[i+1],sgn=isMax?1:-1;
+    for(k=0;k<60;k++){var m1=lo+(hi-lo)/3,m2=hi-(hi-lo)/3;if(sgn*f(m1)<sgn*f(m2))lo=m1;else hi=m2;}
+    var xm=(lo+hi)/2,last=out[out.length-1];
+    if(last&&Math.abs(last.x-xm)<1e-3&&last.type===(isMax?'max':'min'))continue;
+    out.push({x:xm,y:f(xm),type:isMax?'max':'min'});
+  }
+  return out.slice(0,40);
+}
+
+/* ---------- state ---------- */
+var rows=[],colCount=0,marks=[],G={xmin:-8,xmax:8,ymin:-8,ymax:8,xs:1,ys:1},svg,hover;
+var VW=640,VH=480,ML=46,MR=16,MT0=14,MB=32,PW=VW-ML-MR,PH=VH-MT0-MB;
+var SUB={'0.5':5,'1':5,'2':2,'5':5,'10':5};
+function sub(s){return SUB[String(s)]||5;}
+function minorX(){return G.xs/sub(G.xs);}
+function minorY(){return G.ys/sub(G.ys);}
+function X(x){return ML+(x-G.xmin)/(G.xmax-G.xmin)*PW;}
+function Y(y){return MT0+(G.ymax-y)/(G.ymax-G.ymin)*PH;}
+function snap(v,m){return Number((Math.round(v/m)*m).toFixed(6));}
+function putGrid(){$('fp_gX0').value=G.xmin;$('fp_gX1').value=G.xmax;$('fp_gY0').value=G.ymin;$('fp_gY1').value=G.ymax;$('fp_gXs').value=String(G.xs);$('fp_gYs').value=String(G.ys);}
+function info(t,c){var e=$('fp_info');e.textContent=t;e.className='msg'+(c?' '+c:'');}
+function readGrid(){
+  var x0=parseFloat($('fp_gX0').value),x1=parseFloat($('fp_gX1').value),y0=parseFloat($('fp_gY0').value),y1=parseFloat($('fp_gY1').value);
+  if(isNaN(x0)||isNaN(x1)||isNaN(y0)||isNaN(y1)||x1-x0<1||y1-y0<1||x1-x0>200||y1-y0>400){info('Choose a grid with sensible limits (at least 1 unit wide and tall).','warn');putGrid();return;}
+  G={xmin:x0,xmax:x1,ymin:y0,ymax:y1,xs:+$('fp_gXs').value,ys:+$('fp_gYs').value};info('');redraw();
+}
+function fitGrid(){
+  var ymn=0,ymx=0,vals=[];
+  rows.forEach(function(r){
+    if(r.kind==='f')for(var i=0;i<=200;i++){var x=G.xmin+(G.xmax-G.xmin)*i/200,y=r.f(x);if(isFinite(y)&&Math.abs(y)<=1e6)vals.push(y);}
+  });
+  if(vals.length){
+    vals.sort(function(a,b){return a-b;});
+    // ignore the steep ends of curves with asymptotes (such as 1/x) when they are far from the rest
+    var lo=vals[0],hi=vals[vals.length-1];
+    if(hi-lo>80){lo=vals[Math.floor(vals.length*0.04)];hi=vals[Math.ceil(vals.length*0.96)-1];}
+    ymn=Math.min(0,lo);ymx=Math.max(0,hi);
+  }
+  var span=Math.max(ymx-ymn+2,4),st=span<=14?1:span<=28?2:span<=70?5:10;
+  G.ys=st;G.ymin=Math.floor((ymn-1)/st)*st;G.ymax=Math.ceil((ymx+1)/st)*st;if(G.ymax<=G.ymin)G.ymax=G.ymin+st;
+  putGrid();redraw();
+}
+
+/* x-range that shows the vertex and roots of every quadratic (and any vertical line), with the y-axis in view */
+function autoRange(){
+  var lo=1e9,hi=-1e9;
+  rows.forEach(function(r){
+    if(r.kind==='f'&&r.q){var vx=-r.q.b/(2*r.q.a),d=r.q.b*r.q.b-4*r.q.a*r.q.c;lo=Math.min(lo,vx);hi=Math.max(hi,vx);
+      if(d>=0){var s=Math.sqrt(d);lo=Math.min(lo,(-r.q.b-s)/(2*r.q.a));hi=Math.max(hi,(-r.q.b+s)/(2*r.q.a));}}
+    else if(r.kind==='v'){lo=Math.min(lo,r.k);hi=Math.max(hi,r.k);}
+  });
+  if(lo>hi){lo=-4;hi=4;}
+  lo=Math.min(lo,0);hi=Math.max(hi,0);
+  G.xmin=Math.floor(lo)-2;G.xmax=Math.ceil(hi)+2;
+  var w=G.xmax-G.xmin;if(w<8){var e=Math.ceil((8-w)/2);G.xmin-=e;G.xmax+=e;}
+  G.xs=G.xmax-G.xmin>24?2:1;
+}
+
+/* ---------- equation rows ---------- */
+function mkRow(text){var r={text:text||'',col:PAL[colCount++%PAL.length],kind:null,err:''};return r;}
+function recompute(r){
+  r.kind=null;r.err='';r.f=null;r.q=null;
+  try{
+    var c=compile(r.text);
+    if(!c)return;
+    if(c.kind==='v'){r.kind='v';r.k=c.k;}
+    else{
+      r.kind='f';r.f=c.f;r.q=detectQuad(c.f);
+      // a constant is a horizontal line
+    }
+  }catch(e){r.err=String(e);}
+}
+function renderRows(){
+  var h=$('fp_rows');h.innerHTML='';
+  rows.forEach(function(r,idx){
+    var d=document.createElement('div');d.className='fp-row';
+    var sw=document.createElement('i');sw.className='sw';sw.style.background=r.col;
+    var inp=document.createElement('input');inp.type='text';inp.value=r.text;inp.placeholder='e.g. y = x^2 - 4x + 3   or   x = 2';inp.setAttribute('aria-label','Equation '+(idx+1));inp.autocomplete='off';inp.spellcheck=false;
+    var st=document.createElement('span');st.className='st';
+    var del=document.createElement('button');del.className='btn x';del.type='button';del.textContent='✕';del.setAttribute('aria-label','Remove equation '+(idx+1));
+    inp.oninput=function(){r.text=inp.value;recompute(r);st.textContent=r.err;redraw();fillTableSel();};
+    del.onclick=function(){rows.splice(idx,1);renderRows();redraw();fillTableSel();};
+    st.textContent=r.err;
+    d.appendChild(sw);d.appendChild(inp);d.appendChild(del);d.appendChild(st);h.appendChild(d);
+  });
+  $('fp_bAdd').disabled=rows.length>=8;
+}
+function addRow(text){if(rows.length>=8){info('Up to 8 equations at a time.','warn');return;}var r=mkRow(text);recompute(r);rows.push(r);renderRows();redraw();fillTableSel();}
+
+/* ---------- key points ---------- */
+function keyPts(r){
+  var out=[];
+  if(r.kind!=='f')return out;
+  var q=r.q;
+  if(q){
+    var vx=-q.b/(2*q.a),vy=r.f(vx),d=q.b*q.b-4*q.a*q.c,roots=[];
+    out.push({x:vx,y:vy,type:q.a>0?'min':'max',exact:true});
+    if(Math.abs(d)<1e-9)roots=[vx];else if(d>0){var s=Math.sqrt(d);roots=[(-q.b-s)/(2*q.a),(-q.b+s)/(2*q.a)];}
+    roots.forEach(function(x){out.push({x:x,y:0,type:'root'});});
+  }else{
+    numExtrema(r.f,G.xmin,G.xmax).forEach(function(e){out.push(e);});
+    numRoots(r.f,G.xmin,G.xmax).forEach(function(x){out.push({x:x,y:0,type:'root'});});
+  }
+  var y0=r.f(0);if(isFinite(y0))out.push({x:0,y:y0,type:'yint'});
+  return out;
+}
+function asFn(r){return r.kind==='f'?r.f:null;}
+function intersections(){
+  var out=[],i,j;
+  for(i=0;i<rows.length;i++)for(j=i+1;j<rows.length;j++){
+    var a=rows[i],b=rows[j];
+    if(a.kind==='v'&&b.kind==='v')continue;
+    if(a.kind==='v'||b.kind==='v'){
+      var v=a.kind==='v'?a:b,f=a.kind==='v'?b:a;
+      if(f.kind==='f'){var y=f.f(v.k);if(isFinite(y))out.push({x:v.k,y:y,type:'int'});}
+      continue;
+    }
+    if(a.kind==='f'&&b.kind==='f'){
+      var fa=a.f,fb=b.f;
+      numRoots(function(x){return fa(x)-fb(x);},G.xmin,G.xmax).forEach(function(x){out.push({x:x,y:fa(x),type:'int'});});
+    }
+  }
+  return out.slice(0,40);
+}
+function allSpecial(){
+  var out=[];
+  rows.forEach(function(r,i){keyPts(r).forEach(function(p){p.row=i;out.push(p);});});
+  intersections().forEach(function(p){out.push(p);});
+  return out;
+}
+
+/* ---------- drawing ---------- */
+function segs(f){
+  var n=700,span=G.ymax-G.ymin,out=[],cur=[],prev=null,i;
+  for(i=0;i<=n;i++){
+    var x=G.xmin+(G.xmax-G.xmin)*i/n,y=f(x);
+    if(!isFinite(y)||Math.abs(y)>1e7){if(cur.length>1)out.push(cur);cur=[];prev=null;continue;}
+    if(prev!==null&&Math.abs(y-prev)>3*span){if(cur.length>1)out.push(cur);cur=[];}
+    cur.push(X(x).toFixed(1)+','+Y(y).toFixed(1));prev=y;
+  }
+  if(cur.length>1)out.push(cur);
+  return out;
+}
+function label(x,y,txt,col,dy){
+  var sx=X(x),sy=Y(y),right=sx<ML+PW-110;
+  return el('text',{x:sx+(right?9:-9),y:sy+(dy==null?-9:dy),'text-anchor':right?'start':'end','font-size':11,'font-weight':800,fill:col||'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3.2},txt);
+}
+function drawGraph(){
+  svg=$('fp_svg');MT.clear(svg);
+  var defs=el('defs',{}),cp=el('clipPath',{id:'fp_clip'});cp.appendChild(el('rect',{x:ML,y:MT0,width:PW,height:PH}));defs.appendChild(cp);svg.appendChild(defs);
+  svg.appendChild(el('rect',{x:ML,y:MT0,width:PW,height:PH,fill:'#fff'}));
+  var mx=minorX(),my=minorY(),sx=sub(G.xs),sy=sub(G.ys),i,v;
+  var i0=Math.ceil(G.xmin/mx-1e-9),i1=Math.floor(G.xmax/mx+1e-9),j0=Math.ceil(G.ymin/my-1e-9),j1=Math.floor(G.ymax/my+1e-9);
+  var showMinor=(i1-i0)+(j1-j0)<=260,grid=el('g',{});
+  for(i=i0;i<=i1;i++){var maj=((i%sx)+sx)%sx===0;if(!maj&&!showMinor)continue;v=Number((i*mx).toFixed(6));
+    grid.appendChild(el('line',{x1:X(v),y1:MT0,x2:X(v),y2:MT0+PH,stroke:maj?'#bfc3a4':'#e6e8d6','stroke-width':maj?1.2:.7}));}
+  for(i=j0;i<=j1;i++){var majy=((i%sy)+sy)%sy===0;if(!majy&&!showMinor)continue;v=Number((i*my).toFixed(6));
+    grid.appendChild(el('line',{x1:ML,y1:Y(v),x2:ML+PW,y2:Y(v),stroke:majy?'#bfc3a4':'#e6e8d6','stroke-width':majy?1.2:.7}));}
+  svg.appendChild(grid);
+  var ax0=G.xmin<=0&&G.xmax>=0,ay0=G.ymin<=0&&G.ymax>=0,xAxisY=ay0?Y(0):MT0+PH,yAxisX=ax0?X(0):ML;
+  svg.appendChild(el('line',{x1:ML,y1:xAxisY,x2:ML+PW,y2:xAxisY,stroke:'#302e20','stroke-width':2}));
+  svg.appendChild(el('line',{x1:yAxisX,y1:MT0,x2:yAxisX,y2:MT0+PH,stroke:'#302e20','stroke-width':2}));
+  for(i=i0;i<=i1;i++){if(((i%sx)+sx)%sx!==0)continue;v=Number((i*mx).toFixed(6));if(v===0)continue;
+    svg.appendChild(el('text',{x:X(v),y:xAxisY+14,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#52563e'},f2(v)));}
+  for(i=j0;i<=j1;i++){if(((i%sy)+sy)%sy!==0)continue;v=Number((i*my).toFixed(6));if(v===0)continue;
+    svg.appendChild(el('text',{x:yAxisX-5,y:Y(v)+4,'text-anchor':'end','font-size':11,'font-weight':700,fill:'#52563e'},f2(v)));}
+  if(ax0&&ay0)svg.appendChild(el('text',{x:yAxisX-5,y:xAxisY+14,'text-anchor':'end','font-size':11,'font-weight':700,fill:'#52563e'},'0'));
+  svg.appendChild(el('text',{x:ML+PW-4,y:xAxisY-6,'text-anchor':'end','font-size':14,'font-style':'italic','font-weight':800,fill:'#302e20'},'x'));
+  svg.appendChild(el('text',{x:yAxisX+8,y:MT0+13,'font-size':14,'font-style':'italic','font-weight':800,fill:'#302e20'},'y'));
+  svg.appendChild(el('rect',{x:ML,y:MT0,width:PW,height:PH,fill:'none',stroke:'#9aa07f','stroke-width':1}));
+
+  var clip=el('g',{'clip-path':'url(#fp_clip)'});svg.appendChild(clip);
+  var showSym=$('fp_tSym').checked,showTp=$('fp_tTp').checked,showRoots=$('fp_tRoots').checked,showY=$('fp_tYint').checked,showInt=$('fp_tInt').checked;
+  var labs=[];
+  rows.forEach(function(r,idx){
+    if(r.kind==='f'){
+      segs(r.f).forEach(function(s){clip.appendChild(el('polyline',{points:s.join(' '),fill:'none',stroke:r.col,'stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'}));});
+    }else if(r.kind==='v'){
+      clip.appendChild(el('line',{x1:X(r.k),y1:MT0,x2:X(r.k),y2:MT0+PH,stroke:r.col,'stroke-width':2.6,'stroke-dasharray':'8 5'}));
+      labs.push(el('text',{x:X(r.k)+5,y:MT0+(idx%4)*14+26,'font-size':11.5,'font-weight':800,fill:r.col,'paint-order':'stroke',stroke:'#fff','stroke-width':3},'x = '+f2(r.k)));
+    }
+    if(r.kind==='f'&&r.q&&showSym){
+      var vx=-r.q.b/(2*r.q.a);
+      clip.appendChild(el('line',{x1:X(vx),y1:MT0,x2:X(vx),y2:MT0+PH,stroke:r.col,'stroke-width':2,'stroke-dasharray':'3 5',opacity:.9}));
+      labs.push(el('text',{x:X(vx)+5,y:MT0+PH-8-(idx%4)*14,'font-size':11.5,'font-weight':800,fill:r.col,'paint-order':'stroke',stroke:'#fff','stroke-width':3},'line of symmetry: x = '+f2(vx)));
+    }
+    if(r.kind==='f'){
+      keyPts(r).forEach(function(p){
+        var show=(p.type==='root'&&showRoots)||(p.type==='yint'&&showY)||((p.type==='max'||p.type==='min')&&showTp);
+        if(!show)return;
+        var name=p.type==='max'?(p.exact?'Maximum ':'Local max '):p.type==='min'?(p.exact?'Minimum ':'Local min '):'';
+        clip.appendChild(el('circle',{cx:X(p.x),cy:Y(p.y),r:6,fill:p.type==='max'||p.type==='min'?'#212529':'#fff',stroke:r.col,'stroke-width':p.type==='max'||p.type==='min'?2:3}));
+        labs.push(label(p.x,p.y,name+fmtPt(p.x,p.y),'#212529',p.type==='min'?17:-9));
+      });
+    }
+  });
+  if(showInt)intersections().forEach(function(p){
+    clip.appendChild(el('circle',{cx:X(p.x),cy:Y(p.y),r:6,fill:'#fff',stroke:'#212529','stroke-width':2.6}));
+    labs.push(label(p.x,p.y,fmtPt(p.x,p.y),'#212529',-9));
+  });
+  // student marks
+  marks.forEach(function(p){
+    if(p.x<G.xmin-1e-9||p.x>G.xmax+1e-9||p.y<G.ymin-1e-9||p.y>G.ymax+1e-9)return;
+    clip.appendChild(el('path',{d:'M'+(X(p.x)-6)+' '+(Y(p.y)-6)+'L'+(X(p.x)+6)+' '+(Y(p.y)+6)+'M'+(X(p.x)+6)+' '+(Y(p.y)-6)+'L'+(X(p.x)-6)+' '+(Y(p.y)+6),stroke:'#e8590c','stroke-width':3.2,'stroke-linecap':'round'}));
+    labs.push(label(p.x,p.y,fmtPt(p.x,p.y),'#c2410c',17));
+  });
+  labs.forEach(function(t){svg.appendChild(t);});
+  hover=el('circle',{cx:-20,cy:-20,r:7,fill:'rgba(92,124,250,.15)',stroke:'#5c7cfa','stroke-width':2,'pointer-events':'none'});svg.appendChild(hover);
+}
+function marksText(){
+  var h=$('fp_marks');
+  if(!marks.length){h.innerHTML='';return;}
+  var sp=allSpecial(),tx=minorX()/2+1e-9,ty=minorY()/2+1e-9,names={max:'the <b>maximum point</b>',min:'the <b>minimum point</b>',root:'a <b>root</b> (x-intercept)',yint:'the <b>y-intercept</b>',int:'a point where two graphs/lines <b>meet</b>'};
+  var parts=marks.map(function(m){
+    var hit=sp.filter(function(p){return Math.abs(p.x-m.x)<=tx&&Math.abs(p.y-m.y)<=ty;})[0];
+    var s='<b>'+fmtPt(m.x,m.y)+'</b>';
+    if(hit)s+=' is '+names[hit.type]+(hit.row!=null&&rows.length>1?' of graph '+(hit.row+1):'')+' ✔';
+    return s;
+  });
+  h.innerHTML='Marked: '+parts.join(' &nbsp;·&nbsp; ');
+}
+function redraw(){
+  drawGraph();marksText();
+  var needSym=$('fp_tSym').checked&&rows.some(function(r){return r.kind==='f';})&&!rows.some(function(r){return r.q;});
+  if(needSym)info('A line of symmetry is shown for quadratic graphs (the ones with an x² term).','hint');
+  else if($('fp_info').classList.contains('hint'))info('');
+  buildTable();
+}
+
+/* ---------- pointer ---------- */
+function raw(e){var r=svg.getBoundingClientRect();return {sx:(e.clientX-r.left)/r.width*VW,sy:(e.clientY-r.top)/r.height*VH};}
+function inPlot(s){return s.sx>=ML&&s.sx<=ML+PW&&s.sy>=MT0&&s.sy<=MT0+PH;}
+function toPt(s){var x=G.xmin+(s.sx-ML)/PW*(G.xmax-G.xmin),y=G.ymax-(s.sy-MT0)/PH*(G.ymax-G.ymin);return {x:snap(x,minorX()),y:snap(y,minorY())};}
+function setHover(p){
+  if(!hover)return;
+  if(!p){hover.setAttribute('cx',-20);hover.setAttribute('cy',-20);$('fp_read').textContent='move over the grid';return;}
+  hover.setAttribute('cx',X(p.x));hover.setAttribute('cy',Y(p.y));$('fp_read').textContent=fmtPt(p.x,p.y);
+}
+var fsvg=$('fp_svg');
+fsvg.addEventListener('mousemove',function(e){var s=raw(e);setHover(inPlot(s)?toPt(s):null);});
+fsvg.addEventListener('mouseleave',function(){setHover(null);});
+fsvg.addEventListener('click',function(e){
+  var s=raw(e);if(!inPlot(s))return;
+  var p=toPt(s),k=-1;marks.forEach(function(m,i){if(Math.abs(m.x-p.x)<1e-6&&Math.abs(m.y-p.y)<1e-6)k=i;});
+  if(k>=0)marks.splice(k,1);else marks.push(p);
+  redraw();setHover(p);
+});
+
+/* ---------- table of values ---------- */
+function fillTableSel(){
+  var s=$('fp_tSel'),cur=s.value;s.innerHTML='';
+  rows.forEach(function(r,i){if(r.kind==='f'){var o=document.createElement('option');o.value=i;o.textContent='graph '+(i+1)+':  '+r.text.replace(/\s+/g,' ');s.appendChild(o);}});
+  if(cur&&s.querySelector('option[value="'+cur+'"]'))s.value=cur;
+  buildTable();
+}
+function buildTable(){
+  $('fp_tblCard').hidden=!$('fp_tTbl').checked;
+  if(!$('fp_tTbl').checked)return;
+  var h=$('fp_tHost');h.innerHTML='';
+  var r=rows[+$('fp_tSel').value];
+  if(!r||r.kind!=='f'){h.textContent='Type an equation above first.';return;}
+  var x0=parseFloat($('fp_tx0').value),x1=parseFloat($('fp_tx1').value),st=parseFloat($('fp_tst').value);
+  if(isNaN(x0)||isNaN(x1)||isNaN(st)||st<=0||x1<x0){h.textContent='Choose x from, to and a positive step.';return;}
+  var n=Math.floor((x1-x0)/st+1e-9)+1;
+  if(n>25){h.textContent='That makes '+n+' columns — use a larger step (at most 25 values).';return;}
+  var t=document.createElement('table'),rx=t.insertRow(),ry=t.insertRow();t.className='vt';rx.className='rx';ry.className='ry';
+  [['x',rx],['y',ry]].forEach(function(p){var th=document.createElement('th');th.className='rl';th.textContent=p[0];p[1].appendChild(th);});
+  for(var i=0;i<n;i++){var x=Math.round((x0+i*st)*1e6)/1e6,y=r.f(x);rx.insertCell().textContent=f2(x);ry.insertCell().textContent=isFinite(y)?f2(y):'undefined';}
+  h.appendChild(t);
+}
+
+/* ---------- buttons ---------- */
+$('fp_bAdd').onclick=function(){addRow('');var inps=document.querySelectorAll('#fp_rows input');if(inps.length)inps[inps.length-1].focus();};
+$('fp_bV').onclick=function(){var k=parseFloat($('fp_vx').value);if(isNaN(k)){info('Type a number for x.','warn');return;}addRow('x = '+f2(k).replace(MINUS,'-'));};
+$('fp_bH').onclick=function(){var k=parseFloat($('fp_hy').value);if(isNaN(k)){info('Type a number for y.','warn');return;}addRow('y = '+f2(k).replace(MINUS,'-'));};
+$('fp_bReset').onclick=function(){rows=[];colCount=0;marks=[];renderRows();G={xmin:-8,xmax:8,ymin:-8,ymax:8,xs:1,ys:1};putGrid();info('');addRow('y = x^2 - 4x + 3');};
+$('fp_bClear').onclick=function(){marks=[];redraw();};
+$('fp_bFit').onclick=fitGrid;
+$('fp_ex').onchange=function(){
+  var v=$('fp_ex').value;if(!v)return;
+  rows=[];colCount=0;marks=[];renderRows();addRow(v);$('fp_ex').value='';fitGrid();
+};
+['fp_gX0','fp_gX1','fp_gY0','fp_gY1','fp_gXs','fp_gYs'].forEach(function(id){$(id).onchange=readGrid;});
+['fp_tSym','fp_tTp','fp_tRoots','fp_tYint','fp_tInt','fp_tTbl'].forEach(function(id){$(id).onchange=redraw;});
+['fp_tSel','fp_tx0','fp_tx1','fp_tst'].forEach(function(id){$(id).onchange=buildTable;$(id).oninput=buildTable;});
+
+/* test hook */
+window.__FP={autoRange:autoRange,fitGrid:fitGrid,compile:compile,rows:function(){return rows;},keyPts:keyPts,intersections:intersections,detectQuad:detectQuad,setGrid:function(g){G=g;putGrid();redraw();},addRow:addRow,marks:function(){return marks;},addMark:function(x,y){marks.push({x:x,y:y});redraw();},redraw:redraw,G:function(){return G;}};
+putGrid();
+var fqp=MT.qp();
+if(fqp&&fqp.tab==='free'&&fqp.rows&&fqp.rows.length){
+  // a question's own curve (and any line already drawn in it)
+  fqp.rows.slice(0,8).forEach(function(t){var r=mkRow(t);recompute(r);rows.push(r);});
+  renderRows();
+  if(fqp.x&&fqp.x.length===2){G.xmin=Math.floor(fqp.x[0])-1;G.xmax=Math.ceil(fqp.x[1])+1;G.xs=G.xmax-G.xmin>24?2:1;}else autoRange();
+  fitGrid();fillTableSel();
+}else addRow('y = x^2 - 4x + 3');
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

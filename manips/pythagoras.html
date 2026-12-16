@@ -1,0 +1,246 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Pythagoras' Theorem — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Pythagoras' Theorem</h1>
+  </header>
+  <p class="lead">See why a² + b² = c² with squares on the sides, find a missing side step by step, test whether a triangle is right-angled, and use Pythagoras in real problems (ladders, diagonals, heights, distances).</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="sq" aria-selected="false">Squares on the sides</button>
+    <button class="tab" role="tab" data-tab="find" aria-selected="false">Find a side</button>
+    <button class="tab" role="tab" data-tab="conv" aria-selected="false">Is it right-angled?</button>
+    <button class="tab" role="tab" data-tab="apply" aria-selected="false">Real problems</button>
+    <button class="tab" role="tab" data-tab="ch" aria-selected="false">Challenge problems</button>
+    <button class="tab" role="tab" data-tab="prac" aria-selected="false">Practice</button>
+  </div>
+
+  <!-- ===== Squares on the sides ===== -->
+  <section class="panel" data-panel="sq" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">a</span><input type="range" id="sA" min="1" max="12" value="3" aria-label="Side a"><b id="sAt"></b>
+        <span class="lbl">b</span><input type="range" id="sB" min="1" max="12" value="4" aria-label="Side b"><b id="sBt"></b></div>
+      <svg class="fig" id="sSvg" viewBox="0 0 900 420" role="img" aria-label="Right triangle with squares on its sides"></svg>
+      <div class="big" id="sEq"></div>
+      <div class="msg hint mt-facts" id="sMsg"></div>
+    </div>
+  </section>
+
+  <!-- ===== Find a side ===== -->
+  <section class="panel" data-panel="find" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Find the</span><select id="fT" aria-label="Which side"><option value="mix">Mixed</option><option value="hyp">hypotenuse</option><option value="leg">shorter side</option></select><button class="btn pri" id="fNew">New triangle</button></div>
+      <div class="mt-qtext mt-hide" id="fQ"></div>
+      <svg class="fig" id="fSvg" viewBox="0 0 900 300" role="img" aria-label="Right triangle with one unknown side"></svg>
+      <div class="msg hint mt-facts" id="fMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="fCoach"></div>
+      <div class="mt-steps" id="fSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="fChk">Check</button><button class="btn" id="fHint">Hint</button><button class="btn" id="fShow">Show the working</button></div>
+      <p class="msg" id="fRes"></p><div class="mt-wk" id="fWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Right-angled? ===== -->
+  <section class="panel" data-panel="conv" hidden>
+    <div class="card">
+      <div class="row"><button class="btn pri" id="cNew">New triangle</button></div>
+      <div class="mt-qtext mt-hide" id="cQ"></div>
+      <svg class="fig" id="cSvg" viewBox="0 0 900 260" role="img" aria-label="Triangle with three sides"></svg>
+      <div class="msg hint mt-facts" id="cMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="cCoach"></div>
+      <div class="mt-steps" id="cSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="cChk">Check</button><button class="btn" id="cHint">Hint</button><button class="btn" id="cShow">Show the working</button></div>
+      <p class="msg" id="cRes"></p><div class="mt-wk" id="cWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Real problems ===== -->
+  <section class="panel" data-panel="apply" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="aT" aria-label="Kind of problem"><option value="mix">Mixed</option><option value="ladder">A ladder against a wall</option><option value="diag">Diagonal of a rectangle</option><option value="iso">Height and area of an isosceles triangle</option><option value="grid">Distance between two points</option></select><button class="btn pri" id="aNew">New problem</button></div>
+      <div class="mt-qtext mt-hide" id="aQ"></div>
+      <svg class="fig" id="aSvg" viewBox="0 0 900 300" role="img" aria-label="The situation drawn as a right-angled triangle"></svg>
+      <div class="msg hint mt-facts" id="aMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="aCoach"></div>
+      <div class="mt-steps" id="aSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="aChk">Check</button><button class="btn" id="aHint">Hint</button><button class="btn" id="aShow">Show the working</button></div>
+      <p class="msg" id="aRes"></p><div class="mt-wk" id="aWork" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Practice ===== -->
+  <section class="panel" data-panel="ch" hidden></section>
+  <section class="panel" data-panel="prac" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Question</span><select id="pT" aria-label="Kind"><option value="mix">Mixed</option><option value="hyp">Find the hypotenuse</option><option value="leg">Find a shorter side</option><option value="triple">Complete the Pythagorean triple</option><option value="area">Area of a right-angled triangle (find the missing leg)</option></select><button class="btn pri" id="pNew">New question</button></div>
+      <div class="mt-qtype" id="pType"></div>
+      <svg class="fig" id="pSvg" viewBox="0 0 900 260" role="img" aria-label="Triangle for the question"></svg>
+      <div class="mt-qtext" id="pQ"></div>
+      <p class="mt-ask" id="pAsk"></p>
+      <div class="row" style="justify-content:center"><input type="number" id="pAns" step="any" style="width:150px" aria-label="Your answer"><button class="btn pri" id="pChk">Check</button><button class="btn" id="pHint">Hint</button><button class="btn" id="pShow">Show working</button></div>
+      <p class="msg" id="pRes"></p><div class="mt-wk" id="pWork" hidden></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script src="challenge.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS,pick=MT.pick;
+function r1(x){return MT.round(x,1);}
+function r2(x){return MT.round(x,2);}
+function tx(svg,x,y,s,o){o=o||{};svg.appendChild(el('text',{x:x,y:y,'text-anchor':o.a||'middle','font-size':o.s||18,'font-weight':900,fill:o.f||'#302e20','paint-order':'stroke',stroke:'#fff','stroke-width':3},s));}
+var TRIP=[[3,4,5],[5,12,13],[8,15,17],[6,8,10],[7,24,25],[9,12,15],[20,21,29],[9,40,41],[12,16,20],[15,20,25]];
+
+/* ================= Squares on the sides ================= */
+function sqDraw(){
+  var a=+$('sA').value,b=+$('sB').value,c=Math.sqrt(a*a+b*b),svg=$('sSvg'),sa=MT.showAns();MT.clear(svg);$('sAt').textContent=a;$('sBt').textContent=b;
+  var u=Math.max(10,Math.min(Math.min(24,300/(a+b)),26)),x0=300,y0=300,A=[x0,y0],B=[x0+b*u,y0],C=[x0,y0-a*u];
+  svg.appendChild(el('rect',{x:x0,y:y0,width:b*u,height:b*u,fill:'#a5d8ff','fill-opacity':.7,stroke:'#1c6fb8','stroke-width':2}));
+  svg.appendChild(el('rect',{x:x0-a*u,y:y0-a*u,width:a*u,height:a*u,fill:'#b2f2bb','fill-opacity':.7,stroke:'#2f9e55','stroke-width':2}));
+  var dx=C[0]-B[0],dy=C[1]-B[1],nx=-dy,ny=dx,P3=[B[0]+nx,B[1]+ny],P4=[C[0]+nx,C[1]+ny];
+  svg.appendChild(el('polygon',{points:B+' '+C+' '+P4+' '+P3,fill:'#ffc9c9','fill-opacity':.7,stroke:'#d6336c','stroke-width':2}));
+  svg.appendChild(el('polygon',{points:A+' '+B+' '+C,fill:'#fffdf7',stroke:'#302e20','stroke-width':3}));
+  svg.appendChild(el('rect',{x:x0,y:y0-12,width:12,height:12,fill:'none',stroke:'#302e20','stroke-width':2}));
+  tx(svg,x0-a*u/2,y0-a*u/2+6,'a² = '+(a*a),{f:'#256536'});tx(svg,x0+b*u/2,y0+b*u/2+6,'b² = '+(b*b),{f:'#1c6fb8'});
+  tx(svg,(B[0]+C[0]+P3[0]+P4[0])/4,(B[1]+C[1]+P3[1]+P4[1])/4+6,sa?'c² = '+(a*a+b*b):'c² = ?',{f:'#b0214f'});
+  $('sEq').textContent=a+'² + '+b+'² = '+(a*a)+' + '+(b*b)+' = '+(a*a+b*b)+' = c²,  so c = '+r2(c);
+  $('sMsg').innerHTML='The area of the square on the <b>longest side</b> (the hypotenuse) equals the <b>sum</b> of the areas of the squares on the other two sides.'+(Number.isInteger(c)?' ('+a+', '+b+', '+c+') is a <b>Pythagorean triple</b>: all three sides are whole numbers.':' Here c is not a whole number.');
+}
+['sA','sB'].forEach(function(i){$(i).oninput=sqDraw;});MT.reveal.push(sqDraw);
+
+/* ================= Find a side ================= */
+function drawTri(svg,a,b,c,lblA,lblB,lblC,un,sa){
+  MT.clear(svg);var u=Math.min(26,190/Math.max(a,b)),x0=300,y0=250;
+  svg.appendChild(el('polygon',{points:[x0,y0]+' '+[x0+b*u,y0]+' '+[x0,y0-a*u],fill:'#cfe8ff',stroke:'#302e20','stroke-width':3}));
+  svg.appendChild(el('rect',{x:x0,y:y0-12,width:12,height:12,fill:'none',stroke:'#302e20','stroke-width':2}));
+  tx(svg,x0-10,y0-a*u/2,lblA,{a:'end',f:lblA.charAt(0)==='x'||lblA.charAt(0)==='?'?'#d6336c':'#302e20'});
+  tx(svg,x0+b*u/2,y0+24,lblB,{f:lblB.charAt(0)==='x'||lblB.charAt(0)==='?'?'#d6336c':'#302e20'});
+  tx(svg,x0+b*u/2+14,y0-a*u/2-8,lblC,{a:'start',f:lblC.charAt(0)==='x'||lblC.charAt(0)==='?'?'#d6336c':'#302e20'});
+}
+var FQ=null;
+function fGen(){
+  var sel=$('fT').value,hyp=sel==='hyp'?true:sel==='leg'?false:Math.random()<0.5,a,b,c;
+  if(Math.random()<0.5){var t=pick(TRIP);a=t[0];b=t[1];c=t[2];if(Math.random()<0.5){var s=a;a=b;b=s;}}else if(hyp){a=ri(3,14);b=ri(3,14);c=Math.sqrt(a*a+b*b);}else{b=ri(3,12);c=ri(b*10+8,b*10+100)/10;a=Math.sqrt(c*c-b*b);}
+  FQ={a:a,b:b,c:c,hyp:hyp,u:'cm'};
+}
+function fBuild(){
+  var Q=FQ,a=Q.a,b=Q.b,c=Q.c,hyp=Q.hyp,un=Q.u||'cm',G={},ans=hyp?c:a,exact=Number.isInteger(ans);
+  /* the known short side is b; for a leg, a is unknown */
+  $('fQ').textContent=hyp?'Find the hypotenuse x.':'Find the shorter side x (the hypotenuse is '+r1(c)+' '+un+').';
+  if(hyp)G.steps=[{label:a+'² ('+un+'²)',sub:'square the first short side',ans:a*a,tol:1e-9,hint:a+' × '+a+'.'},{label:b+'² ('+un+'²)',sub:'square the other short side',ans:b*b,tol:1e-9,hint:b+' × '+b+'.'},{label:'x² = '+a+'² + '+b+'²',sub:'add the squares',ans:a*a+b*b,tol:1e-9,hint:'The square on the hypotenuse is the SUM: '+(a*a)+' + '+(b*b)+'.'},{label:'x ('+un+')',sub:'square root, 1 d.p. if needed',ans:r1(c),tol:0.051,hint:'x = √'+(a*a+b*b)+'.'}];
+  else G.steps=[{label:r1(c)+'² ('+un+'²)',sub:'square the hypotenuse',ans:c*c,tol:Math.max(0.011,c*c*0.0006),hint:r1(c)+' × '+r1(c)+' (use the exact value '+(Number.isInteger(c)?c:r2(c))+').'},{label:b+'² ('+un+'²)',sub:'square the known short side',ans:b*b,tol:1e-9,hint:b+' × '+b+'.'},{label:'x² = '+r1(c)+'² − '+b+'²',sub:'SUBTRACT the squares',ans:a*a,tol:Math.max(0.011,c*c*0.0006),hint:'To find a shorter side, take the smaller square away from the square on the hypotenuse.'},{label:'x ('+un+')',sub:'square root, 1 d.p. if needed',ans:r1(a),tol:0.051,hint:'x = √'+(a*a)+'.'}];
+  G.final='x = '+(exact?ans:r1(ans))+' '+un+'.';
+  G.facts='<b>Pythagoras:</b> (hypotenuse)² = (short side)² + (short side)². The hypotenuse is the side opposite the right angle and is the <b>longest</b>. '+(hyp?'To find it, <b>add</b> the squares, then take the square root.':'To find a shorter side, <b>subtract</b>, then take the square root.');
+  G.work=hyp?'<div>x² = '+a+'² + '+b+'² = '+(a*a)+' + '+(b*b)+' = '+(a*a+b*b)+'</div><div>x = √'+(a*a+b*b)+' = <b>'+(exact?c:r1(c))+' '+un+'</b>'+(exact?'':' (1 d.p.)')+'.</div>':'<div>x² = '+r1(c)+'² − '+b+'² = '+r2(c*c)+' − '+(b*b)+' = '+r2(a*a)+'</div><div>x = √'+r2(a*a)+' = <b>'+(exact?a:r1(a))+' '+un+'</b>'+(exact?'':' (1 d.p.)')+'.</div>';
+  G.draw=function(sa){drawTri($('fSvg'),a,b,c,hyp?String(a)+' '+un:(sa?a+' '+un:'x '+un),b+' '+un,hyp?(sa?r1(c)+' '+un:'x '+un):r1(c)+' '+un,un,sa);};
+  return G;
+}
+var FS=MT.Stepper('f',fBuild);$('fNew').onclick=function(){fGen();FS.go(false);};$('fT').onchange=function(){fGen();FS.go(false);};
+
+/* ================= Is it right-angled? ================= */
+var CQ=null;
+function cGen(){var t=pick(TRIP).slice(),right=Math.random()<0.5;if(!right)t[ri(0,2)]+=pick([1,2,-1]);if(t.some(function(v){return v<=0;}))t=[3,4,5];var sh=t.slice().sort(function(){return Math.random()-0.5;});CQ={t:sh};}
+function cBuild(){
+  var s=CQ.t.slice(),G={},sorted=s.slice().sort(function(a,b){return a-b;}),a=sorted[0],b=sorted[1],c=sorted[2],l=a*a+b*b,r=c*c,right=l===r;
+  $('cQ').textContent='A triangle has sides '+s[0]+' cm, '+s[1]+' cm and '+s[2]+' cm. Is it right-angled?';
+  G.steps=[{label:'Longest side (cm)',sub:'it would be the hypotenuse',ans:c,tol:1e-9,hint:'Pick the biggest of the three numbers.'},{label:'Sum of the squares of the two shorter sides',sub:a+'² + '+b+'²',ans:l,tol:1e-9,hint:a+' × '+a+' + '+b+' × '+b+'.'},{label:'Square of the longest side',sub:c+'²',ans:r,tol:1e-9,hint:c+' × '+c+'.'},{label:'Right-angled?',sub:'are the two results equal?',choice:['Yes','No'],ans:right?'Yes':'No',hint:'It is right-angled only if a² + b² = c² <b>exactly</b>. Compare '+l+' and '+r+'.'.replace(/<\/?b>/g,'')}];
+  G.final=right?'Yes: '+l+' = '+r+', so by the converse of Pythagoras the triangle is right-angled.':'No: '+l+' ≠ '+r+', so it is not right-angled'+(l>r?' (it is acute: the sum is bigger).':' (it is obtuse: the sum is smaller).');
+  G.facts='<b>Converse of Pythagoras:</b> if a² + b² = c² for the sides (c the longest) then the triangle has a right angle. Always test the <b>longest</b> side as c.';
+  G.work='<div>Longest side = '+c+'.</div><div>'+a+'² + '+b+'² = '+(a*a)+' + '+(b*b)+' = <b>'+l+'</b>; '+c+'² = <b>'+r+'</b>.</div><div>'+G.final+'</div>';
+  G.draw=function(sa){var v=$('cSvg');MT.clear(v);var u=5.2,x0=140,y0=215,Bx=x0+c*u*1.1,ca=(a*a+c*c-b*b)/(2*a*c),ang=Math.acos(Math.max(-1,Math.min(1,ca)));
+    var Px=x0+b*u*1.1*0,pts=[[x0,y0],[x0+c*u,y0],[x0+a*u*Math.cos(ang),y0-a*u*Math.sin(ang)]];v.appendChild(el('polygon',{points:pts.map(function(p){return p.join(',');}).join(' '),fill:'#eef2de',stroke:'#385943','stroke-width':3}));
+    tx(v,(pts[0][0]+pts[1][0])/2,y0+24,c+' cm',{s:16});tx(v,(pts[0][0]+pts[2][0])/2-16,(pts[0][1]+pts[2][1])/2,a+' cm',{a:'end',s:16});tx(v,(pts[1][0]+pts[2][0])/2+16,(pts[1][1]+pts[2][1])/2,b+' cm',{a:'start',s:16});
+    tx(v,600,100,sa?(a+'² + '+b+'² = '+l):'a² + b² = ?',{a:'start',s:20,f:'#256536'});tx(v,600,140,sa?(c+'² = '+r):'c² = ?',{a:'start',s:20,f:'#b0214f'});if(sa)tx(v,600,185,right?'equal → right-angled ✓':'not equal → not right-angled',{a:'start',s:18,f:right?'#2f9e55':'#c92a2a'});};
+  return G;
+}
+var CS=MT.Stepper('c',cBuild);$('cNew').onclick=function(){cGen();CS.go(false);};
+
+/* ================= Real problems ================= */
+var AQ=null;
+function aGen(){
+  var sel=$('aT').value,t=sel==='mix'?pick(['ladder','diag','iso','grid']):sel,tr=pick(TRIP);
+  if(t==='ladder'){var L=tr[2],f=tr[0],h=tr[1];if(Math.random()<0.5){f=tr[1];h=tr[0];}if(Math.random()<0.4){f=ri(15,40)/10;L=ri(5,9)+ri(0,9)/10;if(L<=f+1)L=f+3;h=Math.sqrt(L*L-f*f);}AQ={t:t,L:L,f:f,h:h};}
+  else if(t==='diag'){var w=tr[0]*pick([1,2]),hh=tr[1]*(w===tr[0]?1:2);if(Math.random()<0.5){w=ri(8,40);hh=ri(8,40);}AQ={t:t,w:w,h:hh,d:Math.sqrt(w*w+hh*hh)};}
+  else if(t==='iso'){var k=pick([1,2]),half=tr[0]*k,hgt=tr[1]*k,side=tr[2]*k;AQ={t:t,half:half,hgt:hgt,side:side};}
+  else{var x1=ri(-6,2),y1=ri(-5,3),dx=pick([3,4,5,6,8,9,12]),dy=pick([4,3,12,8,15,5,6]);if(Math.random()<0.5){dx=tr[0];dy=tr[1];}AQ={t:t,x1:x1,y1:y1,x2:x1+dx,y2:y1+dy,dx:dx,dy:dy};}
+}
+function aBuild(){
+  var Q=AQ,G={},t=Q.t;
+  if(t==='ladder'){var L=Q.L,f=Q.f,h=Q.h;$('aQ').textContent='A '+r1(L)+' m ladder leans against a vertical wall. Its foot is '+r1(f)+' m from the wall. How high up the wall does it reach? (1 d.p.)';
+    G.steps=[{label:'Ladder² (m²)',sub:'the ladder is the hypotenuse',ans:L*L,tol:Math.max(0.011,L*L*0.0006),hint:'The ladder is the longest side (opposite the right angle at the wall base). Square '+r1(L)+'.'},{label:'Foot distance² (m²)',sub:'distance from the wall',ans:f*f,tol:Math.max(0.011,f*f*0.0006),hint:'Square '+r1(f)+'.'},{label:'Height² (m²)',sub:'hypotenuse² − other²',ans:h*h,tol:Math.max(0.011,L*L*0.0006),hint:'Height is a shorter side, so SUBTRACT: '+r2(L*L)+' − '+r2(f*f)+'.'},{label:'Height (m)',sub:'square root, 1 d.p.',ans:r1(h),tol:0.051,hint:'√'+r2(h*h)+'.'}];
+    G.final='The ladder reaches '+r1(h)+' m up the wall.';G.facts='The wall, the ground and the ladder make a right-angled triangle. The ladder is the <b>hypotenuse</b>.';G.work='<div>h² = '+r1(L)+'² − '+r1(f)+'² = '+r2(L*L)+' − '+r2(f*f)+' = '+r2(h*h)+'</div><div>h = √'+r2(h*h)+' = <b>'+r1(h)+' m</b>.</div>';
+    G.draw=function(sa){var s=$('aSvg');MT.clear(s);var u=Math.min(30,200/Math.max(h,f)),x0=300,y0=260;s.appendChild(el('line',{x1:x0,y1:y0,x2:x0,y2:y0-h*u,stroke:'#868e96','stroke-width':8}));s.appendChild(el('line',{x1:x0,y1:y0,x2:x0+f*u+30,y2:y0,stroke:'#868e96','stroke-width':3}));s.appendChild(el('line',{x1:x0+f*u,y1:y0,x2:x0,y2:y0-h*u,stroke:'#e8590c','stroke-width':6}));tx(s,x0+f*u/2,y0+24,r1(f)+' m',{s:16});tx(s,x0+f*u/2+20,y0-h*u/2,r1(L)+' m',{a:'start',s:16});tx(s,x0-12,y0-h*u/2,sa?r1(h)+' m':'? m',{a:'end',s:16,f:sa?'#2f9e55':'#d6336c'});s.appendChild(el('rect',{x:x0,y:y0-12,width:12,height:12,fill:'none',stroke:'#302e20','stroke-width':2}));};}
+  else if(t==='diag'){var w=Q.w,hh=Q.h,d=Q.d;$('aQ').textContent='A rectangular screen is '+w+' cm wide and '+hh+' cm high. Find the length of its diagonal. (1 d.p.)';
+    G.steps=[{label:w+'² ('+'cm²)',sub:'width squared',ans:w*w,tol:1e-9,hint:w+' × '+w+'.'},{label:hh+'² (cm²)',sub:'height squared',ans:hh*hh,tol:1e-9,hint:hh+' × '+hh+'.'},{label:'Diagonal² (cm²)',sub:'the diagonal is the hypotenuse: ADD',ans:w*w+hh*hh,tol:1e-9,hint:'The diagonal splits the rectangle into two right-angled triangles with the diagonal as the hypotenuse. Add '+(w*w)+' + '+(hh*hh)+'.'},{label:'Diagonal (cm)',sub:'square root, 1 d.p.',ans:r1(d),tol:0.051,hint:'√'+(w*w+hh*hh)+'.'}];
+    G.final='The diagonal is '+r1(d)+' cm.';G.facts='A rectangle’s diagonal makes a <b>right-angled triangle</b> with the width and the height.';G.work='<div>d² = '+w+'² + '+hh+'² = '+(w*w)+' + '+(hh*hh)+' = '+(w*w+hh*hh)+'</div><div>d = √'+(w*w+hh*hh)+' = <b>'+r1(d)+' cm</b>.</div>';
+    G.draw=function(sa){var s=$('aSvg');MT.clear(s);var u=Math.min(260/w,190/hh),x0=240,y0=250;s.appendChild(el('rect',{x:x0,y:y0-hh*u,width:w*u,height:hh*u,fill:'#cfe8ff',stroke:'#302e20','stroke-width':3}));s.appendChild(el('line',{x1:x0,y1:y0,x2:x0+w*u,y2:y0-hh*u,stroke:'#d6336c','stroke-width':4}));tx(s,x0+w*u/2,y0+24,w+' cm',{s:16});tx(s,x0-10,y0-hh*u/2,hh+' cm',{a:'end',s:16});tx(s,x0+w*u/2-30,y0-hh*u/2-10,sa?r1(d)+' cm':'? cm',{s:16,f:sa?'#2f9e55':'#d6336c'});};}
+  else if(t==='iso'){var half=Q.half,hg=Q.hgt,side=Q.side;$('aQ').textContent='An isosceles triangle has a base of '+(2*half)+' cm and two equal sides of '+side+' cm. Find its height, then its area.';
+    G.steps=[{label:'Half the base (cm)',sub:'the height cuts the base in half',ans:half,tol:1e-9,hint:'The height from the top meets the base at its middle: '+FR((2*half),2)+'.'},{label:'Height² (cm²)',sub:side+'² − '+half+'²',ans:hg*hg,tol:1e-9,hint:'The equal side is the hypotenuse of the right-angled triangle: '+(side*side)+' − '+(half*half)+'.'},{label:'Height (cm)',sub:'square root',ans:hg,tol:1e-9,hint:'√'+(hg*hg)+'.'},{label:'Area (cm²)',sub:'½ × base × height',ans:half*hg,tol:1e-9,hint:'½ × '+(2*half)+' × '+hg+'.'}];
+    G.final='Height = '+hg+' cm, area = '+(half*hg)+' cm².';G.facts='<b>Cut the isosceles triangle down the middle</b>: you get two right-angled triangles with hypotenuse = the equal side.';G.work='<div>Half base = '+half+'. h² = '+side+'² − '+half+'² = '+(side*side)+' − '+(half*half)+' = '+(hg*hg)+'; h = <b>'+hg+' cm</b>.</div><div>Area = ½ × '+(2*half)+' × '+hg+' = <b>'+(half*hg)+' cm²</b>.</div>';
+    G.draw=function(sa){var s=$('aSvg');MT.clear(s);var u=Math.min(18,230/hg),cx=450,y0=260;s.appendChild(el('polygon',{points:[cx-half*u,y0]+' '+[cx+half*u,y0]+' '+[cx,y0-hg*u],fill:'#cfe8ff',stroke:'#302e20','stroke-width':3}));s.appendChild(el('line',{x1:cx,y1:y0,x2:cx,y2:y0-hg*u,stroke:'#d6336c','stroke-width':3,'stroke-dasharray':'6 4'}));tx(s,cx,y0+24,(2*half)+' cm',{s:16});tx(s,cx-half*u/2-14,y0-hg*u/2,side+' cm',{a:'end',s:16});tx(s,cx+10,y0-hg*u/2,sa?hg+' cm':'h = ?',{a:'start',s:16,f:sa?'#2f9e55':'#d6336c'});};}
+  else{var dx=Q.dx,dy=Q.dy,d=Math.sqrt(dx*dx+dy*dy);$('aQ').textContent='Find the distance between the points A('+sg(Q.x1)+', '+sg(Q.y1)+') and B('+sg(Q.x2)+', '+sg(Q.y2)+'). (1 d.p. if needed)';
+    G.steps=[{label:'Horizontal difference',sub:'x₂ − x₁',ans:dx,tol:1e-9,hint:sg(Q.x2)+' − ('+sg(Q.x1)+').'},{label:'Vertical difference',sub:'y₂ − y₁',ans:dy,tol:1e-9,hint:sg(Q.y2)+' − ('+sg(Q.y1)+').'},{label:'Distance² ',sub:'dx² + dy²',ans:dx*dx+dy*dy,tol:1e-9,hint:dx+'² + '+dy+'² = '+(dx*dx)+' + '+(dy*dy)+'.'},{label:'Distance AB',sub:'square root, 1 d.p. if needed',ans:r1(d),tol:0.051,hint:'√'+(dx*dx+dy*dy)+'.'}];
+    G.final='AB = '+(Number.isInteger(d)?d:r1(d))+'.';G.facts='Draw the horizontal and vertical steps from A to B: they are the two short sides of a right-angled triangle and AB is the <b>hypotenuse</b>.';G.work='<div>dx = '+dx+', dy = '+dy+'.</div><div>AB² = '+dx+'² + '+dy+'² = '+(dx*dx+dy*dy)+'; AB = <b>'+(Number.isInteger(d)?d:r1(d))+'</b>.</div>';
+    G.draw=function(sa){var s=$('aSvg');MT.clear(s);var u=Math.min(26,200/Math.max(dx,dy)),x0=300,y0=250;var A=[x0,y0],B=[x0+dx*u,y0-dy*u],Cn=[B[0],y0];s.appendChild(el('polygon',{points:A+' '+Cn+' '+B,fill:'#cfe8ff',stroke:'#302e20','stroke-width':3}));s.appendChild(el('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:'#d6336c','stroke-width':4}));s.appendChild(el('circle',{cx:A[0],cy:A[1],r:6,fill:'#4c9aff'}));s.appendChild(el('circle',{cx:B[0],cy:B[1],r:6,fill:'#ff922b'}));tx(s,A[0]-12,A[1]+22,'A',{});tx(s,B[0]+14,B[1]-8,'B',{});tx(s,(A[0]+Cn[0])/2,y0+22,sa?'dx = '+dx:'dx = ?',{s:15});tx(s,Cn[0]+10,(Cn[1]+B[1])/2,sa?'dy = '+dy:'dy = ?',{a:'start',s:15});};}
+  return G;
+}
+var AS=MT.Stepper('a',aBuild);$('aNew').onclick=function(){aGen();AS.go(false);};$('aT').onchange=function(){aGen();AS.go(false);};
+
+/* ================= Practice ================= */
+var PQ=null,hn=0;
+function pGen(sel){
+  var t=sel==='mix'?pick(['hyp','leg','triple','area']):sel,q={type:t},a,b,c,tr=pick(TRIP);
+  if(t==='hyp'){a=ri(3,15);b=ri(3,15);c=Math.sqrt(a*a+b*b);if(Math.random()<0.4){a=tr[0];b=tr[1];c=tr[2];}q.text='A right-angled triangle has shorter sides '+a+' cm and '+b+' cm.';q.ask='Find the hypotenuse, correct to 1 decimal place.';q.ans=r1(c);q.tol=0.051;q.hints=['The hypotenuse is opposite the right angle. Add the squares: '+a+'² + '+b+'².','x² = '+(a*a+b*b)+', so x = √'+(a*a+b*b)+'.'];q.work='x² = '+a+'² + '+b+'² = '+(a*a+b*b)+'; x = <b>'+r1(c)+' cm</b>.';q.draw=function(s){drawTri(s,a,b,c,a+' cm',b+' cm','x','cm',false);};}
+  else if(t==='leg'){a=ri(3,15);b=ri(3,15);c=Math.sqrt(a*a+b*b);if(Math.random()<0.4){a=tr[0];b=tr[1];c=tr[2];}else{b=ri(3,12);c=ri(b*10+8,b*10+100)/10;a=Math.sqrt(c*c-b*b);}q.text='A right-angled triangle has hypotenuse '+r1(c)+' cm and one shorter side '+b+' cm.';q.ask='Find the other shorter side, correct to 1 decimal place.';q.ans=r1(a);q.tol=0.051;q.hints=['Subtract: the hypotenuse is the longest side, so x² = '+r1(c)+'² − '+b+'².','x² = '+r2(c*c)+' − '+(b*b)+' = '+r2(a*a)+'.'];q.work='x² = '+r1(c)+'² − '+b+'² = '+r2(a*a)+'; x = <b>'+r1(a)+' cm</b>.';q.draw=function(s){drawTri(s,a,b,c,'x',b+' cm',r1(c)+' cm','cm',false);};}
+  else if(t==='triple'){var k=pick([1,2,3]),T=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25]]).map(function(v){return v*k;}),which=pick([0,1,2]);var shown=T.filter(function(v,i){return i!==which;});q.text='Two sides of a right-angled triangle are '+shown.join(' cm and ')+' cm'+(which===2?' (these are the shorter sides).':which===0?' (the longer of these is the hypotenuse).':' (the longer of these is the hypotenuse).');q.ask='Find the third side (a whole number).';q.ans=T[which];q.tol=1e-9;q.hints=[which===2?'Third side is the hypotenuse: add the squares.':'The third side is a shorter side: the biggest number is the hypotenuse, so subtract.','This is a Pythagorean triple, so the answer is a whole number.'];q.work='The sides are '+T.join(', ')+', because '+T[0]+'² + '+T[1]+'² = '+(T[0]*T[0]+T[1]*T[1])+' = '+T[2]+'². Third side = <b>'+T[which]+'</b>.';q.draw=function(s){drawTri(s,T[0],T[1],T[2],which===0?'x':String(T[0]),which===1?'x':String(T[1]),which===2?'x':String(T[2]),'',false);};}
+  else{a=tr[0];b=tr[1];c=tr[2];var h=pick([a,b]),o=h===a?b:a;q.text='A right-angled triangle has hypotenuse '+c+' cm and one shorter side '+h+' cm.';q.ask='Find the area of the triangle in cm².';q.ans=h*o/2;q.tol=1e-9;q.hints=['First find the other shorter side: x² = '+c+'² − '+h+'² = '+(c*c-h*h)+'.','Then the area is ½ × '+h+' × '+o+'.'];q.work='x² = '+c+'² − '+h+'² = '+(c*c-h*h)+', x = '+o+'. Area = ½ × '+h+' × '+o+' = <b>'+(h*o/2)+' cm²</b>.';q.draw=function(s){drawTri(s,o,h,c,'x',h+' cm',c+' cm','cm',false);};}
+  return q;
+}
+function pNew(){PQ=pGen($('pT').value);hn=0;$('pType').textContent=({hyp:'Find the hypotenuse',leg:'Find a shorter side',triple:'Pythagorean triple',area:'Two-step: side, then area'})[PQ.type];$('pQ').textContent=PQ.text;$('pAsk').textContent=PQ.ask;MT.clear($('pSvg'));PQ.draw($('pSvg'));$('pAns').value='';MT.msg('pRes','');$('pWork').hidden=true;}
+$('pNew').onclick=pNew;$('pT').onchange=pNew;
+$('pChk').onclick=function(){var x=MT.parse($('pAns').value);if($('pAns').value.trim()===''){MT.msg('pRes','Type your answer first.','warn');return;}if(x===null){MT.msg('pRes','Type a number.','warn');return;}
+  if(Math.abs(x-PQ.ans)<=PQ.tol+1e-9){MT.msg('pRes','','ok');$('pRes').className='msg ok';$('pRes').textContent='Correct! '+PQ.ans;}else MT.msg('pRes','Not yet. '+PQ.hints[0],'warn');};
+$('pHint').onclick=function(){var h=PQ.hints[Math.min(hn,PQ.hints.length-1)];hn++;MT.msg('pRes','Hint '+hn+': '+h,'warn');};
+$('pShow').onclick=function(){$('pWork').innerHTML='<div>'+PQ.work+'</div>';$('pWork').hidden=false;};
+
+/* ================= questions that open this tool ================= */
+MT.onQ=function(q){
+  if(q.tab==='sq'){$('sA').value=q.a;$('sB').value=q.b;sqDraw();}
+  else if(q.tab==='find'){FQ={a:q.hyp?q.a:q.a,b:q.b,c:q.c,hyp:!!q.hyp,u:q.u||'cm'};FS.go(false);}
+  else if(q.tab==='conv'){CQ={t:q.t};CS.go(false);}
+  else if(q.tab==='apply'){AQ=q.p;AQ.t=q.kind;AS.go(false);}
+};
+sqDraw();fGen();FS.go(false);cGen();CS.go(false);aGen();AS.go(false);pNew();
+if(window.CH){var CHM=CH.mount(document.querySelector('[data-panel="ch"]'),'pyth');CH.hook(CHM);window.__CH=CHM;}else{var chb=document.querySelector('[data-tab="ch"]');if(chb)chb.style.display='none';}
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>

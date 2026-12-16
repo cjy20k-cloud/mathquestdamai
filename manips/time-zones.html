@@ -1,0 +1,525 @@
+<!-- Copied from the main Math Reinforcement app by tools/sync-manips.cjs. Edit the original, then run the script again. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Time Zones — Math Reinforcement</title>
+<meta name="theme-color" content="#fff7d9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mtool.css">
+<style>
+.tzv{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:center;transition:grid-template-columns .3s ease}
+.tzv.min{grid-template-columns:minmax(0,1fr) 44px}
+.tzr{border:2px solid #302e20;border-radius:14px;overflow:hidden;background:#0b1a33;color:#fff}
+.tzr svg.fig{border:0;border-radius:0;background:#0b1a33;touch-action:pan-y;cursor:grab}
+body.mt-hidetext:not(.mt-reveal) .tzr svg.fig text{visibility:visible}
+.tzh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 8px;background:#13294d;font-size:.85rem}
+.tzh .sp{flex:1}
+.tzh .btn,.tzc .btn{padding:2px 9px;font-size:.78rem;background:transparent;color:#fff;border-color:#fff}
+.tzh .btn.on,.tzc .btn.on{background:#fff;color:#13294d}
+.tzc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 8px;background:#13294d;font-size:.8rem}
+.tzn,.tzd{margin:0;padding:3px 8px;font-size:.72rem;color:#cfe0f7}
+.tzd{text-align:right;color:#9fb6d6;padding-bottom:6px}
+.tzstrip{display:none;writing-mode:vertical-rl;align-items:center;justify-content:center;gap:8px;background:#0b1a33;color:#fff;font:inherit;font-weight:900;cursor:pointer;border:2px solid #302e20;border-radius:14px;padding:10px 0;min-height:200px}
+.tzv.min .tzr{display:none}
+.tzv.min .tzstrip{display:flex}
+@media(max-width:760px){.tzv,.tzv.min{grid-template-columns:1fr}.tzv.min .tzstrip{writing-mode:horizontal-tb;min-height:0;padding:8px}.tzr{max-width:420px;margin:0 auto;width:100%}}
+</style>
+<script defer src="mp-track.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="homebtn" href="math-tools.html">&larr; Math Tools</a>
+    <h1>Time Zones</h1>
+  </header>
+  <p class="lead">Use a number line of UTC offsets to find the time difference between cities, convert times, and work out flight arrival times; then work step by step: time difference and ahead or behind, convert a time across the day line (previous or next day, half-hour zones), and flight arrival times.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="diff" aria-selected="false">Time difference</button>
+    <button class="tab" role="tab" data-tab="conv" aria-selected="false">Convert a time</button>
+    <button class="tab" role="tab" data-tab="fly" aria-selected="false">Flight times</button>
+    <button class="tab" role="tab" data-tab="zdiff" aria-selected="false">Difference step by step</button>
+    <button class="tab" role="tab" data-tab="zconv" aria-selected="false">Convert step by step</button>
+    <button class="tab" role="tab" data-tab="zfly" aria-selected="false">Flight step by step</button>
+    <button class="tab" role="tab" data-tab="prac" aria-selected="false">Practice</button>
+  </div>
+  <section class="panel" data-panel="diff" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">City A</span><select id="dA" aria-label="City A"></select>
+        <span class="lbl">City B</span><select id="dB" aria-label="City B"></select>
+        <span class="lbl">Time in A</span><input type="range" id="dT" min="0" max="23" value="9" aria-label="Hour in city A"><b id="dTt"></b></div>
+      <svg class="fig" id="dSvg" viewBox="0 0 900 250" role="img" aria-label="Number line of time zones"></svg>
+      <div class="row" style="justify-content:center;gap:30px;margin-top:10px" id="dClocks"></div>
+      <div class="big" id="dEq" style="font-size:1.15rem"></div>
+      <p class="msg hint" id="dMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="conv" hidden>
+
+    <div class="card">
+      <div class="row"><button class="btn pri" id="cNew">New question</button></div>
+      <div class="big" id="cQ" style="font-size:1.2rem"></div>
+      <svg class="fig" id="cSvg" viewBox="0 0 900 230" role="img" aria-label="Number line for the question"></svg>
+      <div class="row" style="justify-content:center"><span class="lbl">Time there (24-hour, e.g. 17:00)</span><input type="text" id="cAns" style="width:100px"><button class="btn pri" id="cChk">Check</button><span class="msg" id="cRes" style="margin:0"></span></div>
+      <p class="msg hint" id="cMsg"></p>
+    </div>
+  </section>
+  <section class="panel" data-panel="fly" hidden>
+
+    <div class="card">
+      <div class="row"><span class="lbl">From</span><select id="fA" aria-label="From city"></select><span class="lbl">To</span><select id="fB" aria-label="To city"></select>
+        <span class="lbl">Leaves at</span><input type="range" id="fT" min="0" max="23" value="22" aria-label="Departure hour"><b id="fTt"></b>
+        <span class="lbl">Flight (h)</span><input type="range" id="fD" min="1" max="16" value="7" aria-label="Flight hours"><b id="fDt"></b></div>
+      <svg class="fig" id="fSvg" viewBox="0 0 900 190" role="img" aria-label="Flight timeline"></svg>
+      <div class="big" id="fEq" style="font-size:1.1rem"></div>
+      <p class="msg hint" id="fMsg"></p>
+      <div class="row"><button class="btn pri" id="fNew">New flight</button><span class="lbl">Arrival time there</span><input type="text" id="fAns" style="width:100px"><button class="btn pri" id="fChk">Check</button><span class="msg" id="fRes" style="margin:0"></span></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="zdiff" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="zdT" aria-label="Problem"><option value="mix">Mixed</option><option value="ahead">B is ahead of A</option><option value="behind">B is behind A</option><option value="half">A half-hour time zone</option></select><button class="btn pri" id="zdNew">New cities</button></div>
+      <div class="mt-qtext mt-hide" id="zdQ"></div>
+      <svg class="fig" id="zdSvg" viewBox="0 0 900 230" role="img" aria-label="Number line of time zones"></svg>
+      <div class="msg hint mt-facts" id="zdMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="zdCoach"></div>
+      <div class="mt-steps" id="zdSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="zdChk">Check</button><button class="btn" id="zdHint">Hint</button><button class="btn" id="zdShow">Show the working</button></div>
+      <p class="msg" id="zdRes"></p><div class="mt-wk" id="zdWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="zconv" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="zcT" aria-label="Problem"><option value="mix">Mixed</option><option value="same">Same day</option><option value="next">Next day</option><option value="prev">Previous day</option><option value="half">Half-hour zone</option><option value="back">Find the time in the first city</option></select><button class="btn pri" id="zcNew">New question</button></div>
+      <div class="mt-qtext mt-hide" id="zcQ"></div>
+      <svg class="fig" id="zcSvg" viewBox="0 0 900 230" role="img" aria-label="Number line of time zones"></svg>
+      <div class="msg hint mt-facts" id="zcMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="zcCoach"></div>
+      <div class="mt-steps" id="zcSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="zcChk">Check</button><button class="btn" id="zcHint">Hint</button><button class="btn" id="zcShow">Show the working</button></div>
+      <p class="msg" id="zcRes"></p><div class="mt-wk" id="zcWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="zfly" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Problem</span><select id="zfT" aria-label="Problem"><option value="mix">Mixed</option><option value="east">Flying east</option><option value="west">Flying west</option><option value="over">Landing the next day</option></select><button class="btn pri" id="zfNew">New flight</button></div>
+      <div class="mt-qtext mt-hide" id="zfQ"></div>
+      <svg class="fig" id="zfSvg" viewBox="0 0 900 230" role="img" aria-label="Number line of time zones"></svg>
+      <div class="msg hint mt-facts" id="zfMsg"></div>
+    </div>
+    <div class="card mt-hide">
+      <div class="sech"><b>Your working</b></div>
+      <div class="msg hint mt-coach" id="zfCoach"></div>
+      <div class="mt-steps" id="zfSteps"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="zfChk">Check</button><button class="btn" id="zfHint">Hint</button><button class="btn" id="zfShow">Show the working</button></div>
+      <p class="msg" id="zfRes"></p><div class="mt-wk" id="zfWork" hidden></div>
+    </div>
+  </section>
+  <section class="panel" data-panel="prac" hidden>
+    <div class="card">
+      <div class="row"><span class="lbl">Topic</span><select id="pT" aria-label="Topic"><option value="mix">Mixed</option><option value="zdiff">Time difference</option><option value="zconv">Convert a time</option><option value="zfly">Flight arrival</option></select><button class="btn pri" id="pNew">New question</button></div>
+      <div class="mt-qtext" id="pQ"></div>
+      <svg class="fig" id="pSvg" viewBox="0 0 900 230" role="img" aria-label="Figure"></svg>
+      <p class="mt-ask" id="pAsk"></p>
+      <div class="row" style="justify-content:center"><input type="number" id="pAns" step="any" style="width:150px" aria-label="Your answer"><button class="btn pri" id="pChk">Check</button><button class="btn" id="pHint">Hint</button><button class="btn" id="pShow">Show working</button></div>
+      <p class="msg" id="pRes"></p><div class="mt-wk" id="pWork" hidden></div>
+    </div>
+  </section>
+</div>
+<script src="mtool.js"></script>
+<script>
+(function(){
+'use strict';
+var $=MT.$,el=MT.el,ri=MT.ri,sg=MT.sg,MINUS=MT.MINUS;
+
+var CITIES=[['Honolulu',-10],['Los Angeles',-8],['Denver',-7],['Chicago',-6],['New York',-5],['São Paulo',-3],['London',0],['Paris',1],['Cairo',2],['Moscow',3],['Dubai',4],['Mumbai',5.5],['Bangkok',7],['Singapore',8],['Tokyo',9],['Sydney',10],['Auckland',12]];
+function off(n){var c=CITIES.filter(function(x){return x[0]===n;})[0];return c?c[1]:0;}
+function offTxt(o){return 'UTC'+(o>=0?'+':MINUS)+(Math.abs(o)%1?Math.abs(o).toFixed(1):Math.abs(o));}
+function fill(id,sel){var s=$(id);CITIES.forEach(function(c){var o=document.createElement('option');o.value=c[0];o.textContent=c[0]+' ('+offTxt(c[1])+')';s.appendChild(o);});s.value=sel;}
+function pad2(n){return (n<10?'0':'')+n;}
+function fmt(h){var x=((h%24)+24)%24,hh=Math.floor(x),mm=Math.round((x-hh)*60);return pad2(hh)+':'+pad2(mm);}
+function dayShift(h){return Math.floor(h/24);}
+function dayTxt(s){return s===0?'same day':s>0?'next day':'previous day';}
+function line(svg,a,b,aName,bName,tA,show){
+  MT.clear(svg);var lo=-12,hi=14,m=40,W=900;function X(v){return m+(v-lo)/(hi-lo)*(W-2*m);}
+  svg.appendChild(el('line',{x1:m-10,y1:140,x2:W-m+10,y2:140,stroke:'#302e20','stroke-width':3}));
+  for(var v=lo;v<=hi;v++){var big=v%6===0;svg.appendChild(el('line',{x1:X(v),y1:140-(big?12:7),x2:X(v),y2:140+(big?12:7),stroke:'#302e20','stroke-width':big?3:1.5}));
+    if(v%2===0)svg.appendChild(el('text',{x:X(v),y:176,'text-anchor':'middle','font-size':17,'font-weight':700},(v>0?'+':v<0?MINUS:'')+Math.abs(v)));}
+  svg.appendChild(el('text',{x:W-m,y:210,'text-anchor':'end','font-size':16,'font-weight':700,fill:'#52563e'},'hours from UTC (Greenwich time)'));
+  var d=b-a,col=d>=0?'#256536':'#d6336c';
+  if(d!==0){svg.appendChild(el('path',{d:'M'+X(a)+' 130 Q'+((X(a)+X(b))/2)+' 40 '+X(b)+' 130',fill:'none',stroke:col,'stroke-width':4}));
+    svg.appendChild(el('text',{x:(X(a)+X(b))/2,y:56,'text-anchor':'middle','font-size':24,'font-weight':900,fill:col},(d>0?'+':MINUS)+Math.abs(d)+' h'));}
+  [[a,aName,'#4c9aff'],[b,bName,'#ff922b']].forEach(function(p,i){svg.appendChild(el('circle',{cx:X(p[0]),cy:140,r:8,fill:p[2],stroke:'#fff','stroke-width':2}));svg.appendChild(el('text',{x:X(p[0]),y:i?124:98,'text-anchor':'middle','font-size':19,'font-weight':900,fill:p[2],stroke:'#fff','stroke-width':4,'paint-order':'stroke'},p[1]));});
+  GL.set(svg.id,{A:aName,B:bName,tA:tA==null?12:tA,showB:!!show});
+}
+function dDraw(){
+  var A=$('dA').value,B=$('dB').value,t=+$('dT').value,a=off(A),b=off(B);$('dTt').textContent=fmt(t);
+  line($('dSvg'),a,b,A,B,t,true);
+  var d=b-a,tb=t+d,s=dayShift(tb);
+  var clocks=$('dClocks');clocks.innerHTML='';
+  [[A,fmt(t),'same day','#4c9aff'],[B,fmt(tb),dayTxt(s),'#ff922b']].forEach(function(c){var e=document.createElement('div');e.style.cssText='text-align:center;border:2px solid '+c[3]+';border-radius:14px;padding:10px 22px;background:#fff';e.innerHTML='<div class="lbl">'+c[0]+'</div><div style="font-size:2rem;font-weight:900">'+c[1]+'</div><div style="font-size:.8rem;font-weight:700;color:#52563e">'+c[2]+'</div>';clocks.appendChild(e);});
+  $('dEq').textContent='Difference = '+offTxt(b)+' '+MINUS+' '+(a<0?'('+offTxt(a)+')':offTxt(a))+' = '+(d>=0?'+':MINUS)+Math.abs(d)+' hours';
+  $('dMsg').textContent=B+' is '+Math.abs(d)+' hour'+(Math.abs(d)===1?'':'s')+(d>0?' AHEAD of ':d<0?' BEHIND ':' the same as ')+A+(d===0?'.':'. Time in '+B+' = time in '+A+(d>0?' + ':' '+MINUS+' ')+Math.abs(d)+' h = '+fmt(tb)+' ('+dayTxt(s)+').'+(a<0?' Subtracting a negative offset moves you right on the number line.':''));
+}
+['dA','dB','dT'].forEach(function(i){$(i).oninput=dDraw;});
+/* ---------- convert practice ---------- */
+var cq=null;
+function pick(){var W=CITIES.filter(function(c){return c[1]%1===0;}),a=W[ri(0,W.length-1)],b;do{b=W[ri(0,W.length-1)];}while(b===a);return [a,b];}
+function cNew(){
+  var p=pick();var t=ri(0,23),d=p[1][1]-p[0][1],tb=t+d,ans=fmt(tb);
+  cq={A:p[0],B:p[1],t:t,tb:tb,ans:ans,d:d};
+  $('cQ').textContent='It is '+fmt(t)+' in '+p[0][0]+' ('+offTxt(p[0][1])+'). What time is it in '+p[1][0]+' ('+offTxt(p[1][1])+')?';
+  line($('cSvg'),p[0][1],p[1][1],p[0][0],p[1][0],t,false);
+  $('cAns').value='';$('cRes').textContent='';$('cRes').className='msg';$('cMsg').textContent='';
+}
+function norm(x){x=String(x).replace(/\s/g,'').replace('.',':');var m=x.match(/^(\d{1,2})(?::?(\d{2}))?$/);if(!m)return null;return pad2(+m[1])+':'+(m[2]||'00');}
+$('cNew').onclick=cNew;
+$('cChk').onclick=function(){var r=$('cRes'),v=norm($('cAns').value);if(!v){r.textContent='Type a time like 17:00.';r.className='msg warn';return;}
+  if(v===cq.ans){r.textContent='Correct! '+cq.ans+' ('+dayTxt(dayShift(cq.tb))+').';r.className='msg ok';GL.set('cSvg',{A:cq.A[0],B:cq.B[0],tA:cq.t,showB:true});}
+  else{r.textContent='Not yet. Find the difference in offsets ('+offTxt(cq.B[1])+' '+MINUS+' '+(cq.A[1]<0?'('+offTxt(cq.A[1])+')':offTxt(cq.A[1]))+' = '+(cq.d>=0?'+':MINUS)+Math.abs(cq.d)+' h), then add it to the time.';r.className='msg warn';}
+  $('cMsg').textContent='';};
+/* ---------- flight ---------- */
+var fq=null;
+function fDraw(){
+  var A=$('fA').value,B=$('fB').value,t=+$('fT').value,dur=+$('fD').value,a=off(A),b=off(B);$('fTt').textContent=fmt(t);$('fDt').textContent=dur+' h';
+  var svg=$('fSvg');MT.clear(svg);
+  var dep=t,arrA=t+dur,arrB=arrA+(b-a);
+  svg.appendChild(el('rect',{x:60,y:60,width:780,height:30,rx:15,fill:'#cfe8ff',stroke:'#1c6fb8','stroke-width':2}));
+  svg.appendChild(el('text',{x:60,y:50,'font-size':19,'font-weight':900,fill:'#1c6fb8'},'Leave '+A+' '+fmt(dep)));
+  svg.appendChild(el('text',{x:840,y:50,'text-anchor':'end','font-size':19,'font-weight':900,fill:'#c2570a'},'Arrive '+B+' '+fmt(arrB)+' ('+dayTxt(dayShift(arrB))+')'));
+  svg.appendChild(el('text',{x:450,y:82,'text-anchor':'middle','font-size':21,'font-weight':900,fill:'#302e20'},'✈ '+dur+' hours in the air'));
+  svg.appendChild(el('text',{x:450,y:130,'text-anchor':'middle','font-size':19,'font-weight':700,fill:'#52563e'},'Step 1: arrival by '+A+' clock = '+fmt(arrA)+(dayShift(arrA)?' ('+dayTxt(dayShift(arrA))+')':'')));
+  svg.appendChild(el('text',{x:450,y:155,'text-anchor':'middle','font-size':19,'font-weight':700,fill:'#52563e'},'Step 2: change to '+B+' time: '+((b-a)>=0?'+':MINUS)+Math.abs(b-a)+' h'));
+  $('fEq').textContent='Arrival in '+B+' = '+fmt(arrB)+' ('+dayTxt(dayShift(arrB))+')';
+  $('fMsg').textContent='Add the flight time first, then adjust for the time difference between the cities.';
+  GL.set('fSvg',{A:A,B:B,tA:dep,showB:true,plane:true,note:'the moment it takes off'});
+  $('fRes').textContent='';$('fRes').className='msg';
+}
+['fA','fB','fT','fD'].forEach(function(i){$(i).oninput=fDraw;});
+$('fNew').onclick=function(){var p=pick();$('fA').value=p[0][0];$('fB').value=p[1][0];$('fT').value=ri(0,23);$('fD').value=ri(2,15);$('fAns').value='';fDraw();$('fEq').textContent='';$('fMsg').textContent='';fq=true;};
+$('fChk').onclick=function(){var r=$('fRes'),v=norm($('fAns').value),A=$('fA').value,B=$('fB').value,t=+$('fT').value,dur=+$('fD').value,arr=t+dur+(off(B)-off(A));
+  if(!v){r.textContent='Type a time like 17:00.';r.className='msg warn';return;}
+  if(v===fmt(arr)){r.textContent='Correct! '+fmt(arr)+' ('+dayTxt(dayShift(arr))+').';r.className='msg ok';}else{r.textContent='Not yet. Add the flight time, then the time difference.';r.className='msg warn';}};
+
+/* ================= guided tabs ================= */
+var pickR=MT.pick;
+function nn(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):String(MT.round(x,2));}
+function sgn(d){return (d>=0?'+':MINUS)+nn(Math.abs(d));}
+var TGT=null;function tg(id){return TGT||$(id);}
+var WHOLE=CITIES.filter(function(c){return c[1]%1===0;});
+function pair(){var a=pickR(WHOLE),b;do{b=pickR(WHOLE);}while(b===a||b[1]===a[1]);return [a,b];}
+function dayChoice(s){return s===0?'same day':s>0?'next day':'previous day';}
+var CH=['same day','next day','previous day'];
+function offSub(a,b){return offTxt(b[1])+' '+MINUS+' '+(a[1]<0?'('+offTxt(a[1])+')':offTxt(a[1]));}
+function mkConv(Q){
+  var A=Q.A,B=Q.B,t=Q.t,d=B[1]-A[1],raw=t+d,hr=Math.floor((((raw%24)+24)%24)),mn=Math.round((((raw%24)+24)%24-hr)*60),sh=Math.floor(raw/24),G={},steps=[];
+  var back=Q.back;
+  if(back){/* the time is known in B; find it in A */
+    var raw2=t-d,hr2=Math.floor((((raw2%24)+24)%24)),sh2=Math.floor(raw2/24);
+    G.text='It is '+fmt(t)+' in '+B[0]+' ('+offTxt(B[1])+'). What time is it in '+A[0]+' ('+offTxt(A[1])+')? Give the hour on the 24-hour clock.';
+    steps.push({label:'Difference between the offsets',sub:offSub(A,B)+' (B − A, with B the city you KNOW)',ans:d,tol:1e-9,hint:'Subtract the offset of '+A[0]+' from the offset of '+B[0]+': '+offSub(A,B)+'.'});
+    steps.push({label:'Hour in '+A[0]+' before adjusting',sub:'known hour '+t+' − the difference',ans:raw2,tol:1e-9,hint:'To go BACK to '+A[0]+', subtract the difference: '+t+' − ('+sgn(d)+').'});
+    steps.push({label:'Hour on the 24-hour clock',sub:'add or subtract 24 to land between 0 and 23',ans:hr2,tol:1e-9,hint:'If the number is below 0 add 24; if it is 24 or more subtract 24.'});
+    steps.push({label:'Which day is it in '+A[0]+'?',sub:'compared with '+B[0],choice:CH,ans:dayChoice(sh2),hint:'Below 0 means the previous day; 24 or more means the next day.'});
+    G.steps=steps;G.final=pad2(hr2)+':00 ('+dayChoice(sh2)+').';G.work='<div>Difference = '+offSub(A,B)+' = '+sgn(d)+' h.</div><div>Time in '+A[0]+' = '+t+' − ('+sgn(d)+') = '+raw2+' → <b>'+pad2(hr2)+':00</b> ('+dayChoice(sh2)+').</div>';G.pr={ask:'Give the hour in '+A[0]+' (24-hour clock).',idx:2};
+    G.draw=function(sa){line(tg('zcSvg'),B[1],A[1],B[0],A[0],t,sa);};return G;}
+  G.text='It is '+fmt(t)+' in '+A[0]+' ('+offTxt(A[1])+'). What time is it in '+B[0]+' ('+offTxt(B[1])+')? Give the hour on the 24-hour clock'+(mn?' and the minutes.':'.');
+  steps.push({label:'Difference between the offsets',sub:offSub(A,B)+' (B − A)',ans:d,tol:1e-9,hint:'Subtract the offset of '+A[0]+' from the offset of '+B[0]+': '+offSub(A,B)+'. Subtracting a negative offset means adding.'});
+  steps.push({label:'Hour in '+B[0]+' before adjusting',sub:'hour in '+A[0]+' + the difference',ans:Math.floor(raw),tol:1e-9,hint:t+' + ('+sgn(d)+')'+(mn?' = '+nn(raw)+'; the hour part is '+Math.floor(raw):'')+'.'});
+  steps.push({label:'Hour on the 24-hour clock',sub:'add or subtract 24 to land between 0 and 23',ans:hr,tol:1e-9,hint:'If the number is below 0 add 24; if it is 24 or more subtract 24.'});
+  if(mn)steps.push({label:'Minutes',sub:'the half hour in the offset',ans:mn,tol:1e-9,hint:'A zone such as UTC+5:30 adds 30 minutes.'});
+  steps.push({label:'Which day is it in '+B[0]+'?',sub:'compared with '+A[0],choice:CH,ans:dayChoice(sh),hint:'Below 0 means the previous day; 24 or more means the next day.'});
+  G.steps=steps;G.final=pad2(hr)+':'+pad2(mn)+' ('+dayChoice(sh)+').';
+  G.work='<div>Difference = '+offSub(A,B)+' = '+sgn(d)+' h.</div><div>Time in '+B[0]+' = '+fmt(t)+' + ('+sgn(d)+') h → <b>'+pad2(hr)+':'+pad2(mn)+'</b> ('+dayChoice(sh)+').</div>';
+  G.pr={ask:'Give the hour in '+B[0]+' (24-hour clock).',idx:2};G.draw=function(sa){line(tg('zcSvg'),A[1],B[1],A[0],B[0],t,sa);};
+  return G;
+}
+function finishConv(G,Q){G.steps=G.steps;G.facts='<b>Time zones:</b> difference = offset of the new city − offset of the old city. Add the difference to the time (subtract it if you are going back). Then keep the hour between 0 and 23: a number below 0 means the previous day, 24 or more the next day.';return G;}
+var ZC=null;
+function zcGen(sel){sel=sel||$('zcT').value;var t=sel==='mix'?pickR(['same','next','prev','half','back']):sel,p=pair(),q={},h=ri(0,23),tries=0;
+  if(t==='half'){var a=pickR([['Singapore',8],['London',0],['Dubai',4],['Tokyo',9]]);var m=['Mumbai',5.5];q={A:a,B:m,t:h};if(a[0]==='Singapore'&&Math.random()<.5)q={A:m,B:a,t:h};return q;}
+  if(t==='back'){q={A:p[0],B:p[1],t:h,back:true};return q;}
+  do{p=pair();h=ri(0,23);var raw=h+(p[1][1]-p[0][1]),s=Math.floor(raw/24);var want=t==='same'?0:t==='next'?1:-1;if(s===want||tries++>200)break;}while(true);
+  return {A:p[0],B:p[1],t:h};}
+function zcBuild(){var G=mkConv(ZC);$('zcQ').textContent=G.text;G.facts=G.facts||'';return finishConv(G,ZC);}
+var ZCS=MT.Stepper('zc',zcBuild);$('zcNew').onclick=function(){ZC=zcGen();ZCS.go(false);};$('zcT').onchange=function(){ZC=zcGen();ZCS.go(false);};
+
+/* ----- time difference ----- */
+var ZD=null;
+function zdGen(sel){sel=sel||$('zdT').value;var t=sel==='mix'?pickR(['ahead','behind','half']):sel,p,i=0;
+  if(t==='half'){var a=pickR([['Singapore',8],['London',0],['Dubai',4],['Tokyo',9],['Bangkok',7]]);return {A:a,B:['Mumbai',5.5]};}
+  do{p=pair();}while(((t==='ahead'&&p[1][1]<=p[0][1])||(t==='behind'&&p[1][1]>=p[0][1]))&&i++<300);
+  return {A:p[0],B:p[1]};}
+function zdMake(Q){var A=Q.A,B=Q.B,d=B[1]-A[1],G={};
+  G.text='Find the time difference between '+A[0]+' ('+offTxt(A[1])+') and '+B[0]+' ('+offTxt(B[1])+'). Is '+B[0]+' ahead of or behind '+A[0]+'?';
+  G.steps=[{label:'Offset of '+A[0],sub:'hours from UTC',ans:A[1],tol:1e-9,hint:'Read the offset from the name: '+offTxt(A[1])+'.'},{label:'Offset of '+B[0],sub:'hours from UTC',ans:B[1],tol:1e-9,hint:'Read the offset: '+offTxt(B[1])+'.'},{label:'Difference ('+B[0]+' − '+A[0]+')',sub:offSub(A,B),ans:d,tol:1e-9,hint:offSub(A,B)+'. Subtracting a negative offset moves you to the right on the number line.'},{label:'Is '+B[0]+' ahead of or behind '+A[0]+'?',sub:'positive difference → ahead',choice:['ahead','behind'],ans:d>0?'ahead':'behind',hint:'A positive difference means '+B[0]+' is further east, so its clocks are ahead.'},{label:'When it is 12:00 in '+A[0]+', the hour in '+B[0]+' is',sub:'12 + the difference',ans:(((12+Math.floor(d))%24)+24)%24,tol:1e-9,hint:'12 + ('+sgn(d)+')'+(d%1?', ignoring the 30 minutes':'')+'.'}];
+  G.final=B[0]+' is '+nn(Math.abs(d))+' hour'+(Math.abs(d)===1?'':'s')+(d>0?' ahead of ':' behind ')+A[0]+'.';
+  G.work='<div>Difference = '+offSub(A,B)+' = <b>'+sgn(d)+' h</b>.</div><div>'+B[0]+' is '+nn(Math.abs(d))+' hours '+(d>0?'ahead of':'behind')+' '+A[0]+'. At 12:00 in '+A[0]+' it is '+fmt(12+d)+' in '+B[0]+'.</div>';
+  G.pr={ask:'Find the time difference ('+B[0]+' − '+A[0]+') in hours.',idx:2};G.draw=function(sa){line(tg('zdSvg'),A[1],B[1],A[0],B[0],12,sa);};
+  G.facts='<b>Time difference</b> = offset of the second city − offset of the first. Positive: the second city is AHEAD (further east); negative: BEHIND (further west).';
+  return G;}
+function zdBuild(){var G=zdMake(ZD);$('zdQ').textContent=G.text;return G;}
+var ZDS=MT.Stepper('zd',zdBuild);$('zdNew').onclick=function(){ZD=zdGen();ZDS.go(false);};$('zdT').onchange=function(){ZD=zdGen();ZDS.go(false);};
+
+/* ----- flights ----- */
+var ZF=null;
+function zfGen(sel){sel=sel||$('zfT').value;var t=sel==='mix'?pickR(['east','west','over']):sel,p,dep,dur,i=0,arrB,s;
+  do{p=pair();dep=ri(0,23);dur=ri(2,15);arrB=dep+dur+(p[1][1]-p[0][1]);s=Math.floor(arrB/24);
+    var okDir=t==='over'?(Math.floor(arrB/24)>=1):t==='east'?(p[1][1]>p[0][1]):(p[1][1]<p[0][1]);if(okDir)break;}while(i++<500);
+  return {A:p[0],B:p[1],dep:dep,dur:dur};}
+function zfMake(Q){var A=Q.A,B=Q.B,d=B[1]-A[1],arrA=Q.dep+Q.dur,raw=arrA+d,hr=((raw%24)+24)%24,sh=Math.floor(raw/24),G={};
+  G.text='A flight leaves '+A[0]+' at '+fmt(Q.dep)+' local time ('+offTxt(A[1])+') and lasts '+Q.dur+' hours. It lands in '+B[0]+' ('+offTxt(B[1])+'). Find the local time of arrival in '+B[0]+'. Give the hour on the 24-hour clock.';
+  G.steps=[{label:'Arrival time by '+A[0]+' clocks (hour)',sub:'departure + flight time',ans:arrA,tol:1e-9,hint:Q.dep+' + '+Q.dur+'. (If it is 24 or more you may keep the number for now.)'},{label:'Time difference ('+B[0]+' − '+A[0]+')',sub:offSub(A,B),ans:d,tol:1e-9,hint:offSub(A,B)+'.'},{label:'Hour in '+B[0]+' before adjusting',sub:'arrival hour + the difference',ans:raw,tol:1e-9,hint:arrA+' + ('+sgn(d)+').'},{label:'Hour on the 24-hour clock',sub:'add or subtract 24 to land between 0 and 23',ans:hr,tol:1e-9,hint:'Below 0: add 24. 24 or more: subtract 24.'},{label:'Which day does it land in '+B[0]+'?',sub:'compared with the day of departure',choice:CH,ans:dayChoice(sh),hint:'Below 0 → previous day; 24 or more → next day; otherwise the same day.'}];
+  G.final='Lands at '+pad2(hr)+':00 ('+dayChoice(sh)+') in '+B[0]+'.';
+  G.work='<div>Arrival by '+A[0]+' clocks = '+Q.dep+' + '+Q.dur+' = '+arrA+'.</div><div>Difference = '+offSub(A,B)+' = '+sgn(d)+' h, so '+arrA+' + ('+sgn(d)+') = '+raw+'.</div><div>On the 24-hour clock: <b>'+pad2(hr)+':00</b> ('+dayChoice(sh)+').</div>';
+  G.pr={ask:'Give the hour of arrival in '+B[0]+' (24-hour clock).',idx:3};G.draw=function(sa){var svg=tg('zfSvg');MT.clear(svg);var x0=60,w=780;svg.appendChild(el('rect',{x:x0,y:70,width:w,height:30,rx:15,fill:'#cfe8ff',stroke:'#1c6fb8','stroke-width':2}));svg.appendChild(el('text',{x:x0,y:60,'font-size':20,'font-weight':900,fill:'#1c6fb8'},'Leave '+A[0]+' '+fmt(Q.dep)));svg.appendChild(el('text',{x:x0+w,y:60,'text-anchor':'end','font-size':20,'font-weight':900,fill:'#c2570a'},'Arrive '+B[0]+' '+(sa?pad2(hr)+':00 ('+dayChoice(sh)+')':'?')));svg.appendChild(el('text',{x:450,y:92,'text-anchor':'middle','font-size':22,'font-weight':900},'✈ '+Q.dur+' hours in the air'));svg.appendChild(el('text',{x:450,y:140,'text-anchor':'middle','font-size':18,'font-weight':700,fill:'#52563e'},A[0]+' '+offTxt(A[1])+'   →   '+B[0]+' '+offTxt(B[1])+'   (difference '+sgn(d)+' h)'));GL.set(svg.id,{A:A[0],B:B[0],tA:sa?arrA:Q.dep,showB:!!sa,plane:true,note:sa?'the moment it lands':'the moment it takes off'});};
+  G.facts='<b>Flights:</b> first add the flying time to the departure time (by the departure city\'s clocks), then add the time difference to change to the arrival city\'s clocks. Check the day.';
+  return G;}
+function zfBuild(){var G=zfMake(ZF);$('zfQ').textContent=G.text;return G;}
+var ZFS=MT.Stepper('zf',zfBuild);$('zfNew').onclick=function(){ZF=zfGen();ZFS.go(false);};$('zfT').onchange=function(){ZF=zfGen();ZFS.go(false);};
+
+/* ----- practice ----- */
+var PQ=null,hn=0;
+function pNew(){var sel=$('pT').value,g=sel==='mix'?pickR(['zdiff','zconv','zfly']):sel,G;
+  if(g==='zdiff')G=zdMake(zdGen('mix'));else if(g==='zconv')G=finishConv(mkConv(zcGen('mix')),null);else G=zfMake(zfGen('mix'));
+  TGT=$('pSvg');MT.clear(TGT);if(G.draw)G.draw(false);TGT=null;
+  PQ={G:G,st:G.steps[G.pr.idx]};hn=0;$('pQ').textContent=G.text;$('pAsk').textContent=G.pr.ask;$('pAns').value='';MT.msg('pRes','');$('pWork').hidden=true;}
+$('pNew').onclick=pNew;$('pT').onchange=pNew;
+$('pChk').onclick=function(){var x=MT.parse($('pAns').value);if($('pAns').value.trim()===''){MT.msg('pRes','Type your answer first.','warn');return;}if(x===null){MT.msg('pRes','Type a number.','warn');return;}
+  if(Math.abs(x-PQ.st.ans)<=PQ.st.tol+1e-9){TGT=$('pSvg');if(PQ.G.draw)PQ.G.draw(true);TGT=null;MT.msg('pRes','','ok');$('pRes').className='msg ok';$('pRes').textContent='Correct! '+PQ.G.final;}else MT.msg('pRes','Not yet. '+PQ.st.hint,'warn');};
+$('pHint').onclick=function(){var s=PQ.G.steps,i=Math.min(hn,s.length-1);hn++;MT.msg('pRes','Hint '+hn+': '+s[i].hint,'warn');};
+$('pShow').onclick=function(){$('pWork').innerHTML=PQ.G.work;$('pWork').hidden=false;};
+MT.onQ=function(q){
+  if(q.tab==='zconv'){ZC=q.q;ZCS.go(false);}else if(q.tab==='zdiff'){ZD=q.q;ZDS.go(false);}else if(q.tab==='zfly'){ZF=q.q;ZFS.go(false);}
+};
+/* ================= real world globe (a drawn Earth, no internet needed) ================= */
+var GL=(function(){
+var DR=Math.PI/180,TAU=Math.PI*2,CX=200,CY=200,R=166,uid=0;
+var LL={'Honolulu':[21.3,-157.9],'Los Angeles':[34.05,-118.2],'Denver':[39.7,-105],'Chicago':[41.9,-87.6],'New York':[40.7,-74],'São Paulo':[-23.5,-46.6],'London':[51.5,-0.1],'Paris':[48.9,2.35],'Cairo':[30,31.2],'Moscow':[55.75,37.6],'Dubai':[25.2,55.3],'Mumbai':[19.1,72.9],'Bangkok':[13.75,100.5],'Singapore':[1.35,103.8],'Tokyo':[35.7,139.7],'Sydney':[-33.9,151.2],'Auckland':[-36.85,174.76]};
+/* coarse coastlines: "lon lat" pairs */
+var RAW={
+NA:'-168 66,-162 70,-156 71.3,-141 69.7,-128 70,-115 68,-100 68,-95 68,-88 64,-94 59,-92 57,-82 55,-79 52,-78 57,-77 62,-70 61,-64 60,-61 56,-56 52,-60 48,-65 49,-64 46,-67 44.5,-70 43,-70 41.7,-74 40.5,-76 38,-76 35,-81 31,-80 27,-80.5 25.2,-82.5 27.5,-84 30,-89 30,-94 29.5,-97 26,-97.5 22,-95 19,-91 18.8,-90.5 21,-87 21.5,-88 16,-84 15.5,-83.5 11,-79.5 9.5,-77.5 8.5,-80 7.3,-83 8.3,-85.7 10,-87.5 13,-91.5 14,-96 15.7,-101 17.5,-105.5 20,-105.5 22.5,-109 25,-112.5 29.5,-114.8 31.8,-114.5 30,-112 26,-110 23,-112.5 24.5,-115 28,-117 32.5,-120.5 34.5,-122.5 37.5,-124 40.5,-124 46,-123 48.5,-127 51,-130 55,-135 58,-140 59.7,-146 60.5,-152 59,-156 57,-163 55,-158 58.5,-162 59.8,-165 62,-161 64.5,-166 65',
+GR:'-73 78,-60 82,-30 83.5,-18 81.5,-20 75,-22 70,-32 68,-40 65,-43 60,-48 61,-52 65,-54 69,-58 75,-68 76.5',
+SA:'-77.5 8.5,-72 12,-64 10.5,-60 8.5,-52 5,-50 0,-44 -2.5,-35 -5.5,-35 -9,-39 -14,-39 -18,-41 -22,-45 -23.5,-48.5 -26,-48 -28.5,-52 -33,-55 -35,-57.5 -37,-62 -39,-65 -41,-64 -46,-67.5 -46.5,-69 -51,-68.5 -54,-72 -53.5,-75 -50,-74 -44,-73 -37,-71.5 -30,-70.5 -20,-76 -14,-81 -6,-80 -2,-80 1,-78 3',
+AF:'-17 21,-13 28,-10 30,-6 35.8,10 37,11 33,20 31,25 32,32 31.3,33 28,37 21,39 16,43 12.5,51 12,51 10,47 4,41 -2,39.5 -6,40.5 -11,40.5 -15,35 -20,35 -24,32.5 -26,32.5 -28.5,30 -31.5,27 -33.5,20 -34.8,18 -32,15 -27,12 -18,13.5 -12,12 -5,9 -1,9.5 4,6 4.4,4 6.3,-2 4.8,-7.5 4.4,-12 7,-15 11,-17 14.7,-16.5 19',
+EU:'-9 37,-9 43,-2 43.5,-1.5 46,-4.5 48,2 51,4 52,8 54,8.5 57,10.5 57.5,10 54.5,14 54,20 54.5,22 57,24 59,30 60,23 60,22 63,25 65.5,21 64,17 61,19 59,16 56,12.5 56,11 58.5,8 58,5 59,5.5 62,14 67,20 70,28 71,33 69.5,41 67,33 66,40 64.5,44 66,53 68,60 69,68 69,70 73,80 73,87 75,100 77,113 74,128 73,140 72.5,150 71,160 70,170 70,180 68.5,190 66,188 64,180 62.5,172 60.5,164 60,163 57,160 53,156.7 51,155.5 56,151 59.5,143 59,137 54.5,141 53,140 48,135 43.5,131 42.5,129.5 40.5,127.5 39.5,129 36,126.5 34.7,126.5 37.5,125 39.5,121.5 39,122 37,119 37.2,121 34,122 30.5,120.5 27,117 23.5,113 22,108.5 21.5,106 19,109 15,109 11.5,105 8.7,104.5 10.5,100.5 13.5,99.5 10,100.5 7,103.5 1.5,101.5 2.5,98.5 8,98.5 13,97.5 16.5,94.5 16,94 19,92 21.5,90 22,87 21,85 19.5,80.5 15.5,80 10,77.5 8,75.5 11.5,73 17,72.8 21,70 21,67 24.5,62 25.2,57 25.7,56.5 27,51 27.8,48.5 30,48 29.5,50 26,51.5 24.5,54 24,56.5 26,56.5 24,59.8 22.5,58 19,52 16,45 12.8,43 13,39 21,35 28,34.5 29,32.5 29.8,32 31,34.5 31.5,35.8 34,36 36.5,32 36.2,28 36.5,26.5 38.5,26.2 40,29 40.7,29.1 41.2,31 41.2,35 42,41.5 41.5,40 43.5,37.5 44.5,39 45,37.5 46.5,33 46,30.5 46.3,29.7 45,28.7 43.3,28 41.8,26.5 41.7,26 40.8,24 40.8,23 39.5,24 38,22.5 36.5,21 38,19.5 41,19 42,13.5 45.6,12.3 45,12.5 44,16 41.5,18.5 40.2,16.5 38,15.7 38,16 40,14 41,12 42,10.5 43,8.8 44.4,6 43,3.5 43.3,3 42,0 39.5,-0.5 38,-2 36.7,-5 36,-6.5 37',
+AU:'113.5 -22,114.5 -26,115 -33.5,118 -35,123.5 -34,129 -31.5,135 -34.7,138 -35,140 -38,144 -38.5,147 -39,150 -37.5,153 -31,153.5 -27,150 -22.5,146 -19,145.4 -15,142.5 -10.7,141.5 -13,141.5 -17,139.5 -17.5,137 -16.5,136 -12,131 -12,129.5 -15,125 -14.5,122 -17.5,118 -20.3',
+UK:'-5.5 50,1.5 51,1.7 52.7,-0.5 54.5,-2 56,-1.8 57.7,-3.5 58.6,-5 58.5,-6 57,-5 55,-3 54.8,-3 53.3,-4.5 52.5,-5.2 51.7,-3.3 51.4',
+IE:'-10 52,-6 52.2,-6 54,-8 55.3,-10 54',
+IS:'-24 65.5,-22 66.4,-15 66.3,-14 65,-18 63.4,-22.5 63.8',
+JP:'130.5 31.3,131.5 33,135 33.5,137 34.5,140 35,141 38,142 40,141.2 41.4,139.8 40,139.7 37.5,136.5 36.7,133 35.5,131 34.5,130.2 33.5',
+HK:'140 42,141 45.5,145.3 44,143.3 42',
+PH:'120 18.5,122 18.3,122 14,124 13,121 13.5,120 16',
+MN:'122 7,126 7,126 9.5,123 9',
+SU:'95.3 5.6,98 4,104 -1.5,106 -3.5,104.5 -5.9,101 -3',
+JV:'105.2 -6.8,108 -6.3,114.5 -7.8,114.5 -8.7,106 -7.5',
+BO:'109 1.5,111 1.8,113.5 3.5,116 6.8,119 5,117.5 1,116.5 -3,114.5 -4,110.2 -2.9,109 -0.5',
+SL:'119.5 -5,120.5 -2,121 1,125 1.5,124 0,122 -1,123 -4.5,121 -4,120.5 -5.5',
+NG:'131 -0.8,135 -3,141 -2.6,147 -6,150.5 -10.5,146 -8.8,141 -9.1,138 -8,137 -5,132.5 -4',
+NZN:'172.7 -34.5,174.5 -37,178.5 -37.7,176 -41.5,175 -41.3,174.8 -39.5,173.8 -39,174.5 -36.5',
+NZS:'172.7 -40.5,174.2 -41.5,173 -43.5,171 -44.5,169 -46.6,166.5 -46,168 -44,171 -42',
+MG:'49.3 -12,50.5 -15.5,47.5 -24.5,44 -25,43.5 -21,44.5 -16,47 -15',
+LK:'79.8 9.8,81.8 7.5,80.5 6,79.8 7.5',
+CU:'-85 22,-82 23.2,-77.5 21.5,-74.2 20.2,-77.5 19.9,-80 21.8',
+HI:'-74.4 18.4,-72 19.9,-68.5 18.6,-71.5 17.6',
+NF:'-59 47.6,-53 46.7,-52.7 47.6,-55 51.5',
+BF:'-80 73.5,-68 70,-62 67,-65 63,-72 64,-78 64.5,-74 67.5,-90 70',
+VI:'-118 70,-102 69.5,-102 72.5,-115 73',
+EL:'-90 76.5,-75 78,-62 82,-90 81.5,-92 77',
+HW:'-158.3 21.6,-157.7 21.3,-157.9 21.1,-158.2 21.3'
+};
+/* ---------- sphere maths ---------- */
+function vec(lat,lon){var a=lat*DR,o=lon*DR;return [Math.cos(a)*Math.cos(o),Math.cos(a)*Math.sin(o),Math.sin(a)];}
+function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function crs(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function nrm(a){var l=Math.sqrt(dot(a,a))||1;return [a[0]/l,a[1]/l,a[2]/l];}
+function ang(a,b){return Math.acos(Math.max(-1,Math.min(1,dot(a,b))));}
+function slerp(a,b,t){var w=ang(a,b);if(w<1e-6)return a.slice();var s=Math.sin(w),k1=Math.sin((1-t)*w)/s,k2=Math.sin(t*w)/s;return [a[0]*k1+b[0]*k2,a[1]*k1+b[1]*k2,a[2]*k1+b[2]*k2];}
+function dens(vs,closed,step){var out=[],n=vs.length,i,j,k;for(i=0;i<n;i++){if(!closed&&i===n-1)break;var a=vs[i],b=vs[(i+1)%n];k=Math.max(1,Math.ceil(ang(a,b)/(step*DR)));for(j=0;j<k;j++)out.push(slerp(a,b,j/k));}if(!closed)out.push(vs[n-1]);return out;}
+function toLL(v){return [Math.asin(Math.max(-1,Math.min(1,v[2])))/DR,Math.atan2(v[1],v[0])/DR];}
+function view(lat0,lon0){var c=vec(lat0,lon0),e=[-Math.sin(lon0*DR),Math.cos(lon0*DR),0];return {c:c,e:e,n:crs(c,e)};}
+function pr(p,V){return [dot(p,V.e),dot(p,V.n),dot(p,V.c)];}
+function fx(x){return Math.round((CX+R*x)*10)/10;}
+function fy(y){return Math.round((CY-R*y)*10)/10;}
+/* land rings, all turned anticlockwise (seen from outside) so the horizon arcs close on the correct side */
+var LAND=[];
+Object.keys(RAW).forEach(function(k){
+  var pts=RAW[k].split(',').map(function(p){var q=p.trim().split(/\s+/);return [+q[0],+q[1]];}),ar=0,i;
+  for(i=0;i<pts.length;i++){var a=pts[i],b=pts[(i+1)%pts.length];ar+=a[0]*b[1]-b[0]*a[1];}
+  if(ar<0)pts.reverse();
+  LAND.push(dens(pts.map(function(p){return vec(p[1],p[0]);}),true,5));
+});
+function hz(prev,cur){var t=prev[2]/(prev[2]-cur[2]),x=prev[0]+t*(cur[0]-prev[0]),y=prev[1]+t*(cur[1]-prev[1]),l=Math.sqrt(x*x+y*y)||1;return [x/l,y/l,0];}
+function arcTo(out,E,N){var a=Math.atan2(E[1],E[0]),d=Math.atan2(N[1],N[0])-a,s,n;while(d<0)d+=TAU;n=Math.ceil(d/(6*DR));for(s=1;s<n;s++)out.push([Math.cos(a+d*s/n),Math.sin(a+d*s/n),0]);}
+/* filled outline of the part of a ring on the near side; returns null when none is visible */
+function ringPath(vs,V){
+  var P=vs.map(function(p){return pr(p,V);}),n=P.length,k=-1,all=true,i,out;
+  for(i=0;i<n;i++){if(P[i][2]>=0){if(k<0)k=i;}else all=false;}
+  if(k<0)return null;
+  if(all)out=P;
+  else{
+    out=[P[k]];var lastE=null;
+    for(var j=1;j<=n;j++){var cur=P[(k+j)%n],prev=P[(k+j-1)%n],c=cur[2]>=0,p=prev[2]>=0;
+      if(c&&p)out.push(cur);
+      else if(p&&!c){lastE=hz(prev,cur);out.push(lastE);}
+      else if(!p&&c){var N=hz(prev,cur);if(lastE)arcTo(out,lastE,N);out.push(N);out.push(cur);}
+    }
+  }
+  return 'M'+out.map(function(q){return fx(q[0])+' '+fy(q[1]);}).join('L')+'Z';
+}
+function runs(vs,V){var res=[],cur=null,prev=null;
+  vs.forEach(function(p){var q=pr(p,V);
+    if(q[2]>=0){if(!cur){cur=[];res.push(cur);if(prev&&prev[2]<0)cur.push(hz(prev,q));}cur.push(q);}
+    else if(cur){cur.push(hz(prev,q));cur=null;}
+    prev=q;});
+  return res;}
+function runPath(r){return 'M'+r.map(function(q){return fx(q[0])+' '+fy(q[1]);}).join('L');}
+function capRing(c,rho){var a=Math.abs(c[0])<.8?[1,0,0]:[0,1,0],u=nrm(crs(c,a)),v=crs(c,u),out=[],N=96,i,t;
+  for(i=0;i<N;i++){t=i/N*TAU;out.push([0,1,2].map(function(m){return Math.cos(rho)*c[m]+Math.sin(rho)*(Math.cos(t)*u[m]+Math.sin(t)*v[m]);}));}
+  return out;}
+var DISC='M'+(CX-R)+' '+CY+'a'+R+' '+R+' 0 1 0 '+(2*R)+' 0a'+R+' '+R+' 0 1 0 '+(-2*R)+' 0Z';
+function capPath(c,rho,V){
+  var cz=dot(c,V.c);
+  if(Math.abs(rho-Math.PI/2)<1e-6&&Math.abs(cz)>0.9999)return cz>0?DISC:'';
+  var d=ringPath(capRing(c,rho),V);
+  if(d===null)return cz>Math.cos(rho)?DISC:'';
+  return d;}
+/* ---------- panes ---------- */
+var panes={},MINKEY='tz_rmin',wraps=[];
+function setMin(on){
+  wraps.forEach(function(w){w.classList.toggle('min',on);var a=w.querySelector('[data-k=min]'),s=w.querySelector('.tzstrip');if(a)a.setAttribute('aria-expanded',String(!on));if(s)s.setAttribute('aria-expanded',String(!on));});
+  try{localStorage.setItem(MINKEY,on?'1':'0');}catch(e){}
+}
+function startMin(){var st=null;try{st=localStorage.getItem(MINKEY);}catch(e){}
+  var d=document.body.classList.contains('mt-q')||/[?&]embed=1/.test(location.search)||(window.innerWidth>0&&window.innerWidth<760);
+  return st===null?d:st==='1';}
+function centre(st,va,vb){
+  if(st.face==='A')return toLL(va);if(st.face==='B')return toLL(vb);
+  if(st.face==='free')return [st.lat0,st.lon0];
+  var m=[va[0]+vb[0],va[1]+vb[1],va[2]+vb[2]];if(dot(m,m)<1e-6)return toLL(va);return toLL(nrm(m));}
+function tag(g,x,y,lines,col,above){
+  var w=Math.max.apply(null,lines.map(function(s){return s.length;}))*8.2+16,h=lines.length*17+9,bx=Math.max(4,Math.min(396-w,x-w/2)),by=above?y-15-h:y+15;
+  if(by<4)by=4;if(by+h>396)by=396-h;
+  g.appendChild(el('rect',{x:bx,y:by,width:w,height:h,rx:8,fill:'#0b1a33','fill-opacity':.86,stroke:col,'stroke-width':2}));
+  lines.forEach(function(s,i){g.appendChild(el('text',{x:bx+w/2,y:by+17+i*17,'text-anchor':'middle','font-size':i?13:14,'font-weight':i?700:900,fill:i?'#e8f1ff':col},s));});}
+function render(st){
+  var o=st.o;if(!o||!LL[o.A]||!LL[o.B])return;
+  var a=LL[o.A],b=LL[o.B],oa=off(o.A),ob=off(o.B),va=vec(a[0],a[1]),vb=vec(b[0],b[1]);
+  var cen=centre(st,va,vb),V=view(cen[0],cen[1]);st.cur=cen;
+  var tA=o.tA==null?12:o.tA,tB=tA+(ob-oa),S=vec(0,15*(12-(tA-oa)));
+  var g=st.g;while(g.firstChild)g.removeChild(g.firstChild);
+  g.appendChild(el('circle',{cx:CX,cy:CY,r:R+8,fill:'#7cc3ff','fill-opacity':.16}));
+  g.appendChild(el('circle',{cx:CX,cy:CY,r:R,fill:'url(#gO'+st.k+')'}));
+  var land=el('g',{fill:'#6fb35a',stroke:'#3d7c38','stroke-width':1,'stroke-linejoin':'round'});
+  LAND.forEach(function(ring){var d=ringPath(ring,V);if(d)land.appendChild(el('path',{d:d}));});
+  g.appendChild(land);
+  /* time-zone meridians every 15 degrees (one hour) */
+  var n,lat,vs;
+  for(n=-12;n<12;n++){vs=[];for(lat=-90;lat<=90;lat+=6)vs.push(vec(lat,n*15));
+    var hi=n===0,dl=false;
+    runs(vs,V).forEach(function(r){g.appendChild(el('path',{d:runPath(r),fill:'none',stroke:hi?'#ffe066':'#fff','stroke-opacity':hi?.75:.24,'stroke-width':hi?1.8:1}));});}
+  vs=[];for(n=0;n<=360;n+=6)vs.push(vec(0,n));
+  runs(vs,V).forEach(function(r){g.appendChild(el('path',{d:runPath(r),fill:'none',stroke:'#fff','stroke-opacity':.3,'stroke-width':1}));});
+  vs=[];for(lat=-90;lat<=90;lat+=6)vs.push(vec(lat,180));
+  runs(vs,V).forEach(function(r){g.appendChild(el('path',{d:runPath(r),fill:'none',stroke:'#ff8fb8','stroke-width':1.8,'stroke-dasharray':'6 5'}));});
+  /* the two cities' own time-zone meridians */
+  [[oa,'#4c9aff'],[ob,'#ff922b']].forEach(function(z){vs=[];for(lat=-90;lat<=90;lat+=6)vs.push(vec(lat,z[0]*15));
+    runs(vs,V).forEach(function(r){g.appendChild(el('path',{d:runPath(r),fill:'none',stroke:z[1],'stroke-width':2.6,'stroke-opacity':.95}));});});
+  g.appendChild(el('circle',{cx:CX,cy:CY,r:R,fill:'url(#gS'+st.k+')'}));
+  /* night */
+  var sz=dot(S,V.c);
+  if(st.dn){
+    var c=[-S[0],-S[1],-S[2]];
+    var d1=capPath(c,Math.PI/2,V),d2=capPath(c,75*DR,V);
+    if(d1)g.appendChild(el('path',{d:d1,fill:'#050f2b','fill-opacity':.5}));
+    if(d2)g.appendChild(el('path',{d:d2,fill:'#050f2b','fill-opacity':.22}));
+  }
+  /* offset labels along the equator */
+  for(n=-12;n<=12;n++){var q=pr(vec(0,n*15),V);if(q[2]>.35){var mine=n===oa||n===ob;
+    g.appendChild(el('text',{x:fx(q[0]),y:fy(q[1])-4,'text-anchor':'middle','font-size':mine?13:10.5,'font-weight':900,fill:n===oa?'#9cc7ff':n===ob?'#ffc078':n===0?'#ffe066':'#fff','fill-opacity':mine||n===0?1:.7,stroke:'#0b2a4a','stroke-width':3,'paint-order':'stroke'},n===0?'UTC':(n>0?'+':MINUS)+Math.abs(n)));}}
+  /* the route */
+  var w=ang(va,vb);
+  if(w>1e-3){var arc=[],i,N=64;for(i=0;i<=N;i++)arc.push(slerp(va,vb,i/N));
+    runs(arc,V).forEach(function(r){g.appendChild(el('path',{d:runPath(r),fill:'none',stroke:'#0b1a33','stroke-width':6,'stroke-linecap':'round','stroke-opacity':.7}));g.appendChild(el('path',{d:runPath(r),fill:'none',stroke:'#ffd43b','stroke-width':3,'stroke-linecap':'round'}));});
+    if(o.plane){var m1=pr(slerp(va,vb,.5),V),p1=pr(slerp(va,vb,.47),V),p2=pr(slerp(va,vb,.53),V);
+      if(m1[2]>.05){var th=Math.atan2(-(p2[1]-p1[1]),p2[0]-p1[0])/DR;
+        g.appendChild(el('path',{d:'M15 0L-9 -9L-4 0L-9 9Z',fill:'#fff',stroke:'#0b1a33','stroke-width':2,'stroke-linejoin':'round',transform:'translate('+fx(m1[0])+' '+fy(m1[1])+') rotate('+th+') scale(1.1)'}));}}}
+  /* sun overhead */
+  if(st.dn&&sz>.05){var sp=pr(S,V);
+    g.appendChild(el('circle',{cx:fx(sp[0]),cy:fy(sp[1]),r:10,fill:'#ffd43b',stroke:'#ff9f1c','stroke-width':3}));
+    g.appendChild(el('text',{x:fx(sp[0]),y:fy(sp[1])+25,'text-anchor':'middle','font-size':11,'font-weight':800,fill:'#fff3bf',stroke:'#0b2a4a','stroke-width':3,'paint-order':'stroke'},'noon here'));}
+  g.appendChild(el('circle',{cx:CX,cy:CY,r:R,fill:'none',stroke:'#cfe6ff','stroke-opacity':.55,'stroke-width':1.5}));
+  /* the two cities */
+  var cities=[[o.A,va,'#4c9aff',tA,true],[o.B,vb,'#ff922b',tB,!!o.showB]],pos=[];
+  cities.forEach(function(c){var q=pr(c[1],V);pos.push(q);});
+  var seen=[pos[0][2]>.03,pos[1][2]>.03];
+  var sameSpot=seen[0]&&seen[1]&&Math.abs(pos[0][0]-pos[1][0])<.02&&Math.abs(pos[0][1]-pos[1][1])<.02;
+  var aAbove=pos[0][1]>=pos[1][1];
+  cities.forEach(function(c,ix){
+    if(!seen[ix])return;var q=pos[ix],x=fx(q[0]),y=fy(q[1]);
+    g.appendChild(el('circle',{cx:x,cy:y,r:7.5,fill:c[2],stroke:'#fff','stroke-width':2.5}));
+    var lines=[c[0]];
+    if(c[4]){var sun=dot(c[1],S)>0,sh=Math.floor(c[3]/24);lines.push(fmt(c[3])+' '+(st.dn?(sun?'☀':'🌙'):''));if(sh!==0)lines.push(dayTxt(sh));}
+    if(sameSpot&&ix===1)return;
+    tag(g,x,y,lines,c[2],ix===0?aAbove:!aAbove);});
+  st.note.textContent='Sun shown for '+fmt(tA)+' in '+o.A+(o.note?' ('+o.note+')':'')+'. '+(seen[0]&&seen[1]?'':'A city is on the far side: use Turn to.');
+  st.bA.textContent=o.A;st.bB.textContent=o.B;
+  ['both','A','B'].forEach(function(f){st.fb[f].classList.toggle('on',st.face===f);});
+  st.svg.setAttribute('aria-label','Globe showing '+o.A+' and '+o.B+(o.showB?' with their local times':'')+'. Drag or use the arrow keys to turn it.');
+}
+function attach(id){
+  var s0=document.getElementById(id);if(!s0||panes[id])return;
+  var k=++uid,wrap=document.createElement('div');wrap.className='tzv';s0.parentNode.insertBefore(wrap,s0);
+  var L=document.createElement('div');L.className='tzl';L.appendChild(s0);wrap.appendChild(L);
+  var Rr=document.createElement('div');Rr.className='tzr';
+  Rr.innerHTML='<div class="tzh"><b>🌍 Real world globe</b><span class="sp"></span><button type="button" class="btn on" data-k="dn" aria-pressed="true">☀ Day / night</button><button type="button" class="btn" data-k="min" aria-expanded="true" aria-label="Minimise the globe">– Minimise</button></div>'
+   +'<svg class="fig" viewBox="0 0 400 400" tabindex="0" role="img"><defs><radialGradient id="gO'+k+'" cx=".4" cy=".36" r=".75"><stop offset="0" stop-color="#4fb0ee"/><stop offset=".65" stop-color="#1d73ad"/><stop offset="1" stop-color="#0e4571"/></radialGradient><radialGradient id="gS'+k+'" cx=".4" cy=".36" r=".72"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></radialGradient></defs><g></g></svg>'
+   +'<div class="tzc"><span>Turn to</span><button type="button" class="btn on" data-f="both">Both</button><button type="button" class="btn" data-f="A">A</button><button type="button" class="btn" data-f="B">B</button></div>'
+   +'<p class="tzn"></p><p class="tzd">A drawn globe, not a photograph. Drag it to turn it.</p>';
+  wrap.appendChild(Rr);
+  var strip=document.createElement('button');strip.type='button';strip.className='tzstrip';strip.setAttribute('aria-expanded','true');strip.setAttribute('aria-label','Show the globe');strip.textContent='🌍 Real world globe ▸';wrap.appendChild(strip);
+  wraps.push(wrap);
+  var svg=Rr.querySelector('svg'),st={k:k,svg:svg,g:svg.querySelector('g'),note:Rr.querySelector('.tzn'),face:'both',dn:true,lat0:0,lon0:0,cur:[0,0],o:null,fb:{},bA:Rr.querySelector('[data-f=A]'),bB:Rr.querySelector('[data-f=B]')};
+  st.fb.both=Rr.querySelector('[data-f=both]');st.fb.A=st.bA;st.fb.B=st.bB;
+  panes[id]=st;
+  Rr.querySelector('[data-k=min]').onclick=function(){setMin(true);};
+  strip.onclick=function(){setMin(false);var m=Rr.querySelector('[data-k=min]');if(m)m.focus();};
+  var dn=Rr.querySelector('[data-k=dn]');dn.onclick=function(){st.dn=!st.dn;dn.classList.toggle('on',st.dn);dn.setAttribute('aria-pressed',String(st.dn));render(st);};
+  ['both','A','B'].forEach(function(f){st.fb[f].onclick=function(){st.face=f;render(st);};});
+  var drag=null;
+  svg.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY};try{svg.setPointerCapture(e.pointerId);}catch(x){}st.lat0=st.cur[0];st.lon0=st.cur[1];svg.style.cursor='grabbing';});
+  svg.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+    st.face='free';st.lon0-=dx*.45;st.lat0=Math.max(-80,Math.min(80,st.lat0+dy*.45));render(st);});
+  function up(){drag=null;svg.style.cursor='';}
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  svg.addEventListener('keydown',function(e){var m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!m)return;e.preventDefault();
+    st.lat0=st.cur[0];st.lon0=st.cur[1];st.face='free';st.lon0+=m[0]*10;st.lat0=Math.max(-80,Math.min(80,st.lat0+m[1]*10));render(st);});
+}
+function set(id,o){var st=panes[id];if(!st)return;
+  if(st.o&&(st.o.A!==o.A||st.o.B!==o.B)&&st.face==='free')st.face='both';
+  st.o=o;render(st);}
+['dSvg','cSvg','fSvg','zdSvg','zcSvg','zfSvg','pSvg'].forEach(attach);
+setMin(startMin());
+return {set:set};
+})();
+fill('dA','Singapore');fill('dB','London');fill('fA','Singapore');fill('fB','Los Angeles');
+dDraw();cNew();fDraw();ZC=zcGen();ZCS.go(false);ZD=zdGen();ZDS.go(false);ZF=zfGen();ZFS.go(false);pNew();
+
+MT.tabs();
+if(MT.onQ&&MT.qp())MT.onQ(MT.qp());
+MT.qHide();
+})();
+</script>
+<script src="gq-embed.js"></script>
+</body>
+</html>
