@@ -105,7 +105,7 @@ function coinBanner(cr){
 /* ---------- chrome ---------- */
 function chrome(title, back){
   $('#ttl').textContent = title; backFn = back || null; $('#back').hidden = !back;
-  $('#lbBtn').hidden = !profile || !profile.char; $('#meBtn').hidden = !profile || !profile.char; $('#viewBtn').hidden = true;
+  $('#lbBtn').hidden = !profile || !profile.char; $('#w3dBtn').hidden = !profile || !profile.char; $('#meBtn').hidden = !profile || !profile.char; $('#viewBtn').hidden = true;
   var cb = $('#coinBtn'); cb.hidden = !profile || !profile.char || !window.GQCoins;
   if (!cb.hidden){ cb.innerHTML = '&#129689; ' + GQCoins.earned(); cb.title = 'Coins earned in Gym Quest. Spend them on chickens in Math Reinforcement.'; cb.setAttribute('aria-label', 'My coins: ' + GQCoins.earned() + ' earned in Gym Quest'); }
   if (profile && profile.char) $('#meBtn').innerHTML = AV.svg(profile.char, {bust: true, label: 'My character'});
@@ -120,6 +120,7 @@ function go(name, arg){ view = {name: name, arg: arg}; ({home: vHome, profile: v
 function boot(){
   $('#back').addEventListener('click', function(){ if (backFn) backFn(); });
   $('#lbBtn').addEventListener('click', function(){ go('board'); });
+  $('#w3dBtn').addEventListener('click', function(){ location.href = 'world3d.html'; });
   $('#meBtn').addEventListener('click', function(){ go('me'); });
   $('#coinBtn').addEventListener('click', function(){ go('me'); });
   document.addEventListener('keydown', function(e){ if (keyFn && !e.ctrlKey && !e.metaKey && !e.altKey) keyFn(e); });

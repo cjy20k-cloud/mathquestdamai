@@ -254,6 +254,7 @@ main.full{padding:0}
 .coach .say::before{content:"";position:absolute;left:-10px;bottom:15px;width:15px;height:15px;background:#fff;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg)}
 
 /* coins */
+.chip-btn#w3dBtn{background:linear-gradient(#e3fbff,#7fd8f0)}
 .chip-btn#coinBtn{background:linear-gradient(#fff3b8,#ffd54a)}
 .coinbanner{display:flex;gap:10px;align-items:center;text-align:left;margin:14px 0 4px;padding:10px 12px;border:3px solid var(--ink);border-radius:16px;background:var(--warn-bg);color:#6b3d00;font-weight:800;font-size:14px;line-height:1.5;box-shadow:0 4px 0 var(--ink)}
 .coinbanner.got{background:linear-gradient(#fff8c8,#ffe27a)}

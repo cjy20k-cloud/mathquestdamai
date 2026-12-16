@@ -372,6 +372,7 @@ $('#bAct').onclick = () => doAction('E');
 $('#bDuel').onclick = () => doAction('F');
 $('#bMap').onclick = () => toggleMap();
 $('#bStyle').onclick = () => setStyle(!style3d);
+$('#bHome').onclick = () => { try { net && net.close(); } catch (e) {} location.href = 'index.html'; };
 $('#emotes').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (b) emote(+b.dataset.e); });
 
 function updatePlayer(dt) {
