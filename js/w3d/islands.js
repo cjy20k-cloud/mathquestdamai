@@ -56,17 +56,18 @@ function fade() {   // opaque at the top, gone at the bottom (read through uv1)
 export function bakeStatic(root) {
   root.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), byMat = new Map(), drop = [];
-  (function walk(o) {
+  (function walk(o, bob) {
     for (const c of o.children) {
       if (c.userData.keep) continue;
+      const cb = c.userData.bob || bob;
       if (c.isMesh && !c.isInstancedMesh && !c.isSkinnedMesh && !Array.isArray(c.material) && c.geometry) {
         const m = new THREE.Matrix4().multiplyMatrices(inv, c.matrixWorld);
         if (!byMat.has(c.material)) byMat.set(c.material, {items: [], cast: false, recv: false});
-        const e = byMat.get(c.material); e.items.push({geo: c.geometry, m}); e.cast = e.cast || c.castShadow; e.recv = e.recv || c.receiveShadow; drop.push(c);
+        const e = byMat.get(c.material); e.items.push({geo: c.geometry, m, bob: cb}); e.cast = e.cast || c.castShadow; e.recv = e.recv || c.receiveShadow; drop.push(c);
       }
-      walk(c);
+      walk(c, cb);
     }
-  })(root);
+  })(root, root.userData.bob);
   for (const c of drop) c.parent.remove(c);
   for (const [mat, e] of byMat) {
     const names = new Set(); e.items.forEach(i => Object.keys(i.geo.attributes).forEach(k => names.add(k)));
@@ -77,10 +78,23 @@ export function bakeStatic(root) {
       for (const k of names) if (!g.attributes[k]) { const ref = e.items.find(i => i.geo.attributes[k]).geo.attributes[k]; g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * ref.itemSize), ref.itemSize)); }
       g.clearGroups(); g.morphAttributes = {}; return g;
     });
+    if (e.items.some(i => i.bob)) geos.forEach((g, k) => { const b = e.items[k].bob || [0, 0], n = g.attributes.position.count, a = new Float32Array(n * 2); for (let i = 0; i < n; i++) { a[i * 2] = b[0]; a[i * 2 + 1] = b[1]; } g.setAttribute('aBob', new THREE.BufferAttribute(a, 2)); });
     const merged = mergeGeometries(geos); if (!merged) continue;
     const mesh = new THREE.Mesh(merged, mat); mesh.castShadow = e.cast; mesh.receiveShadow = e.recv; root.add(mesh);
   }
   return root;
+}
+
+/* ---------- bobbing: a copy of the material that moves vertices up and down by their aBob [phase, amplitude] ---------- */
+const bobTime = {value: 0};
+function bobMaterial(m) {
+  const b = m.clone();
+  b.onBeforeCompile = sh => {
+    sh.uniforms.uBobT = bobTime;
+    sh.vertexShader = 'attribute vec2 aBob;\nuniform float uBobT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y += sin(uBobT * 0.35 + aBob.x) * aBob.y;');
+  };
+  b.customProgramCacheKey = () => 'bob';
+  return b;
 }
 
 /* ---------- billboard puffs: clouds and mist in ONE instanced draw call (sprites cost a draw call each) ---------- */
@@ -268,11 +282,12 @@ export function dressWorld(scene, islands, free, R, bridges = []) {
   const clouds = puffMesh(cl, '#fffaf2'); scene.add(clouds);
 
   // small floating islets with something on each
-  const spots = [], isletRoot = new THREE.Group(); scene.add(isletRoot);   // islets are still, so they all bake into a handful of meshes
+  const spots = [], isletRoot = new THREE.Group(); scene.add(isletRoot);   // islets bake into a handful of meshes; the bob is done in the shader
   const clear = (x, z, y, r) => islands.every(i => Math.hypot(x - i.x, z - i.z) > i.r + r + 16) && spots.every(s => Math.hypot(x - s.x, z - s.z) > s.r + r + 10) &&
     (y < -18 || y > 16 || bridges.every(b => { const dx = b.x2 - b.x1, dz = b.z2 - b.z1, L2 = dx * dx + dz * dz, t = Math.max(0, Math.min(1, ((x - b.x1) * dx + (z - b.z1) * dz) / L2)); return Math.hypot(x - b.x1 - dx * t, z - b.z1 - dz * t) > r + 14; }));
   function islet(x, y, z, r, kind) {
     const g = makeIsland(r, {seed: Math.floor(R() * 1e6), segs: 28, depth: r * 1.3 + 3, roots: true, single: true}); g.position.set(x, y, z); isletRoot.add(g);
+    g.userData.bob = [R() * 6.28, 0.4 + R() * 0.8];
     if (kind === 'tree') { const nm = R() < 0.5 ? 'tree-round' : 'tree-pine', t = propMesh(nm); if (t) { t.scale.setScalar(fitHeight(nm, 3 + r * 0.4)); g.add(t); } else g.add(crystals(R, 1.2)); }
     else if (kind === 'ruin') { const a = ruinArch(R); a.scale.setScalar(Math.min(1.2, r / 4)); g.add(a); }
     else if (kind === 'stones') { const n = 5 + Math.floor(R() * 3); for (let i = 0; i < n; i++) { const s = standingStone(R, 1.6 + R() * 1.4), a = i / n * 6.28; s.position.set(Math.cos(a) * r * 0.55, 0, Math.sin(a) * r * 0.55); g.add(s); } }
@@ -303,10 +318,11 @@ export function dressWorld(scene, islands, free, R, bridges = []) {
     const axis = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 12, 6), brass); axis.rotation.z = 0.41; sph.add(axis);
     const core = new THREE.Mesh(new THREE.SphereGeometry(1.1, 20, 14), litMat({color: '#e8c06a', metalness: 0.4, roughness: 0.3, emissive: '#6a4a10', emissiveIntensity: 0.4})); sph.add(core);
     sph.userData.keep = true;
-    armillary = {sph, rings};
+    armillary = {sph, rings, g, y: 6};
   }
 
   bakeStatic(isletRoot);
+  isletRoot.children.forEach(m => { if (m.isMesh && m.geometry.attributes.aBob) m.material = bobMaterial(m.material); });
   const mistMesh = puffMesh(mists, '#ffffff'); scene.add(mistMesh);
 
   // airships on slow loops
@@ -319,7 +335,8 @@ export function dressWorld(scene, islands, free, R, bridges = []) {
   function update(dt, t) {
     for (const a of anim) a.map.offset.y += a.v * dt * 0.25;
     mistMesh.material.uniforms.uTime.value = t;
-    if (armillary) { armillary.sph.rotation.y += dt * 0.15; armillary.rings.forEach((r, k) => { r.rotation.x += dt * (0.08 + k * 0.03); }); }
+    bobTime.value = t;
+    if (armillary) { const b = armillary.g.userData.bob; armillary.g.position.y = armillary.y + Math.sin(t * 0.35 + b[0]) * b[1]; armillary.sph.rotation.y += dt * 0.15; armillary.rings.forEach((r, k) => { r.rotation.x += dt * (0.08 + k * 0.03); }); }
     clouds.rotation.y += dt * 0.003;
     for (const s of ships) {
       const T = t * s.w + s.ph, x = s.cx + Math.cos(T) * s.rad, z = s.cz + Math.sin(T) * s.rad;
