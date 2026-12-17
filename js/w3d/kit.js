@@ -153,7 +153,9 @@ export function buildCharacter(cfg) {
       arms[0].rotation.x = -sw * 0.9; arms[1].rotation.x = sw * 0.9;
       arms[0].rotation.z = air ? -0.9 : -0.12; arms[1].rotation.z = air ? 0.9 : 0.12;
       bob += dt * 2.2;
-      rig.position.y = amt > 0.05 && !air ? Math.abs(Math.sin(phase)) * 0.07 : Math.sin(bob) * 0.015;
+      const runAmt = air ? 0 : Math.min(1, Math.max(0, (speed - 4) / 6));
+      rig.position.y = amt > 0.05 && !air ? Math.abs(Math.sin(phase)) * (0.07 + runAmt * 0.08) : Math.sin(bob) * 0.015;
+      rig.rotation.x = runAmt * 0.18;   // lean into a run
     },
     wave(t) { arms[1].rotation.z = 2.6 + Math.sin(t * 12) * 0.35; arms[1].rotation.x = 0; }
   };

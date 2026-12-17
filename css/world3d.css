@@ -178,3 +178,17 @@ h3{font:800 20px var(--disp);margin:14px 0 6px}
 #toolwin .tstars{font-weight:800}
 #toolwin .x{white-space:nowrap;border:3px solid var(--ink);background:#fff;border-radius:12px;padding:6px 12px;font:800 14px inherit;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
 #toolwin iframe{flex:1;border:0;width:100%;background:#fff}
+/* duel setup: mode buttons and the topic list */
+.dmodes{display:flex;gap:6px;margin:8px 0 4px}.dmodes button{flex:1;font:800 14px var(--disp);padding:8px 6px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
+.dmodes button.on{background:linear-gradient(var(--gold),var(--gold2))}
+.tlist{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;max-height:48vh;overflow:auto;padding:2px}
+.tlist button{text-align:left;font:inherit;padding:7px 9px;border:2.5px solid var(--line,#c9cbe0);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
+.tlist button b{display:block;font-weight:800;font-size:14px}.tlist button small{font-weight:700;color:var(--muted);font-size:11.5px}
+.tlist button.on{border-color:var(--ink);background:var(--accent-bg);box-shadow:inset 0 0 0 2px var(--gold)}
+/* duel review: answers, flag button and form */
+.rv .ra{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:13px}.rv .rw{margin-top:4px;font-size:13px;font-weight:500}
+.qflag{margin-top:6px;font:800 12.5px var(--disp);padding:4px 10px;border:2px solid #c8323c;color:#a3242d;background:#fff;border-radius:99px;cursor:pointer}
+.qflag.done{border-color:var(--muted);color:var(--muted);cursor:default}
+.flagf{margin-top:8px;padding:8px 10px;border:2px dashed #c8323c;border-radius:12px;background:#fff;display:grid;gap:4px;font-size:13.5px}
+.flagf label{display:flex;gap:6px;align-items:center;font-weight:700}.flagf .fnote{font:600 14px inherit;padding:7px 9px;border:2px solid var(--line,#c9cbe0);border-radius:10px}
+.flagf .row{margin-top:4px}.flagf .btn{font-size:14px;padding:7px 10px}

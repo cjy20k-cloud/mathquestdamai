@@ -129,18 +129,25 @@ export function modelCharacter(sex) {
   /* rest pose of the bones that carry worn things (wear.js), in the character's own space, before any animation */
   outer.updateMatrixWorld(true); const rest = {};
   body.traverse(o => { if (o.isBone && ['Head', 'head_end', 'headfront', 'Spine02', 'RightHand'].includes(o.name)) rest[o.name] = {bone: o, p: o.getWorldPosition(new THREE.Vector3()), q: o.getWorldQuaternion(new THREE.Quaternion()), s: o.getWorldScale(new THREE.Vector3())}; });
-  let hop = 0;
+  let hop = 0, lean = 0; const baseY = body.position.y;
+  const elbows = []; body.traverse(o => { if (o.isBone && (o.name === 'LeftForeArm' || o.name === 'RightForeArm')) elbows.push([o, 1]); });
   outer.userData = {
     model: true, head: body, rig: {rest},
     animate(dt, speed, air) {
       if (!walk) return;
       const moving = speed > 0.4 && !air;
       // the clip is a walk; play it faster for running, and ease back to the first frame when standing still
-      walk.timeScale = moving ? Math.min(2.4, 0.45 + speed / 5) : 0;
+      // running: a quicker cycle, a forward lean and a bounce on every stride
+      walk.timeScale = moving ? Math.min(3.1, 0.5 + speed / 4.2) : 0;
       if (!moving) walk.time += (0 - walk.time) * Math.min(1, dt * 8);
       mixer.update(dt);
       hop = air ? Math.min(1, hop + dt * 6) : Math.max(0, hop - dt * 6);
-      body.rotation.x = -hop * 0.12;
+      const runAmt = moving ? Math.min(1, Math.max(0, (speed - 4) / 6)) : 0;
+      lean += (runAmt - lean) * Math.min(1, dt * 8);
+      const dur = walk.getClip().duration || 1, stride = Math.abs(Math.sin(2 * Math.PI * walk.time / dur));
+      body.rotation.x = -lean * 0.2 - hop * 0.12;   // this model leans forward with a negative x turn
+      body.position.y = baseY + lean * stride * 0.1;
+      for (const [b, sgn] of elbows) b.rotation.x += lean * 0.9 * sgn;   // bend the arms like a runner
     },
     wave() { body.position.y = -src.minY * s + Math.abs(Math.sin(performance.now() / 120)) * 0.12; }
   };

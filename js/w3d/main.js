@@ -5,9 +5,11 @@
 import * as THREE from '../../vendor/three/three.module.min.js';
 import {toon, litMat, natural, LOOK, inkMat, part, textSprite, disposeSprite, buildCharacter} from './kit.js';
 import {Net, cleanName, num} from './net.js';
-import {runQuiz, rich, esc, shuffle} from './quiz.js';
+import {runQuiz, rich, esc, shuffle, fmtAns} from './quiz.js';
 import {makeStations} from './manips.js';
 import {cloudIsles} from './cloudisles.js';
+import {scatterDecor} from './decor.js';
+import {makeWildlife} from './animals.js';
 import {HOME, HOME_PAD, CELL as HCELL, CATALOG, BY_ID, CATS, WALLS, ROOFS, MAX_ITEMS, makeHomeIsland, cleanLayout} from './home.js';
 import {WEAR, SLOTS, WEAR_BY_ID, priceOf, loadWear, saveWear, wornList, cleanWorn, wornKey, dress} from './wear.js';
 import {TOOLS, TOOL_GROUPS, TOOL_BY_ID, toolsForTown} from './tools.js';
@@ -273,6 +275,16 @@ function buildWorld() {
   addPad(-6, 15, true, 'Hub');
   buildPads();
 
+  // ground details (tufts, flowers, rocks, bushes) and dirt paths from the hub plaza to each bridge
+  const paths = [];
+  for (const b of walk.bridges) {
+    const ux = Math.sin(b.ang), uz = Math.cos(b.ang), sx = b.cx - ux * b.hl, sz = b.cz - uz * b.hl, ex = b.cx + ux * b.hl, ez = b.cz + uz * b.hl;
+    paths.push({x1: ux * 14.6, z1: uz * 14.6, x2: sx + ux * 0.6, z2: sz + uz * 0.6, w: 4.5}, {x1: ex - ux * 0.6, z1: ez - uz * 0.6, x2: ex + ux * 9, z2: ez + uz * 9, w: 4.5});
+  }
+  const dec = scatterDecor(walk.discs.filter(d => !d.home), freeGround, R, paths);
+  scene.add(dec.group); colliders.push(...dec.colliders);
+  wildlife = makeWildlife(scene, walk.discs.filter(d => !d.home), freeGround, R);
+
   // clouds and floating maths symbols
   const puffs = [];
   for (let k = 0; k < 60; k++) {
@@ -286,7 +298,19 @@ function buildWorld() {
     const a = R() * Math.PI * 2, rr = 30 + R() * 200; s.position.set(Math.cos(a) * rr, 12 + R() * 30, Math.sin(a) * rr); s.userData.bob = R() * 6; scene.add(s); floaters.push(s);
   }
 }
-let clouds = null; const floaters = [];
+let clouds = null, wildlife = null; const floaters = [];
+/* true when nothing stands at (x, z): no plaza, town, station, collider, warp pad or bridge entrance within pad */
+function freeGround(x, z, pad = 0) {
+  if (Math.hypot(x, z) < 16 + pad) return false;
+  for (const tv of townViews) if ((x - tv.x) ** 2 + (z - tv.z) ** 2 < (12.5 + pad) ** 2) return false;
+  for (const c of colliders) if ((x - c.x) ** 2 + (z - c.z) ** 2 < (c.r + 0.6 + pad) ** 2) return false;
+  for (const it of interact) if ((x - it.x) ** 2 + (z - it.z) ** 2 < (it.r + pad) ** 2) return false;
+  for (const b of walk.bridges) {
+    const dx = x - b.cx, dz = z - b.cz, c = Math.cos(b.ang), s = Math.sin(b.ang);
+    if (Math.abs(dx * s + dz * c) <= b.hl + 10 && Math.abs(dx * c - dz * s) <= b.hw + 3 + pad) return false;
+  }
+  return true;
+}
 
 function gymHue(g) { return hashStr(g.id) % 360; }
 function expertFor(g) { const h = hashStr('expert:' + g.id), cfg = AV.randomCfg('expert:' + g.id), nm = NAMES[cfg.sex]; return {name: nm[(h >>> 4) % nm.length], cfg}; }
@@ -420,8 +444,9 @@ function updatePlayer(dt) {
     ix += joy.x; iz += joy.y;
   }
   const m = Math.min(1, Math.hypot(ix, iz));
-  const run = keys.ShiftLeft || keys.ShiftRight || Math.hypot(joy.x, joy.y) > 0.92;
-  const sp = m * (run ? 11 : 6.5);
+  // running is the normal pace; Shift (or the stick pushed right out) sprints
+  const sprint = keys.ShiftLeft || keys.ShiftRight || Math.hypot(joy.x, joy.y) > 0.92;
+  const sp = m * (sprint ? 14 : 10.5);
   let mx = 0, mz = 0;
   if (m > 0.05) {
     const a = Math.atan2(ix, iz) + cam.yaw;   // camera-relative
@@ -675,41 +700,85 @@ function updateRemotes(dt) {
 
 /* ---------------- duels ---------------- */
 let duel = null, pendingInvite = null, incoming = null;
-function duelGyms(oppLevel) {
-  const cont = WORLD.continents.find(c => c.stream === profile.stream);
-  const lv = Math.min(profile.level, oppLevel);
-  return cont.towns.filter(t => t.level <= lv).flatMap(t => t.gyms).filter(g => BANKS[g.id] && BANKS[g.id].length >= 5);
+const DUEL_N = 10, MAX_TOPICS = 10;
+const gymOfQ = id => String(id).replace(/\.q\d+$/, '');
+function findQ(id) { const g = gymOfQ(id), q = BANKS[g] && BANKS[g].find(x => x.id === id); return q ? Object.assign({}, q, {gym: g}) : null; }
+const townById = id => { for (const c of WORLD.continents) for (const t of c.towns) if (t.id === id) return t; return null; };
+const gymById = id => { for (const c of WORLD.continents) for (const t of c.towns) for (const g of t.gyms) if (g.id === id) return g; return null; };
+/* topics both players can do: towns at or below the lower of the two levels that have questions */
+function duelTopics(oppLevel) {
+  const cont = WORLD.continents.find(c => c.stream === profile.stream) || WORLD.continents[0], lv = Math.min(profile.level, oppLevel || profile.level);
+  return cont.towns.filter(t => t.level <= lv).map(t => ({t, qs: t.gyms.flatMap(g => BANKS[g.id] || [])})).filter(x => x.qs.length >= 3);
 }
+/* 10 questions shared out across the chosen topics as evenly as possible */
+function pickDuelIds(topics) {
+  const pools = shuffle(topics).map(x => shuffle(x.qs)), out = [];
+  for (let round = 0; out.length < DUEL_N && pools.some(p => p.length); round++) for (const p of pools) { if (out.length >= DUEL_N) break; const q = p.shift(); if (q && !out.includes(q.id)) out.push(q.id); }
+  return shuffle(out);
+}
+const topicLabel = ids => { const ts = ids.map(townById).filter(Boolean); return ts.length === 1 ? ts[0].name : ts.length + ' topics'; };
 function challenge(rp) {
   if (duel || pendingInvite) { toast('Finish your current duel first.'); return; }
   if (rp.busy) { toast(rp.name + ' is busy right now.'); return; }
-  const list = duelGyms(rp.lv); if (!list.length) { toast('No shared gym questions yet.'); return; }
-  const g = list[Math.floor(Math.random() * list.length)], items = shuffle(BANKS[g.id]).slice(0, 5);
+  const topics = duelTopics(rp.lv); if (!topics.length) { toast('No shared topics with questions yet.'); return; }
+  const S = {mode: 'one', sel: new Set()};
+  setBusy(true); panel.hidden = false; panel.className = 'panel duel dsetup';
+  const draw = () => {
+    const n = S.sel.size, ok = S.mode === 'random' || (S.mode === 'one' ? n === 1 : n >= 2 && n <= MAX_TOPICS);
+    const help = S.mode === 'one' ? 'Pick one topic.' : S.mode === 'pick' ? 'Pick 2 to ' + MAX_TOPICS + ' topics (' + n + ' picked).' : 'A random mix of topics you both have.';
+    panel.innerHTML = '<div class="phead"><h2>⚔️ Duel ' + esc(rp.name) + '</h2><button class="x" aria-label="Close">✕</button></div><div class="pbody">' +
+      '<p class="lead">' + DUEL_N + ' questions. You both start together. Most correct answers wins; if you both get them all right, the faster one wins.</p>' +
+      '<div class="dmodes">' + [['one', 'One topic'], ['pick', 'Choose topics'], ['random', 'Random mix']].map(([k, l]) => '<button data-m="' + k + '" class="' + (S.mode === k ? 'on' : '') + '">' + l + '</button>').join('') + '</div>' +
+      '<p class="hint">' + help + '</p>' +
+      (S.mode === 'random' ? '' : '<div class="tlist">' + topics.map(x => '<button data-t="' + esc(x.t.id) + '" class="' + (S.sel.has(x.t.id) ? 'on' : '') + '"><b>' + esc(x.t.name) + '</b><small>Sec ' + x.t.level + ' · ' + x.qs.length + ' questions</small></button>').join('') + '</div>') +
+      '<button class="btn primary wide" id="dSend"' + (ok ? '' : ' disabled') + '>Send challenge</button></div>';
+    panel.querySelector('.x').onclick = closeAll;
+    panel.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { S.mode = b.dataset.m; if (S.mode === 'one' && S.sel.size > 1) S.sel.clear(); draw(); });
+    panel.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+      const id = b.dataset.t;
+      if (S.mode === 'one') { S.sel.clear(); S.sel.add(id); } else if (S.sel.has(id)) S.sel.delete(id); else if (S.sel.size < MAX_TOPICS) S.sel.add(id); else toast('Up to ' + MAX_TOPICS + ' topics.');
+      draw();
+    });
+    panel.querySelector('#dSend').onclick = () => {
+      let chosen = topics.filter(x => S.sel.has(x.t.id));
+      if (S.mode === 'random') { const k = Math.min(topics.length, 2 + Math.floor(Math.random() * 4)); chosen = shuffle(topics).slice(0, k); }
+      if (!chosen.length) return;
+      sendChallenge(rp, chosen);
+    };
+  };
+  draw();
+}
+function sendChallenge(rp, chosen) {
+  const ids = pickDuelIds(chosen), tp = chosen.map(x => x.t.id);
+  if (ids.length < 5) { toast('Not enough questions in those topics.'); return; }
+  closeAll();
+  if (!remotes.has(rp.id)) { toast(rp.name + ' has left.'); return; }
   const did = Math.random().toString(36).slice(2, 10);
-  pendingInvite = {did, to: rp.id, gym: g.id, q: items.map(q => q.id), t: setTimeout(() => { if (pendingInvite && pendingInvite.did === did) { pendingInvite = null; toast(rp.name + ' did not answer.'); } }, 20000)};
-  net.send({t: 'inv', to: rp.id, did, gym: g.id, q: pendingInvite.q, n: profile.name});
+  pendingInvite = {did, to: rp.id, q: ids, tp, t: setTimeout(() => { if (pendingInvite && pendingInvite.did === did) { pendingInvite = null; toast(rp.name + ' did not answer.'); } }, 20000)};
+  net.send({t: 'inv', to: rp.id, did, q: ids, tp, n: profile.name});
   emote(1); toast('⚔️ Challenge sent to ' + rp.name + '…');
 }
 function onInvite(m) {
   const from = remotes.get(m.from), name = from ? from.name : cleanName(m.n);
-  const bank = BANKS[m.gym], items = bank && Array.isArray(m.q) ? m.q.slice(0, 10).map(id => bank.find(q => q.id === id)).filter(Boolean) : [];
-  if (busy || duel || incoming || items.length < 3) { net.send({t: 'dec', to: m.from, did: m.did, why: 'busy'}); return; }
-  let gymName = m.gym; for (const c of WORLD.continents) for (const t of c.towns) for (const g of t.gyms) if (g.id === m.gym) gymName = g.name;
+  const ids = Array.isArray(m.q) ? m.q.slice(0, DUEL_N).map(String) : [], items = ids.map(findQ).filter(Boolean);
+  const tp = Array.isArray(m.tp) ? m.tp.slice(0, MAX_TOPICS).map(String) : [];
+  if (busy || duel || incoming || items.length < 3 || items.length !== ids.length) { net.send({t: 'dec', to: m.from, did: m.did, why: 'busy'}); return; }
+  const label = tp.length ? topicLabel(tp) : (gymById(items[0].gym) || {}).name || 'Maths';
+  const names = tp.map(townById).filter(Boolean).map(t => t.name);
   const el = $('#invite'); el.hidden = false;
-  el.innerHTML = '<b>⚔️ ' + esc(name) + ' challenges you to a maths duel!</b><span>' + esc(gymName) + ' · ' + items.length + ' questions · most right wins, then fastest</span><div class="row"><button class="btn" id="iNo">Not now</button><button class="btn primary" id="iYes">Accept</button></div>';
+  el.innerHTML = '<b>⚔️ ' + esc(name) + ' challenges you to a maths duel!</b><span>' + esc(names.length > 1 ? names.slice(0, 4).join(', ') + (names.length > 4 ? ' and ' + (names.length - 4) + ' more' : '') : label) + ' · ' + items.length + ' questions · most right wins, then fastest</span><div class="row"><button class="btn" id="iNo">Not now</button><button class="btn primary" id="iYes">Accept</button></div>';
   const clear = () => { el.hidden = true; el.innerHTML = ''; clearTimeout(incoming?.t); incoming = null; };
   incoming = {m, t: setTimeout(() => { net.send({t: 'dec', to: m.from, did: m.did}); clear(); }, 15000)};
   $('#iNo').onclick = () => { net.send({t: 'dec', to: m.from, did: m.did}); clear(); };
-  $('#iYes').onclick = () => { if (busy) { closeAll(); } net.send({t: 'acc', to: m.from, did: m.did}); clear(); startDuel(m.did, m.from, name, gymName, items); };
+  $('#iYes').onclick = () => { if (busy) { closeAll(); } net.send({t: 'acc', to: m.from, did: m.did}); clear(); startDuel(m.did, m.from, name, label, items); };
 }
 function onAccept(m) {
   if (!pendingInvite || pendingInvite.did !== m.did) return;
   clearTimeout(pendingInvite.t);
-  const bank = BANKS[pendingInvite.gym], items = pendingInvite.q.map(id => bank.find(q => q.id === id));
-  let gymName = ''; for (const t of WORLD.continents.flatMap(c => c.towns)) for (const g of t.gyms) if (g.id === pendingInvite.gym) gymName = g.name;
+  const items = pendingInvite.q.map(findQ).filter(Boolean), label = topicLabel(pendingInvite.tp);
   const rp = remotes.get(m.from); pendingInvite = null;
   if (busy) closeAll();
-  startDuel(m.did, m.from, rp ? rp.name : 'Opponent', gymName, items);
+  startDuel(m.did, m.from, rp ? rp.name : 'Opponent', label, items);
 }
 function onDecline(m) { if (pendingInvite && pendingInvite.did === m.did) { clearTimeout(pendingInvite.t); const rp = remotes.get(m.from); pendingInvite = null; toast((rp ? rp.name : 'They') + (m.why === 'busy' ? ' is busy.' : ' said not now.')); } }
 function startDuel(did, opp, oppName, gymName, items) {
@@ -732,7 +801,7 @@ function startDuel(did, opp, oppName, gymName, items) {
   };
   tick();
 }
-function onProg(m) { if (!duel || duel.did !== m.did) return; duel.opRes[num(m.i, 0, 20)] = {ok: !!m.ok}; activeQuiz && activeQuiz.setOpp(duel.opRes.slice()); if (!activeQuiz && duel.me) duelWait(); }
+function onProg(m) { if (!duel || duel.did !== m.did) return; duel.opRes[num(m.i, 0, DUEL_N - 1)] = {ok: !!m.ok}; activeQuiz && activeQuiz.setOpp(duel.opRes.slice()); if (!activeQuiz && duel.me) duelWait(); }
 function onFin(m) {
   if (!duel || duel.did !== m.did) return;
   duel.them = {score: m.quit ? -1 : num(m.score, 0, 20), ms: num(m.ms, 0, 3600000), quit: !!m.quit};
@@ -751,13 +820,42 @@ function duelEnd() {
   stats.duels++; if (win && !draw && !me.quit) stats.wins++; save('gq.w3d.stats.v1', stats); hud();
   const f = s => s < 0 ? 'left' : s + '/' + d.items.length, t = ms => ms ? (ms / 1000).toFixed(1) + ' s' : '';
   panel.hidden = false; panel.className = 'panel duel';
-  const rev = me.res && me.res.length ? d.items.map((q, i) => { const r = me.res[i]; return r ? '<div class="rv' + (r.ok ? '' : ' no') + '"><b>' + (r.ok ? '✅' : '❌') + ' Q' + (i + 1) + '.</b> ' + rich(q.q) + (r.ok ? '' : '<br><b>Answer:</b> ' + (q.t === 'mcq' ? rich(q.opts[q.a]) : rich('$' + (+q.a) + '$')) + (q.w ? '<br>' + rich(q.w) : '')) + '</div>' : ''; }).join('') : '';
+  const flagged = qFlagged();
+  const rev = me.res && me.res.length ? d.items.map((q, i) => { const r = me.res[i]; if (!r) return '';
+    return '<div class="rv' + (r.ok ? '' : ' no') + '" data-qi="' + i + '"><b>' + (r.ok ? '✅' : '❌') + ' Q' + (i + 1) + '.</b> ' + rich(q.q) +
+      '<div class="ra"><span>Your answer: ' + (q.t === 'mcq' ? rich(String(r.shown)) : esc(String(r.shown))) + '</span><span>Answer key: ' + fmtAns(q) + '</span></div>' +
+      (r.ok || !q.w ? '' : '<div class="rw">' + rich(q.w) + '</div>') +
+      '<button class="qflag' + (flagged.has(q.id) ? ' done' : '') + '" data-flag="' + i + '"' + (flagged.has(q.id) ? ' disabled' : '') + '>' + (flagged.has(q.id) ? '🚩 Flagged' : '🚩 Flag a wrong answer') + '</button></div>'; }).join('') : '';
   panel.innerHTML = '<div class="phead"><h2>' + (me.quit ? 'You left the duel' : draw ? '🤝 A draw!' : win ? '🏆 You win!' : 'Good try!') + '</h2><button class="x" aria-label="Close">✕</button></div>' +
     '<div class="pbody"><div class="vs"><div><small>You</small><b>' + f(me.score) + '</b><em>' + t(me.ms) + '</em></div><i>vs</i><div><small>' + esc(d.oppName) + '</small><b>' + f(th.score) + '</b><em>' + t(th.ms) + '</em></div></div>' +
-    '<p class="lead">Duels won: 🏆 ' + stats.wins + ' of ' + stats.duels + '</p><button class="btn primary wide" id="dBack">Back to the world</button>' + (rev ? '<h3>Review</h3><div class="review">' + rev + '</div>' : '') + '</div>';
+    '<p class="lead">Duels won: 🏆 ' + stats.wins + ' of ' + stats.duels + '</p><button class="btn primary wide" id="dBack">Back to the world</button>' + (rev ? '<h3>Review</h3><p class="hint">Think an answer key is wrong? Flag it and your teacher will check it.</p><div class="review">' + rev + '</div>' : '') + '</div>';
   duel = null;
   panel.querySelector('.x').onclick = closeAll; panel.querySelector('#dBack').onclick = closeAll;
+  panel.querySelectorAll('[data-flag]').forEach(b => b.onclick = () => flagForm(b, d.items[+b.dataset.flag], me.res[+b.dataset.flag]));
   if (win && !draw) { burst(player.pos.x, 3, player.pos.z); emoteSelf('🏆'); }
+}
+
+/* ---------------- flagging a question whose answer looks wrong ----------------
+   Kept on this device (gq.w3d.qflags) and, for students with a class code, sent to the teacher dashboard. */
+const QF_KEY = 'gq.w3d.qflags', QF_REASONS = {key: 'The answer key is wrong', question: 'The question has a mistake', other: 'Something else'};
+const qFlagged = () => new Set(load(QF_KEY, []).map(f => f.qid));
+function flagForm(btn, q, r) {
+  const box = btn.closest('.rv'); if (!box || box.querySelector('.flagf')) return;
+  const f = document.createElement('div'); f.className = 'flagf';
+  f.innerHTML = '<b>What is wrong?</b>' + Object.entries(QF_REASONS).map(([k, l], i) => '<label><input type="radio" name="fr' + q.id + '" value="' + k + '"' + (i ? '' : ' checked') + '> ' + l + '</label>').join('') +
+    '<input class="fnote" maxlength="120" placeholder="What should the answer be? (optional)"><div class="row"><button class="btn" data-c>Cancel</button><button class="btn primary" data-s>Send flag</button></div>';
+  box.appendChild(f); btn.hidden = true;
+  f.querySelector('[data-c]').onclick = () => { f.remove(); btn.hidden = false; };
+  f.querySelector('[data-s]').onclick = () => {
+    const reason = (f.querySelector('input[type=radio]:checked') || {}).value || 'key', note = f.querySelector('.fnote').value.replace(/[<>]/g, '').trim().slice(0, 120);
+    const gym = gymById(q.gym || gymOfQ(q.id)) || {};
+    const rec = {qid: q.id, gym: q.gym || gymOfQ(q.id), gymName: gym.name || '', q: String(q.q).slice(0, 300), key: q.t === 'mcq' ? String(q.opts[q.a]).slice(0, 120) : String(q.a), given: String(r && r.shown != null ? r.shown : '').slice(0, 60), reason, note, at: Date.now()};
+    const list = load(QF_KEY, []); list.push(rec); save(QF_KEY, list.slice(-200));
+    let sent = false;
+    if (!guest && profile.classCode && window.GQClass && GQClass.qflag) { GQClass.qflag(Object.assign({classCode: profile.classCode, who: profile.name, stream: profile.stream, level: profile.level}, rec)); sent = true; }
+    f.remove(); btn.hidden = false; btn.disabled = true; btn.classList.add('done'); btn.textContent = '🚩 Flagged';
+    toast(sent ? 'Thanks! Your teacher will check this question.' : 'Thanks! Flag saved on this device.');
+  };
 }
 
 /* ---------------- HUD and map ---------------- */
@@ -861,6 +959,7 @@ function frame() {
   for (const tv of townViews) if (tv.detail.visible) for (const gv of tv.gyms) { if (gv.char) gv.char.userData.animate(dt, 0, false); if (gv.marker) gv.marker.position.y = 2.75 + Math.sin(t * 2 + gv.x) * 0.12; }
   floaters.forEach(s => { s.position.y += Math.sin(t + s.userData.bob) * dt * 0.6; });
   if (clouds) clouds.rotation.y += dt * 0.004;
+  if (wildlife) wildlife.update(dt, player.pos);
   if (home && onHome(camera.position.x, camera.position.z)) home.update(dt, t);
   for (const k of toolKiosks) if (k.ic.parent && k.ic.parent.visible !== false) k.ic.position.y = k.y0 + Math.sin(t * 2 + k.ph) * 0.15;
   if (homePortal) homePortal.userData.film.material.opacity = 0.45 + Math.sin(t * 2.5) * 0.15;
@@ -1304,6 +1403,6 @@ addEventListener('message', e => { if (e.origin === location.origin && e.data &&
   if (!load('gq.w3d.seenhelp', false)) { $('#help').hidden = false; save('gq.w3d.seenhelp', true); }
   $('#helpBtn').onclick = () => { $('#help').hidden = !$('#help').hidden; };
   $('#help').onclick = () => { $('#help').hidden = true; };
-  window.__gq3d = {player, remotes, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }, pads, warpTo, openWarp, toggleMap, mapV, gymIndex, home: () => home, goHome, openBuild, exitBuild, visit, build: () => build, openTool, openLibrary, closeTool, toolOpen: () => toolOpen, openIsles, cloud: () => cloud};
+  window.__gq3d = {player, remotes, wildlife: () => wildlife, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }, pads, warpTo, openWarp, toggleMap, mapV, gymIndex, home: () => home, goHome, openBuild, exitBuild, visit, build: () => build, openTool, openLibrary, closeTool, toolOpen: () => toolOpen, openIsles, cloud: () => cloud};
   frame();
 })();
