@@ -142,7 +142,7 @@ export function buildCharacter(cfg) {
 
   let phase = 0, bob = 0;
   root.userData = {
-    head: headG,
+    head: headG, anchors: {head: headG, hand: arms[1], back: rig},   // where wear.js hangs worn things
     /* speed in units/s, air = true while jumping */
     animate(dt, speed, air) {
       const amt = Math.min(1, speed / 4);

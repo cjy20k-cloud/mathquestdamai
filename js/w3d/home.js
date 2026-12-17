@@ -4,7 +4,8 @@
    Everything is built from simple shapes plus the generated GLB props, so nothing extra has to load. */
 import * as THREE from '../../vendor/three/three.module.min.js';
 import {toon, part, textSprite, disposeSprite} from './kit.js';
-import {A, propMesh, tintedPropMesh, fitWidth, fitHeight} from './assets.js';
+import {A, propMesh, tintedPropMesh, fitWidth, fitHeight, loadProp, propRequested} from './assets.js';
+import {EXTRA} from './home-extra.js';
 
 export const HOME = {x: 620, z: 620, r: 30};   // far from the level islands; only one home island is shown at a time
 export const HOME_PAD = {x: 8, z: HOME.r - 8};  // the warp pad, and where you arrive (local coordinates)
@@ -34,7 +35,8 @@ function sculpt(name, c, w, h) {
   m.scale.setScalar(Math.min(fitWidth(name, w), fitHeight(name, h))); const g = new THREE.Group(); g.add(m); return g;
 }
 /* a generated pet in a body group (so it can hop); YAW turns the model to face +z, the way pets walk */
-const PET_YAW = {'pet-cat': 0, 'pet-dog': 0, 'pet-bunny': -Math.PI / 2, 'pet-chick': -Math.PI / 2, 'pet-fox': -Math.PI / 2};
+const PET_YAW = {'pet-cat': 0, 'pet-dog': 0, 'pet-bunny': -Math.PI / 2, 'pet-chick': -Math.PI / 2, 'pet-fox': -Math.PI / 2,
+  'pet-owl': -Math.PI / 2, 'pet-turtle': -Math.PI / 2, 'pet-penguin': -Math.PI / 2, 'pet-panda': -Math.PI / 2};   // Tripo models face +x
 function petModel(name, col, h) {
   const m = tintedPropMesh(name, col, 0.5); if (!m) return null;
   m.scale.setScalar(fitHeight(name, h)); m.rotation.y = PET_YAW[name] || 0;
@@ -77,8 +79,35 @@ export const CATALOG = [
   {id: 'fox', name: 'Fox', icon: '🦊', cat: 'Pets', cost: 45, size: 1, pet: true, colour: true, build(c) { const C = ['#f3801f', '#fdfdff', '#a0a0a8', '#2a2733', '#e8c27a', '#b5482a']; return petModel('pet-fox', c ? C[c] : null, 0.95) || animal(C[c], 'fox'); }},
   {id: 'chick', name: 'Chicken', icon: '🐔', cat: 'Pets', cost: 30, size: 1, pet: true, build() { return petModel('pet-chick', null, 0.85) || animal('#fdfdff', 'chick'); }},
 ];
+/* the Tripo items (home-extra.js). Their models load the first time an island or the build panel needs them;
+   until then a plain crate stands in, and the island redraws itself when the model arrives (onModels). */
+let modelsCb = null, modelsTimer = 0;
+function needModel(name) {
+  if (propRequested(name)) return;
+  loadProp(name).then(r => { if (!r) return; clearTimeout(modelsTimer); modelsTimer = setTimeout(() => modelsCb && modelsCb(), 120); });
+}
+/* stand-in while a model loads (null once it has loaded) */
+function crate(d) {
+  if (A[d.model]) return null;
+  needModel(d.model);
+  const g = new THREE.Group(), S = d.size * CELL;
+  if (d.pet) { const body = new THREE.Group(); add(body, box(0.5, 0.5, 0.6), '#e7ecff', 0, 0.25); g.add(body); g.userData.body = body; return g; }
+  const h = d.flat ? 0.12 : Math.min(d.fit === 'h' ? d.fv : S * 0.5, 2.4), w = Math.min(S - 0.3, d.fit === 'w' ? d.fv : 1.4);
+  add(g, box(w, h, w), '#e7ecff', 0, h / 2, 0, 0.04); return g;
+}
+CATALOG.push(...EXTRA.map(d => ({
+  id: d.id, name: d.name, icon: d.icon, cat: d.cat, cost: d.cost, size: d.size, flat: !!d.flat, pet: !!d.pet, colour: !!d.tint && !d.pet,
+  solid: d.flat || d.pet ? 0 : d.size === 1 ? 0.45 : d.size * 0.62,
+  build(c) {
+    const wait = crate(d); if (wait) return wait;
+    if (d.pet) return petModel(d.model, null, d.fv);
+    const S = d.size * CELL, m = d.tint && c ? tintedPropMesh(d.model, ROOFS[c], 0.6) : propMesh(d.model);
+    m.scale.setScalar(d.fit === 'w' ? fitWidth(d.model, d.fv) : Math.min(fitHeight(d.model, d.fv), fitWidth(d.model, S * 0.95)));
+    const g = new THREE.Group(); g.add(m); return g;
+  }
+})));
 export const BY_ID = Object.fromEntries(CATALOG.map(c => [c.id, c]));
-export const CATS = ['Houses', 'Garden', 'Maths', 'Pets'];
+export const CATS = ['Houses', 'Garden', 'Play', 'Maths', 'Pets'];
 
 function animal(col, kind) {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
@@ -132,10 +161,11 @@ export function makeHomeIsland(scene) {
   let ghost = null, ghostKey = '';
   const okMat = new THREE.MeshBasicMaterial({color: '#4cff8a', transparent: true, opacity: 0.35, depthWrite: false});
   const badMat = new THREE.MeshBasicMaterial({color: '#ff4c5a', transparent: true, opacity: 0.35, depthWrite: false});
-  let sign = null;
+  let sign = null, lastLabel = '';
   const api = {
     root, items, layout: {v: 1, items: []}, occ: new Map(), colliders: [], pets: [],
     render(layout, label) {
+      if (label !== undefined) lastLabel = label; else label = lastLabel;
       api.layout = cleanLayout(layout);
       items.clear(); api.occ.clear(); api.colliders.length = 0; api.pets.length = 0;
       api.layout.items.forEach((it, idx) => {
@@ -185,6 +215,8 @@ export function makeHomeIsland(scene) {
       }
     }
   };
+  /* a model finished loading: redraw with it (main.js sets onRefresh to keep the player unstuck and the ghost current) */
+  modelsCb = () => { api.render(api.layout); if (ghost) { root.remove(ghost); ghost = null; ghostKey = ''; } api.onRefresh && api.onRefresh(); };
   api.render(api.layout);
   return api;
 }

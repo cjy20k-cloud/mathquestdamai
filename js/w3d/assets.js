@@ -26,6 +26,16 @@ export function loadHomeAssets() {
   }
   return homeLoad;
 }
+/* one model on demand (the Tripo home items and wearables): resolves to A[name], or null if it failed to load */
+const propLoads = new Map();
+export const propRequested = name => propLoads.has(name);
+export function loadProp(name) {
+  if (A[name]) return Promise.resolve(A[name]);
+  if (!propLoads.has(name)) propLoads.set(name, gltfLoader().loadAsync('assets/models/' + name + '.glb')
+    .then(g => (A[name] = prepProp(g)))
+    .catch(e => { console.warn('model not loaded: ' + name, e && e.message); propLoads.delete(name); return null; }));   // forget a failure so a later call tries again
+  return propLoads.get(name);
+}
 export const CHARS = ['student-boy', 'student-girl'];
 export const A = {};
 
@@ -116,9 +126,12 @@ export function modelCharacter(sex) {
   const mixer = new THREE.AnimationMixer(body), clip = src.clips[0];
   const walk = clip ? mixer.clipAction(clip) : null;
   if (walk) { walk.play(); walk.timeScale = 0; }
+  /* rest pose of the bones that carry worn things (wear.js), in the character's own space, before any animation */
+  outer.updateMatrixWorld(true); const rest = {};
+  body.traverse(o => { if (o.isBone && ['Head', 'head_end', 'headfront', 'Spine02', 'RightHand'].includes(o.name)) rest[o.name] = {bone: o, p: o.getWorldPosition(new THREE.Vector3()), q: o.getWorldQuaternion(new THREE.Quaternion()), s: o.getWorldScale(new THREE.Vector3())}; });
   let hop = 0;
   outer.userData = {
-    model: true, head: body,
+    model: true, head: body, rig: {rest},
     animate(dt, speed, air) {
       if (!walk) return;
       const moving = speed > 0.4 && !air;

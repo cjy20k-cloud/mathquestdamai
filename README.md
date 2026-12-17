@@ -146,6 +146,8 @@ A walk-around 3D version of Gym Quest that runs in the browser (three.js r170, v
 | `js/w3d/cloudisles.js` | Cloud save of home islands through the relay (`/isle`, `/isles`) |
 | `js/w3d/tools.js`, `manips/`, `tools/sync-manips.cjs` | The main app's maths tools: where they stand, the copied pages, the copy script |
 | `js/w3d/home.js` | The home island: catalogue of buildable things, grid, placing, pets |
+| `js/w3d/home-extra.js` | 100 more island things made with Tripo (generated from `tools/home-items.json` by `node tools/gen-extra.cjs`) |
+| `js/w3d/wear.js`, `js/w3d/wear-extra.js` | Things to wear: the wardrobe catalogue (generated from `tools/wear-items.json`), saving, and fitting each item to both characters |
 | `js/w3d/quiz.js` | The question panel (gyms and duels) |
 | `js/w3d/net.js` | Multiplayer link: WebSocket relay, or BroadcastChannel between tabs for testing |
 | `tools/world-relay.cjs` | The relay server (Node, no dependencies, stores nothing) |
@@ -154,7 +156,7 @@ A walk-around 3D version of Gym Quest that runs in the browser (three.js r170, v
 
 **Multiplayer setup.** Without a server the page runs in *Local test mode*: tabs on one device see each other. For a class, run `node tools/world-relay.cjs` on any Node host and set `WORLD_SERVER` in `js/config.js` to its `wss://` address (or add `?server=wss://...` to the URL). Students meet in a room named after their class code; `?room=` overrides it.
 
-Controls: WASD or arrows to walk, Shift to run, Space to jump, drag to turn the camera, scroll to zoom, M for the map, E to interact, F to duel. Tablets get a stick and buttons.
+Controls: WASD or arrows to walk, Shift to run, Space to jump, drag to turn the camera, scroll to zoom, M for the map, E to interact, F to duel, B for your island, C for the wardrobe. Tablets get a stick and buttons.
 
 ### 3D models (`assets/models/`)
 
@@ -183,5 +185,11 @@ The `home-*` models were made on 16 Dec 2026 in Tripo Studio itself (Tripo MCP, 
 **Loading:** the houses, pets and garden models (`HOME_PROPS` in `assets.js`) are not loaded at start. They load in the background 4 s after the world opens (`loadHomeAssets()`), or straight away when a player goes to an island first; the island is redrawn when they arrive. Start-up loads 12 models (about 4.4 MB).
 
 The Higgsfield ten were made on 16 Dec 2026 with Tripo text-to-3D (`tripo_3d`, through the Higgsfield connector, 5 credits each, face limit 2,000–5,000, no PBR), textures shrunk to 1024 px (library, cottage, castle) or 512 px (the rest); 1.6 MB in all. Each still falls back to its code-built shape if the file does not load.
+
+**100 more island things (17 Dec 2026).** `h2-*.glb` plus `pet-owl`, `pet-turtle`, `pet-penguin` and `pet-panda`: 25 each of Houses, Garden and Play, 21 Maths and 4 pets, made in Tripo Studio the same way (HD v3.1, 25 credits each, 512 px textures; 15.7 MB in all, the largest 213 KB). The list, prompts, prices, sizes and fit live in `tools/home-items.json`; `node tools/gen-extra.cjs` writes `js/w3d/home-extra.js` from it. These models load only when an island uses one (`loadProp()` in `assets.js`): the island shows a light crate until the model arrives, then redraws. Tripo models face +x, so the new pets are turned −90° in `PET_YAW`.
+
+**Wardrobe (17 Dec 2026).** 100 things to wear (`w-*.glb`, 12 MB, loaded only when someone wears one): 35 for the head, 15 for the face, 25 for the back and 25 to hold. All are school-friendly: hats, glasses, backpacks, capes, wings, instruments, school and play things; no weapons and nothing revealing. Press C or 👕: picking an item tries it on, buying keeps it. Prices are 10–80 coins from the same wallet as the island (`GQCoins.spend`); the cap, party hat, round glasses, backpack and pencil are free starters, and guests can wear only those. Saved on the device in `gq.w3d.wear.v1` (`{own, on}`) and sent to other players as up to four ids (`wr` in the state message; `cleanWorn` drops anything unknown). `wear.js` fits each item from its own shape (which way a brim or a pack faces, its width) to the code-built avatar (anchors on the head, right arm and body in `kit.js`) and to the 3D student (the Head, Spine02 and RightHand bones, measured in the rest pose in `modelCharacter`); `FIT` in `wear.js` holds per-item size and position fixes. Prompts and prices are in `tools/wear-items.json`.
+
+**Making more with Tripo:** `node tools/rec.cjs home|wear name=task …` records submitted tasks; task→model ids go in `tools/task-models.txt`; `node tools/toexp.cjs wear` lists models still to export. Generation and export share Tripo's 10 concurrent slots.
 
 `js/w3d/assets.js` loads them; props are drawn as instanced meshes so 191 gyms still cost one draw call. If a model fails to load, the world falls back to the shapes in `kit.js`. Players can switch between the 3D student and their own Gym Quest avatar with the 👤 button; gym experts stay code-built so each of the 191 keeps its own look.

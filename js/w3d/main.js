@@ -9,6 +9,7 @@ import {runQuiz, rich, esc, shuffle} from './quiz.js';
 import {makeStations} from './manips.js';
 import {cloudIsles} from './cloudisles.js';
 import {HOME, HOME_PAD, CELL as HCELL, CATALOG, BY_ID, CATS, WALLS, ROOFS, MAX_ITEMS, makeHomeIsland, cleanLayout} from './home.js';
+import {WEAR, SLOTS, WEAR_BY_ID, priceOf, loadWear, saveWear, wornList, cleanWorn, wornKey, dress} from './wear.js';
 import {TOOLS, TOOL_GROUPS, TOOL_BY_ID, toolsForTown} from './tools.js';
 import {A, loadAssets, loadHomeAssets, homeAssetsReady, instanceProp, propMesh, fitWidth, fitHeight, modelCharacter, hasStudents} from './assets.js';
 
@@ -328,13 +329,14 @@ function cullTowns() {
 
 /* ---------------- characters ---------------- */
 let style3d = load('gq.w3d.style', '3d') === '3d';
+const wear = loadWear();   // things to wear: what this player owns and has on (wear.js)
 function makeChar(cfg, use3d) { return (use3d && hasStudents() && modelCharacter(cfg && cfg.sex)) || buildCharacter(cfg); }
 function setStyle(on) {
   style3d = on; save('gq.w3d.style', on ? '3d' : 'classic');
   const old = player.char, c = makeChar(profile.char, on);
   c.position.copy(old.position); c.rotation.y = old.rotation.y;
   [player.tag, player.bubble].forEach(x => { if (x) c.add(x); });
-  scene.remove(old); scene.add(c); player.char = c;
+  scene.remove(old); scene.add(c); player.char = c; dress(c, wardrobe ? wardrobe.try : wear.on);
   toast(on ? 'Character: 3D student' : 'Character: your Gym Quest avatar');
 }
 
@@ -346,14 +348,16 @@ let busy = false;   // a panel is open: no walking
 
 addEventListener('keydown', e => {
   if (e.target && /input|select|textarea/i.test(e.target.tagName)) return;
-  if (e.key === 'Escape') { if (toolOpen) closeTool(); else if (build) exitBuild(); else closeAll(); return; }
+  if (e.key === 'Escape') { if (toolOpen) closeTool(); else if (build) exitBuild(); else if (wardrobe) closeWardrobe(); else closeAll(); return; }
   if (build) { if (e.code === 'KeyR') { build.rot = (build.rot + 1) % 4; ghostAt(); } if (e.code === 'KeyB') exitBuild(); return; }
+  if (wardrobe) { if (e.code === 'KeyC') closeWardrobe(); return; }
   if (busy) return;
   keys[e.code] = true;
   if (e.code === 'KeyE') doAction('E');
   if (e.code === 'KeyF') doAction('F');
   if (e.code === 'KeyM') toggleMap();
   if (e.code === 'KeyB') $('#bIsland').click();
+  if (e.code === 'KeyC') $('#bWear').click();
   if (e.code === 'KeyV') { if (nearPlayer) visit(nearPlayer); else openIsles(); }
   if (/^Digit[1-4]$/.test(e.code)) emote(+e.code.slice(5) - 1);
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
@@ -476,6 +480,7 @@ let activeStation = null, activeQuiz = null;
 function closeAll() {
   if (activeQuiz) return;   // the quiz has its own leave button
   if (build) { exitBuild(); return; }
+  if (wardrobe) { closeWardrobe(); return; }
   if ($('#bigmap').hidden === false) { toggleMap(); return; }
   if (!panel.hidden) { panel.hidden = true; panel.innerHTML = ''; activeStation = null; cam.focus = null; stations.forEach(o => o.label.visible = true); setBusy(false); }
 }
@@ -612,13 +617,14 @@ function startNet() {
     const name = cleanName(m.n), lv = num(m.lv, 1, 4, 1), wins = num(m.w, 0, 9999, 0);
     if (!rp) {
       const cfg = m.c && typeof m.c === 'object' ? {sex: m.c.sex === 'F' ? 'F' : 'M', outfit: num(m.c.outfit, 0, 2), hair: num(m.c.hair, 0, 15), acc: num(m.c.acc, -1, 9, -1), skin: num(m.c.skin, 0, 4, 1), hairc: num(m.c.hairc, 0, 6)} : AV.randomCfg(name);
-      rp = {id: m.from, name, lv, wins: -1, char: makeChar(cfg, !!m.m3), pos: new THREE.Vector3(), tpos: new THREE.Vector3(), ry: 0, try: 0, speed: 0, last: 0, tag: null, bubble: null, bubbleT: 0};
+      rp = {id: m.from, name, lv, wins: -1, wk: '', char: makeChar(cfg, !!m.m3), pos: new THREE.Vector3(), tpos: new THREE.Vector3(), ry: 0, try: 0, speed: 0, last: 0, tag: null, bubble: null, bubbleT: 0};
       rp.char.add(new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 24), new THREE.MeshBasicMaterial({color: '#5b7cff', side: THREE.DoubleSide})).rotateX(-Math.PI / 2).translateZ(0.03));
       scene.add(rp.char); remotes.set(m.from, rp);
       rp.pos.set(num(m.p?.[0], -1e4, 1e4), num(m.p?.[1], -100, 100), num(m.p?.[2], -1e4, 1e4));
       toast('👋 ' + name + ' joined the world'); hud();
     }
     if (rp.wins !== wins || rp.lv !== lv) { rp.wins = wins; rp.lv = lv; if (rp.tag) { rp.char.remove(rp.tag); disposeSprite(rp.tag); } rp.tag = nameTag(name, lv, wins, '#cfe0ff'); rp.tag.position.y = 2.55; rp.char.add(rp.tag); }
+    const won = cleanWorn(m.wr), wk = wornKey(won); if (wk !== rp.wk) { rp.wk = wk; dress(rp.char, won); }
     rp.tpos.set(num(m.p?.[0], -1e4, 1e4), num(m.p?.[1], -100, 100), num(m.p?.[2], -1e4, 1e4)); rp.try = num(m.r, -10, 10); rp.speed = num(m.v, 0, 20); rp.air = !!m.a; rp.busy = !!m.b; rp.hi = typeof m.hi === 'string' ? m.hi.slice(0, 12) : ''; rp.last = performance.now();
   });
   net.on('bye', m => dropRemote(m.from));
@@ -637,7 +643,7 @@ function dropRemote(id) {
 function sendState() {
   if (!net) return;
   const p = player.pos;
-  net.send({t: 's', n: profile.name, c: profile.char || undefined, lv: profile.level, w: stats.wins, p: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], r: +player.ry.toFixed(2), v: +player.speed.toFixed(1), a: player.air ? 1 : 0, b: busy ? 1 : 0, m3: style3d && hasStudents() ? 1 : 0, hi: onHome() ? homeId() : undefined});
+  net.send({t: 's', n: profile.name, c: profile.char || undefined, lv: profile.level, w: stats.wins, p: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], r: +player.ry.toFixed(2), v: +player.speed.toFixed(1), a: player.air ? 1 : 0, b: busy ? 1 : 0, m3: style3d && hasStudents() ? 1 : 0, hi: onHome() ? homeId() : undefined, wr: wornList(wear.on)});
 }
 function updateRemotes(dt) {
   const now = performance.now();
@@ -952,6 +958,7 @@ function coinsLeft() { return !guest && window.GQCoins ? GQCoins.balance() : 0; 
 function buildHomeIsland() {
   island(HOME.x, HOME.z, HOME.r, '#8fe07a'); walk.discs[walk.discs.length - 1].home = true;
   home = makeHomeIsland(scene);
+  home.onRefresh = () => { if (onHome() && !build) unstick(); ghostAt(); };   // a home model finished loading and the island was redrawn
   addPad(HOME.x + HOME_PAD.x, HOME.z + HOME_PAD.z, true, 'My island');
   // the portal on the Hub
   const px = 7, pz = 15, arch = new THREE.Group(); arch.position.set(px, 0, pz); scene.add(arch);
@@ -1031,6 +1038,56 @@ function visitCloud(id, name) {
 }
 function unstick() { const p = player.pos; if (home.colliders.some(c => (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < (c.r + 0.45) ** 2)) { const a = ARRIVE(); jumpTo(a.x, a.z, Math.PI); } }
 
+/* wardrobe: things to wear, bought with coins (wear.js). Picking something tries it on; buying keeps it. */
+let wardrobe = null;
+$('#bWear').onclick = () => wardrobe ? closeWardrobe() : openWardrobe();
+function openWardrobe() {
+  if (busy) return;
+  wardrobe = {slot: 'head', pick: null, try: {...wear.on}};
+  setBusy(true); savedPitch = cam.pitch; cam.yaw = player.ry; cam.focus = {x: player.pos.x, z: player.pos.z, dist: 5.5, pitch: 0.2};
+  drawWardrobe();
+}
+function tryOn(on) { wardrobe.try = on; dress(player.char, on); }
+function drawWardrobe() {
+  const w = wardrobe; if (!w) return;
+  const coins = coinsLeft(), keep = panel.className === 'panel build wear' ? panel.scrollTop : 0, pick = w.pick && WEAR_BY_ID[w.pick];
+  panel.hidden = false; panel.className = 'panel build wear';
+  panel.innerHTML = '<div class="phead"><h2>👕 Wardrobe</h2><button class="x" aria-label="Done">✕</button></div><div class="pbody">' +
+    '<div class="bcoins">' + (guest ? 'Guests can wear the free things. <a href="index.html">Make a Gym Quest profile</a> to earn coins.' : '🪙 <b>' + coins + '</b> coins · earn more in gym challenges') + '</div>' +
+    '<div class="btabs">' + SLOTS.map(([k, l]) => '<button class="' + (k === w.slot ? 'on' : '') + '" data-slot="' + k + '">' + l + '</button>').join('') + '</div>' +
+    '<div class="bgrid">' + WEAR.filter(x => x.slot === w.slot).map(x => {
+      const own = wear.own.has(x.id), p = priceOf(x), on = w.try[x.slot] === x.id;
+      return '<button class="bitem' + (on ? ' on' : '') + '" data-wear="' + x.id + '"' + (!own && (guest || p > coins) ? ' data-poor="1"' : '') + '><span>' + x.icon + '</span><b>' + esc(x.name) + '</b><i>' + (own ? (on ? '✅ Wearing' : '✓ Yours') : p ? '🪙 ' + p : 'Free') + '</i></button>';
+    }).join('') + '</div>' +
+    (pick ? '<div class="bsel"><b>' + pick.icon + ' ' + esc(pick.name) + '</b>' + (wear.own.has(pick.id) ? '<button class="btn" data-off="1">Take off</button>'
+      : '<button class="btn" data-buy="1"' + (guest && priceOf(pick) ? ' disabled' : '') + '>' + (priceOf(pick) ? 'Buy for 🪙 ' + priceOf(pick) : 'Get it free') + '</button><span class="lead">Trying it on: buy it to keep it.</span>') + '</div>' : '') +
+    '<p class="hint">One thing per slot · drag to look around · C or Esc when done</p></div>';
+  panel.scrollTop = keep;
+  panel.querySelector('.x').onclick = closeWardrobe;
+  panel.onclick = e => {
+    const t = e.target.closest('button'); if (!t || t.disabled) return;
+    if (t.dataset.slot) { w.slot = t.dataset.slot; w.pick = null; drawWardrobe(); return; }
+    if (t.dataset.wear) {
+      const x = WEAR_BY_ID[t.dataset.wear], on = {...w.try};
+      if (on[x.slot] === x.id && w.pick === x.id) { delete on[x.slot]; w.pick = null; } else { on[x.slot] = x.id; w.pick = x.id; }
+      tryOn(on); if (wear.own.has(x.id)) keepOutfit(); drawWardrobe(); return;
+    }
+    if (t.dataset.off) { const on = {...w.try}; delete on[pick.slot]; w.pick = null; tryOn(on); keepOutfit(); drawWardrobe(); return; }
+    if (t.dataset.buy) {
+      const p = priceOf(pick);
+      if (p && (guest || !window.GQCoins || !GQCoins.spend(p))) { toast('You need 🪙 ' + p + ' coins. Win gym challenges to earn more!'); return; }
+      wear.own.add(pick.id); keepOutfit(); toast('🎉 ' + pick.name + ' is yours!'); drawWardrobe(); hud();
+    }
+  };
+}
+/* save what is on, keeping only owned things (anything still being tried on comes off when the wardrobe closes) */
+function keepOutfit() { const on = {}; for (const [s] of SLOTS) if (wear.own.has(wardrobe.try[s])) on[s] = wardrobe.try[s]; wear.on = on; saveWear(wear); }
+function closeWardrobe() {
+  if (!wardrobe) return;
+  wardrobe = null; dress(player.char, wear.on);
+  cam.pitch = savedPitch; cam.focus = null; panel.hidden = true; panel.innerHTML = ''; panel.onclick = null; setBusy(false);
+}
+
 /* build mode: pick an item, colour and turn it, then click a free spot on the grid */
 function openBuild() {
   if (homeOwner !== 'me' || !onHome()) { goHome(); return; }
@@ -1042,8 +1099,8 @@ function openBuild() {
 function drawBuild() {
   const b = build; if (!b) return;
   const coins = coinsLeft();
+  const items = CATALOG.filter(c => c.cat === b.cat), keepScroll = panel.className === 'panel build' ? panel.scrollTop : 0;
   panel.hidden = false; panel.className = 'panel build';
-  const items = CATALOG.filter(c => c.cat === b.cat);
   panel.innerHTML = '<div class="phead"><h2>🔨 Build</h2><button class="x" aria-label="Done">✕</button></div><div class="pbody">' +
     '<div class="bcoins">' + (guest ? 'Guests can move the starter things around. <a href="index.html">Make a Gym Quest profile</a> to earn coins.' : '🪙 <b>' + coins + '</b> coins to spend · earn more in gym challenges') + '</div>' +
     '<div class="btools">' + [['place', '➕ Add'], ['move', '✋ Move'], ['remove', '🗑️ Remove']].map(([k, l]) => '<button class="btn' + (b.tool === k ? ' on' : '') + '" data-tool="' + k + '">' + l + '</button>').join('') + '</div>' +
@@ -1055,6 +1112,7 @@ function drawBuild() {
       (b.def.colour ? '<div class="swatch">' + WALLS.map((w, i) => '<button style="background:linear-gradient(135deg,' + w + ' 50%,' + ROOFS[i] + ' 50%)" class="' + (b.col === i ? 'on' : '') + '" data-col="' + i + '" aria-label="Colour ' + (i + 1) + '"></button>').join('') + '</div>' : '') +
       (b.def.size > 1 || !b.def.pet ? '<button class="btn" data-rot="1">↻ Turn (R)</button>' : '') + '</div>' : '') +
     '<p class="hint">' + home.layout.items.length + ' of ' + MAX_ITEMS + ' things · drag to look around · scroll to zoom · Esc when done</p></div>';
+  panel.scrollTop = keepScroll;
   panel.querySelector('.x').onclick = exitBuild;
   panel.onclick = e => {
     const t = e.target.closest('button'); if (!t) return;
@@ -1220,7 +1278,7 @@ addEventListener('message', e => { if (e.origin === location.origin && e.data &&
   prog = load(progKey(), {badges: {}, attempts: {}}); prog.best = prog.best || {}; prog.attempts = prog.attempts || {}; prog.badges = prog.badges || {};
   if (!profile.char) profile.char = AV.randomCfg(profile.name);
   buildWorld();
-  player.char = makeChar(profile.char, style3d); scene.add(player.char);
+  player.char = makeChar(profile.char, style3d); scene.add(player.char); dress(player.char, wear.on);
   player.tag = nameTag(profile.name, profile.level, 0, '#ffffff'); player.tag.position.y = 2.55; player.char.add(player.tag);
   cam.yaw = 0; cam.target.set(0, 1.7, 18); camera.position.set(0, 6, 27);
   startNet(); hud(); cullTowns();
