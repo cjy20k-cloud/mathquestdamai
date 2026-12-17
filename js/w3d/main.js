@@ -7,7 +7,7 @@ import {toon, toonGrad, inkMat, part, textSprite, disposeSprite, buildCharacter}
 import {Net, cleanName, num} from './net.js';
 import {runQuiz, rich, esc, shuffle} from './quiz.js';
 import {makeStations} from './manips.js';
-import {filterChat, REASONS} from './chatfilter.js';
+import {cloudIsles} from './cloudisles.js';
 import {HOME, HOME_PAD, CELL as HCELL, CATALOG, BY_ID, CATS, WALLS, ROOFS, MAX_ITEMS, makeHomeIsland, cleanLayout} from './home.js';
 import {TOOLS, TOOL_GROUPS, TOOL_BY_ID, toolsForTown} from './tools.js';
 import {A, loadAssets, loadHomeAssets, homeAssetsReady, instanceProp, propMesh, fitWidth, fitHeight, modelCharacter, hasStudents} from './assets.js';
@@ -184,9 +184,10 @@ function buildWorld() {
 
   // manipulative stations around the hub plaza
   stations = makeStations();
-  const angs = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75, Math.PI * 0.75];
+  // inner ring at r = 21; the outer ring (r = 33) keeps clear of the bridges (on the axes) and the Tool Library (at 315°)
+  const angs = [0.25, 0.75, 1.25, 1.75, 0.75, 0.25, 1.25, 0.375].map(k => Math.PI * k);
   stations.forEach((st, i) => {
-    const a = angs[i], r = i === 4 ? 33 : 21, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const a = angs[i], r = i >= 4 ? 33 : 21, x = Math.cos(a) * r, z = Math.sin(a) * r;
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = Math.atan2(-x, -z); scene.add(g);
     const ped = part(new THREE.CylinderGeometry(3.1, 3.4, 1, 32), '#e7ecff', 0.03); ped.position.y = 0.5; ped.receiveShadow = true; g.add(ped);
     const pm = propMesh('pedestal', {receive: true}); if (pm) { const w = fitWidth('pedestal', 7); pm.scale.set(w, 1.02 / A.pedestal.size.y, w); g.add(pm); ped.visible = false; }
@@ -229,7 +230,7 @@ function buildWorld() {
       trees.push({x, z, s: 0.8 + R() * 0.7});
     }
   }
-  for (let k = 0; k < 22; k++) { const a = R() * Math.PI * 2; if (DIRS.slice(1).some(([dx, dz]) => Math.abs(Math.cos(a) * dz - Math.sin(a) * dx) < 0.14 && Math.cos(a) * dx + Math.sin(a) * dz > 0)) continue; const rr = HUB_R - 3 - R() * 4; trees.push({x: Math.cos(a) * rr, z: Math.sin(a) * rr, s: 0.8 + R() * 0.6}); }
+  for (let k = 0; k < 22; k++) { const a = R() * Math.PI * 2; if (DIRS.slice(1).some(([dx, dz]) => Math.abs(Math.cos(a) * dz - Math.sin(a) * dx) < 0.14 && Math.cos(a) * dx + Math.sin(a) * dz > 0)) continue; const rr = HUB_R - 3 - R() * 4, tx = Math.cos(a) * rr, tz = Math.sin(a) * rr; if (stations.some(o => (o.x - tx) ** 2 + (o.z - tz) ** 2 < 36)) continue; trees.push({x: tx, z: tz, s: 0.8 + R() * 0.6}); }
   // shared instanced meshes for every pavilion, plaza and tree
   if (A.pavilion) { const w = fitWidth('pavilion', 3.6); scene.add(instanceProp('pavilion', pav.base.map(b => ({x: b.x, z: b.z, ry: b.ry - Math.PI / 4, sx: w})), {receive: true})); }
   else {
@@ -347,14 +348,13 @@ addEventListener('keydown', e => {
   if (e.target && /input|select|textarea/i.test(e.target.tagName)) return;
   if (e.key === 'Escape') { if (toolOpen) closeTool(); else if (build) exitBuild(); else closeAll(); return; }
   if (build) { if (e.code === 'KeyR') { build.rot = (build.rot + 1) % 4; ghostAt(); } if (e.code === 'KeyB') exitBuild(); return; }
-  if (e.key === 'Enter' && !activeQuiz && $('#hud') && !$('#hud').hidden) { e.preventDefault(); openChat(); return; }
   if (busy) return;
   keys[e.code] = true;
   if (e.code === 'KeyE') doAction('E');
   if (e.code === 'KeyF') doAction('F');
   if (e.code === 'KeyM') toggleMap();
   if (e.code === 'KeyB') $('#bIsland').click();
-  if (e.code === 'KeyV' && nearPlayer) visit(nearPlayer);
+  if (e.code === 'KeyV') { if (nearPlayer) visit(nearPlayer); else openIsles(); }
   if (/^Digit[1-4]$/.test(e.code)) emote(+e.code.slice(5) - 1);
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
 });
@@ -387,7 +387,6 @@ $('#bJump').onclick = () => { keys.jumpTap = true; };
 $('#bAct').onclick = () => doAction('E');
 $('#bDuel').onclick = () => doAction('F');
 $('#bMap').onclick = () => toggleMap();
-$('#bChat').onclick = () => openChat();
 $('#mini').onclick = () => toggleMap();
 $('#bStyle').onclick = () => setStyle(!style3d);
 $('#bHome').onclick = () => { try { net && net.close(); } catch (e) {} location.href = 'index.html'; };
@@ -435,7 +434,7 @@ function updatePlayer(dt) {
 const tmpV = new THREE.Vector3();
 function updateCamera(dt) {
   let tgt, dist = cam.dist, pitch = cam.pitch;
-  if (cam.focus) { tgt = tmpV.set(cam.focus.x, 2.2, cam.focus.z); dist = cam.focus.dist; pitch = Math.max(pitch, 0.45); }
+  if (cam.focus) { tgt = tmpV.set(cam.focus.x, 2.2, cam.focus.z); dist = cam.focus.dist; pitch = Math.max(pitch, cam.focus.pitch || 0.45); }
   else tgt = tmpV.set(player.pos.x, player.pos.y + 1.7, player.pos.z);
   cam.target.lerp(tgt, Math.min(1, dt * (cam.focus ? 4 : 10)));
   const cx = cam.target.x + Math.sin(cam.yaw) * Math.cos(pitch) * dist, cz = cam.target.z + Math.cos(cam.yaw) * Math.cos(pitch) * dist, cy = cam.target.y + Math.sin(pitch) * dist;
@@ -484,7 +483,7 @@ function closeAll() {
 /* ---------------- manipulative stations ---------------- */
 function openStation(st) {
   activeStation = st; setBusy(true); stations.forEach(o => o.label.visible = o !== st);
-  cam.focus = {x: st.x, z: st.z, dist: st.cam.dist};
+  cam.focus = {x: st.x, z: st.z, dist: st.cam.dist, pitch: st.cam.pitch};
   cam.yaw = Math.atan2(player.pos.x - st.x, player.pos.z - st.z);
   const draw = () => {
     panel.hidden = false; panel.className = 'panel station';
@@ -599,7 +598,7 @@ function emote(i) {
 }
 
 /* ---------------- multiplayer ---------------- */
-let net = null; const remotes = new Map();
+let net = null, cloud = null; const remotes = new Map();
 function nameTag(name, lv, wins, color = '#fff') {
   return textSprite([{text: name, size: 40, color}, {text: 'Sec ' + lv + (wins ? ' · 🏆 ' + wins : ''), size: 28, color: '#ffe08a', bold: false}], {height: 0.62});
 }
@@ -607,6 +606,7 @@ function startNet() {
   const server = params.get('server') || (window.GQ_CONFIG && GQ_CONFIG.WORLD_SERVER) || '';
   const room = params.get('room') || profile.classCode || 'public-' + profile.stream;
   net = new Net(room, server);
+  cloud = guest ? null : cloudIsles(server, net.room);   // class rooms only: islands saved for offline visits
   net.on('s', m => {
     let rp = remotes.get(m.from);
     const name = cleanName(m.n), lv = num(m.lv, 1, 4, 1), wins = num(m.w, 0, 9999, 0);
@@ -623,11 +623,6 @@ function startNet() {
   });
   net.on('bye', m => dropRemote(m.from));
   net.on('emo', m => { const rp = remotes.get(m.from); if (rp) setBubble(rp, EMOTES[num(m.k, 0, 3)]); });
-  net.on('chat', m => {
-    const rp = remotes.get(m.from); if (!rp || muted.has(m.from) || typeof m.x !== 'string') return;
-    const r = filterChat(m.x); if (r.blocked) return;   // checked again here, so an edited page cannot get past the filter
-    chatLine(rp.name, r.text, '', m.from); setBubble(rp, r.text, 6);
-  });
   net.on('inv', onInvite); net.on('acc', onAccept); net.on('dec', onDecline); net.on('prog', onProg); net.on('fin', onFin);
   net.on('status', () => hud());
   net.on('hreq', onHomeReq); net.on('home', onHomeData); net.on('hupd', onHomeUpdate);
@@ -1005,6 +1000,34 @@ function onHomeUpdate(m) {   // the owner changed their island while I am visiti
 function saveHome(layout) {
   save(HOME_KEY(), layout); showHome('me', layout, profile.name);
   if (net) net.send({t: 'hupd', l: layout.items});
+  if (cloud) cloud.save(profile.name, layout.items);
+}
+/* classmates' islands saved on the server: visit one even when its owner is offline (V with nobody next to you) */
+function openIsles() {
+  if (activeQuiz || build) return;
+  setBusy(true); cam.focus = null;
+  panel.hidden = false; panel.className = 'panel warp';
+  const head = '<div class="phead"><h2>🏝️ Classmates\u2019 islands</h2><button class="x" aria-label="Close">✕</button></div><div class="pbody">';
+  const near = '<p class="muted">To visit someone who is online, stand next to them and press <kbd>V</kbd>.</p>';
+  panel.innerHTML = head + (cloud ? '<p class="lead">Loading…</p>' : '<p class="lead">' + (guest ? 'Make a Gym Quest profile with your class code to save your island and visit classmates\u2019 islands.' : 'Add your class code (My profile in Gym Quest) to save your island and visit classmates\u2019 islands while they are offline.') + '</p>' + near) + '</div>';
+  panel.querySelector('.x').onclick = closeAll;
+  if (!cloud) return;
+  cloud.list().then(list => {
+    if (panel.hidden || !panel.classList.contains('warp')) return;
+    const body = panel.querySelector('.pbody');
+    body.innerHTML = '<p class="lead">Islands saved by your class (room <b>' + esc(net.room) + '</b>). Yours is saved each time you build.</p>' +
+      (list.length ? '<div class="wgyms">' + list.map(i => '<button class="wg" data-isle="' + esc(i.id) + '" data-name="' + esc(i.name) + '">🏡 ' + esc(i.name) + ' <span class="muted">· ' + i.n + (i.n === 1 ? ' item' : ' items') + '</span></button>').join('') + '</div>' : '<p class="muted">No classmate has saved an island yet.</p>') + near;
+    body.onclick = e => { const b = e.target.closest('[data-isle]'); if (b) visitCloud(b.dataset.isle, b.dataset.name); };
+  }, () => { const body = panel.querySelector('.pbody'); if (body) body.innerHTML = '<p class="lead">Saved islands are not available right now. Try again later.</p>' + near; });
+}
+function visitCloud(id, name) {
+  toast('🏡 Flying to ' + name + "'s island…");
+  cloud.get(id).then(d => {
+    if (build) exitBuild();
+    const nm = cleanName(d.name || name);
+    showHome('cloud:' + id, {items: d.l}, nm); closeAll();
+    const a = ARRIVE(); jumpTo(a.x, a.z, Math.PI); toast('🏡 Visiting ' + nm + "'s island");
+  }, () => toast('That island could not be loaded.'));
 }
 function unstick() { const p = player.pos; if (home.colliders.some(c => (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < (c.r + 0.45) ** 2)) { const a = ARRIVE(); jumpTo(a.x, a.z, Math.PI); } }
 
@@ -1188,37 +1211,6 @@ function closeTool() {
 $('#toolwin .x').onclick = closeTool;
 addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.gqTool === 'close') closeTool(); });
 
-/* ---------------- chat ---------------- */
-const muted = new Set(); let lastChat = 0, lastChatText = '', chatFade = 0;
-function openChat() {
-  if (activeQuiz) { toast('Chat is paused during challenges.'); return; }
-  $('#chatform').hidden = false; $('#chat').classList.add('open'); $('#chatin').focus();
-}
-function closeChat() { $('#chatform').hidden = true; $('#chat').classList.remove('open'); $('#chatin').blur(); }
-function chatFlag(reason, raw) { const fl = load('gq.w3d.flags', []); fl.push({at: Date.now(), reason, text: String(raw).slice(0, 120), room: net ? net.room : ''}); save('gq.w3d.flags', fl.slice(-50)); }
-function chatLine(name, text, cls, id) {
-  const log = $('#chatlog'), d = document.createElement('div');
-  d.className = 'cl ' + (cls || ''); d.dataset.id = id || '';
-  d.innerHTML = (name ? '<b>' + esc(name) + '</b> ' : '') + esc(text) + (id ? ' <button class="mute" title="Mute ' + esc(name) + '">🔇</button>' : '');
-  if (id) d.querySelector('.mute').onclick = () => { muted.add(id); [...log.children].forEach(n => { if (n.dataset.id === id) n.remove(); }); chatLine(null, 'You muted ' + name + '. You will not see their messages.', 'sys'); };
-  log.appendChild(d); while (log.children.length > 40) log.firstChild.remove(); log.scrollTop = log.scrollHeight;
-  $('#chat').classList.add('fresh'); clearTimeout(chatFade); chatFade = setTimeout(() => $('#chat').classList.remove('fresh'), 15000);
-}
-function sendChat(raw) {
-  if (activeQuiz) { toast('Chat is paused during challenges.'); return; }
-  const now = performance.now();
-  if (now - lastChat < 1500) { chatLine(null, 'Slow down a little before your next message.', 'sys'); return; }
-  const r = filterChat(raw);
-  if (r.blocked) { if (r.reason !== 'empty') { chatLine(null, REASONS[r.reason], 'sys'); chatFlag(r.reason, raw); } return; }
-  if (r.text === lastChatText && now - lastChat < 10000) return;
-  if (r.masked) { chatLine(null, 'Some words were hidden. Keep it kind!', 'sys'); chatFlag('masked', raw); }
-  lastChat = now; lastChatText = r.text;
-  chatLine('You', r.text, 'me'); setBubble(player, r.text, 6);
-  net && net.send({t: 'chat', x: r.text});
-}
-$('#chatform').addEventListener('submit', e => { e.preventDefault(); const i = $('#chatin'); const v = i.value; i.value = ''; closeChat(); if (v.trim()) sendChat(v); });
-$('#chatin').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closeChat(); } e.stopPropagation(); });
-
 /* ---------------- boot ---------------- */
 (async function boot() {
   await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
@@ -1232,11 +1224,12 @@ $('#chatin').addEventListener('keydown', e => { if (e.key === 'Escape') { e.prev
   player.tag = nameTag(profile.name, profile.level, 0, '#ffffff'); player.tag.position.y = 2.55; player.char.add(player.tag);
   cam.yaw = 0; cam.target.set(0, 1.7, 18); camera.position.set(0, 6, 27);
   startNet(); hud(); cullTowns();
+  if (cloud) cloud.save(profile.name, myLayout().items);   // keep the saved copy up to date (and save islands built before cloud save)
   $('#loading').hidden = true; $('#hud').hidden = false;
   setTimeout(() => loadHomeAssets(), 4000);   // home-island models load in the background once the world is up
   if (!load('gq.w3d.seenhelp', false)) { $('#help').hidden = false; save('gq.w3d.seenhelp', true); }
   $('#helpBtn').onclick = () => { $('#help').hidden = !$('#help').hidden; };
   $('#help').onclick = () => { $('#help').hidden = true; };
-  window.__gq3d = {player, remotes, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }, pads, warpTo, openWarp, sendChat, toggleMap, mapV, gymIndex, home: () => home, goHome, openBuild, exitBuild, visit, build: () => build, openTool, openLibrary, closeTool, toolOpen: () => toolOpen};
+  window.__gq3d = {player, remotes, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }, pads, warpTo, openWarp, toggleMap, mapV, gymIndex, home: () => home, goHome, openBuild, exitBuild, visit, build: () => build, openTool, openLibrary, closeTool, toolOpen: () => toolOpen, openIsles, cloud: () => cloud};
   frame();
 })();

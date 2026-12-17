@@ -14,7 +14,7 @@ export const PROPS = ['pavilion', 'pi-statue', 'island-rock', 'pedestal', 'tree-
    redrawn when they arrive; until then its items use their code-built shapes */
 export const HOME_PROPS = ['house-hut', 'house-cottage', 'house-tower', 'house-castle', 'pet-cat', 'pet-dog', 'pet-bunny', 'pet-chick',
   'home-villa', 'home-bush', 'home-fence', 'home-flowers', 'home-lamp', 'home-bench', 'home-fountain', 'home-pond',
-  'sculpt-pyramid', 'sculpt-sphere', 'sculpt-icosa', 'sculpt-cubes', 'sculpt-dice'];
+  'sculpt-pyramid', 'sculpt-sphere', 'sculpt-icosa', 'sculpt-cubes', 'sculpt-dice', 'pet-fox'];
 let homeLoad = null, homeReady = false;
 export const homeAssetsReady = () => homeReady;
 export function loadHomeAssets() {

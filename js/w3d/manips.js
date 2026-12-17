@@ -292,4 +292,206 @@ function solids() {
   };
 }
 
-export function makeStations() { return [volumeBuilder(), pythagoras(), angleSpinner(), algebraBalance(), solids()]; }
+/* shared: a round answer within half of its last place ("3 s.f." or "1 d.p."), so 9.43 and 9.434 are both right for 9.4339 */
+function sf3(v) { if (!v) return 0; const p = Math.pow(10, Math.floor(Math.log10(Math.abs(v))) - 2); return Math.round(v / p) * p; }
+function closeTo(ans, exact, place) { return isFinite(ans) && Math.abs(ans - exact) <= place / 2 + 1e-9; }
+const sfPlace = v => Math.pow(10, Math.floor(Math.log10(Math.abs(v))) - 2);
+const fmt3 = v => { const r = sf3(v); return Math.abs(r) >= 100 ? String(Math.round(r)) : r.toPrecision(3); };
+function rod(a, b, color, r = 0.035) {   // a thick line from a to b
+  const d = new THREE.Vector3().subVectors(b, a), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 8), toon(color));
+  m.userData.own = true; m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); return m;
+}
+
+/* ---------------- 6. Bearings compass: turn the arrow clockwise from North ---------------- */
+function bearings() {
+  const R = 2.3, stage = new THREE.Group(), st = {b: 0}, three = b => String(((b % 360) + 360) % 360).padStart(3, '0') + '°';
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1024;
+  { const x = cv.getContext('2d'), m = 512; x.fillStyle = '#fffdf8'; x.beginPath(); x.arc(m, m, 508, 0, 7); x.fill(); x.strokeStyle = '#1b1f4b'; x.lineWidth = 8; x.stroke();
+    for (let d = 0; d < 360; d += 5) { const a = d * Math.PI / 180, r1 = 500, r2 = d % 30 ? (d % 10 ? 478 : 462) : 440; x.lineWidth = d % 30 ? 3 : 6; x.beginPath(); x.moveTo(m + r1 * Math.sin(a), m - r1 * Math.cos(a)); x.lineTo(m + r2 * Math.sin(a), m - r2 * Math.cos(a)); x.stroke(); }
+    x.fillStyle = '#1b1f4b'; x.font = '800 34px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (let d = 0; d < 360; d += 30) { const a = d * Math.PI / 180; if (d % 90) x.fillText(String(d).padStart(3, '0'), m + 405 * Math.sin(a), m - 405 * Math.cos(a)); }
+    x.font = '900 70px sans-serif'; [['N', 0, '#e5384a'], ['E', 90], ['S', 180], ['W', 270]].forEach(([t, d, c]) => { const a = d * Math.PI / 180; x.fillStyle = c || '#1b1f4b'; x.fillText(t, m + 395 * Math.sin(a), m - 395 * Math.cos(a)); }); }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(R + 0.3, 64), new THREE.MeshToonMaterial({map: tex, gradientMap: toon('#fff').gradientMap})); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.03; disc.receiveShadow = true; stage.add(disc);
+  // the arrow turns on a pivot (at A, or at B for a back bearing)
+  const pivot = new THREE.Group(); pivot.position.y = 0.12; stage.add(pivot);
+  const arm = new THREE.Group(); pivot.add(arm);
+  const shaft = part(new THREE.BoxGeometry(0.12, 0.08, R * 0.82), '#5b7cff', 0.04); shaft.position.z = -R * 0.41; arm.add(shaft);
+  const tip = part(new THREE.ConeGeometry(0.22, 0.45, 12), '#5b7cff', 0.04); tip.rotation.x = -Math.PI / 2; tip.position.z = -R * 0.84; arm.add(tip);
+  const northRef = part(new THREE.BoxGeometry(0.05, 0.05, R * 0.75), '#e5384a', 0.02); northRef.position.set(0, 0, -R * 0.38); pivot.add(northRef);
+  const hub = part(new THREE.CylinderGeometry(0.16, 0.16, 0.2, 16), '#1b1f4b', 0.03); pivot.add(hub);
+  const post = (label, col) => { const g = new THREE.Group(); const p = part(new THREE.CylinderGeometry(0.07, 0.07, 1.1, 8), '#1b1f4b', 0.03); p.position.y = 0.55; g.add(p);
+    const f = part(new THREE.BoxGeometry(0.5, 0.32, 0.04), col, 0.03); f.position.set(0.25, 0.94, 0); g.add(f); const s = textSprite(label, {height: 0.42}); s.position.y = 1.45; g.add(s); stage.add(g); return g; };
+  const A = post('A', '#ffc83a'), B = post('B', '#43c46e');
+  const dir = (b, r) => new THREE.Vector3(Math.sin(b * Math.PI / 180) * r, 0, -Math.cos(b * Math.PI / 180) * r);
+  let task = null, msg = '', ok = false, line = null;
+  function newTask() {
+    let beta; do beta = rnd(1, 71) * 5; while (beta % 90 === 0);
+    const kind = pick(['find', 'find', 'back']);
+    task = {kind, beta, want: kind === 'back' ? (beta + 180) % 360 : beta};
+    B.position.copy(dir(beta, R * 0.78)); A.position.set(0, 0, 0);
+    pivot.position.set(kind === 'back' ? B.position.x : 0, 0.12, kind === 'back' ? B.position.z : 0);
+    if (line) { stage.remove(line); line.geometry.dispose(); }
+    const from = kind === 'back' ? B.position : A.position, to = kind === 'back' ? A.position : B.position;
+    line = rod(new THREE.Vector3(from.x, 0.06, from.z), new THREE.Vector3(to.x, 0.06, to.z), '#1b1f4b', 0.018); stage.add(line);   // the line on a bearings diagram
+    st.b = 0; msg = ''; ok = false;
+  }
+  newTask();
+  const text = () => task.kind === 'back' ? 'The arrow now turns at <b>B</b>. B is on a bearing of <b>' + three(task.beta) + '</b> from A. Turn the arrow to point at <b>A</b> and give the bearing of A from B.' : 'Turn the arrow at <b>A</b> until it points at <b>B</b>. What is the bearing of B from A?';
+  return {
+    id: 'bearings', name: 'Bearings Compass', icon: '🧭', topic: 'Bearings: clockwise from North, three figures', stage, cam: {dist: 6.2, h: 5.6, pitch: 1.0},
+    panel() {
+      return '<p class="lead">A bearing is the angle measured <b>clockwise from North</b> (the red line), written with three figures, like 045°.</p>' +
+        '<div class="eqn">' + three(st.b) + '</div>' +
+        '<div class="stp wide"><button data-t="-10">−10</button><button data-t="-1">−1</button><span></span><button data-t="1">+1</button><button data-t="10">+10</button></div>' +
+        '<button class="btn primary wide" data-c="1">Check</button>' + (msg ? '<div class="calc ' + (ok ? 'good' : 'bad') + '">' + msg + '</div>' : '') +
+        (ok ? '<button class="btn wide" data-new="1">Next bearing</button>' : '') + '<div class="task">🎯 ' + text() + '</div>';
+    },
+    bind(root, api) {
+      root.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { st.b = (st.b + +b.dataset.t + 360) % 360; msg = ''; api.redraw(); });
+      root.querySelector('[data-c]').onclick = () => {
+        ok = st.b === task.want;
+        if (ok) { msg = task.kind === 'back' ? 'Yes! Back bearing = ' + three(task.beta) + (task.beta < 180 ? ' + 180°' : ' − 180°') + ' = <b>' + three(task.want) + '</b>.' : 'Yes! The bearing of B from A is <b>' + three(task.want) + '</b>.'; api.reward('Bearing ' + three(task.want)); }
+        else { const off = ((task.want - st.b) + 540) % 360 - 180; msg = 'Not yet. ' + (Math.abs(off) > 90 ? 'Remember: start at North and turn <b>clockwise</b>.' : 'Turn a little ' + (off > 0 ? 'more clockwise' : 'back anticlockwise') + '.'); }
+        api.redraw();
+      };
+      const n = root.querySelector('[data-new]'); if (n) n.onclick = () => { newTask(); api.redraw(); };
+    },
+    update(dt) { const target = -st.b * Math.PI / 180; let d = target - arm.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); arm.rotation.y += d * Math.min(1, dt * 10); }
+  };
+}
+
+/* ---------------- 7. 3D problems: the space diagonal of a cuboid and its angle with the base ---------------- */
+function cuboid3d() {
+  const st = {l: 6, w: 4, h: 3}, lim = {l: [1, 8], w: [1, 8], h: [1, 8]}, u = 0.34;
+  const stage = new THREE.Group(), g = new THREE.Group(); stage.add(g);
+  let task = null, msg = '', ok = false, shown = false;
+  const AC = () => Math.hypot(st.l, st.w), AG = () => Math.hypot(st.l, st.w, st.h), ANG = () => Math.atan2(st.h, AC()) * 180 / Math.PI;
+  function rebuild() {
+    clear(g);
+    const L = st.l * u, W = st.w * u, H = st.h * u;
+    const box = new THREE.Mesh(new THREE.BoxGeometry(L, H, W), new THREE.MeshToonMaterial({color: '#cfe0ff', gradientMap: toon('#fff').gradientMap, transparent: true, opacity: 0.35, depthWrite: false}));
+    box.userData.own = true; box.position.y = H / 2; g.add(box);
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry), new THREE.LineBasicMaterial({color: 0x1b1f4b})); e.position.y = H / 2; e.userData.own = true; g.add(e);
+    const P = {A: [-L / 2, 0, W / 2], B: [L / 2, 0, W / 2], C: [L / 2, 0, -W / 2], D: [-L / 2, 0, -W / 2]};
+    ['E', 'F', 'G', 'H'].forEach((k, i) => { const b = P['ABCD'[i]]; P[k] = [b[0], H, b[2]]; });
+    const V = k => new THREE.Vector3(...P[k]);
+    const base = new THREE.Mesh(new THREE.PlaneGeometry(L, W), new THREE.MeshBasicMaterial({color: '#ffe08a', transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false})); base.userData.own = true; base.rotation.x = -Math.PI / 2; base.position.y = 0.01; g.add(base);
+    g.add(rod(V('A'), V('C'), '#3b6fe0'), rod(V('C'), V('G'), '#2f9a52'), rod(V('A'), V('G'), '#e5384a', 0.045));
+    for (const k in P) { const s = textSprite([{text: k, color: 'AGC'.includes(k) ? '#ffe08a' : '#fff'}], {height: 0.3}); const p = V(k); s.position.set(p.x * 1.12, p.y + (p.y ? 0.22 : -0.12), p.z * 1.12); g.add(s); }
+    const lab = (t, x, y, z) => { const s = textSprite(t, {height: 0.26}); s.position.set(x, y, z); g.add(s); };
+    lab(st.l + ' cm', 0, -0.1, W / 2 + 0.38); lab(st.w + ' cm', L / 2 + 0.55, -0.1, 0); lab(st.h + ' cm', L / 2 + 0.5, H / 2, -W / 2);
+  }
+  function newTask(randomise) {
+    if (randomise) { st.l = rnd(3, 8); st.w = rnd(2, 6); st.h = rnd(2, 6); }
+    task = pick(['AC', 'AG', 'ANG']); msg = ''; ok = false; shown = false;
+  }
+  newTask(false); rebuild();
+  const Q = {AC: 'the length of <b>AC</b>, the diagonal of the base, in cm (3 s.f.)', AG: 'the length of the space diagonal <b>AG</b> in cm (3 s.f.)', ANG: 'the angle <b>GAC</b> between AG and the base ABCD, in degrees (1 d.p.)'};
+  const exact = () => task === 'AC' ? AC() : task === 'AG' ? AG() : ANG();
+  const place = () => task === 'ANG' ? 0.1 : sfPlace(exact());
+  const shownVal = () => task === 'ANG' ? ANG().toFixed(1) + '°' : fmt3(exact()) + ' cm';
+  function working() {
+    const ac2 = st.l * st.l + st.w * st.w, ag2 = ac2 + st.h * st.h;
+    let w = 'AC² = AB² + BC² = ' + st.l + '² + ' + st.w + '² = ' + ac2 + ', so AC = √' + ac2 + ' = ' + fmt3(AC()) + ' cm';
+    if (task !== 'AC') w += '<br>AG² = AC² + CG² = ' + ac2 + ' + ' + st.h + '² = ' + ag2 + ', so AG = √' + ag2 + ' = ' + fmt3(AG()) + ' cm';
+    if (task === 'ANG') w += '<br>tan ∠GAC = CG ÷ AC = ' + st.h + ' ÷ √' + ac2 + ', so ∠GAC = ' + ANG().toFixed(1) + '°';
+    return w;
+  }
+  return {
+    id: 'cuboid3d', name: '3D Problems Lab', icon: '🏗️', topic: 'Lengths and angles inside a cuboid', stage, cam: {dist: 6.6, h: 4.4, pitch: 0.6},
+    panel() {
+      return '<p class="lead">Drag to look round the cuboid. The <b style="color:#3b6fe0">blue</b> line AC lies on the base, the <b style="color:#2f9a52">green</b> edge CG stands up from it, and the <b style="color:#e5384a">red</b> space diagonal AG makes the right-angled triangle ACG.</p>' +
+        stepper('l', 'Length AB', st.l, 1, 8) + stepper('w', 'Width BC', st.w, 1, 8) + stepper('h', 'Height CG', st.h, 1, 8) +
+        '<div class="task">🎯 Find ' + Q[task] + '.</div>' +
+        '<div class="stp"><input class="winp" id="ans3d" inputmode="decimal" placeholder="Your answer" autocomplete="off" style="flex:1;margin:0"><button class="btn primary" data-c="1" style="margin:0">Check</button></div>' +
+        (msg ? '<div class="calc ' + (ok ? 'good' : 'bad') + '">' + msg + '</div>' : '') +
+        (ok || shown ? '<div class="calc">' + working() + '</div><button class="btn wide" data-new="1">New cuboid</button>' : '<button class="btn ghost wide" data-show="1">Show working</button>');
+    },
+    bind(root, api) {
+      bindSteppers(root, st, lim, () => { rebuild(); msg = ''; ok = false; shown = false; api.redraw(); });
+      const inp = root.querySelector('#ans3d');
+      const check = () => {
+        const a = parseFloat(String(inp.value).replace(/[^0-9.\-]/g, ''));
+        ok = closeTo(a, exact(), place());
+        msg = ok ? 'Correct: ' + shownVal() + '.' : isFinite(a) ? 'Not quite. Check which right-angled triangle you need' + (task === 'ANG' ? ', then use tan.' : '.') : 'Type a number.';
+        if (ok && !shown) api.reward(task === 'ANG' ? 'Angle ' + shownVal() : (task + ' = ' + shownVal()));
+        api.redraw();
+      };
+      root.querySelector('[data-c]').onclick = check;
+      inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') check(); });
+      const s = root.querySelector('[data-show]'); if (s) s.onclick = () => { shown = true; msg = ''; api.redraw(); };
+      const n = root.querySelector('[data-new]'); if (n) n.onclick = () => { newTask(true); rebuild(); api.redraw(); };
+    },
+    update(dt) { g.rotation.y += dt * 0.12; }
+  };
+}
+
+/* ---------------- 8. Solids explorer: volume and surface area of cylinders, cones and spheres ---------------- */
+function solidsExplorer() {
+  const SH = ['Cylinder', 'Cone', 'Sphere', 'Hemisphere'], st = {s: 0, r: 3, h: 5}, lim = {r: [1, 6], h: [1, 10]}, u = 0.24;
+  const stage = new THREE.Group(), g = new THREE.Group(); stage.add(g);
+  let task = null;
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const piStr = (n, d = 1) => { const k = gcd(n, d); n /= k; d /= k; return (d === 1 ? (n === 1 ? '' : n) : n + '/' + d) + 'π'; };
+  const val = (n, d = 1) => ' ≈ ' + fmt3(Math.PI * n / d);
+  const hasH = () => st.s < 2;
+  function rebuild() {
+    clear(g);
+    const r = st.r * u, h = st.h * u, mat = new THREE.MeshToonMaterial({color: '#7d96ff', gradientMap: toon('#fff').gradientMap, transparent: true, opacity: 0.8});
+    let geo, y0 = 0;
+    if (st.s === 0) { geo = new THREE.CylinderGeometry(r, r, h, 40); y0 = h / 2; }
+    else if (st.s === 1) { geo = new THREE.ConeGeometry(r, h, 40); y0 = h / 2; }
+    else if (st.s === 2) { geo = new THREE.SphereGeometry(r, 40, 24); y0 = r; }
+    else { geo = new THREE.SphereGeometry(r, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2); y0 = 0; }
+    const m = new THREE.Mesh(geo, mat); m.userData.own = true; m.position.y = y0; m.castShadow = true; g.add(m);
+    if (st.s === 3) { const cap = new THREE.Mesh(new THREE.CircleGeometry(r, 40), mat); cap.userData.own = true; cap.rotation.x = -Math.PI / 2; cap.position.y = 0.01; g.add(cap); }
+    const cy = st.s === 2 ? r : 0.02;   // where the radius is drawn
+    g.add(rod(new THREE.Vector3(0, cy, 0), new THREE.Vector3(r, cy, 0), '#ffc83a'));
+    const lab = (t, x, y, z) => { const s = textSprite(t, {height: 0.28}); s.position.set(x, y, z); g.add(s); };
+    lab('r = ' + st.r, r / 2, cy + 0.25, 0.2);
+    if (hasH()) { g.add(rod(new THREE.Vector3(0, 0.02, 0), new THREE.Vector3(0, h, 0), '#e5384a')); lab('h = ' + st.h, -0.45, h / 2, 0.2); }
+    if (st.s === 1) { g.add(rod(new THREE.Vector3(r, 0, 0), new THREE.Vector3(0, h, 0), '#2f9a52', 0.025)); lab('l', r / 2 + 0.25, h / 2 + 0.1, 0); }
+  }
+  // V and SA as (numerator, denominator) multiples of π
+  function calc() {
+    const {r, h} = st;
+    if (st.s === 0) return {V: [r * r * h, 1], S: [2 * r * r + 2 * r * h, 1], vf: 'πr²h = π × ' + r + '² × ' + h, sf: '2πr² + 2πrh = 2π × ' + r + '² + 2π × ' + r + ' × ' + h};
+    if (st.s === 1) { const l = Math.hypot(r, h); return {V: [r * r * h, 3], vf: '⅓πr²h = ⅓ × π × ' + r + '² × ' + h, l, sTxt: 'πr² + πrl = π × ' + r + '² + π × ' + r + ' × ' + fmt3(l) + ' = ' + fmt3(Math.PI * (r * r + r * l))}; }
+    if (st.s === 2) return {V: [4 * r * r * r, 3], S: [4 * r * r, 1], vf: '⁴⁄₃πr³ = ⁴⁄₃ × π × ' + r + '³', sf: '4πr² = 4π × ' + r + '²'};
+    return {V: [2 * r * r * r, 3], S: [3 * r * r, 1], vf: '⅔πr³ = ⅔ × π × ' + r + '³', sf: '3πr² (curved 2πr² + flat πr²) = 3π × ' + r + '²'};
+  }
+  function newTask() {
+    const T = [
+      () => { const r = rnd(1, 6), h = rnd(1, 10), n = r * r * h; return {text: 'Make a <b>cylinder</b> with volume <b>' + n + 'π</b> cm³.', ok: () => st.s === 0 && st.r * st.r * st.h === n}; },
+      () => { const c = pick([[3, 1], [3, 2], [3, 4], [6, 1], [6, 2], [3, 5], [6, 3], [3, 7]]), n = c[0] * c[0] * c[1] / 3; return {text: 'Make a <b>cone</b> with volume <b>' + n + 'π</b> cm³.', ok: () => st.s === 1 && st.r * st.r * st.h === 3 * n}; },
+      () => { const r = pick([2, 3, 4, 5, 6]); return {text: 'Make a <b>sphere</b> with surface area <b>' + 4 * r * r + 'π</b> cm².', ok: () => st.s === 2 && st.r === r}; },
+      () => { const r = pick([3, 6]); return {text: 'Make a <b>sphere</b> with volume <b>' + 4 * r * r * r / 3 + 'π</b> cm³.', ok: () => st.s === 2 && st.r === r}; },
+      () => { const r = rnd(1, 6), h = rnd(1, 10), n = 2 * r * h; return {text: 'Make a <b>cylinder</b> whose <b>curved</b> surface area is <b>' + n + 'π</b> cm².', ok: () => st.s === 0 && 2 * st.r * st.h === n}; },
+      () => { const [r, h, l] = pick([[3, 4, 5], [6, 8, 10]]); return {text: 'Make a <b>cone</b> with slant height <b>l = ' + l + '</b> cm.', ok: () => st.s === 1 && Math.hypot(st.r, st.h) === l}; },
+      () => { const r = rnd(2, 6); return {text: 'Make a <b>hemisphere</b> with total surface area <b>' + 3 * r * r + 'π</b> cm².', ok: () => st.s === 3 && st.r === r}; }
+    ];
+    do task = pick(T)(); while (task.ok());
+  }
+  newTask(); rebuild();
+  return {
+    id: 'solids3d', name: 'Solids Explorer', icon: '🥫', topic: 'Volume and surface area: cylinders, cones, spheres', stage, cam: {dist: 6, h: 3.6},
+    panel() {
+      const c = calc();
+      return '<p class="lead">Pick a solid and change its radius' + (hasH() ? ' and height' : '') + '. Answers are in terms of π, then to 3 significant figures.</p>' +
+        '<div class="stp wide"><button data-n="-1">◂</button><b>' + SH[st.s] + '</b><button data-n="1">▸</button></div>' +
+        stepper('r', 'Radius r (cm)', st.r, 1, 6) + (hasH() ? stepper('h', 'Height h (cm)', st.h, 1, 10) : '') +
+        '<div class="calc">Volume = ' + c.vf + ' = <b>' + piStr(...c.V) + '</b>' + val(...c.V) + ' cm³<br>' +
+        (st.s === 1 ? 'Slant height l = √(r² + h²) = ' + fmt3(c.l) + ' cm<br>Total surface area = ' + c.sTxt + ' cm²' : 'Surface area = ' + c.sf + ' = <b>' + piStr(...c.S) + '</b>' + val(...c.S) + ' cm²') + '</div>' +
+        '<div class="task">🎯 ' + task.text + '</div>';
+    },
+    bind(root, api) {
+      const after = () => { rebuild(); if (task.ok()) { api.reward(SH[st.s] + ' r = ' + st.r + (hasH() ? ', h = ' + st.h : '')); newTask(); } api.redraw(); };
+      bindSteppers(root, st, lim, after);
+      root.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { st.s = (st.s + +b.dataset.n + SH.length) % SH.length; after(); });
+    },
+    update(dt) { g.rotation.y += dt * 0.25; }
+  };
+}
+
+export function makeStations() { return [volumeBuilder(), pythagoras(), angleSpinner(), algebraBalance(), solids(), bearings(), cuboid3d(), solidsExplorer()]; }

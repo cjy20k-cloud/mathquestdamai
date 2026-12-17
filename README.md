@@ -129,10 +129,11 @@ A walk-around 3D version of Gym Quest that runs in the browser (three.js r170, v
 
 * **World**: a central Hub island with bridges to four level islands (Sec 1 north, Sec 2 east, Sec 3 south, Sec 4 west). Each topic is a town plaza and each sub topic a gym pavilion with its student expert. Bridges above the student's level are closed by a gold gate.
 * **Gyms**: walk up to an expert and press **E**. Same 10-question rules, badges, coins and class dashboard results as the 2D app (`via: '3d'` is added to the result).
-* **3D manipulatives** on the Hub, each with its own challenges that give stars: Volume Builder (cuboids from unit cubes), Pythagoras Garden (squares on the sides), Angle Spinner (protractor table), Algebra Balance (solve ax + b = c by doing the same to both sides), Solid Shapes Lab (faces, vertices, edges and Euler's formula).
-* **Players**: other students in the same room appear in the world. Press **F** near one to challenge them to a duel: both get the same 5 questions from a gym open to both, with live progress bars; most right wins, then fastest. Keys **1-4** are preset waves and cheers (there is no free-text chat).
+* **3D manipulatives** on the Hub, each with its own challenges that give stars: Volume Builder (cuboids from unit cubes), Pythagoras Garden (squares on the sides), Angle Spinner (protractor table), Algebra Balance (solve ax + b = c by doing the same to both sides), Solid Shapes Lab (faces, vertices, edges and Euler's formula), Bearings Compass (turn an arrow clockwise from North, including back bearings), 3D Problems Lab (a see-through cuboid: base diagonal, space diagonal and its angle with the base, answers to 3 s.f. or 1 d.p. with working), Solids Explorer (cylinder, cone, sphere and hemisphere: volume and surface area in terms of π, with build-this-shape targets). These are built in code, not from models, so the shapes and lengths are exact. Four stand round the plaza; the other four stand on an outer ring, away from the bridges and the Tool Library.
+* **Players**: other students in the same room appear in the world. Press **F** near one to challenge them to a duel: both get the same 5 questions from a gym open to both, with live progress bars; most right wins, then fastest. Keys **1-4** are preset waves and cheers.
+* **No free-text chat.** Chat was taken out on 17 Dec 2026 (the last version with a filtered, teacher-flagged chat is in git history at b40eb4c). Players talk only with the fixed emotes, and any chat message sent to the relay is ignored.
 * **Maths tools from the main app** (`js/w3d/tools.js`, pages in `manips/`): all 38 manipulatives. Each town has up to three tool kiosks for its chapter (matched by keywords on the town and gym names); the 🧰 Maths Tool Library on the Hub (and in the warp menu) lists all of them. A tool opens full screen in a frame; each new "Correct!" in it gives a ⭐ (up to 10 each time it is opened). `manips/` is a copy: after changing a tool in the main app, run `node tools/sync-manips.cjs` from `gym-quest/`. The copies hide the links back to the main app's menu (`manips/gq-embed.js`). Practice in them is not sent to the main app's teacher sheet, because Gym Quest has no main-app name and class code.
-* **Home island** (`js/w3d/home.js`): press **B**, the 🏡 button or walk through the portal on the Hub. Every student starts with a free hut, path and garden. On their island **B** (or 🔨) opens build mode: 28 things in four groups (houses, garden, maths sculptures, pets that wander), each with a coin price, a colour and a turn (**R**). Things can be moved for free or taken away for their coins back (starter gifts give none). At most 80 things. Saved on the device (`gq.home.v1`). Press **V** next to another player to visit their island; they send their layout over the relay, and changes show live. Everyone's island is drawn in the same spot, so only players on the island you are looking at are shown.
+* **Home island** (`js/w3d/home.js`): press **B**, the 🏡 button or walk through the portal on the Hub. Every student starts with a free hut, path and garden. On their island **B** (or 🔨) opens build mode: 28 things in four groups (houses, garden, maths sculptures, pets that wander), each with a coin price, a colour and a turn (**R**). Things can be moved for free or taken away for their coins back (starter gifts give none). At most 80 things. Saved on the device (`gq.home.v1`). Press **V** next to another player to visit their island; they send their layout over the relay, and changes show live. Press **V** with no one near to see **classmates' saved islands** (cloud save, `js/w3d/cloudisles.js`): in a class room each save also goes to the Cloudflare relay, so classmates can visit an island while its owner is offline. A device keeps a random id and key (`gq.home.cloud.v1`); the relay stores only a hash of the key, so only that device can change its island. Up to 60 islands a class, 80 things each; islands not saved for 180 days are dropped. Public rooms and guests are never saved. Until the relay with `Isles` is deployed, cloud save quietly stays off. Everyone's island is drawn in the same spot, so only players on the island you are looking at are shown.
 * **Coins wallet** (`js/gqcoins.js`, `gq.wallet.v1`): coins to spend = earned − spent on the island − sent to Math Reinforcement. Making a coin code (My profile > My coins > Send) sends everything not yet spent, so a coin cannot buy a house and a chicken.
 * **Guests**: without a Gym Quest profile the page offers a guest mode; guest progress is kept apart (`gq.w3d.guestprog`) and sends nothing to the class server or leaderboard.
 
@@ -141,12 +142,14 @@ A walk-around 3D version of Gym Quest that runs in the browser (three.js r170, v
 | `world3d.html`, `css/world3d.css` | The page and its look (same navy outlines, gold and Baloo 2 as the 2D app) |
 | `js/w3d/main.js` | World building, player and camera, gyms, HUD and map, multiplayer and duels |
 | `js/w3d/kit.js` | Toon materials, ink outlines, text sprites, 3D characters built from the 2D avatar settings |
-| `js/w3d/manips.js` | The five manipulatives |
+| `js/w3d/manips.js` | The eight manipulative stations |
+| `js/w3d/cloudisles.js` | Cloud save of home islands through the relay (`/isle`, `/isles`) |
 | `js/w3d/tools.js`, `manips/`, `tools/sync-manips.cjs` | The main app's maths tools: where they stand, the copied pages, the copy script |
 | `js/w3d/home.js` | The home island: catalogue of buildable things, grid, placing, pets |
 | `js/w3d/quiz.js` | The question panel (gyms and duels) |
 | `js/w3d/net.js` | Multiplayer link: WebSocket relay, or BroadcastChannel between tabs for testing |
 | `tools/world-relay.cjs` | The relay server (Node, no dependencies, stores nothing) |
+| `tools/relay-worker/` | The live relay on Cloudflare: the WebSocket `Room` plus the `Isles` store for cloud-saved islands. Deploy from your own terminal: `$env:NODE_OPTIONS='--use-system-ca'; npx wrangler deploy` |
 | `tools/serve.cjs` | Local static server for testing: `node tools/serve.cjs` then open `http://localhost:8140/world3d.html` |
 
 **Multiplayer setup.** Without a server the page runs in *Local test mode*: tabs on one device see each other. For a class, run `node tools/world-relay.cjs` on any Node host and set `WORLD_SERVER` in `js/config.js` to its `wss://` address (or add `?server=wss://...` to the URL). Students meet in a room named after their class code; `?room=` overrides it.
@@ -162,7 +165,7 @@ Ten GLB models made with Higgsfield on 16 Dec 2026: a concept picture in the tra
 | `pavilion.glb` | every gym building |
 | `pi-statue.glb` | the Hub centrepiece |
 | `island-rock.glb` | the rocky underside of every island |
-| `pedestal.glb` | the five manipulative stations |
+| `pedestal.glb` | the eight manipulative stations |
 | `tree-round.glb`, `tree-pine.glb` | trees |
 | `signpost.glb` | town signposts |
 | `bridge.glb` | bridge segments |
@@ -172,6 +175,7 @@ Ten GLB models made with Higgsfield on 16 Dec 2026: a concept picture in the tra
 | `house-hut.glb`, `house-cottage.glb`, `house-tower.glb`, `house-castle.glb` | home-island houses (colours 1–5 tint the model) |
 | `pet-cat.glb`, `pet-dog.glb`, `pet-bunny.glb`, `pet-chick.glb` | home-island pets (`PET_YAW` in `home.js` turns each to face where it walks) |
 | `home-villa.glb`, `home-bush.glb`, `home-fence.glb`, `home-flowers.glb`, `home-lamp.glb`, `home-bench.glb`, `home-fountain.glb`, `home-pond.glb` | the villa and garden items (stone path and wood deck stay code-built flat tiles) |
+| `pet-fox.glb` | the fox pet (Tripo Studio, 16 Dec 2026; turned −90° by `PET_YAW`) |
 | `sculpt-pyramid.glb`, `sculpt-sphere.glb`, `sculpt-icosa.glb`, `sculpt-cubes.glb`, `sculpt-dice.glb` | home-island maths sculptures (`sculpt()` in `home.js` fits each in its cell; colours 1–5 tint the pyramid, sphere and icosahedron) |
 
 The `home-*` models were made on 16 Dec 2026 in Tripo Studio itself (Tripo MCP, HD v3.1 text-to-model with 2K texture, about 25 Tripo credits each, face limit 1,000–5,000) and exported as GLB with 512 px textures (1024 px for the villa). Tripo Studio exports use meshopt compression and quantized vertices, so `assets.js` sets the meshopt decoder and converts vertices to floats; `shrink-glb.cjs` must not be run on them (pick the size with the export's `texture_size` instead). 1.0 MB in all. The `sculpt-*` models were made the same way (face limit 6,000, 512 px textures; 0.65 MB in all).

@@ -34,7 +34,7 @@ function sculpt(name, c, w, h) {
   m.scale.setScalar(Math.min(fitWidth(name, w), fitHeight(name, h))); const g = new THREE.Group(); g.add(m); return g;
 }
 /* a generated pet in a body group (so it can hop); YAW turns the model to face +z, the way pets walk */
-const PET_YAW = {'pet-cat': 0, 'pet-dog': 0, 'pet-bunny': -Math.PI / 2, 'pet-chick': -Math.PI / 2};
+const PET_YAW = {'pet-cat': 0, 'pet-dog': 0, 'pet-bunny': -Math.PI / 2, 'pet-chick': -Math.PI / 2, 'pet-fox': -Math.PI / 2};
 function petModel(name, col, h) {
   const m = tintedPropMesh(name, col, 0.5); if (!m) return null;
   m.scale.setScalar(fitHeight(name, h)); m.rotation.y = PET_YAW[name] || 0;
@@ -74,6 +74,7 @@ export const CATALOG = [
   {id: 'cat', name: 'Cat', icon: '🐱', cat: 'Pets', cost: 40, size: 1, pet: true, colour: true, build(c) { return petModel('pet-cat', c ? ['#f3a25a', '#2a2733', '#fdfdff', '#a0a0a8', '#e8c27a', '#7a4a2a'][c] : null, 0.95) || animal(['#f3a25a', '#2a2733', '#fdfdff', '#a0a0a8', '#e8c27a', '#7a4a2a'][c], 'cat'); }},
   {id: 'dog', name: 'Dog', icon: '🐶', cat: 'Pets', cost: 40, size: 1, pet: true, colour: true, build(c) { return petModel('pet-dog', c ? ['#c98d55', '#fdfdff', '#2a2733', '#e8c27a', '#a0a0a8', '#7a4a2a'][c] : null, 1) || animal(['#c98d55', '#fdfdff', '#2a2733', '#e8c27a', '#a0a0a8', '#7a4a2a'][c], 'dog'); }},
   {id: 'bunny', name: 'Bunny', icon: '🐰', cat: 'Pets', cost: 35, size: 1, pet: true, colour: true, build(c) { return petModel('pet-bunny', c ? ['#fdfdff', '#d9c2a8', '#a0a0a8', '#2a2733', '#ffd6e0', '#e8c27a'][c] : null, 1.1) || animal(['#fdfdff', '#d9c2a8', '#a0a0a8', '#2a2733', '#ffd6e0', '#e8c27a'][c], 'bunny'); }},
+  {id: 'fox', name: 'Fox', icon: '🦊', cat: 'Pets', cost: 45, size: 1, pet: true, colour: true, build(c) { const C = ['#f3801f', '#fdfdff', '#a0a0a8', '#2a2733', '#e8c27a', '#b5482a']; return petModel('pet-fox', c ? C[c] : null, 0.95) || animal(C[c], 'fox'); }},
   {id: 'chick', name: 'Chicken', icon: '🐔', cat: 'Pets', cost: 30, size: 1, pet: true, build() { return petModel('pet-chick', null, 0.85) || animal('#fdfdff', 'chick'); }},
 ];
 export const BY_ID = Object.fromEntries(CATALOG.map(c => [c.id, c]));
@@ -88,6 +89,7 @@ function animal(col, kind) {
     add(body, G('cap' + long, () => new THREE.CapsuleGeometry(0.22, long, 4, 10)), col, 0, 0.42, 0).rotation.x = Math.PI / 2;
     add(body, ball(0.24, 1), col, 0, 0.62, long / 2 + 0.18);
     [[-0.13, 0.12], [0.13, 0.12], [-0.13, -0.12 - long / 2], [0.13, -0.12 - long / 2]].forEach(([x, z]) => add(body, cyl(0.06, 0.06, 0.3, 6), col, x, 0.15, z > 0 ? long / 3 : -long / 3, 0.04));
+    if (kind === 'fox') { [-0.11, 0.11].forEach(x => add(body, cone(0.08, 0.2, 4), col, x, 0.88, long / 2 + 0.16)); add(body, cone(0.1, 0.18, 8), '#fdfdff', 0, 0.56, long / 2 + 0.42).rotation.x = Math.PI / 2; const t = add(body, G('foxtail', () => new THREE.CapsuleGeometry(0.11, 0.4, 4, 10)), col, 0, 0.55, -long / 2 - 0.25, 0.04); t.rotation.x = -0.9; add(body, ball(0.1, 1), '#fdfdff', 0, 0.74, -long / 2 - 0.45, 0.04); }
     if (kind === 'cat') { [-0.1, 0.1].forEach(x => add(body, cone(0.07, 0.16, 4), col, x, 0.86, long / 2 + 0.18)); add(body, cyl(0.04, 0.04, 0.6, 6), col, 0, 0.7, -long / 2 - 0.15, 0.04).rotation.x = -0.6; }
     if (kind === 'dog') { [-0.17, 0.17].forEach(x => add(body, box(0.08, 0.22, 0.14), '#7a4a2a', x, 0.62, long / 2 + 0.14, 0.03)); add(body, cyl(0.04, 0.04, 0.35, 6), col, 0, 0.62, -long / 2 - 0.1, 0.04).rotation.x = -0.9; }
     if (kind === 'bunny') { [-0.08, 0.08].forEach(x => add(body, G('ear', () => new THREE.CapsuleGeometry(0.05, 0.3, 4, 8)), col, x, 0.98, long / 2 + 0.14, 0.04)); add(body, ball(0.1, 1), '#fdfdff', 0, 0.48, -long / 2 - 0.2, 0.04); }
