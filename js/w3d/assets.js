@@ -7,7 +7,7 @@ import {MeshoptDecoder} from '../../vendor/three/addons/libs/meshopt_decoder.mod
 import * as SkeletonUtils from '../../vendor/three/addons/utils/SkeletonUtils.js';
 import {litMat} from './kit.js';
 
-export const PROPS = ['pavilion', 'pi-statue', 'island-rock', 'pedestal', 'tree-round', 'tree-pine', 'signpost', 'bridge',
+export const PROPS = ['pavilion', 'pi-statue', 'pedestal', 'tree-round', 'tree-pine', 'signpost',   // island-rock and bridge are code-built now (islands.js)
   // Tripo text-to-3D (through Higgsfield), 16 Dec 2026: tool stands and the Hub's Tool Library
   'tool-kiosk', 'tool-library'];
 /* home-island models: not needed to start the world, so they load afterwards (loadHomeAssets) and the island is

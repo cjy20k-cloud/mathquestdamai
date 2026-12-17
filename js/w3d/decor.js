@@ -4,6 +4,7 @@
 import * as THREE from '../../vendor/three/three.module.min.js';
 import {mergeGeometries} from '../../vendor/three/addons/utils/BufferGeometryUtils.js';
 import {litMat, natural} from './kit.js';
+import {standingStone, ruinArch, crystals, bakeStatic} from './islands.js';
 
 function inst(geo, mat, items, {shadow = false, receive = true} = {}) {
   const m = new THREE.InstancedMesh(geo, mat, Math.max(1, items.length)), d = new THREE.Object3D(), c = new THREE.Color();
@@ -70,6 +71,16 @@ export function scatterDecor(discs, free, R, paths = []) {
       const n = 2 + Math.floor(R() * 2); for (let j = 0; j < n; j++) bushes.push({x: p.x + (R() - 0.5) * s * 1.2, y: s * (0.55 + R() * 0.2), z: p.z + (R() - 0.5) * s * 1.2, ry: R() * 6, s: s * (0.8 + R() * 0.4), c});
       colliders.push({x: p.x, z: p.z, r: s * 1.1}); }
   }
+  // landmarks from the concept art: ruined arches, standing-stone circles and glowing crystals (baked into a few meshes)
+  const lm = new THREE.Group(); group.add(lm);
+  for (const d of discs) {
+    const area = Math.PI * d.r * d.r;
+    for (let i = 0; i < area / 5200; i++) { const p = spot(d, 3.5, 6); if (!p) continue; const a = ruinArch(R); a.position.set(p.x, 0, p.z); a.rotation.y = R() * 6.28; lm.add(a); colliders.push({x: p.x - 1.3 * Math.cos(a.rotation.y), z: p.z + 1.3 * Math.sin(a.rotation.y), r: 0.6}, {x: p.x + 1.3 * Math.cos(a.rotation.y), z: p.z - 1.3 * Math.sin(a.rotation.y), r: 0.6}); }
+    for (let i = 0; i < area / 7000; i++) { const p = spot(d, 4.5, 7); if (!p) continue; const n = 5 + Math.floor(R() * 3), rr = 2.6 + R() * 1.2;
+      for (let j = 0; j < n; j++) { const a = j / n * 6.28, x = p.x + Math.cos(a) * rr, z = p.z + Math.sin(a) * rr, st = standingStone(R, 1.8 + R() * 1.4); st.position.set(x, 0, z); lm.add(st); colliders.push({x, z, r: 0.5}); } }
+    for (let i = 0; i < area / 2600; i++) { const p = spot(d, 1.5, 4); if (!p) continue; const c = crystals(R, 0.9 + R() * 0.8); c.position.set(p.x, 0, p.z); lm.add(c); colliders.push({x: p.x, z: p.z, r: 0.7}); }
+  }
+  bakeStatic(lm);
   const white = '#ffffff';
   group.add(inst(tuftGeo(), litMat({color: white, roughness: 1}), tufts));
   group.add(inst(new THREE.CylinderGeometry(0.015, 0.02, 0.4, 4).translate(0, 0.2, 0), litMat({color: '#5f9a3c'}), stems));

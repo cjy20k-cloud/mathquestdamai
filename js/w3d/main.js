@@ -10,6 +10,7 @@ import {makeStations} from './manips.js';
 import {cloudIsles} from './cloudisles.js';
 import {scatterDecor} from './decor.js';
 import {makeWildlife} from './animals.js';
+import {makeIsland, dressWorld, ropeBridge} from './islands.js';
 import {HOME, HOME_PAD, CELL as HCELL, CATALOG, BY_ID, CATS, WALLS, ROOFS, MAX_ITEMS, makeHomeIsland, cleanLayout} from './home.js';
 import {WEAR, SLOTS, WEAR_BY_ID, priceOf, loadWear, saveWear, wornList, cleanWorn, wornKey, dress} from './wear.js';
 import {TOOLS, TOOL_GROUPS, TOOL_BY_ID, toolsForTown} from './tools.js';
@@ -121,41 +122,17 @@ function grassTex(r) {
   const t = new THREE.CanvasTexture(grassCanvas); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(r / 7, r / 7); t.anisotropy = 4;
   return t;
 }
+const bigIslands = [];   // {x, z, r, group, home} for waterfalls and islets
 function island(x, z, r, grass) {
-  const g = new THREE.Group(); g.position.set(x, 0, z);
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.97, 1.2, 64), [litMat({color: natural(grass).multiplyScalar(0.82)}), litMat({color: natural(grass).multiplyScalar(0.92), map: grassTex(r)}), litMat({color: '#7a6a55'})]); top.position.y = -0.6; top.receiveShadow = true; g.add(top);
-  const dirt = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.97, r * 0.9, 2.4, 48), toon('#8c6a4c')); dirt.position.y = -2.4; g.add(dirt);
-  const rock = new THREE.Mesh(new THREE.ConeGeometry(r * 0.9, r * 0.75, 12), toon('#776a5e')); rock.rotation.x = Math.PI; rock.position.y = -3.6 - r * 0.375; g.add(rock);
-  if (A['island-rock']) {
-    dirt.visible = rock.visible = false;
-    const sw = fitWidth('island-rock', r * 2.06), rk = propMesh('island-rock', {shadow: false});
-    rk.scale.set(sw, sw * 0.7, sw); rk.position.y = -0.5 - A['island-rock'].size.y * sw * 0.7; rk.rotation.y = x * 0.01 + z * 0.02; g.add(rk);
-  }
-  const lip = new THREE.Mesh(new THREE.TorusGeometry(r, 0.3, 6, 64), toon('#8a7c68')); lip.rotation.x = Math.PI / 2; lip.position.y = -0.05; g.add(lip);
-  scene.add(g); walk.discs.push({x, z, r});
+  const g = makeIsland(r, {seed: (hashStr('isle:' + x + ',' + z) % 9973) + 1, topMat: litMat({color: natural(grass).multiplyScalar(0.92), map: grassTex(r)}), sideMat: litMat({color: natural(grass).multiplyScalar(0.7)})});
+  g.position.set(x, 0, z); scene.add(g); walk.discs.push({x, z, r});
+  bigIslands.push({x, z, r, group: g});
   return g;
 }
 
 function bridge(x1, z1, x2, z2, w, locked, level) {
   const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz), ang = Math.atan2(dx, dz), cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(w, 0.5, len), toon('#c98d55')); deck.position.set(cx, -0.25, cz); deck.rotation.y = ang; deck.receiveShadow = true; scene.add(deck);
-  if (A.bridge) {
-    const n = Math.ceil(len / 7), seg = len / n, sz = A.bridge.size;
-    const items = []; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; items.push({x: x1 + dx * t, y: -0.3, z: z1 + dz * t, ry: ang, sx: (w + 0.6) / sz.x, sy: 1.5 / sz.y, sz: seg / sz.z}); }
-    scene.add(instanceProp('bridge', items, {receive: true}));
-    deck.visible = false;
-  }
-  if (!A.bridge) {
-  const planks = Math.floor(len / 1.6);
-  const items = []; for (let i = 0; i < planks; i++) { const t = (i + 0.5) / planks; items.push({x: x1 + dx * t, y: 0.02, z: z1 + dz * t, ry: ang, s: [1, 1, 1]}); }
-  scene.add(instanced(new THREE.BoxGeometry(w + 0.4, 0.12, 0.25), items, '#8a5a35', 0, {shadow: false}));
-  [-1, 1].forEach(s => {
-    const rail = part(new THREE.BoxGeometry(0.25, 0.25, len), '#a77b4c', 0.05);
-    rail.position.set(cx + Math.cos(ang) * s * w / 2, 1.0, cz - Math.sin(ang) * s * w / 2); rail.rotation.y = ang; scene.add(rail);
-    const posts = []; for (let i = 0; i <= planks; i += 3) { const t = i / planks; posts.push({x: x1 + dx * t + Math.cos(ang) * s * w / 2, y: 0.5, z: z1 + dz * t - Math.sin(ang) * s * w / 2}); }
-    scene.add(instanced(new THREE.CylinderGeometry(0.14, 0.14, 1, 8), posts, '#5a3f2a', 0));
-  });
-  }
+  scene.add(ropeBridge(x1, z1, x2, z2, w, rng(hashStr('bridge:' + x1 + ',' + z1))));
   const b = {cx, cz, ang, hl: len / 2, hw: w / 2 - 0.4, locked, level};
   walk.bridges.push(b);
   if (locked) {
@@ -281,27 +258,25 @@ function buildWorld() {
     const ux = Math.sin(b.ang), uz = Math.cos(b.ang), sx = b.cx - ux * b.hl, sz = b.cz - uz * b.hl, ex = b.cx + ux * b.hl, ez = b.cz + uz * b.hl;
     paths.push({x1: ux * 14.6, z1: uz * 14.6, x2: sx + ux * 0.6, z2: sz + uz * 0.6, w: 4.5}, {x1: ex - ux * 0.6, z1: ez - uz * 0.6, x2: ex + ux * 9, z2: ez + uz * 9, w: 4.5});
   }
+  bigIslands.forEach(b => { b.home = !!walk.discs.find(d => d.home && d.x === b.x && d.z === b.z); });
+  world = dressWorld(scene, bigIslands, freeGround, R, walk.bridges.map(b => ({x1: b.cx - Math.sin(b.ang) * b.hl, z1: b.cz - Math.cos(b.ang) * b.hl, x2: b.cx + Math.sin(b.ang) * b.hl, z2: b.cz + Math.cos(b.ang) * b.hl})));
+  wet.push(...world.wet);
   const dec = scatterDecor(walk.discs.filter(d => !d.home), freeGround, R, paths);
   scene.add(dec.group); colliders.push(...dec.colliders);
   wildlife = makeWildlife(scene, walk.discs.filter(d => !d.home), freeGround, R);
 
-  // clouds and floating maths symbols
-  const puffs = [];
-  for (let k = 0; k < 60; k++) {
-    const a = R() * Math.PI * 2, rr = 60 + R() * 300, y = -18 - R() * 40, x = Math.cos(a) * rr, z = Math.sin(a) * rr;
-    for (let j = 0; j < 4; j++) { const s = 3 + R() * 5; puffs.push({x: x + (R() - 0.5) * 12, y: y + R() * 3, z: z + (R() - 0.5) * 8, s: [s * 1.5, s, s]}); }
-  }
-  clouds = instanced(new THREE.IcosahedronGeometry(1, 2), puffs, '#ffffff', 0, {shadow: false}); scene.add(clouds);
+  // floating maths symbols (the cloud sea is in islands.js)
   const SYM = ['π', '√', 'Σ', 'x²', '÷', '∞', '%', '=', '+', 'θ', '△', '½'];
   for (let k = 0; k < 28; k++) {
     const s = textSprite([{text: SYM[k % SYM.length], size: 90, color: ['#ffc83a', '#ffffff', '#8fb0ff'][k % 3]}], {bg: false, height: 3 + R() * 3});
     const a = R() * Math.PI * 2, rr = 30 + R() * 200; s.position.set(Math.cos(a) * rr, 12 + R() * 30, Math.sin(a) * rr); s.userData.bob = R() * 6; scene.add(s); floaters.push(s);
   }
 }
-let clouds = null, wildlife = null; const floaters = [];
+let clouds = null, wildlife = null, world = null; const floaters = [], wet = [];
 /* true when nothing stands at (x, z): no plaza, town, station, collider, warp pad or bridge entrance within pad */
 function freeGround(x, z, pad = 0) {
   if (Math.hypot(x, z) < 16 + pad) return false;
+  for (const p of wet) { const dx = p.x2 - p.x1, dz = p.z2 - p.z1, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - p.x1) * dx + (z - p.z1) * dz) / L2)); if (Math.hypot(x - p.x1 - dx * t, z - p.z1 - dz * t) < p.w / 2 + pad) return false; }
   for (const tv of townViews) if ((x - tv.x) ** 2 + (z - tv.z) ** 2 < (12.5 + pad) ** 2) return false;
   for (const c of colliders) if ((x - c.x) ** 2 + (z - c.z) ** 2 < (c.r + 0.6 + pad) ** 2) return false;
   for (const it of interact) if ((x - it.x) ** 2 + (z - it.z) ** 2 < (it.r + pad) ** 2) return false;
@@ -478,6 +453,7 @@ function updatePlayer(dt) {
 
 const tmpV = new THREE.Vector3();
 function updateCamera(dt) {
+  const ov = window.__gqCam; if (ov) { camera.position.set(ov[0], ov[1], ov[2]); camera.lookAt(ov[3], ov[4], ov[5]); sky.position.copy(camera.position); return; }   // test hook: a fixed camera for screenshots
   let tgt, dist = cam.dist, pitch = cam.pitch;
   if (cam.focus) { tgt = tmpV.set(cam.focus.x, 2.2, cam.focus.z); dist = cam.focus.dist; pitch = Math.max(pitch, cam.focus.pitch || 0.45); }
   else tgt = tmpV.set(player.pos.x, player.pos.y + 1.7, player.pos.z);
@@ -960,6 +936,7 @@ function frame() {
   floaters.forEach(s => { s.position.y += Math.sin(t + s.userData.bob) * dt * 0.6; });
   if (clouds) clouds.rotation.y += dt * 0.004;
   if (wildlife) wildlife.update(dt, player.pos);
+  if (world) world.update(dt, t);
   if (home && onHome(camera.position.x, camera.position.z)) home.update(dt, t);
   for (const k of toolKiosks) if (k.ic.parent && k.ic.parent.visible !== false) k.ic.position.y = k.y0 + Math.sin(t * 2 + k.ph) * 0.15;
   if (homePortal) homePortal.userData.film.material.opacity = 0.45 + Math.sin(t * 2.5) * 0.15;
