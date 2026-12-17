@@ -3,7 +3,7 @@
    Sec 3 south, Sec 4 west). Each topic is a town plaza; each sub topic is a gym pavilion with its expert.
    Progress uses the same storage as the 2D app (gq.profile.v1, gq.progress.v1), so badges are shared. */
 import * as THREE from '../../vendor/three/three.module.min.js';
-import {toon, toonGrad, inkMat, part, textSprite, disposeSprite, buildCharacter} from './kit.js';
+import {toon, litMat, natural, LOOK, inkMat, part, textSprite, disposeSprite, buildCharacter} from './kit.js';
 import {Net, cleanName, num} from './net.js';
 import {runQuiz, rich, esc, shuffle} from './quiz.js';
 import {makeStations} from './manips.js';
@@ -58,23 +58,26 @@ const canvas = $('#c');
 const renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// golden-hour look: filmic tone mapping, a low warm sun, cool sky fill and a warm haze that matches the horizon
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog('#cfe6ff', 110, 420);
+const SUN_DIR = new THREE.Vector3(0.62, 0.42, 0.66).normalize();   // low in the sky, so shadows are long
+scene.fog = new THREE.Fog('#f1dcbd', 70, 400);
 const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 2000);
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
-scene.add(new THREE.HemisphereLight('#d6ecff', '#6b5a8a', 1.6));
-const sun = new THREE.DirectionalLight('#fff1d6', 2.4);
+scene.add(new THREE.HemisphereLight('#c3d8f2', '#7a6248', 1.55));
+const sun = new THREE.DirectionalLight('#ffcf94', 3.6);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, {left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 200}); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
+Object.assign(sun.shadow.camera, {left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 220}); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = 3;
 scene.add(sun, sun.target);
 
 const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: {top: {value: new THREE.Color('#2f7cf6')}, mid: {value: new THREE.Color('#a9d8ff')}, bot: {value: new THREE.Color('#ffd9b8')}},
+  uniforms: {top: {value: new THREE.Color('#5d8fd0')}, mid: {value: new THREE.Color('#f3d2a2')}, bot: {value: new THREE.Color('#f6e6cf')}, sunDir: {value: SUN_DIR}, sunCol: {value: new THREE.Color('#ffd08a')}},
   vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: 'uniform vec3 top, mid, bot; varying vec3 vP; void main(){ float h = vP.y; vec3 c = h > 0.0 ? mix(mid, top, smoothstep(0.0, 0.55, h)) : mix(mid, bot, smoothstep(0.0, -0.45, h)); gl_FragColor = vec4(c, 1.0); }'
+  fragmentShader: 'uniform vec3 top, mid, bot, sunDir, sunCol; varying vec3 vP; void main(){ vec3 d = normalize(vP); float h = d.y; vec3 c = h > 0.0 ? mix(mid, top, pow(smoothstep(0.0, 0.7, h), 0.8)) : mix(mid, bot, smoothstep(0.0, -0.45, h)); float s = max(dot(d, sunDir), 0.0); c += sunCol * (pow(s, 6.0) * 0.35 + pow(s, 60.0) * 0.6) + vec3(1.0, 0.95, 0.85) * smoothstep(0.9993, 0.9997, s); gl_FragColor = vec4(c, 1.0);\n#include <colorspace_fragment>\n}'
 }));
 scene.add(sky);
 
@@ -90,30 +93,43 @@ let gymIndex = {};
 function instanced(geo, items, color, outline = 0.06, opts = {}) {
   const grp = new THREE.Group();
   if (!items.length) return grp;
-  const mat = color ? toon(color) : new THREE.MeshToonMaterial({color: 0xffffff, gradientMap: toonGrad()});
+  const mat = color ? toon(color) : litMat({color: 0xffffff});
   const m = new THREE.InstancedMesh(geo, mat, items.length), o = outline ? new THREE.InstancedMesh(geo, inkMat, items.length) : null;
   const d = new THREE.Object3D(), col = new THREE.Color();
   items.forEach((it, i) => {
     d.position.set(it.x, it.y || 0, it.z); d.rotation.set(0, it.ry || 0, 0); d.scale.set(...(it.s || [1, 1, 1])); d.updateMatrix(); m.setMatrixAt(i, d.matrix);
     if (it.c) m.setColorAt(i, col.set(it.c));
-    if (o) { d.scale.multiplyScalar(1 + outline); d.updateMatrix(); o.setMatrixAt(i, d.matrix); }
+    if (o) { d.scale.multiplyScalar(1 + outline * LOOK.outline); d.updateMatrix(); o.setMatrixAt(i, d.matrix); }
   });
   m.castShadow = opts.shadow !== false; m.receiveShadow = !!opts.receive; m.frustumCulled = false; grp.add(m);
   if (o) { o.frustumCulled = false; grp.add(o); }
   return grp;
 }
 
+/* soft grass: a mottled light/dark texture tinted by the island colour (one canvas, cloned per repeat) */
+let grassCanvas = null;
+function grassTex(r) {
+  if (!grassCanvas) {
+    const c = grassCanvas = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+    x.fillStyle = '#e6e6e6'; x.fillRect(0, 0, 256, 256);
+    const R = rng(7);
+    for (let i = 0; i < 900; i++) { const v = 170 + Math.floor(R() * 85), a = 0.08 + R() * 0.14; x.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',' + a + ')'; x.beginPath(); x.arc(R() * 256, R() * 256, 4 + R() * 22, 0, 7); x.fill(); }
+    for (let i = 0; i < 2600; i++) { const v = R() < 0.5 ? 120 : 255; x.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.18)'; x.fillRect(R() * 256, R() * 256, 1.5, 3 + R() * 4); }
+  }
+  const t = new THREE.CanvasTexture(grassCanvas); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(r / 7, r / 7); t.anisotropy = 4;
+  return t;
+}
 function island(x, z, r, grass) {
   const g = new THREE.Group(); g.position.set(x, 0, z);
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.97, 1.2, 64), toon(grass)); top.position.y = -0.6; top.receiveShadow = true; g.add(top);
-  const dirt = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.97, r * 0.9, 2.4, 48), toon('#b07a4f')); dirt.position.y = -2.4; g.add(dirt);
-  const rock = new THREE.Mesh(new THREE.ConeGeometry(r * 0.9, r * 0.75, 12), toon('#7b5e86')); rock.rotation.x = Math.PI; rock.position.y = -3.6 - r * 0.375; g.add(rock);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.97, 1.2, 64), [litMat({color: natural(grass).multiplyScalar(0.82)}), litMat({color: natural(grass).multiplyScalar(0.92), map: grassTex(r)}), litMat({color: '#7a6a55'})]); top.position.y = -0.6; top.receiveShadow = true; g.add(top);
+  const dirt = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.97, r * 0.9, 2.4, 48), toon('#8c6a4c')); dirt.position.y = -2.4; g.add(dirt);
+  const rock = new THREE.Mesh(new THREE.ConeGeometry(r * 0.9, r * 0.75, 12), toon('#776a5e')); rock.rotation.x = Math.PI; rock.position.y = -3.6 - r * 0.375; g.add(rock);
   if (A['island-rock']) {
     dirt.visible = rock.visible = false;
     const sw = fitWidth('island-rock', r * 2.06), rk = propMesh('island-rock', {shadow: false});
     rk.scale.set(sw, sw * 0.7, sw); rk.position.y = -0.5 - A['island-rock'].size.y * sw * 0.7; rk.rotation.y = x * 0.01 + z * 0.02; g.add(rk);
   }
-  const lip = new THREE.Mesh(new THREE.TorusGeometry(r, 0.35, 6, 64), inkMat); lip.rotation.x = Math.PI / 2; lip.position.y = -0.05; g.add(lip);
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(r, 0.3, 6, 64), toon('#8a7c68')); lip.rotation.x = Math.PI / 2; lip.position.y = -0.05; g.add(lip);
   scene.add(g); walk.discs.push({x, z, r});
   return g;
 }
@@ -132,10 +148,10 @@ function bridge(x1, z1, x2, z2, w, locked, level) {
   const items = []; for (let i = 0; i < planks; i++) { const t = (i + 0.5) / planks; items.push({x: x1 + dx * t, y: 0.02, z: z1 + dz * t, ry: ang, s: [1, 1, 1]}); }
   scene.add(instanced(new THREE.BoxGeometry(w + 0.4, 0.12, 0.25), items, '#8a5a35', 0, {shadow: false}));
   [-1, 1].forEach(s => {
-    const rail = part(new THREE.BoxGeometry(0.25, 0.25, len), '#ffc83a', 0.05);
+    const rail = part(new THREE.BoxGeometry(0.25, 0.25, len), '#a77b4c', 0.05);
     rail.position.set(cx + Math.cos(ang) * s * w / 2, 1.0, cz - Math.sin(ang) * s * w / 2); rail.rotation.y = ang; scene.add(rail);
     const posts = []; for (let i = 0; i <= planks; i += 3) { const t = i / planks; posts.push({x: x1 + dx * t + Math.cos(ang) * s * w / 2, y: 0.5, z: z1 + dz * t - Math.sin(ang) * s * w / 2}); }
-    scene.add(instanced(new THREE.CylinderGeometry(0.14, 0.14, 1, 8), posts, '#1b1f4b', 0));
+    scene.add(instanced(new THREE.CylinderGeometry(0.14, 0.14, 1, 8), posts, '#5a3f2a', 0));
   });
   }
   const b = {cx, cz, ang, hl: len / 2, hw: w / 2 - 0.4, locked, level};
@@ -445,7 +461,7 @@ function updateCamera(dt) {
   camera.position.lerp(new THREE.Vector3(cx, Math.max(cy, cam.target.y - 1), cz), Math.min(1, dt * 8));
   camera.lookAt(cam.target);
   sky.position.copy(camera.position);
-  sun.position.set(player.pos.x + 30, 60, player.pos.z + 18); sun.target.position.set(player.pos.x, 0, player.pos.z);
+  sun.position.set(player.pos.x + SUN_DIR.x * 90, SUN_DIR.y * 90, player.pos.z + SUN_DIR.z * 90); sun.target.position.set(player.pos.x, 0, player.pos.z);
 }
 
 /* ---------------- interactions ---------------- */

@@ -2,7 +2,7 @@
    Each station: {id, name, icon, topic, stage (THREE.Group on the pedestal), cam:{dist, h}, panel(), bind(root, api), update(dt, t)}.
    api = {reward(text) -> gives a star, toast(text), redraw()}. Each station sets itself new challenges. */
 import * as THREE from '../../vendor/three/three.module.min.js';
-import {toon, part, textSprite, disposeSprite} from './kit.js';
+import {toon, litMat, part, textSprite, disposeSprite} from './kit.js';
 
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -26,7 +26,7 @@ function gridTex(n) {
 function volumeBuilder() {
   const st = {l: 3, w: 2, h: 2}, lim = {l: [1, 6], w: [1, 6], h: [1, 6]}, u = 0.46;
   const stage = new THREE.Group(), labels = new THREE.Group(); stage.add(labels);
-  const mat = new THREE.MeshToonMaterial({color: 0xffffff, gradientMap: toon('#fff').gradientMap});
+  const mat = litMat({color: 0xffffff, gradientMap: toon('#fff').gradientMap});
   const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(u * 0.92, u * 0.92, u * 0.92), mat, 216); inst.castShadow = true; stage.add(inst);
   const COLS = ['#5b7cff', '#ff9d1f', '#1fa84f', '#e5384a', '#a259ff', '#ffc83a'].map(c => new THREE.Color(c));
   let edges = null, task = null;
@@ -78,7 +78,7 @@ function pythagoras() {
   const c2 = () => st.a * st.a + st.b * st.b, c = () => Math.sqrt(c2());
   const isInt = v => Math.abs(v - Math.round(v)) < 1e-9;
   function sq(size, color, cx, cz, rot) {
-    const mat = new THREE.MeshToonMaterial({color, map: gridTex(size), gradientMap: toon('#fff').gradientMap});
+    const mat = litMat({color, map: gridTex(size), gradientMap: toon('#fff').gradientMap});
     const m = new THREE.Mesh(new THREE.BoxGeometry(size * u, 0.06, size * u), mat); m.userData.own = true;
     m.position.set(cx * u, 0.03, cz * u); m.rotation.y = rot || 0; m.castShadow = true; comp.add(m); return m;
   }
@@ -128,7 +128,7 @@ function angleSpinner() {
       x.lineWidth = d % 30 === 0 ? 6 : 3; x.beginPath(); x.moveTo(m + Math.cos(a) * r, m - Math.sin(a) * r); x.lineTo(m + Math.cos(a) * 500, m - Math.sin(a) * 500); x.stroke();
       if (d % 30 === 0) x.fillText(d + '°', m + Math.cos(a) * 390, m - Math.sin(a) * 390); } }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-  const disk = new THREE.Mesh(new THREE.CircleGeometry(R, 72), new THREE.MeshToonMaterial({map: tex, gradientMap: toon('#fff').gradientMap}));
+  const disk = new THREE.Mesh(new THREE.CircleGeometry(R, 72), litMat({map: tex, gradientMap: toon('#fff').gradientMap}));
   disk.rotation.x = -Math.PI / 2; disk.position.y = 0.03; disk.receiveShadow = true; stage.add(disk);
   const armGeo = new THREE.BoxGeometry(R * 0.95, 0.12, 0.16);
   const fixed = part(armGeo, '#1b1f4b', 0.06); fixed.position.set(R * 0.475, 0.12, 0); stage.add(fixed);
@@ -199,7 +199,7 @@ function algebraBalance() {
   const xTexC = document.createElement('canvas'); xTexC.width = xTexC.height = 64;
   { const x = xTexC.getContext('2d'); x.fillStyle = '#ff9d1f'; x.fillRect(0, 0, 64, 64); x.strokeStyle = '#1b1f4b'; x.lineWidth = 6; x.strokeRect(0, 0, 64, 64); x.fillStyle = '#fff'; x.font = 'italic 900 44px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('x', 32, 30); }
   const xTex = new THREE.CanvasTexture(xTexC); xTex.colorSpace = THREE.SRGBColorSpace;
-  const crateGeo = new THREE.BoxGeometry(0.36, 0.36, 0.36), crateMat = new THREE.MeshToonMaterial({map: xTex, gradientMap: toon('#fff').gradientMap});
+  const crateGeo = new THREE.BoxGeometry(0.36, 0.36, 0.36), crateMat = litMat({map: xTex, gradientMap: toon('#fff').gradientMap});
   const cubeGeo = new THREE.BoxGeometry(0.2, 0.2, 0.2);
   let eq, tilt = 0, tiltT = 0, warn = '';
   function newEq() { const x = rnd(1, 6), a = rnd(1, 4), b = rnd(1, 8); eq = {a, b, c: a * x + b, x, solved: false}; warn = ''; fill(); }
@@ -259,7 +259,7 @@ function solids() {
   function show() {
     holder.children.forEach(c => c.traverse(o => o.geometry && o.geometry !== dotGeo && o.geometry.dispose())); holder.clear();
     const geo = LIST[st.i][1]();
-    const m = new THREE.Mesh(geo, new THREE.MeshToonMaterial({color: '#7d96ff', gradientMap: toon('#fff').gradientMap, transparent: true, opacity: 0.85, flatShading: true})); m.castShadow = true; holder.add(m);
+    const m = new THREE.Mesh(geo, litMat({color: '#7d96ff', gradientMap: toon('#fff').gradientMap, transparent: true, opacity: 0.85, flatShading: true})); m.castShadow = true; holder.add(m);
     const eg = new THREE.EdgesGeometry(geo, 15); holder.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({color: 0x1b1f4b})));
     const p = eg.attributes.position, seen = new Set();
     for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(3)).join(); if (seen.has(k)) continue; seen.add(k);
@@ -312,7 +312,7 @@ function bearings() {
     for (let d = 0; d < 360; d += 30) { const a = d * Math.PI / 180; if (d % 90) x.fillText(String(d).padStart(3, '0'), m + 405 * Math.sin(a), m - 405 * Math.cos(a)); }
     x.font = '900 70px sans-serif'; [['N', 0, '#e5384a'], ['E', 90], ['S', 180], ['W', 270]].forEach(([t, d, c]) => { const a = d * Math.PI / 180; x.fillStyle = c || '#1b1f4b'; x.fillText(t, m + 395 * Math.sin(a), m - 395 * Math.cos(a)); }); }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(R + 0.3, 64), new THREE.MeshToonMaterial({map: tex, gradientMap: toon('#fff').gradientMap})); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.03; disc.receiveShadow = true; stage.add(disc);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(R + 0.3, 64), litMat({map: tex, gradientMap: toon('#fff').gradientMap})); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.03; disc.receiveShadow = true; stage.add(disc);
   // the arrow turns on a pivot (at A, or at B for a back bearing)
   const pivot = new THREE.Group(); pivot.position.y = 0.12; stage.add(pivot);
   const arm = new THREE.Group(); pivot.add(arm);
@@ -370,7 +370,7 @@ function cuboid3d() {
   function rebuild() {
     clear(g);
     const L = st.l * u, W = st.w * u, H = st.h * u;
-    const box = new THREE.Mesh(new THREE.BoxGeometry(L, H, W), new THREE.MeshToonMaterial({color: '#cfe0ff', gradientMap: toon('#fff').gradientMap, transparent: true, opacity: 0.35, depthWrite: false}));
+    const box = new THREE.Mesh(new THREE.BoxGeometry(L, H, W), litMat({color: '#cfe0ff', gradientMap: toon('#fff').gradientMap, transparent: true, opacity: 0.35, depthWrite: false}));
     box.userData.own = true; box.position.y = H / 2; g.add(box);
     const e = new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry), new THREE.LineBasicMaterial({color: 0x1b1f4b})); e.position.y = H / 2; e.userData.own = true; g.add(e);
     const P = {A: [-L / 2, 0, W / 2], B: [L / 2, 0, W / 2], C: [L / 2, 0, -W / 2], D: [-L / 2, 0, -W / 2]};
@@ -438,7 +438,7 @@ function solidsExplorer() {
   const hasH = () => st.s < 2;
   function rebuild() {
     clear(g);
-    const r = st.r * u, h = st.h * u, mat = new THREE.MeshToonMaterial({color: '#7d96ff', gradientMap: toon('#fff').gradientMap, transparent: true, opacity: 0.8});
+    const r = st.r * u, h = st.h * u, mat = litMat({color: '#7d96ff', gradientMap: toon('#fff').gradientMap, transparent: true, opacity: 0.8});
     let geo, y0 = 0;
     if (st.s === 0) { geo = new THREE.CylinderGeometry(r, r, h, 40); y0 = h / 2; }
     else if (st.s === 1) { geo = new THREE.ConeGeometry(r, h, 40); y0 = h / 2; }

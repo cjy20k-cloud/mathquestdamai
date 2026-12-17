@@ -1,24 +1,25 @@
-/* Gym Quest 3D: shared look (toon materials, ink outlines), text sprites and the 3D characters.
+/* Gym Quest 3D: shared look (soft lit materials, thin outlines), text sprites and the 3D characters.
    Characters are built from the same cfg as the 2D avatars (js/avatar.js):
    cfg = {sex:'M'|'F', outfit:0|1|2, hair:0-15, acc:-1|0-9, skin:0-4, hairc:0-6} */
 import * as THREE from '../../vendor/three/three.module.min.js';
 
-export const INK = 0x1b1f4b;
+export const INK = 0x2e2530;   // warm dark, not navy: outlines read as soft edges, not cartoon ink
+/* the "less cartoony" look: lit materials (not toon bands), colours a little less saturated, thin outlines */
+export const LOOK = {sat: 0.8, outline: 0.35, rough: 0.88};
+export function natural(c) { const col = new THREE.Color(c), h = {}; col.getHSL(h); col.setHSL(h.h, h.s * LOOK.sat, h.l); return col; }
+export function litMat(p = {}) {
+  const q = Object.assign({roughness: LOOK.rough, metalness: 0}, p); delete q.gradientMap;
+  if (q.color !== undefined && !q.map) q.color = natural(q.color);
+  return new THREE.MeshStandardMaterial(q);
+}
 const SKIN = ['#ffe3cf', '#f6cda4', '#dca775', '#aa7550', '#744a2d'];
 const HAIRC = ['#2b2538', '#6a3f24', '#9a622c', '#e0a52e', '#d2482f', '#aeb4c4', '#2f6fed'];
 const NAVY = '#222d70', WHITE = '#fdfdff', PE = '#ff7a1a', BLACK = '#2a2733';
 
-let grad = null;
-export function toonGrad() {
-  if (grad) return grad;
-  grad = new THREE.DataTexture(new Uint8Array([110, 190, 255]), 3, 1, THREE.RedFormat);
-  grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
-  return grad;
-}
 const mats = new Map();
 export function toon(color, opts) {
   const k = String(color) + (opts ? JSON.stringify(opts) : '');
-  if (!mats.has(k)) mats.set(k, new THREE.MeshToonMaterial(Object.assign({color: new THREE.Color(color), gradientMap: toonGrad()}, opts || {})));
+  if (!mats.has(k)) mats.set(k, litMat(Object.assign({color}, opts || {})));
   return mats.get(k);
 }
 export const inkMat = new THREE.MeshBasicMaterial({color: INK, side: THREE.BackSide});
@@ -26,7 +27,7 @@ export const inkMat = new THREE.MeshBasicMaterial({color: INK, side: THREE.BackS
 export function part(geo, color, outline = 0.07, shadow = true) {
   const m = new THREE.Mesh(geo, toon(color));
   m.castShadow = shadow;
-  if (outline) { const o = new THREE.Mesh(geo, inkMat); o.scale.setScalar(1 + outline); m.add(o); }
+  if (outline) { const o = new THREE.Mesh(geo, inkMat); o.scale.setScalar(1 + outline * LOOK.outline); m.add(o); }
   return m;
 }
 
@@ -50,7 +51,7 @@ export function textSprite(lines, opts = {}) {
     x.fillStyle = l.color || '#fff'; x.fillText(l.text, c.width / 2, y); y += (l.size || 44) * 1.12;
   });
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, depthWrite: false, transparent: true}));
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, depthWrite: false, transparent: true, toneMapped: false}));
   const scale = (opts.height || 0.5) / c.height;
   s.scale.set(c.width * scale, c.height * scale, 1);
   s.renderOrder = 10;
@@ -116,7 +117,7 @@ export function buildCharacter(cfg) {
   const hairM = toon(hc), style = cfg.hair % 16;
   const cap = new THREE.Mesh(G.hairCap, hairM); cap.castShadow = true;
   cap.rotation.x = -0.32; cap.position.set(0, 0.03, -0.03); headG.add(cap);
-  const ink = new THREE.Mesh(G.hairCap, inkMat); ink.scale.setScalar(1.05); cap.add(ink);
+  const ink = new THREE.Mesh(G.hairCap, inkMat); ink.scale.setScalar(1 + 0.05 * LOOK.outline); cap.add(ink);
   const add = (geo, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = part(geo, hc, 0.08); m.position.set(x, y, z); m.scale.set(sx, sy, sz); headG.add(m); return m; };
   if (fem) {
     if ([0, 7].includes(style)) add(G.tail, style === 7 ? 0.3 : 0, 0.12, -0.42, 0.9, 1.6, 0.9);

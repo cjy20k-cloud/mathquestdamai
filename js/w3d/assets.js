@@ -5,7 +5,7 @@ import * as THREE from '../../vendor/three/three.module.min.js';
 import {GLTFLoader} from '../../vendor/three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from '../../vendor/three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from '../../vendor/three/addons/utils/SkeletonUtils.js';
-import {toonGrad} from './kit.js';
+import {litMat} from './kit.js';
 
 export const PROPS = ['pavilion', 'pi-statue', 'island-rock', 'pedestal', 'tree-round', 'tree-pine', 'signpost', 'bridge',
   // Tripo text-to-3D (through Higgsfield), 16 Dec 2026: tool stands and the Hub's Tool Library
@@ -60,7 +60,7 @@ function toFloat(geo) {
   return geo;
 }
 function toonFrom(m) {
-  return new THREE.MeshToonMaterial({map: m.map || null, color: m.map ? 0xffffff : (m.color || 0xffffff), gradientMap: toonGrad(), transparent: !!m.transparent, alphaTest: m.alphaTest || 0});
+  return litMat({map: m.map || null, color: m.map ? 0xffffff : (m.color || 0xffffff), transparent: !!m.transparent, alphaTest: m.alphaTest || 0});
 }
 function prepProp(gltf) {
   const root = gltf.scene; root.updateMatrixWorld(true);
