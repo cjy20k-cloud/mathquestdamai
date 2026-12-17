@@ -11,6 +11,9 @@ import {cloudIsles} from './cloudisles.js';
 import {scatterDecor} from './decor.js';
 import {makeWildlife} from './animals.js';
 import {makeIsland, dressWorld, ropeBridge} from './islands.js';
+import {LEADERS, leaderModel, portrait, dressGym} from './leaders.js';
+import {makeSound} from './sound.js';
+import {POSES, poseFrame, pickPose} from './poses.js';
 import {HOME, HOME_PAD, CELL as HCELL, CATALOG, BY_ID, CATS, WALLS, ROOFS, MAX_ITEMS, makeHomeIsland, cleanLayout} from './home.js';
 import {WEAR, SLOTS, WEAR_BY_ID, priceOf, loadWear, saveWear, wornList, cleanWorn, wornKey, dress} from './wear.js';
 import {TOOLS, TOOL_GROUPS, TOOL_BY_ID, toolsForTown} from './tools.js';
@@ -208,7 +211,7 @@ function buildWorld() {
     const IR = Math.hypot(cols * CELL / 2, rows * CELL / 2) + 2;
     const D = HUB_R + BRIDGE + IR, cx = dx * D, cz = dz * D;
     island(cx, cz, IR, LEVEL_GRASS[L]); islands.push({L, x: cx, z: cz, r: IR});
-    const locked = L > profile.level;
+    const locked = false;   // every level island is open to everyone (17 Dec 2026)
     bridge(dx * (HUB_R - 1.5), dz * (HUB_R - 1.5), dx * (D - IR + 1.5), dz * (D - IR + 1.5), 7, locked, L);
     const lsign = textSprite([{text: LEVELS[L], size: 54}, {text: list.length + ' towns', size: 30, color: '#ffe08a', bold: false}], {height: 1.6});
     lsign.position.set(dx * (D - IR + 6), 6, dz * (D - IR + 6)); scene.add(lsign);
@@ -272,6 +275,7 @@ function buildWorld() {
     const a = R() * Math.PI * 2, rr = 30 + R() * 200; s.position.set(Math.cos(a) * rr, 12 + R() * 30, Math.sin(a) * rr); s.userData.bob = R() * 6; scene.add(s); floaters.push(s);
   }
 }
+const sound = makeSound(), sndHop = () => sound.hop();
 let clouds = null, wildlife = null, world = null; const floaters = [], wet = [];
 /* true when nothing stands at (x, z): no plaza, town, station, collider, warp pad or bridge entrance within pad */
 function freeGround(x, z, pad = 0) {
@@ -288,7 +292,9 @@ function freeGround(x, z, pad = 0) {
 }
 
 function gymHue(g) { return hashStr(g.id) % 360; }
-function expertFor(g) { const h = hashStr('expert:' + g.id), cfg = AV.randomCfg('expert:' + g.id), nm = NAMES[cfg.sex]; return {name: nm[(h >>> 4) % nm.length], cfg}; }
+function expertFor(g) { const h = hashStr('expert:' + g.id), cfg = AV.randomCfg('expert:' + g.id), nm = NAMES[cfg.sex], leader = LEADERS[g.id]; return {name: leader ? leader.name : nm[(h >>> 4) % nm.length], cfg, leader}; }
+/* the face in the gym and quiz panels: the leader's rendered portrait, or the old 2D avatar */
+function coachFace(gv) { return gv.portrait ? '<img class="lportrait" src="' + gv.portrait + '" alt="' + esc(gv.info.name) + '">' : AV.svg(gv.info.cfg, {bust: true, label: gv.info.name}); }
 
 function buildTown(t, tx, tz, L, pav) {
   const hue = (hashStr(t.id) % 360) / 360;
@@ -302,7 +308,7 @@ function buildTown(t, tx, tz, L, pav) {
     g.town = t;
     const a = (j / k) * Math.PI * 2 + Math.PI / Math.max(2, k), gx = tx + Math.cos(a) * 7.6, gz = tz + Math.sin(a) * 7.6;
     const ry = Math.atan2(tx - gx, tz - gz);
-    const col = new THREE.Color().setHSL(gymHue(g) / 360, 0.7, 0.58).getStyle();
+    const leader = LEADERS[g.id], col = leader ? leader.pal[0] : new THREE.Color().setHSL(gymHue(g) / 360, 0.7, 0.58).getStyle();
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
       const ox = sx * 1.05, oz = sz * 1.05, c = Math.cos(ry), s = Math.sin(ry);
       pav.pillar.push({x: gx + ox * c + oz * s, y: 1.6, z: gz - ox * s + oz * c});
@@ -316,6 +322,7 @@ function buildTown(t, tx, tz, L, pav) {
     colliders.push({x: ex, z: ez, r: 0.45});
     interact.push({kind: 'gym', gv, x: ex, z: ez, r: 2.6});
     gv.pad = addPad(tx + Math.cos(a) * 3, tz + Math.sin(a) * 3, false, '', gv);
+    if (leader) dressGym(leader, gv, detail);   // the gym's makeover in its leader's theme
   });
   buildTownTools(tv); townViews.push(tv);
   refreshTown(tv);
@@ -337,6 +344,15 @@ function cullTowns() {
     const near = (tv.x - player.pos.x) ** 2 + (tv.z - player.pos.z) ** 2 < 75 * 75;
     tv.detail.visible = near;
     if (near) tv.gyms.forEach(gv => {
+      if (!gv.char && gv.info.leader) {   // generated leader model, loaded the first time the town is near
+        gv.char = new THREE.Group(); gv.char.userData.animate = () => {}; gv.char.position.set(gv.x, 0, gv.z); gv.char.rotation.y = gv.ry; tv.detail.add(gv.char);   // generated models face +z
+        const holder = gv.char;
+        leaderModel(gv.info.leader).then(m => {
+          if (!m) { const c = buildCharacter(gv.info.cfg); holder.add(c); holder.userData.animate = c.userData.animate; return; }
+          holder.add(m); holder.userData.animate = m.userData.animate; holder.userData.greet = m.userData.greet;
+          try { gv.portrait = portrait(renderer, gv.info.leader, m); } catch (e) {}
+        });
+      }
       if (!gv.char) { gv.char = buildCharacter(gv.info.cfg); gv.char.position.set(gv.x, 0, gv.z); gv.char.rotation.y = gv.ry + Math.PI; tv.detail.add(gv.char); gv.char.traverse(o => { o.castShadow = false; }); }
     });
   }
@@ -408,7 +424,7 @@ $('#bDuel').onclick = () => doAction('F');
 $('#bMap').onclick = () => toggleMap();
 $('#mini').onclick = () => toggleMap();
 $('#bStyle').onclick = () => setStyle(!style3d);
-$('#bHome').onclick = () => { try { net && net.close(); } catch (e) {} location.href = 'index.html'; };
+$('#bHome').onclick = () => { try { net && net.close(); } catch (e) {} location.href = 'index.html#me'; };   // My profile: badges, coins, class code (the 2D map is gone)
 $('#emotes').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (b) emote(+b.dataset.e); });
 
 function updatePlayer(dt) {
@@ -448,6 +464,7 @@ function updatePlayer(dt) {
   player.lastX = p.x; player.lastZ = p.z;
   player.char.position.copy(p); player.char.rotation.y = player.ry;
   player.char.userData.animate(dt, player.speed, player.air);
+  if (player.pose && (player.speed > 0.5 || player.air)) endPose(player); else stepPose(player, dt);
   if (player.waveT > 0) { player.waveT -= dt; player.char.userData.wave(player.waveT); }
 }
 
@@ -527,13 +544,14 @@ function pickQuiz(bank, level) {
 function firstName() { return profile.name.split(' ')[0]; }
 function openGym(gv) {
   const g = gv.g; setBusy(true);
+  if (gv.char && gv.char.userData.greet) gv.char.userData.greet();   // the leader's own greeting move, then their ready pose
   cam.focus = {x: gv.x, z: gv.z, dist: 6};
   const tv0 = townViews.find(tv => tv.t === g.town); if (tv0) cam.yaw = Math.atan2(tv0.x - gv.x, tv0.z - gv.z) + 0.75;   // off to one side, so a player standing in front does not hide the expert
   panel.hidden = false; panel.className = 'panel gym';
   const badge = prog.badges[g.id], best = prog.best[g.id];
-  const say = PER ? PER.say(g.id, 'greet', 'w3d', firstName()) : 'Ready for my challenge?';
+  const say = gv.info.leader ? gv.info.leader.line : PER ? PER.say(g.id, 'greet', 'w3d', firstName()) : 'Ready for my challenge?';
   panel.innerHTML = '<div class="phead"><h2>' + esc(g.name) + '</h2><button class="x" aria-label="Close">✕</button></div>' +
-    '<div class="coach"><div class="cav">' + AV.svg(gv.info.cfg, {bust: true, label: gv.info.name}) + '</div><div class="say"><small>' + esc(gv.info.name) + ' · Gym expert</small>' + esc(say) + '</div></div>' +
+    '<div class="coach"><div class="cav">' + coachFace(gv) + '</div><div class="say"><small>' + esc(gv.info.name) + ' · ' + esc(gv.info.leader ? gv.info.leader.title : 'Gym expert') + '</small>' + esc(say) + '</div></div>' +
     '<div class="pbody"><p class="lead">' + esc(g.town.name) + ' town · ' + LEVELS[g.town.level] + '</p>' +
     (gv.hasBank ? '<p>Answer <b>all 10</b> questions right to earn this gym\'s badge.</p><div class="calc">' + (badge ? '🏅 Badge earned' : '❗ No badge yet') + (best != null ? ' · Best score ' + best + '/10' : '') + '</div><button class="btn primary wide" id="gStart">' + (badge ? 'Play again' : 'Start the challenge') + '</button>'
       : '<p>This gym\'s questions are still being written. Try another gym in this town.</p>') + '</div>';
@@ -544,7 +562,7 @@ function startGymQuiz(gv) {
   const g = gv.g, items = pickQuiz(BANKS[g.id], g.town.level), seed = Math.random().toString(36).slice(2), said = {};
   activeQuiz = runQuiz({
     root: panel, title: g.name, items,
-    coach: {name: gv.info.name, svg: AV.svg(gv.info.cfg, {bust: true, label: gv.info.name}), line: (kind, i) => said[kind + i] || (said[kind + i] = PER ? PER.say(g.id, kind, seed + ':' + i, firstName()) : '')},
+    coach: {name: gv.info.name, svg: coachFace(gv), line: (kind, i) => said[kind + i] || (said[kind + i] = PER ? PER.say(g.id, kind, seed + ':' + i, firstName()) : '')},
     onDone: (results) => { activeQuiz = null; gymResult(gv, items, results); },
     onQuit: () => { activeQuiz = null; panel.hidden = true; cam.focus = null; setBusy(false); }
   });
@@ -570,6 +588,7 @@ function gymResult(gv, items, results) {
   panel.querySelector('.x').onclick = closeAll; panel.querySelector('#rBack').onclick = closeAll;
   panel.querySelector('#rAgain').onclick = () => startGymQuiz(gv);
   if (passed) { burst(gv.x, 3, gv.z); toast(first ? '🏅 New badge: ' + g.name : 'Perfect!'); emoteSelf('🏅'); }
+  playPose(passed); if (gv.char && gv.char.userData.greet) gv.char.userData.greet();
 }
 function sendClass(g, items, results, score, n, passed, coin) {
   if (!window.GQClass || !profile.classCode) return;
@@ -605,6 +624,15 @@ function wrapLines(text, max = 24, rows = 3) {
   if (out.length > rows) { out.length = rows; out[rows - 1] = out[rows - 1].slice(0, max - 1) + '…'; }
   return out;
 }
+/* win / lose poses (poses.js): played on your character after a duel or a gym challenge, and shown to the other players */
+function playPose(win) { const name = pickPose(win); player.pose = {name, t: 0}; net && net.send({t: 'pose', k: name}); return POSES[name].label; }
+function stepPose(h, dt) {
+  if (!h.pose || !h.char || !h.char.userData.pose) return;
+  h.pose.t += dt; const P = POSES[h.pose.name];
+  if (!P || h.pose.t >= P.dur) return endPose(h);
+  h.char.userData.pose(poseFrame(h.pose.name, h.pose.t));
+}
+function endPose(h) { if (h.char && h.char.userData.pose) h.char.userData.pose(poseFrame('', 0)); h.pose = null; }
 function setBubble(holder, text, secs = 3) {
   if (holder.bubble) { holder.char.remove(holder.bubble); disposeSprite(holder.bubble); }
   const lines = wrapLines(text);
@@ -645,6 +673,7 @@ function startNet() {
     rp.tpos.set(num(m.p?.[0], -1e4, 1e4), num(m.p?.[1], -100, 100), num(m.p?.[2], -1e4, 1e4)); rp.try = num(m.r, -10, 10); rp.speed = num(m.v, 0, 20); rp.air = !!m.a; rp.busy = !!m.b; rp.hi = typeof m.hi === 'string' ? m.hi.slice(0, 12) : ''; rp.last = performance.now();
   });
   net.on('bye', m => dropRemote(m.from));
+  net.on('pose', m => { const rp = remotes.get(m.from); if (rp && POSES[m.k]) rp.pose = {name: m.k, t: 0}; });
   net.on('emo', m => { const rp = remotes.get(m.from); if (rp) setBubble(rp, EMOTES[num(m.k, 0, 3)]); });
   net.on('inv', onInvite); net.on('acc', onAccept); net.on('dec', onDecline); net.on('prog', onProg); net.on('fin', onFin);
   net.on('status', () => hud());
@@ -668,7 +697,7 @@ function updateRemotes(dt) {
     if (now - rp.last > 6000) { dropRemote(rp.id); continue; }
     rp.pos.lerp(rp.tpos, Math.min(1, dt * 10));
     let d = rp.try - rp.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); rp.ry += d * Math.min(1, dt * 10);
-    rp.char.position.copy(rp.pos); rp.char.rotation.y = rp.ry; rp.char.userData.animate(dt, rp.speed, rp.air);
+    rp.char.position.copy(rp.pos); rp.char.rotation.y = rp.ry; rp.char.userData.animate(dt, rp.speed, rp.air); stepPose(rp, dt);
     rp.char.visible = !onHome(rp.pos.x, rp.pos.z) || rp.hi === homeId();   // everyone's island sits in the same place: show only those on the island I see
     if (rp.bubble) { rp.bubbleT -= dt; if (rp.bubbleT <= 0) { rp.char.remove(rp.bubble); disposeSprite(rp.bubble); rp.bubble = null; } }
   }
@@ -681,10 +710,10 @@ const gymOfQ = id => String(id).replace(/\.q\d+$/, '');
 function findQ(id) { const g = gymOfQ(id), q = BANKS[g] && BANKS[g].find(x => x.id === id); return q ? Object.assign({}, q, {gym: g}) : null; }
 const townById = id => { for (const c of WORLD.continents) for (const t of c.towns) if (t.id === id) return t; return null; };
 const gymById = id => { for (const c of WORLD.continents) for (const t of c.towns) for (const g of t.gyms) if (g.id === id) return g; return null; };
-/* topics both players can do: towns at or below the lower of the two levels that have questions */
+/* topics for a duel: every town of the stream that has questions (levels are all open) */
 function duelTopics(oppLevel) {
-  const cont = WORLD.continents.find(c => c.stream === profile.stream) || WORLD.continents[0], lv = Math.min(profile.level, oppLevel || profile.level);
-  return cont.towns.filter(t => t.level <= lv).map(t => ({t, qs: t.gyms.flatMap(g => BANKS[g.id] || [])})).filter(x => x.qs.length >= 3);
+  const cont = WORLD.continents.find(c => c.stream === profile.stream) || WORLD.continents[0];
+  return cont.towns.map(t => ({t, qs: t.gyms.flatMap(g => BANKS[g.id] || [])})).filter(x => x.qs.length >= 3);
 }
 /* 10 questions shared out across the chosen topics as evenly as possible */
 function pickDuelIds(topics) {
@@ -794,6 +823,10 @@ function duelEnd() {
   const win = me.score > th.score || (me.score === th.score && me.score >= 0 && me.ms < th.ms);
   const draw = me.score === th.score && Math.abs(me.ms - th.ms) < 1;
   stats.duels++; if (win && !draw && !me.quit) stats.wins++; save('gq.w3d.stats.v1', stats); hud();
+  // coins for a won (or drawn) duel; GQCoins.duel keeps the daily limit and the 'at least half right' rule
+  const dc = !guest && !me.quit && window.GQCoins && GQCoins.duel ? GQCoins.duel(draw ? 'draw' : win ? 'win' : 'lose', me.score, d.items.length, d.oppName) : null;
+  if (dc && dc.coins) hud();   // the coin chip
+  const coinLine = dc && dc.coins ? '<div class="calc good">🪙 +' + dc.coins + ' coins' + (dc.left ? '' : ' (that was today\'s last paid duel)') + '</div>' : dc && dc.why === 'limit' ? '<p class="hint">No coins this time: you have had today\'s ' + GQCoins.DUEL.perDay + ' paid duels. Come back tomorrow!</p>' : dc && dc.why === 'half' ? '<p class="hint">Get at least half right to win duel coins.</p>' : (guest && win && !draw ? '<p class="hint">Make a Gym Quest profile to win coins in duels.</p>' : '');
   const f = s => s < 0 ? 'left' : s + '/' + d.items.length, t = ms => ms ? (ms / 1000).toFixed(1) + ' s' : '';
   panel.hidden = false; panel.className = 'panel duel';
   const flagged = qFlagged();
@@ -804,11 +837,12 @@ function duelEnd() {
       '<button class="qflag' + (flagged.has(q.id) ? ' done' : '') + '" data-flag="' + i + '"' + (flagged.has(q.id) ? ' disabled' : '') + '>' + (flagged.has(q.id) ? '🚩 Flagged' : '🚩 Flag a wrong answer') + '</button></div>'; }).join('') : '';
   panel.innerHTML = '<div class="phead"><h2>' + (me.quit ? 'You left the duel' : draw ? '🤝 A draw!' : win ? '🏆 You win!' : 'Good try!') + '</h2><button class="x" aria-label="Close">✕</button></div>' +
     '<div class="pbody"><div class="vs"><div><small>You</small><b>' + f(me.score) + '</b><em>' + t(me.ms) + '</em></div><i>vs</i><div><small>' + esc(d.oppName) + '</small><b>' + f(th.score) + '</b><em>' + t(th.ms) + '</em></div></div>' +
-    '<p class="lead">Duels won: 🏆 ' + stats.wins + ' of ' + stats.duels + '</p><button class="btn primary wide" id="dBack">Back to the world</button>' + (rev ? '<h3>Review</h3><p class="hint">Think an answer key is wrong? Flag it and your teacher will check it.</p><div class="review">' + rev + '</div>' : '') + '</div>';
+    coinLine + '<p class="lead">Duels won: 🏆 ' + stats.wins + ' of ' + stats.duels + '</p><button class="btn primary wide" id="dBack">Back to the world</button>' + (rev ? '<h3>Review</h3><p class="hint">Think an answer key is wrong? Flag it and your teacher will check it.</p><div class="review">' + rev + '</div>' : '') + '</div>';
   duel = null;
   panel.querySelector('.x').onclick = closeAll; panel.querySelector('#dBack').onclick = closeAll;
   panel.querySelectorAll('[data-flag]').forEach(b => b.onclick = () => flagForm(b, d.items[+b.dataset.flag], me.res[+b.dataset.flag]));
   if (win && !draw) { burst(player.pos.x, 3, player.pos.z); emoteSelf('🏆'); }
+  if (!me.quit) playPose(win || draw);
 }
 
 /* ---------------- flagging a question whose answer looks wrong ----------------
@@ -880,7 +914,7 @@ function drawMap(ctx, w, h, cx, cz, scale, labels) {
     ctx.textAlign = 'center'; ctx.font = '800 20px "Baloo 2", sans-serif'; ctx.lineWidth = 5; ctx.strokeStyle = '#1b1f4b'; ctx.fillStyle = '#fff';
     const lab = (t, x, z) => { ctx.strokeText(t, x, z); ctx.fillText(t, x, z); };
     lab('Hub', X(0), Z(0) - HUB_R * scale - 8);
-    for (const isl of islands) lab(LEVELS[isl.L] + (isl.L > profile.level ? ' \uD83D\uDD12' : ''), X(isl.x), Z(isl.z) - isl.r * scale - 8);
+    for (const isl of islands) lab(LEVELS[isl.L] + '', X(isl.x), Z(isl.z) - isl.r * scale - 8);
   }
 }
 /* the big world map: fills the screen, live, drag to move, scroll / pinch / buttons to zoom */
@@ -927,6 +961,12 @@ function viewOffset() {
 /* ---------------- main loop ---------------- */
 const clock = new THREE.Clock();
 let t = 0, cullT = 0, nearT = 0, mapT = 0;
+/* 0 in the middle of an island, rising to 1 at its edge and on bridges (for the wind) */
+function edgeNear(x, z) {
+  let m = -1; for (const d of walk.discs) { const r = d.r - Math.hypot(x - d.x, z - d.z); if (r > m) m = r; }
+  return m < 0 ? 1 : Math.max(0, Math.min(1, 1 - m / 14));
+}
+function soundBtn() { const b = $('#bSound'); if (b) { b.textContent = sound.muted ? '🔇' : '🔊'; b.title = sound.muted ? 'Sound off (click to turn on)' : 'Sound on (click to mute)'; } }
 function frame() {
   const dt = Math.min(0.05, clock.getDelta()); t += dt;
   updatePlayer(dt); updateRemotes(dt); updateCamera(dt); updateBursts(dt);
@@ -937,6 +977,9 @@ function frame() {
   if (clouds) clouds.rotation.y += dt * 0.004;
   if (wildlife) wildlife.update(dt, player.pos);
   if (world) world.update(dt, t);
+  player.char.userData.onHop = sndHop;   // the local player hums a note on every skip
+  sound.update(dt, {x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: cam.yaw + Math.PI, edge: edgeNear(player.pos.x, player.pos.z),
+    falls: world ? world.falls : null, animals: wildlife ? wildlife.animals : null, flocks: wildlife ? wildlife.flocks : null});
   if (home && onHome(camera.position.x, camera.position.z)) home.update(dt, t);
   for (const k of toolKiosks) if (k.ic.parent && k.ic.parent.visible !== false) k.ic.position.y = k.y0 + Math.sin(t * 2 + k.ph) * 0.15;
   if (homePortal) homePortal.userData.film.material.opacity = 0.45 + Math.sin(t * 2.5) * 0.15;
@@ -981,7 +1024,7 @@ function openWarp() {
   panel.innerHTML = '<div class="phead"><h2>✨ Warp</h2><button class="x" aria-label="Close">✕</button></div><div class="pbody">' +
     '<p class="lead">Pick a gym to jump straight into its challenge.</p>' +
     '<input class="winp" id="wq" type="search" placeholder="Search a topic, gym or chapter…" autocomplete="off">' +
-    '<div class="wquick"><button class="btn" data-hub="1">🏝️ Hub</button><button class="btn" data-lib="1">🧰 Tool Library</button><button class="btn" data-myhome="1">🏡 My island</button>' + islands.filter(i => i.L <= profile.level).map(i => '<button class="btn" data-isl="' + i.L + '">' + esc(LEVELS[i.L]) + '</button>').join('') + '</div>' +
+    '<div class="wquick"><button class="btn" data-hub="1">🏝️ Hub</button><button class="btn" data-lib="1">🧰 Tool Library</button><button class="btn" data-myhome="1">🏡 My island</button>' + islands.map(i => '<button class="btn" data-isl="' + i.L + '">' + esc(LEVELS[i.L]) + '</button>').join('') + '</div>' +
     '<div id="wlist"></div></div>';
   panel.querySelector('.x').onclick = closeAll;
   const list = panel.querySelector('#wlist'), q = panel.querySelector('#wq');
@@ -989,7 +1032,6 @@ function openWarp() {
     const term = q.value.trim().toLowerCase(); let html = '';
     for (let L = 1; L <= 4; L++) {
       const towns = cont.towns.filter(t => t.level === L).sort((a, b) => (a.chNo || 0) - (b.chNo || 0)); if (!towns.length) continue;
-      if (L > profile.level) { if (!term) html += '<h3>' + esc(LEVELS[L]) + '</h3><p class="muted">🔒 Opens when you reach Sec ' + L + '.</p>'; continue; }
       let part = '';
       for (const t of towns) {
         const hitTown = !term || (t.name + ' ch' + t.chNo + ' chapter ' + t.chNo).toLowerCase().includes(term);
@@ -1026,7 +1068,6 @@ function jumpTo(x, z, face) {
 function warpSpot(pd) { if (!pd) return; panel.hidden = true; panel.innerHTML = ''; setBusy(false); jumpTo(pd.x, pd.z + 2.2, Math.PI); toast('✨ Warped to ' + pd.label); }
 function warpTo(gv) {
   if (!gv) return;
-  if (gv.g.town.level > profile.level) { toast('🔒 That island opens at Sec ' + gv.g.town.level + '.'); return; }
   panel.hidden = true; panel.innerHTML = ''; setBusy(false);
   const p = gv.pad || {x: gv.x, z: gv.z};
   jumpTo(p.x, p.z, Math.atan2(gv.x - p.x, gv.z - p.z));
@@ -1261,6 +1302,7 @@ function buildClick() {
   burst(HOME.x + b.gx * HCELL, 1.5, HOME.z + b.gz * HCELL); toast('🎉 ' + b.def.name + ' built! −' + b.def.cost + ' coins');
   drawBuild(); ghostAt(); hud();
 }
+if ($('#bSound')) { soundBtn(); $('#bSound').onclick = () => { sound.start(); sound.setMuted(!sound.muted); soundBtn(); }; }
 $('#bIsland').onclick = () => { if (homeOwner === 'me' && onHome()) (build ? exitBuild() : openBuild()); else goHome(); };
 
 /* ---------------- maths tools from the main app (manips/), in towns and in the Hub's Tool Library ---------------- */
@@ -1380,6 +1422,6 @@ addEventListener('message', e => { if (e.origin === location.origin && e.data &&
   if (!load('gq.w3d.seenhelp', false)) { $('#help').hidden = false; save('gq.w3d.seenhelp', true); }
   $('#helpBtn').onclick = () => { $('#help').hidden = !$('#help').hidden; };
   $('#help').onclick = () => { $('#help').hidden = true; };
-  window.__gq3d = {player, remotes, wildlife: () => wildlife, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }, pads, warpTo, openWarp, toggleMap, mapV, gymIndex, home: () => home, goHome, openBuild, exitBuild, visit, build: () => build, openTool, openLibrary, closeTool, toolOpen: () => toolOpen, openIsles, cloud: () => cloud};
+  window.__gq3d = {player, cam, playPose, remotes, wildlife: () => wildlife, world: () => world, sound, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }, pads, warpTo, openWarp, toggleMap, mapV, gymIndex, home: () => home, goHome, openBuild, exitBuild, visit, build: () => build, openTool, openLibrary, closeTool, toolOpen: () => toolOpen, openIsles, cloud: () => cloud};
   frame();
 })();

@@ -115,6 +115,8 @@ function prepChar(gltf) {
 }
 const HEIGHT = 1.9;
 export function hasStudents() { return !!(A['student-boy'] && A['student-girl']); }
+export const SKIP = {fwd: -1, back: -1};
+export const POSE_ARM = {out: -1};   // sign that raises an arm sideways (checked in the browser)   // signs checked in the browser for these rigs
 export function modelCharacter(sex) {
   const src = A[sex === 'F' ? 'student-girl' : 'student-boy'] || A['student-boy'] || A['student-girl'];
   if (!src) return null;
@@ -129,27 +131,61 @@ export function modelCharacter(sex) {
   /* rest pose of the bones that carry worn things (wear.js), in the character's own space, before any animation */
   outer.updateMatrixWorld(true); const rest = {};
   body.traverse(o => { if (o.isBone && ['Head', 'head_end', 'headfront', 'Spine02', 'RightHand'].includes(o.name)) rest[o.name] = {bone: o, p: o.getWorldPosition(new THREE.Vector3()), q: o.getWorldQuaternion(new THREE.Quaternion()), s: o.getWorldScale(new THREE.Vector3())}; });
-  let hop = 0, lean = 0; const baseY = body.position.y;
-  const elbows = []; body.traverse(o => { if (o.isBone && (o.name === 'LeftForeArm' || o.name === 'RightForeArm')) elbows.push([o, 1]); });
+  /* The skip is procedural: the walk clip is held on its first frame (the base pose) and each frame we turn bones
+     about the CHARACTER's own axes (the rig's local axes point every which way). For each bone we work out, once,
+     what the character's x / z axes are in its parent's space; turning = premultiplying the bone's quaternion. */
+  if (walk) mixer.update(0);
+  outer.updateMatrixWorld(true);
+  const B = {}; body.traverse(o => { if (o.isBone) B[o.name] = o; });
+  const oq = outer.getWorldQuaternion(new THREE.Quaternion()).invert(), axes = {};
+  const axisIn = (bone, ax) => { const pq = bone.parent.getWorldQuaternion(new THREE.Quaternion()); return ax.clone().applyQuaternion(oq.clone().multiply(pq).invert()).normalize(); };
+  for (const n of Object.keys(B)) if (B[n].parent) axes[n] = {x: axisIn(B[n], new THREE.Vector3(1, 0, 0)), y: axisIn(B[n], new THREE.Vector3(0, 1, 0)), z: axisIn(B[n], new THREE.Vector3(0, 0, 1))};
+  const tq = new THREE.Quaternion(), base = Object.keys(B).map(n => [B[n], B[n].quaternion.clone(), B[n].position.clone()]);
+  const turn = (n, ax, ang) => { if (B[n] && axes[n] && ang) B[n].quaternion.premultiply(tq.setFromAxisAngle(axes[n][ax], ang)); };
+  let hop = 0, blend = 0, phase = 0; const baseY = body.position.y;
   outer.userData = {
     model: true, head: body, rig: {rest},
+    /* a goofy skip: two hops per cycle, high knees, the opposite arm flung up, lean back, sway and a head bobble.
+       onHop(side) fires on every hop (main.js uses it for the hummed notes). */
     animate(dt, speed, air) {
       if (!walk) return;
       const moving = speed > 0.4 && !air;
-      // the clip is a walk; play it faster for running, and ease back to the first frame when standing still
-      // running: a quicker cycle, a forward lean and a bounce on every stride
-      walk.timeScale = moving ? Math.min(3.1, 0.5 + speed / 4.2) : 0;
-      if (!moving) walk.time += (0 - walk.time) * Math.min(1, dt * 8);
-      mixer.update(dt);
+      for (const [b, q, p] of base) { b.quaternion.copy(q); b.position.copy(p); }   // base pose every frame, then the skip on top
+      blend += ((moving ? 1 : 0) - blend) * Math.min(1, dt * 7);
       hop = air ? Math.min(1, hop + dt * 6) : Math.max(0, hop - dt * 6);
-      const runAmt = moving ? Math.min(1, Math.max(0, (speed - 4) / 6)) : 0;
-      lean += (runAmt - lean) * Math.min(1, dt * 8);
-      const dur = walk.getClip().duration || 1, stride = Math.abs(Math.sin(2 * Math.PI * walk.time / dur));
-      body.rotation.x = -lean * 0.2 - hop * 0.12;   // this model leans forward with a negative x turn
-      body.position.y = baseY + lean * stride * 0.1;
-      for (const [b, sgn] of elbows) b.rotation.x += lean * 0.9 * sgn;   // bend the arms like a runner
+      const prev = phase;
+      phase += dt * Math.PI * 2 * (moving ? 0.9 + speed * 0.07 : 0.6);
+      if (moving && Math.floor(prev / Math.PI) !== Math.floor(phase / Math.PI) && outer.userData.onHop) outer.userData.onHop(Math.floor(phase / Math.PI) % 2);
+      const w = blend * (1 - hop), sn = Math.sin(phase), liftL = Math.max(0, sn), liftR = Math.max(0, -sn);
+      const F = SKIP.fwd;   // sign that swings a hanging limb forward about the character's x axis
+      turn('LeftUpLeg', 'x', F * w * (1.15 * liftL - 0.35 * liftR)); turn('LeftLeg', 'x', -F * w * 1.5 * liftL);
+      turn('RightUpLeg', 'x', F * w * (1.15 * liftR - 0.35 * liftL)); turn('RightLeg', 'x', -F * w * 1.5 * liftR);
+      turn('LeftArm', 'x', F * w * (1.9 * liftR - 0.35 * liftL)); turn('LeftForeArm', 'x', F * w * 0.7 * liftR);
+      turn('RightArm', 'x', F * w * (1.9 * liftL - 0.35 * liftR)); turn('RightForeArm', 'x', F * w * 0.7 * liftL);
+      turn('LeftArm', 'z', -w * 0.3); turn('RightArm', 'z', w * 0.3);   // elbows out a bit
+      turn('Spine', 'z', w * sn * 0.1); turn('Head', 'z', w * Math.sin(phase * 2) * 0.18);
+      // jumping: knees up and arms out
+      turn('LeftUpLeg', 'x', F * hop * 0.6); turn('LeftLeg', 'x', -F * hop * 0.9); turn('LeftArm', 'z', -hop * 0.9); turn('RightArm', 'z', hop * 0.9);
+      body.rotation.x = SKIP.back * w * 0.1;   // lean back, chest out
+      body.position.y = baseY + w * Math.abs(sn) * 0.32;
     },
-    wave() { body.position.y = -src.minY * s + Math.abs(Math.sin(performance.now() / 120)) * 0.12; }
+    wave() { body.position.y = -src.minY * s + Math.abs(Math.sin(performance.now() / 120)) * 0.12; },
+    /* a win / lose pose (poses.js channels), turned on top of the base pose after animate() */
+    pose(c) {
+      const F = SKIP.fwd, A = POSE_ARM;
+      turn('LeftArm', 'z', -A.out * c.armL.out); turn('RightArm', 'z', A.out * c.armR.out);
+      turn('LeftArm', 'x', F * c.armL.fwd); turn('RightArm', 'x', F * c.armR.fwd);
+      // an elbow bends forward when the arm hangs or points forward, and upward when the arm is held out to the side
+      const sl = Math.min(1, Math.abs(c.armL.out) / 1.5), sr = Math.min(1, Math.abs(c.armR.out) / 1.5);
+      turn('LeftForeArm', 'x', F * c.armL.bend * (1 - sl)); turn('LeftForeArm', 'z', -A.out * c.armL.bend * sl);
+      turn('RightForeArm', 'x', F * c.armR.bend * (1 - sr)); turn('RightForeArm', 'z', A.out * c.armR.bend * sr);
+      turn('LeftUpLeg', 'x', F * c.legL.fwd); turn('RightUpLeg', 'x', F * c.legR.fwd);
+      turn('LeftUpLeg', 'z', -c.legL.out); turn('RightUpLeg', 'z', c.legR.out);
+      turn('LeftLeg', 'x', -F * c.legL.knee); turn('RightLeg', 'x', -F * c.legR.knee);
+      turn('Spine', 'x', -F * c.lean); turn('Spine', 'z', c.tilt * 0.5);
+      turn('Head', 'x', -F * c.nod); turn('Head', 'z', c.tilt * 0.6); turn('Head', 'y', c.turnHead);
+      body.position.y = baseY + c.y; body.rotation.set(0, c.spin, c.roll);
+    }
   };
   return outer;
 }

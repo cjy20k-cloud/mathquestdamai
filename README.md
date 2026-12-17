@@ -8,10 +8,9 @@ challenge a **student expert** in each gym. Answer all 10 questions right to ear
 
 | Path | What it is |
 |---|---|
-| `index.html`, `css/`, `js/app.js` | The app (no build step, no dependencies) |
+| `index.html`, `css/`, `js/app.js` | Sign-up, character builder, My profile (badges, coins, class code) and the leaderboard. Once a student has a character it opens the 3D World, which is the game |
 | `js/avatar.js` | Character art: 2 sexes x 3 outfits (all white; PE shirt with long pants; PE shirt with black shorts), 16 hairstyles, 10 accessories each, skin and hair colours (all drawn in code, glossy cartoon style with dark outlines to match the trailer) |
 | `assets/` | Art made with Higgsfield (see *Look and art* below): `trailer.mp4` (8 s loop, no sound), `key-art.jpg`, `world.jpg`, `hero.jpg`, `cast.jpg` |
-| `js/world.js` | The walk-around map (canvas): towns, gym buildings, an expert at every door, level gates, continent map, touch D-pad |
 | `js/world-data.js` | Generated: 3 continents > towns (topics) > gyms (sub topics) |
 | `js/banks.js` | Generated: the fixed 20-question bank for every gym that has one |
 | `js/backend.js`, `js/config.js` | Leaderboard client. Set `ENDPOINT` in `config.js` |
@@ -27,8 +26,7 @@ challenge a **student expert** in each gym. Answer all 10 questions right to ear
 
 * **Profile**: name + stream + level, confirmed once and never editable. With the leaderboard connected the
   server also refuses a name that is already registered ("one profile per student").
-* **Continents**: a student only sees their own stream's continent, as a walk-around map (arrow keys / WASD / touch D-pad, Space or A to talk, M for the continent map with tap-to-travel). Each topic is a town, each sub topic a gym building with its student expert at the door. A **List** button switches to a plain list view.
-* **Level access**: the map has four zones (Sec 1 at the top). A gate across the main road closes off every zone above the student's level; Sec 4 can enter everything.
+* **World**: the game is the 3D World (`world3d.html`, below). The old 2D walk-around map, town list and 2D quiz were removed on 17 Dec 2026.
 * **Character**: boy or girl, 3 outfits (full school uniform, half school uniform, PE uniform); only the head/face is
   customised (10 hairstyles, 10 accessories per sex, plus skin tone and hair colour).
 * **Gym**: a student expert asks 10 questions drawn at random from the gym's bank of 20. All 10 right = badge.
@@ -123,12 +121,12 @@ To rename or split gyms, edit `OVERRIDES` in `tools/build-world.cjs` and run it.
 * Anyone who clears their browser data on the same device can make a new profile unless the leaderboard backend is connected.
 * The "one profile" check is by name only, so two students with the same name need to add their class to it.
 
-## 3D World (beta): `world3d.html`
+## 3D World: `world3d.html` (the default world)
 
-A walk-around 3D version of Gym Quest that runs in the browser (three.js r170, vendored in `vendor/three/`, no build step). It sits beside the 2D app and shares its storage, so badges, coins and class results are the same in both.
+A walk-around 3D version of Gym Quest that runs in the browser (three.js r170, vendored in `vendor/three/`, no build step). It shares storage with the sign-up page (`index.html`), which sends students here once they have a character; the 🏠 button goes back to My profile (`index.html#me`).
 
-* **World**: a central Hub island with bridges to four level islands (Sec 1 north, Sec 2 east, Sec 3 south, Sec 4 west). Each topic is a town plaza and each sub topic a gym pavilion with its student expert. Bridges above the student's level are closed by a gold gate.
-* **Gyms**: walk up to an expert and press **E**. Same 10-question rules, badges, coins and class dashboard results as the 2D app (`via: '3d'` is added to the result).
+* **World**: a central Hub island with bridges to four level islands (Sec 1 north, Sec 2 east, Sec 3 south, Sec 4 west). Each topic is a town plaza and each sub topic a gym pavilion with its student expert. Every level island is open to every student.
+* **Gyms**: walk up to an expert and press **E**. Same 10-question rules, badges, coins and class dashboard results as before (`via: '3d'` is added to the result).
 * **3D manipulatives** on the Hub, each with its own challenges that give stars: Volume Builder (cuboids from unit cubes), Pythagoras Garden (squares on the sides), Angle Spinner (protractor table), Algebra Balance (solve ax + b = c by doing the same to both sides), Solid Shapes Lab (faces, vertices, edges and Euler's formula), Bearings Compass (turn an arrow clockwise from North, including back bearings), 3D Problems Lab (a see-through cuboid: base diagonal, space diagonal and its angle with the base, answers to 3 s.f. or 1 d.p. with working), Solids Explorer (cylinder, cone, sphere and hemisphere: volume and surface area in terms of π, with build-this-shape targets). These are built in code, not from models, so the shapes and lengths are exact. Four stand round the plaza; the other four stand on an outer ring, away from the bridges and the Tool Library.
 * **Players**: other students in the same room appear in the world. Press **F** near one to challenge them to a duel. The challenger picks one topic, 2 to 10 topics, or a random mix of topics both players have reached; both get the same 10 questions shared across those topics, start together and see live progress bars. Most right wins; on a tie (for example both 10/10) the faster player wins. On the results screen every question shows your answer and the answer key, with a **Flag a wrong answer** button: flags are kept on the device (gq.w3d.qflags) and, for students with a class code, sent to the teacher dashboard (gqqflag, GQQFlags sheet, "Gym Quest question flags" card; needs teacher-dashboard.gs redeployed).
 * **No free-text chat.** Chat was taken out on 17 Dec 2026 (the last version with a filtered, teacher-flagged chat is in git history at b40eb4c). Players talk only with the fixed emotes, and any chat message sent to the relay is ignored.
@@ -151,6 +149,8 @@ A walk-around 3D version of Gym Quest that runs in the browser (three.js r170, v
 | `js/w3d/quiz.js` | The question panel (gyms and duels) |
 | `js/w3d/decor.js` | Ground details: grass tufts, flowers, mushrooms, rocks, bushes and dirt paths (instanced) |
 | `js/w3d/animals.js` | Wildlife: dogs chasing in pairs, lazing cats, grazing cows, hopping bunnies, pecking chicks, foxes, and bird flocks |
+| `js/w3d/islands.js` | Floating-island look: craggy rock undersides, waterfalls, cloud sea, bobbing islets, armillary landmark, airships, rope bridges |
+| `js/w3d/sound.js` | All sound, made with WebAudio (no files): wind gusts, waterfalls, animal calls and the hummed tune while you skip; 🔊 button mutes |
 | `js/w3d/net.js` | Multiplayer link: WebSocket relay, or BroadcastChannel between tabs for testing |
 | `tools/world-relay.cjs` | The relay server (Node, no dependencies, stores nothing) |
 | `tools/relay-worker/` | The live relay on Cloudflare: the WebSocket `Room` plus the `Isles` store for cloud-saved islands. Deploy from your own terminal: `$env:NODE_OPTIONS='--use-system-ca'; npx wrangler deploy` |
@@ -158,7 +158,7 @@ A walk-around 3D version of Gym Quest that runs in the browser (three.js r170, v
 
 **Multiplayer setup.** Without a server the page runs in *Local test mode*: tabs on one device see each other. For a class, run `node tools/world-relay.cjs` on any Node host and set `WORLD_SERVER` in `js/config.js` to its `wss://` address (or add `?server=wss://...` to the URL). Students meet in a room named after their class code; `?room=` overrides it.
 
-Controls: WASD or arrows to run, Shift to sprint, Space to jump, drag to turn the camera, scroll to zoom, M for the map, E to interact, F to duel, B for your island, C for the wardrobe. Tablets get a stick and buttons.
+Controls: WASD or arrows to skip along (your character hums as they go), Shift to sprint, Space to jump, drag to turn the camera, scroll to zoom, M for the map, E to interact, F to duel, B for your island, C for the wardrobe. Tablets get a stick and buttons.
 
 ### 3D models (`assets/models/`)
 

@@ -1,0 +1,942 @@
+[
+ {
+  "id": "G1.1.numbers.1",
+  "f": "captain-digit",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a cheerful sea otter sailor in a navy captain's hat and striped shirt, hugging a big wooden abacus. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.1.numbers.2",
+  "f": "bucky",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a buck-toothed beaver builder in a yellow hard hat and tool belt, holding a small leafy tree in a pot. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.1.numbers.3",
+  "f": "chilly",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a fluffy polar bear cub wrapped in a long striped scarf and earmuffs, holding a giant thermometer. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.1.numbers.4",
+  "f": "rounda",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a tall alert meerkat scout in a safari vest with binoculars, holding a big round magnifying glass. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.1.four-operations.1",
+  "f": "hoppy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a sporty kangaroo in a green tracksuit with a pouch full of colourful balls, giving a thumbs up. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.1.four-operations.2",
+  "f": "octavia",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a friendly purple octopus standing on curly tentacles, wearing a tiny bow tie, juggling colourful balls. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.1.four-operations.3",
+  "f": "professor-hoot",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a round brown owl professor in a graduation cap and tweed waistcoat, holding a stack of books. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.1.ratio.1",
+  "f": "chef-simmer",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a jolly hippo chef in a tall white chef hat and apron, stirring a big pot with a wooden spoon. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.1.ratio.2",
+  "f": "bamboo-bo",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a chubby panda gardener in blue dungarees holding two identical bamboo shoots. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.1.ratio.3",
+  "f": "nutty",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a bushy-tailed red squirrel in a little shopkeeper vest carrying a basket of acorns. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.1.percentage.1",
+  "f": "koko",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a sleepy koala in a floppy sun hat holding a big striped beach ball. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.1.algebra.1",
+  "f": "bolt",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a small round friendly robot with a screen face showing a smile and an antenna with a light bulb, holding a wrench. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.1.angles.1",
+  "f": "flora",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a pink flamingo ballerina in a tutu standing on one leg with wings raised gracefully. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.1.statistics.1",
+  "f": "tally-prickles",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a small hedgehog in round spectacles and a librarian cardigan holding a clipboard. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.1.symmetry.1",
+  "f": "mirra",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a cute butterfly character standing upright with big symmetrical patterned wings and a little crown of flowers. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.1.area-and-perimeter.1",
+  "f": "farmer-woolly",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a fluffy sheep farmer in overalls and a straw hat holding a little wooden fence panel. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.1.surface-area-and-volume.1",
+  "f": "elly-boxer",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a baby elephant removal worker in a cap, carrying a big cardboard box with its trunk. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.2.triangles-and-quadrilaterals.1",
+  "f": "trixie-tops",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a cute baby triceratops dinosaur in a triangle-shaped party hat. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.2.linear-algebraic-expressions.1",
+  "f": "rocky",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a cheeky raccoon in a little detective coat holding a big glass jar of sweets. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.2.linear-equations-in-one-variable.1",
+  "f": "ducky",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a yellow duck in a tiny sailor cap holding a little golden balance scale. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.2.linear-equations-in-one-variable.2",
+  "f": "leo",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a fluffy lion cub in a red superhero cape and mask, fists on hips. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.2.linear-equations-in-one-variable.3",
+  "f": "sid",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a smiling grey seal balancing a ball on its nose, wearing a striped circus waistcoat. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.2.functions-and-graphs.1",
+  "f": "gigi",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a tall giraffe painter in a beret holding a paintbrush and a little canvas. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.2.proportion.1",
+  "f": "bun-bun",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a round white bunny farmer with a basket of carrots and a gardening hat. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.2.rate-and-speed.1",
+  "f": "coach-chase",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a lanky cheetah coach in a tracksuit with a whistle around the neck and a clipboard. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.2.congruence-and-similarity.1",
+  "f": "nesty",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a cheerful round wooden nesting doll character painted with flowers, with little arms, holding a tiny matching doll. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.2.pythagoras-theorem.1",
+  "f": "pythagoat",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a wise old goat with a long white beard in a simple toga, holding a wooden set square. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.2.data-analysis.1",
+  "f": "mo",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a little mole miner in a helmet with a head lamp, holding a small shovel. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.2.probability.1",
+  "f": "lucky",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a smiling ladybird character standing upright, holding a big pair of dice. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.2.prisms-and-cylinders.1",
+  "f": "tin-tom",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a happy tin can character with a cute face, little arms and legs, wearing a paper label like a jacket. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.3.indices-and-standard-form.1",
+  "f": "queen-buzz",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a fuzzy bumblebee queen in a tiny golden crown holding a honey dipper. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.3.indices-and-standard-form.2",
+  "f": "neggy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a cute round fruit bat with big ears in a tiny purple cape, standing upright and smiling. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.3.indices-and-standard-form.3",
+  "f": "cosmo",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a puppy astronaut in a white spacesuit holding its helmet under one arm. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.3.map-scales.1",
+  "f": "marco",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a llama explorer with a backpack, holding a rolled-up map. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.3.algebraic-expansion-fractions-and-expression-for-the-nth-term-of-a-number-sequence.1",
+  "f": "wally",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a cheerful walrus magician in a top hat and cape holding a magic wand with ribbons. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.3.arc-lengths-and-sector-areas.1",
+  "f": "dottie-donut",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a smiling pink-frosted doughnut character with sprinkles, little arms and legs, holding a slice of cake. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.3.pyramids-cones-and-spheres.1",
+  "f": "cleo",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a friendly camel tour guide in a sun hat holding a small flag. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.3.cumulative-frequency.1",
+  "f": "sammy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a smiling snail with a colourful spiral shell, wearing a tiny backpack and glasses. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.3.graphs-of-linear-equations.1",
+  "f": "clawdia",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a red crab in a sun visor holding a little flag with a checked pattern. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.3.simultaneous-linear-equations.1",
+  "f": "polly",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a colourful parrot in a little pirate hat holding two big golden keys. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.4.graphs-of-quadratic-functions.1",
+  "f": "arc",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a happy dolphin standing on its tail, wearing a lifeguard whistle. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G1.4.trigonometry.1",
+  "f": "puffin-sohcah",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a puffin lighthouse keeper in a yellow raincoat holding an old lantern. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.factors-and-multiples.2",
+  "f": "monty",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a gentle moose train conductor in a cap and waistcoat, holding a pocket lantern. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.factors-and-multiples.3",
+  "f": "rooty",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a cheerful red radish character with leafy hair, little arms and legs, wearing garden gloves and holding a small spade. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.real-numbers.1",
+  "f": "yuki",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a small fluffy friendly white yeti in ski goggles holding a snowball. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.real-numbers.2",
+  "f": "irra",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a pastel unicorn standing upright with a sparkly spiral horn and a long scarf. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.approximation-and-estimation.1",
+  "f": "gus",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a big gentle gorilla baker in an apron holding a big jar of sweets. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.basic-algebra-and-algebraic-manipulations.1",
+  "f": "alfie",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a green chameleon magician in a little cape, holding up a playing card. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.simple-equations-in-one-variable.1",
+  "f": "sully",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a smiling sloth in striped pyjamas holding a mug of cocoa. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.angles-parallel-lines-and-triangles.1",
+  "f": "zig",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a zebra road worker in a bright safety vest holding a striped road sign. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.ratio-rate-and-speed.1",
+  "f": "mixy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a tiny mouse painter in a smock holding a palette with blobs of paint. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.ratio-rate-and-speed.2",
+  "f": "drip",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a cute blue water droplet character with a face, little arms and legs, in a yellow raincoat holding an umbrella. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.sequences-and-number-patterns.1",
+  "f": "cal",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a long smiling caterpillar with rainbow-coloured segments, wearing sneakers on its feet. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.perimeter-and-area-of-plane-figures.1",
+  "f": "sandy-wedge",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a happy toasted sandwich character cut diagonally, with little arms and legs, wearing a chef's bandana. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.perimeter-and-area-of-plane-figures.2",
+  "f": "poppy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a striped popcorn tub character with popcorn hair, little arms and legs, holding a cinema ticket. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.perimeter-and-area-of-plane-figures.3",
+  "f": "patch",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a teddy bear made of colourful patchwork with button eyes, holding a big sewing needle and thread. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.volume-and-surface-area-of-prisms-and-cylinders.1",
+  "f": "ori",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a paper crane character folded from bright origami paper, standing on two legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.volume-and-surface-area-of-prisms-and-cylinders.2",
+  "f": "chester",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a wedge of yellow cheese character with holes, little arms and legs, wearing a beret. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.volume-and-surface-area-of-prisms-and-cylinders.3",
+  "f": "tucker",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a toucan in a marching band jacket carrying a cylinder drum with drumsticks. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.volume-and-surface-area-of-prisms-and-cylinders.4",
+  "f": "sandy-castle",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a sandcastle character with towers, a cute face, little arms and legs, wearing a bucket as a hat and holding a spade. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.data-handling.1",
+  "f": "chip",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a busy chipmunk reporter holding a microphone and a notepad. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.data-handling.2",
+  "f": "peacock-pip",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a peacock with a fanned colourful tail, wearing a monocle. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.1.data-handling.3",
+  "f": "newsy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a honey badger newsreader in a smart jacket and bow tie holding a newspaper. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.linear-equations-and-inequalities-in-one-variable.1",
+  "f": "clem",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a cheerful orange fruit character with a leafy cap, little arms and legs, holding one peeled segment. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.linear-equations-and-inequalities-in-one-variable.2",
+  "f": "gertie",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a white goose crossing guard in a little peaked cap holding a round stop sign. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.linear-functions-and-graphs.1",
+  "f": "sven",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a smiling snowman skier with goggles, a woolly hat and ski poles, on short skis. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.linear-equations-in-two-variables.1",
+  "f": "tess",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a tapir detective in a deerstalker hat holding a magnifying glass. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.expansion-and-factorisation-of-algebraic-expressions.1",
+  "f": "mossy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a small mushroom wizard character with a red spotted cap, a white beard and a little wand. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.expansion-and-factorisation-of-algebraic-expressions.2",
+  "f": "puffy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a round spiky pufferfish puffed up, standing on its fins, wearing a swim cap. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.expansion-and-factorisation-of-algebraic-expressions.3",
+  "f": "ginger",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a gingerbread character with icing buttons, holding a cookie cutter. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.expansion-and-factorisation-of-algebraic-expressions.4",
+  "f": "kiwi-kit",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a round fluffy kiwi bird in a gardening apron holding two seed packets. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.expansion-and-factorisation-of-algebraic-expressions.5",
+  "f": "tilly",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a round flowery teapot character with a lid hat, little arms and legs, holding a teacup. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.algebraic-fractions.1",
+  "f": "mel",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a wedge of watermelon character with seeds, little arms and legs, wearing sunglasses. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.proportion.1",
+  "f": "lemmy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a ring-tailed lemur in a cycling helmet standing beside a tiny bicycle. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.proportion.2",
+  "f": "anton",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: an ant foreman in a hard hat carrying a big crumb over its head. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.quadrilaterals-and-other-polygons.1",
+  "f": "kitty-kite",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a diamond-shaped flying kite character with a smiling face, little arms and legs and a long ribbon tail. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.quadrilaterals-and-other-polygons.2",
+  "f": "penta",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a football character with a cute face, little arms and legs, wearing sneakers and a sweatband. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.quadrilaterals-and-other-polygons.3",
+  "f": "woody",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a woodpecker carpenter with a pencil behind its ear and a tool belt. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.congruence-and-similarity.1",
+  "f": "coco",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a cupcake character with pink frosting, little arms and legs, holding a tiny identical cupcake. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.congruence-and-similarity.2",
+  "f": "wanda",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a big friendly blue whale standing on its tail, hugging a tiny toy whale. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.congruence-and-similarity.3",
+  "f": "postie",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a pigeon postman with a satchel and a folded map. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.pythagoras-theorem.1",
+  "f": "stella",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a stork architect in a hard hat holding a rolled blueprint. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.pythagoras-theorem.2",
+  "f": "rusty",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a red panda firefighter in a helmet carrying a short wooden ladder. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.volume-and-surface-area-of-pyramids-cones-and-spheres.1",
+  "f": "scarabella",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a shiny blue scarab beetle explorer in a pith helmet, standing upright. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.volume-and-surface-area-of-pyramids-cones-and-spheres.2",
+  "f": "scoop",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: an ice cream cone character with a strawberry scoop head, little arms and legs, holding a waffle cone. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.volume-and-surface-area-of-pyramids-cones-and-spheres.3",
+  "f": "sat",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a small round smiling planet character with a ring around it, little arms and legs and tiny boots. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.statistical-diagrams.1",
+  "f": "dotty",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a dalmatian puppy painter covered in spots, holding a paintbrush. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.statistical-diagrams.2",
+  "f": "stacky",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a tall stack of pancakes character with syrup and a butter hat, little arms and legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.statistical-diagrams.3",
+  "f": "oakley",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a friendly little oak tree character with leafy hair, branch arms and a smiling face. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.measures-of-central-tendency.1",
+  "f": "bram",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a cuddly brown bear sharing out honey pots, wearing a little apron. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.measures-of-central-tendency.2",
+  "f": "dilly",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: an armadillo traffic warden in a cap and white gloves. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.measures-of-central-tendency.3",
+  "f": "alpa",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a trendy alpaca in sunglasses with a fluffy hairstyle and a scarf. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.2.probability.1",
+  "f": "cookie",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a fortune cookie character with a cute face, little arms and legs, holding a small paper slip. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.3.algebraic-manipulation.1",
+  "f": "henrietta",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a plump hen in an apron with a basket of eggs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.3.algebraic-manipulation.2",
+  "f": "jack-spring",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a jack-in-the-box toy character springing out of a colourful box with a big grin. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.3.algebraic-manipulation.3",
+  "f": "gnorman",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a tiny friendly garden gnome with a red pointy hat and a watering can. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.3.quadratic-equations.1",
+  "f": "chirpy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a green cricket insect violinist in a bow tie holding a little violin. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.3.graphs-of-quadratic-functions.1",
+  "f": "capy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a capybara skateboarder in a helmet and knee pads, holding a skateboard. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.3.graphs-of-quadratic-functions.2",
+  "f": "harriet",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a grey heron in a fishing hat and waders holding a fishing rod. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.3.indices.1",
+  "f": "ember",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a cute chubby baby dragon with tiny wings, blowing a little puff of smoke. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.3.indices.2",
+  "f": "bankston",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a pink piggy bank character with a coin slot, little legs and a happy face. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.3.congruence-and-similarity.1",
+  "f": "kai",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: an orange and white koi fish standing upright on its tail fins, holding a paper lantern. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.3.congruence-and-similarity.2",
+  "f": "bowie",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a blue bowerbird artist holding a pencil and a sketchbook. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.3.coordinate-geometry.1",
+  "f": "narla",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a cute narwhal with a spiral tusk, standing on its tail, holding a compass. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.3.functions-and-graphs.1",
+  "f": "jelly-jo",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a glowing pink jellyfish character with wavy tentacles and a cheerful face. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.3.trigonometric-ratios.1",
+  "f": "marty",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a marmot mountain climber in a helmet with a coil of rope over its shoulder. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.3.further-trigonometry.1",
+  "f": "doxie",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a long dachshund dog in a cosy knitted sweater, stretching happily. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.3.further-trigonometry.2",
+  "f": "sally-sail",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a little sailboat character with a triangular sail, a smiling face on the hull, and little arms. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.3.further-trigonometry.3",
+  "f": "pina",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a pineapple character with leafy hair, little arms and legs, in board shorts holding a surfboard. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.3.further-trigonometry.4",
+  "f": "cosy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a round wombat in a woolly hat knitting a long scarf. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.4.applications-of-trigonometry.1",
+  "f": "hal",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a husky sled dog in a warm parka and goggles holding a compass. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.4.applications-of-trigonometry.2",
+  "f": "helia",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a hot-air balloon character with a smiling face on the balloon and a little basket. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.4.applications-of-trigonometry.3",
+  "f": "captain-aquila",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a proud eagle pilot in a leather flying cap and goggles with a scarf. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.4.arc-lengths-sector-areas-and-radian-measure.1",
+  "f": "ray",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a rainbow arch character with fluffy cloud feet and a smiling face. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.4.arc-lengths-sector-areas-and-radian-measure.2",
+  "f": "fenna",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: an open folding paper fan character with a painted face, little arms and legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.4.arc-lengths-sector-areas-and-radian-measure.3",
+  "f": "sunny",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a smiling round sun character with flame-like rays, little arms and legs, wearing sunglasses. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.4.data-analysis-measures-of-spread.1",
+  "f": "beanie",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a tall curly beanstalk character with leaves, a smiling face and a little watering can. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.4.data-analysis-measures-of-spread.2",
+  "f": "quinn",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a beaming quokka holding a long measuring tape. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.4.data-analysis-measures-of-spread.3",
+  "f": "whiskers",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a ginger cat with extra-long whiskers sitting proudly in a cardboard box. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.4.data-analysis-measures-of-spread.4",
+  "f": "greta",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a bunch of purple grapes character with a cute face, little arms and legs, and a leafy hat. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.4.probability.1",
+  "f": "gumbo",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a gumball machine character full of colourful gumballs, with a cute face and little arms. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.4.probability.2",
+  "f": "maggie",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a black and white magpie holding a little bag of shiny marbles. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.4.properties-of-circles.1",
+  "f": "strummy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: an acoustic guitar character with a smiling face on the body, little arms and legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.4.properties-of-circles.2",
+  "f": "cora",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a little cuckoo bird popping out of a wooden cuckoo clock house. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.4.properties-of-circles.3",
+  "f": "ferris",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a ferris wheel character with colourful cabins and a smiling face in the middle. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G2.4.properties-of-circles.4",
+  "f": "yoyo",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a round yo-yo character with a cute face, little arms and legs, holding its string. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.factors-and-multiples.1",
+  "f": "tiko",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a tiger cub explorer in a safari hat with a little backpack. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.factors-and-multiples.2",
+  "f": "pango",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a pangolin with neat scales, wearing round glasses and holding a chalk stick. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.factors-and-multiples.3",
+  "f": "oscar",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a friendly orangutan builder in a hard hat holding stacked wooden crates. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.factors-and-multiples.4",
+  "f": "yorik",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a shaggy yak with two brass bells on a ribbon around its neck and a woolly hat. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.factors-and-multiples.5",
+  "f": "betty",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a purple beetroot character with leafy hair, little arms and legs, wearing gardening dungarees. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.real-numbers.1",
+  "f": "subby",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a little yellow submarine character with porthole eyes, a periscope and little arms. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.real-numbers.2",
+  "f": "nimbus",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a fluffy white cloud character with a happy face, little arms and legs and tiny raindrop earrings. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.approximation-and-estimation.1",
+  "f": "rhona",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a rhino baker in a white hat and apron holding a tray of round buns. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.basic-algebra-and-manipulations.1",
+  "f": "calc",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a chunky pocket calculator character with button eyes, a screen smile, little arms and legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.simple-equations-in-one-variable.1",
+  "f": "mona",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a little monkey gymnast in a leotard balancing with arms out wide. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.angles-and-parallel-lines.1",
+  "f": "tracky",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a little steam train engine character with a smiling face and little arms. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.triangles-quadrilaterals-polygons.1",
+  "f": "gemmy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a small friendly golem made of colourful gem crystals with a smiling face. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.ratio-rate-and-speed.1",
+  "f": "vroomy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a little red race car character with big eyes on the windscreen and a happy grin. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.percentage.1",
+  "f": "pelly",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a pelican shopkeeper in a striped waistcoat with coins in its beak pouch. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.sequences-and-number-patterns.1",
+  "f": "domi",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a domino tile character with dots, a cute face, little arms and legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.linear-functions-and-graphs.1",
+  "f": "slidey",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a colourful playground slide character with a smiling face, a little ladder and arms. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.perimeter-and-area-of-plane-figures.1",
+  "f": "mowby",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a little green push lawnmower character with a happy face and little arms. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.volume-and-surface-area-of-prisms-and-cylinders.1",
+  "f": "tenty",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: an orange camping tent character with a cute face at the door flap, little arms and legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.volume-and-surface-area-of-prisms-and-cylinders.2",
+  "f": "wicky",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a candle character with a little flame on its head, a cute face, little arms and legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.1.data-handling.1",
+  "f": "gus-groundhog",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a groundhog weather reporter in a raincoat holding a clipboard. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.2.linear-inequalities.1",
+  "f": "warty",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a friendly warthog fairground attendant in a striped cap holding a measuring stick. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.2.equations-in-two-variables.1",
+  "f": "mitty",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a red woolly mitten character with a cute face, little legs, holding a matching mitten. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.2.expansion-and-factorisation-of-algebraic-expressions.1",
+  "f": "squeezy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: an accordion character with a smiling face, little arms and legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.2.functions-graphs-and-equations.1",
+  "f": "dunk",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: an orange basketball character with a cute face, little arms and legs, wearing a headband. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.2.functions-graphs-and-equations.2",
+  "f": "cherry-twins",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a pair of red cherries joined by a stem, each with a cute face, holding hands. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.2.proportion.1",
+  "f": "teeter",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a wooden playground seesaw character with a smiling face in the middle and little arms. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.2.congruence-and-similarity.1",
+  "f": "stampy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a rubber stamp character with a wooden handle head, a cute face and little arms. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.2.pythagoras-theorem.1",
+  "f": "hammy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a friendly cartoon hammerhead shark builder in a hard hat, standing on its tail. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.2.trigonometric-ratios.1",
+  "f": "ozzy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: an ostrich surveyor in a sun hat standing beside a surveying tripod. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.2.trigonometric-ratios.2",
+  "f": "heli",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a small friendly rescue helicopter character with big eyes on the cockpit and a smile. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.2.volume-and-surface-area-of-pyramids-cones-and-spheres.1",
+  "f": "birdy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a wooden birdhouse character with a pointy pyramid roof, a cute face, little arms and legs, a bird peeking out. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.2.volume-and-surface-area-of-pyramids-cones-and-spheres.2",
+  "f": "connie",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: an orange traffic cone character with a cute face, little arms and legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.2.volume-and-surface-area-of-pyramids-cones-and-spheres.3",
+  "f": "max",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a shiny mirrored disco ball character with a cute face, little arms and legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.2.statistical-diagrams.1",
+  "f": "crayonne",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a blue wax crayon character with a paper wrapper, a cute face, little arms and legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.2.measures-of-central-tendency.1",
+  "f": "hum",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a tiny shimmering hummingbird hovering beside a flower, with a happy face. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.2.probability.1",
+  "f": "clover",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a four-leaf clover character with a cute face, little arms and legs, wearing a tiny green hat. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.3.more-about-quadratic-equations-and-quadratic-functions.1",
+  "f": "coaster",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a roller coaster car character with a big smile and safety bar, little arms. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.3.more-about-linear-inequalities.1",
+  "f": "signal-sam",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a traffic light character with a smiling face, little arms and legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.3.indices.1",
+  "f": "bruno",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a strong friendly bison in a sports vest lifting a light foam dumbbell. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.3.indices.2",
+  "f": "boo",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a cute friendly little white ghost wearing a tiny striped scarf. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.3.indices.3",
+  "f": "lemony",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a yellow lemon character with a leaf, a cute face, little arms and legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.3.indices.4",
+  "f": "basil",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a basset hound detective in a long coat holding a magnifying glass. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.3.indices.5",
+  "f": "cosima",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a smiling round comet character with a sparkly rainbow tail. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.3.indices.6",
+  "f": "chesty",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a wooden treasure chest character with a cute face, little arms and legs, gold coins peeking out. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.3.coordinate-geometry.1",
+  "f": "bushy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a big-eyed bush baby holding a map with a grid. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.3.functions-and-graphs.1",
+  "f": "wiggles",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a friendly curly green snake wearing round glasses and a bow tie. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.3.conditions-of-congruence-and-similarity.1",
+  "f": "copy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a photocopier machine character with a cute screen face and little arms. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.3.further-trigonometry.1",
+  "f": "luna",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a crescent moon character with a sleepy smile, a nightcap, little arms and legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.3.applications-of-trigonometry.1",
+  "f": "rena",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a reindeer navigator in a woolly scarf holding a compass. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.3.applications-of-trigonometry.2",
+  "f": "cabby",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a red cable car cabin character with a smiling face and windows, hanging from a little wire. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.3.applications-of-trigonometry.3",
+  "f": "wobbles",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a green jelly cube character with a wobbly smile, little arms and legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.3.arc-lengths-sector-areas-and-radian-measure.1",
+  "f": "cara",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a small carousel merry-go-round character with a striped roof, a smiling face and little arms. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.3.properties-of-circles.1",
+  "f": "buoy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a red and white lifebuoy ring character with a cute face, little arms and legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.4.set-language-and-notation.1",
+  "f": "bento",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a bento lunch box character with a cute face, little arms and legs, compartments of colourful food. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.4.data-analysis-measures-of-spread.1",
+  "f": "spike",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a cheerful potted cactus character with a pink flower on top and little arms. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.4.data-analysis-measures-of-spread.2",
+  "f": "tapey",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a yellow tape measure character with a cute face, little arms and legs, tape pulled out like a scarf. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.4.data-analysis-measures-of-spread.3",
+  "f": "barbel",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a friendly catfish with long whiskers standing on its tail fin, holding a small box. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.4.data-analysis-measures-of-spread.4",
+  "f": "dandy",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a dandelion character with a fluffy seed head, a cute face, little arms and legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.4.probability.1",
+  "f": "spinny",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a colourful spinning top toy character with a cute face and little arms. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.4.matrices.1",
+  "f": "waffles",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a golden square waffle character with a cute face, little arms and legs, butter on its head. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.4.vectors-in-two-dimensions.1",
+  "f": "plano",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a folded paper aeroplane character with a cute face, standing on little legs. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ },
+ {
+  "id": "G3.4.vectors-in-two-dimensions.2",
+  "f": "darta",
+  "prompt": "Stylized chunky cartoon 3D game character, full body, standing, facing front: a dragonfly with shimmering wings wearing aviator goggles, standing upright. Soft clay toy style, rounded shapes, bright cheerful colours, wholesome and funny, no lettering, no base, single character."
+ }
+]

@@ -141,23 +141,44 @@ export function buildCharacter(cfg) {
   if (fem && a === 0) { const b = part(new THREE.SphereGeometry(0.12, 10, 8), '#e0383e', 0.08); b.scale.set(1.6, 0.8, 0.7); b.position.set(0.22, 0.33, 0.1); headG.add(b); }
   if (fem && a === 5) { const f = part(new THREE.SphereGeometry(0.09, 10, 8), '#ff6fb1', 0.08); f.position.set(-0.3, 0.25, 0.2); headG.add(f); }
 
-  let phase = 0, bob = 0;
+  let phase = 0, bob = 0, blend = 0;
   root.userData = {
     head: headG, anchors: {head: headG, hand: arms[1], back: rig},   // where wear.js hangs worn things
     /* speed in units/s, air = true while jumping */
+    /* a goofy skip: two hops per cycle, high knees, the opposite arm flung up, a lean back and a side sway.
+       onHop(side) fires on every hop (main.js uses it for the hummed notes). */
     animate(dt, speed, air) {
-      const amt = Math.min(1, speed / 4);
-      phase += dt * (4 + speed * 2.2);
-      const sw = air ? 0.6 : Math.sin(phase) * 0.8 * amt;
-      legs[0].rotation.x = sw; legs[1].rotation.x = -sw;
-      arms[0].rotation.x = -sw * 0.9; arms[1].rotation.x = sw * 0.9;
-      arms[0].rotation.z = air ? -0.9 : -0.12; arms[1].rotation.z = air ? 0.9 : 0.12;
+      const moving = speed > 0.4 && !air;
+      blend += ((moving ? 1 : 0) - blend) * Math.min(1, dt * 7);
+      const prev = phase;
+      phase += dt * Math.PI * 2 * (moving ? 0.9 + speed * 0.07 : 0.6);
+      if (moving && Math.floor(prev / Math.PI) !== Math.floor(phase / Math.PI) && root.userData.onHop) root.userData.onHop(Math.floor(phase / Math.PI) % 2);
+      const w = blend, sn = Math.sin(phase), liftL = Math.max(0, sn), liftR = Math.max(0, -sn), hopY = Math.abs(sn);
+      if (air) {
+        legs[0].rotation.x = -0.5; legs[1].rotation.x = 0.3;
+        arms[0].rotation.x = -0.4; arms[1].rotation.x = -0.4; arms[0].rotation.z = -1.0; arms[1].rotation.z = 1.0;
+        rig.position.y = 0; rig.rotation.set(-0.1, 0, 0); headG.rotation.z = 0; return;
+      }
+      // legs hang down, so a negative x turn swings them forward
+      legs[0].rotation.x = w * (-1.15 * liftL + 0.35 * liftR);
+      legs[1].rotation.x = w * (-1.15 * liftR + 0.35 * liftL);
+      arms[0].rotation.x = w * (-2.1 * liftR + 0.4 * liftL);   // left arm up with the right knee
+      arms[1].rotation.x = w * (-2.1 * liftL + 0.4 * liftR);
+      arms[0].rotation.z = -0.12 - w * 0.35; arms[1].rotation.z = 0.12 + w * 0.35;
       bob += dt * 2.2;
-      const runAmt = air ? 0 : Math.min(1, Math.max(0, (speed - 4) / 6));
-      rig.position.y = amt > 0.05 && !air ? Math.abs(Math.sin(phase)) * (0.07 + runAmt * 0.08) : Math.sin(bob) * 0.015;
-      rig.rotation.x = runAmt * 0.18;   // lean into a run
+      rig.position.y = w * hopY * 0.32 + (1 - w) * Math.sin(bob) * 0.015;
+      rig.rotation.x = -w * 0.12;                 // lean back a little, chest out
+      rig.rotation.z = w * sn * 0.12;             // sway side to side
+      headG.rotation.z = w * Math.sin(phase * 2) * 0.16;   // head bobble
     },
-    wave(t) { arms[1].rotation.z = 2.6 + Math.sin(t * 12) * 0.35; arms[1].rotation.x = 0; }
+    wave(t) { arms[1].rotation.z = 2.6 + Math.sin(t * 12) * 0.35; arms[1].rotation.x = 0; },
+    /* a win / lose pose (poses.js channels), applied after animate(); no elbows or knees here, so bends fold into the swing */
+    pose(c) {
+      [[arms[0], c.armL, -1], [arms[1], c.armR, 1]].forEach(([a, p, s]) => { a.rotation.z = s * (0.12 + p.out); a.rotation.x = -(p.fwd + p.bend * 0.35); });
+      [[legs[0], c.legL, -1], [legs[1], c.legR, 1]].forEach(([l, p, s]) => { l.rotation.x = -p.fwd; l.rotation.z = s * p.out; });
+      rig.position.y = c.y; rig.rotation.set(c.lean, c.spin, -c.roll - c.tilt * 0.4);
+      headG.rotation.set(c.nod, c.turnHead, -c.tilt);
+    }
   };
   return root;
 }

@@ -225,7 +225,7 @@ function stoneTower(R) {
 /* islands: [{x, z, r, group}] the big islands (their groups from makeIsland); free(x, z, pad): empty ground test
    bridges: [{x1, z1, x2, z2}] kept clear of islets. Returns {update, wet: [{x1, z1, x2, z2, w}], ropeBridge} */
 export function dressWorld(scene, islands, free, R, bridges = []) {
-  const anim = [], wet = [];
+  const anim = [], wet = [], falls = [];   // falls: world points for the waterfall sound
   const wmat = () => litMat({color: '#ffffff', map: waterTex(), transparent: true, opacity: 0.9, roughness: 0.15, emissive: '#cfeaff', emissiveIntensity: 0.25, side: THREE.DoubleSide, depthWrite: false});
   const streamMat = wmat(), fallMat = wmat(); fallMat.alphaMap = fade(); fallMat.opacity = 1; fallMat.emissiveIntensity = 0.4;
   anim.push({map: streamMat.map, v: -0.6}, {map: fallMat.map, v: -1.6});
@@ -253,6 +253,7 @@ export function dressWorld(scene, islands, free, R, bridges = []) {
     }
     geo.setAttribute('uv1', new THREE.BufferAttribute(uv1, 2)); geo.computeVertexNormals();
     parent.add(new THREE.Mesh(geo, fallMat));
+    { parent.updateMatrixWorld(true); const fp = new THREE.Vector3(ex + ux * 2, -drop * 0.3, ez + uz * 2).applyMatrix4(parent.matrixWorld); falls.push({x: fp.x, y: fp.y, z: fp.z}); }
     // mist where it fades, and a little spray at the lip
     mistAt(parent, ex + ux * 4, -drop * 0.92, ez + uz * 4, w * 6, w * 4, 0.7, 1);
     mistAt(parent, ex + ux * 1.5, -1.2, ez + uz * 1.5, w * 2.2, w * 1.6, 0.45, 0);
@@ -345,7 +346,7 @@ export function dressWorld(scene, islands, free, R, bridges = []) {
       s.props.forEach(p => p.rotation.z += dt * 12);
     }
   }
-  return {update, wet};
+  return {update, wet, falls};
 }
 
 /* a small sailing airship with side propellers */

@@ -1,0 +1,1002 @@
+[
+ {
+  "id": "cap",
+  "model": "w-cap",
+  "slot": "head",
+  "name": "Baseball cap",
+  "icon": "🧢",
+  "cost": 20,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a baseball cap with a curved brim, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "bucket-hat",
+  "model": "w-bucket-hat",
+  "slot": "head",
+  "name": "Bucket hat",
+  "icon": "👒",
+  "cost": 20,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a soft cotton bucket hat, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "beanie",
+  "model": "w-beanie",
+  "slot": "head",
+  "name": "Bobble beanie",
+  "icon": "🧶",
+  "cost": 20,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a knitted beanie hat with a fluffy pompom on top, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "sun-hat",
+  "model": "w-sun-hat",
+  "slot": "head",
+  "name": "Sun hat",
+  "icon": "👒",
+  "cost": 25,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a wide-brimmed straw sun hat with a ribbon band, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "chef-hat",
+  "model": "w-chef-hat",
+  "slot": "head",
+  "name": "Chef hat",
+  "icon": "👨‍🍳",
+  "cost": 30,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a tall white puffy chef hat, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "grad-cap",
+  "model": "w-grad-cap",
+  "slot": "head",
+  "name": "Graduation cap",
+  "icon": "🎓",
+  "cost": 60,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a square graduation mortarboard cap with a gold tassel, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "wizard-hat",
+  "model": "w-wizard-hat",
+  "slot": "head",
+  "name": "Maths wizard hat",
+  "icon": "🧙",
+  "cost": 60,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a tall pointed wizard hat in navy blue decorated with golden stars and little plus, minus and pi symbols, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "crown",
+  "model": "w-crown",
+  "slot": "head",
+  "name": "Golden crown",
+  "icon": "👑",
+  "cost": 80,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a small golden crown with round gems, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "party-hat",
+  "model": "w-party-hat",
+  "slot": "head",
+  "name": "Party hat",
+  "icon": "🥳",
+  "cost": 15,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a striped cone party hat with a pompom on top, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "top-hat",
+  "model": "w-top-hat",
+  "slot": "head",
+  "name": "Top hat",
+  "icon": "🎩",
+  "cost": 40,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a tall black top hat with a red band, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "cowboy-hat",
+  "model": "w-cowboy-hat",
+  "slot": "head",
+  "name": "Cowboy hat",
+  "icon": "🤠",
+  "cost": 35,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a brown cowboy hat with a curved brim, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "beret",
+  "model": "w-beret",
+  "slot": "head",
+  "name": "Beret",
+  "icon": "🎨",
+  "cost": 20,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a soft round artist beret, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "pirate-hat",
+  "model": "w-pirate-hat",
+  "slot": "head",
+  "name": "Pirate captain hat",
+  "icon": "🏴‍☠️",
+  "cost": 40,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a cartoon tricorn pirate captain hat with a gold trim and a gold anchor badge on the front, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "safari-hat",
+  "model": "w-safari-hat",
+  "slot": "head",
+  "name": "Explorer helmet",
+  "icon": "🧭",
+  "cost": 30,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a beige safari explorer pith helmet, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "hard-hat",
+  "model": "w-hard-hat",
+  "slot": "head",
+  "name": "Hard hat",
+  "icon": "👷",
+  "cost": 25,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a yellow construction hard hat, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "fire-helmet",
+  "model": "w-fire-helmet",
+  "slot": "head",
+  "name": "Firefighter helmet",
+  "icon": "🚒",
+  "cost": 35,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a red firefighter helmet with a gold badge on the front, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "bike-helmet",
+  "model": "w-bike-helmet",
+  "slot": "head",
+  "name": "Bike helmet",
+  "icon": "🚲",
+  "cost": 25,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a sporty bicycle helmet with air vents, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "headphones",
+  "model": "w-headphones",
+  "slot": "head",
+  "name": "Headphones",
+  "icon": "🎧",
+  "cost": 35,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of chunky over-ear headphones with a headband, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "flower-crown",
+  "model": "w-flower-crown",
+  "slot": "head",
+  "name": "Flower crown",
+  "icon": "🌼",
+  "cost": 30,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a crown made of woven daisies and small pink flowers, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "bunny-ears",
+  "model": "w-bunny-ears",
+  "slot": "head",
+  "name": "Bunny ears",
+  "icon": "🐰",
+  "cost": 25,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a headband with fluffy white bunny ears, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "cat-ears",
+  "model": "w-cat-ears",
+  "slot": "head",
+  "name": "Cat ears",
+  "icon": "🐱",
+  "cost": 25,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a headband with cute cat ears, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "bear-ears",
+  "model": "w-bear-ears",
+  "slot": "head",
+  "name": "Bear ears",
+  "icon": "🐻",
+  "cost": 25,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a headband with round brown teddy bear ears, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "propeller-cap",
+  "model": "w-propeller-cap",
+  "slot": "head",
+  "name": "Propeller cap",
+  "icon": "🚁",
+  "cost": 30,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a colourful beanie cap with a little propeller on top, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "viking-helmet",
+  "model": "w-viking-helmet",
+  "slot": "head",
+  "name": "Viking helmet",
+  "icon": "🛡️",
+  "cost": 45,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a cartoon viking helmet with two curved horns, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "sailor-cap",
+  "model": "w-sailor-cap",
+  "slot": "head",
+  "name": "Captain cap",
+  "icon": "⚓",
+  "cost": 30,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a white ship captain cap with a black peak and a gold anchor badge, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "detective-hat",
+  "model": "w-detective-hat",
+  "slot": "head",
+  "name": "Detective hat",
+  "icon": "🔍",
+  "cost": 35,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a checked deerstalker detective hat with ear flaps, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "jester-hat",
+  "model": "w-jester-hat",
+  "slot": "head",
+  "name": "Jester hat",
+  "icon": "🃏",
+  "cost": 40,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a jester hat with three floppy points and bells, in bright colours, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "frog-hat",
+  "model": "w-frog-hat",
+  "slot": "head",
+  "name": "Frog hat",
+  "icon": "🐸",
+  "cost": 35,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a green knitted hat shaped like a frog face with big eyes on top, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "dino-hat",
+  "model": "w-dino-hat",
+  "slot": "head",
+  "name": "Dinosaur hood",
+  "icon": "🦖",
+  "cost": 40,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a green dinosaur hood hat with soft spikes along the top, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "strawberry-hat",
+  "model": "w-strawberry-hat",
+  "slot": "head",
+  "name": "Strawberry hat",
+  "icon": "🍓",
+  "cost": 30,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a cute hat shaped like a red strawberry with a green leafy top, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "unicorn-horn",
+  "model": "w-unicorn-horn",
+  "slot": "head",
+  "name": "Unicorn horn",
+  "icon": "🦄",
+  "cost": 35,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a headband with a sparkly spiral unicorn horn and small ears, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "earmuffs",
+  "model": "w-earmuffs",
+  "slot": "head",
+  "name": "Earmuffs",
+  "icon": "❄️",
+  "cost": 20,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of fluffy earmuffs on a headband, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "visor",
+  "model": "w-visor",
+  "slot": "head",
+  "name": "Sports visor",
+  "icon": "🎾",
+  "cost": 15,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a sports sun visor with a long peak, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "bow",
+  "model": "w-bow",
+  "slot": "head",
+  "name": "Big hair bow",
+  "icon": "🎀",
+  "cost": 15,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a big hair bow ribbon, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "santa-hat",
+  "model": "w-santa-hat",
+  "slot": "head",
+  "name": "Winter hat",
+  "icon": "🎅",
+  "cost": 20,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a red winter hat with a white fluffy trim and pompom, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "round-glasses",
+  "model": "w-round-glasses",
+  "slot": "face",
+  "name": "Round glasses",
+  "icon": "👓",
+  "cost": 15,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of round glasses with thin gold frames, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "square-glasses",
+  "model": "w-square-glasses",
+  "slot": "face",
+  "name": "Square glasses",
+  "icon": "🤓",
+  "cost": 15,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of thick square black-rimmed glasses, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "star-shades",
+  "model": "w-star-shades",
+  "slot": "face",
+  "name": "Star sunglasses",
+  "icon": "⭐",
+  "cost": 25,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of star-shaped sunglasses with yellow frames, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "heart-shades",
+  "model": "w-heart-shades",
+  "slot": "face",
+  "name": "Heart sunglasses",
+  "icon": "💗",
+  "cost": 25,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of heart-shaped sunglasses with pink frames, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "aviators",
+  "model": "w-aviators",
+  "slot": "face",
+  "name": "Aviator shades",
+  "icon": "🕶️",
+  "cost": 25,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of aviator sunglasses with gold frames, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "pixel-shades",
+  "model": "w-pixel-shades",
+  "slot": "face",
+  "name": "Pixel shades",
+  "icon": "😎",
+  "cost": 30,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of blocky black pixel-art sunglasses, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "swim-goggles",
+  "model": "w-swim-goggles",
+  "slot": "face",
+  "name": "Swim goggles",
+  "icon": "🏊",
+  "cost": 15,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of swimming goggles with a blue strap, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "ski-goggles",
+  "model": "w-ski-goggles",
+  "slot": "face",
+  "name": "Ski goggles",
+  "icon": "⛷️",
+  "cost": 20,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of ski goggles with a reflective orange lens and a strap, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "lab-goggles",
+  "model": "w-lab-goggles",
+  "slot": "face",
+  "name": "Lab goggles",
+  "icon": "🧪",
+  "cost": 20,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of clear science lab safety goggles, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "monocle",
+  "model": "w-monocle",
+  "slot": "face",
+  "name": "Monocle",
+  "icon": "🧐",
+  "cost": 30,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a gold monocle on a small chain, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "3d-glasses",
+  "model": "w-3d-glasses",
+  "slot": "face",
+  "name": "3D glasses",
+  "icon": "🎬",
+  "cost": 15,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of cardboard 3D glasses with one red and one blue lens, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "cateye-glasses",
+  "model": "w-cateye-glasses",
+  "slot": "face",
+  "name": "Cat-eye glasses",
+  "icon": "🐾",
+  "cost": 20,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of cat-eye glasses with teal frames, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "moon-glasses",
+  "model": "w-moon-glasses",
+  "slot": "face",
+  "name": "Reading glasses",
+  "icon": "📖",
+  "cost": 15,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of half-moon reading glasses, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "rainbow-shades",
+  "model": "w-rainbow-shades",
+  "slot": "face",
+  "name": "Rainbow shades",
+  "icon": "🌈",
+  "cost": 25,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of sunglasses with rainbow gradient lenses, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "snorkel",
+  "model": "w-snorkel",
+  "slot": "face",
+  "name": "Snorkel mask",
+  "icon": "🤿",
+  "cost": 25,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a snorkel diving mask with a snorkel tube, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "backpack",
+  "model": "w-backpack",
+  "slot": "back",
+  "name": "School backpack",
+  "icon": "🎒",
+  "cost": 20,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a school backpack with two straps and a front pocket, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "jetpack",
+  "model": "w-jetpack",
+  "slot": "back",
+  "name": "Toy jetpack",
+  "icon": "🚀",
+  "cost": 70,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a toy rocket jetpack with two rocket boosters and straps, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "butterfly-wings",
+  "model": "w-butterfly-wings",
+  "slot": "back",
+  "name": "Butterfly wings",
+  "icon": "🦋",
+  "cost": 50,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of colourful butterfly wings, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "bee-wings",
+  "model": "w-bee-wings",
+  "slot": "back",
+  "name": "Bee wings",
+  "icon": "🐝",
+  "cost": 40,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of small clear bee wings with a striped yellow and black harness, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "dragon-wings",
+  "model": "w-dragon-wings",
+  "slot": "back",
+  "name": "Dragon wings",
+  "icon": "🐉",
+  "cost": 60,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of cute cartoon dragon wings in purple, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "bird-wings",
+  "model": "w-bird-wings",
+  "slot": "back",
+  "name": "Feather wings",
+  "icon": "🪶",
+  "cost": 55,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a pair of white feathered bird wings, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "turtle-shell",
+  "model": "w-turtle-shell",
+  "slot": "back",
+  "name": "Turtle shell pack",
+  "icon": "🐢",
+  "cost": 35,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a backpack shaped like a green turtle shell, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "teddy-pack",
+  "model": "w-teddy-pack",
+  "slot": "back",
+  "name": "Teddy backpack",
+  "icon": "🧸",
+  "cost": 35,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a backpack shaped like a brown teddy bear, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "panda-pack",
+  "model": "w-panda-pack",
+  "slot": "back",
+  "name": "Panda backpack",
+  "icon": "🐼",
+  "cost": 35,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a backpack shaped like a cute panda, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "guitar",
+  "model": "w-guitar",
+  "slot": "back",
+  "name": "Guitar",
+  "icon": "🎸",
+  "cost": 45,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: an acoustic guitar with a strap, seen from the back, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "violin-case",
+  "model": "w-violin-case",
+  "slot": "back",
+  "name": "Violin case",
+  "icon": "🎻",
+  "cost": 30,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a violin case with a shoulder strap, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "skateboard",
+  "model": "w-skateboard",
+  "slot": "back",
+  "name": "Skateboard",
+  "icon": "🛹",
+  "cost": 30,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a skateboard with colourful wheels, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "rucksack",
+  "model": "w-rucksack",
+  "slot": "back",
+  "name": "Hiking rucksack",
+  "icon": "🏕️",
+  "cost": 30,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a hiking rucksack with a rolled sleeping mat on top, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "red-cape",
+  "model": "w-red-cape",
+  "slot": "back",
+  "name": "Hero cape",
+  "icon": "🦸",
+  "cost": 40,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a short red superhero cape with a collar, hanging straight, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "star-cape",
+  "model": "w-star-cape",
+  "slot": "back",
+  "name": "Star cape",
+  "icon": "✨",
+  "cost": 45,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a short navy blue cape covered in golden stars, hanging straight, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "pi-cape",
+  "model": "w-pi-cape",
+  "slot": "back",
+  "name": "Pi cape",
+  "icon": "🥧",
+  "cost": 50,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a short teal cape with a big golden pi symbol, hanging straight, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "shark-pack",
+  "model": "w-shark-pack",
+  "slot": "back",
+  "name": "Shark backpack",
+  "icon": "🦈",
+  "cost": 40,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a backpack shaped like a cute plush shark, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "dino-spikes",
+  "model": "w-dino-spikes",
+  "slot": "back",
+  "name": "Dino spikes",
+  "icon": "🦕",
+  "cost": 35,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a backpack with a row of soft green dinosaur spikes and a little tail, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "snail-shell",
+  "model": "w-snail-shell",
+  "slot": "back",
+  "name": "Snail shell",
+  "icon": "🐌",
+  "cost": 35,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a backpack shaped like a spiral snail shell, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "balloon-pack",
+  "model": "w-balloon-pack",
+  "slot": "back",
+  "name": "Balloon bunch",
+  "icon": "🎈",
+  "cost": 30,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a small backpack with a bunch of colourful balloons tied to it, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "lunchbox-pack",
+  "model": "w-lunchbox-pack",
+  "slot": "back",
+  "name": "Lunchbox pack",
+  "icon": "🍱",
+  "cost": 20,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a backpack shaped like a lunchbox, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "map-tube",
+  "model": "w-map-tube",
+  "slot": "back",
+  "name": "Map tube",
+  "icon": "🗺️",
+  "cost": 20,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a cylinder map tube with a strap and a rolled map poking out, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "quilted-pack",
+  "model": "w-quilted-pack",
+  "slot": "back",
+  "name": "Rainbow backpack",
+  "icon": "🌈",
+  "cost": 30,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a backpack with rainbow stripes, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "tool-pack",
+  "model": "w-tool-pack",
+  "slot": "back",
+  "name": "Ruler backpack",
+  "icon": "📏",
+  "cost": 25,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a backpack with a ruler, a set square and pencils poking out, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "kite",
+  "model": "w-kite",
+  "slot": "back",
+  "name": "Kite",
+  "icon": "🪁",
+  "cost": 30,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a diamond kite with a ribbon tail, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "calculator",
+  "model": "w-calculator",
+  "slot": "hand",
+  "name": "Calculator",
+  "icon": "🧮",
+  "cost": 20,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a chunky scientific calculator, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "pencil",
+  "model": "w-pencil",
+  "slot": "hand",
+  "name": "Pencil",
+  "icon": "✏️",
+  "cost": 10,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a yellow pencil with a pink eraser, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "ruler",
+  "model": "w-ruler",
+  "slot": "hand",
+  "name": "Ruler",
+  "icon": "📏",
+  "cost": 10,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a wooden ruler, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "protractor",
+  "model": "w-protractor",
+  "slot": "hand",
+  "name": "Protractor",
+  "icon": "📐",
+  "cost": 15,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a clear plastic semicircle protractor, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "book",
+  "model": "w-book",
+  "slot": "hand",
+  "name": "Maths book",
+  "icon": "📘",
+  "cost": 15,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a hardback book with a blue cover, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "magnifier",
+  "model": "w-magnifier",
+  "slot": "hand",
+  "name": "Magnifying glass",
+  "icon": "🔍",
+  "cost": 20,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a magnifying glass with a wooden handle, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "torch",
+  "model": "w-torch",
+  "slot": "hand",
+  "name": "Torch",
+  "icon": "🔦",
+  "cost": 15,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a flashlight torch, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "net",
+  "model": "w-net",
+  "slot": "hand",
+  "name": "Butterfly net",
+  "icon": "🦋",
+  "cost": 20,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a butterfly net on a long wooden handle, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "ice-cream",
+  "model": "w-ice-cream",
+  "slot": "hand",
+  "name": "Ice cream",
+  "icon": "🍦",
+  "cost": 15,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: an ice-cream cone with two scoops, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "balloon",
+  "model": "w-balloon",
+  "slot": "hand",
+  "name": "Balloon",
+  "icon": "🎈",
+  "cost": 10,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a red balloon on a string, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "lollipop",
+  "model": "w-lollipop",
+  "slot": "hand",
+  "name": "Lollipop",
+  "icon": "🍭",
+  "cost": 10,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a big swirl lollipop, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "umbrella",
+  "model": "w-umbrella",
+  "slot": "hand",
+  "name": "Umbrella",
+  "icon": "☂️",
+  "cost": 20,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a closed folded umbrella with a curved handle, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "bouquet",
+  "model": "w-bouquet",
+  "slot": "hand",
+  "name": "Flowers",
+  "icon": "💐",
+  "cost": 20,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a small bouquet of flowers, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "wand",
+  "model": "w-wand",
+  "slot": "hand",
+  "name": "Star wand",
+  "icon": "🪄",
+  "cost": 35,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a magic wand with a golden star on the tip, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "trophy",
+  "model": "w-trophy",
+  "slot": "hand",
+  "name": "Trophy",
+  "icon": "🏆",
+  "cost": 50,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a small golden trophy cup, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "paintbrush",
+  "model": "w-paintbrush",
+  "slot": "hand",
+  "name": "Paintbrush",
+  "icon": "🖌️",
+  "cost": 15,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a big paintbrush with blue paint on the tip, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "spyglass",
+  "model": "w-spyglass",
+  "slot": "hand",
+  "name": "Spyglass",
+  "icon": "🔭",
+  "cost": 25,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a small brass telescope spyglass, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "basketball",
+  "model": "w-basketball",
+  "slot": "hand",
+  "name": "Basketball",
+  "icon": "🏀",
+  "cost": 15,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a basketball, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "racket",
+  "model": "w-racket",
+  "slot": "hand",
+  "name": "Tennis racket",
+  "icon": "🎾",
+  "cost": 20,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a tennis racket, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "fishing-rod",
+  "model": "w-fishing-rod",
+  "slot": "hand",
+  "name": "Fishing rod",
+  "icon": "🎣",
+  "cost": 25,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a fishing rod with a reel and a float on the line, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "watering-can",
+  "model": "w-watering-can",
+  "slot": "hand",
+  "name": "Watering can",
+  "icon": "🚿",
+  "cost": 15,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a small metal watering can, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "teddy",
+  "model": "w-teddy",
+  "slot": "hand",
+  "name": "Teddy bear",
+  "icon": "🧸",
+  "cost": 25,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a small teddy bear, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "lantern",
+  "model": "w-lantern",
+  "slot": "hand",
+  "name": "Lantern",
+  "icon": "🏮",
+  "cost": 25,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a hand lantern with a glowing light, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "bubble-wand",
+  "model": "w-bubble-wand",
+  "slot": "hand",
+  "name": "Bubble wand",
+  "icon": "🫧",
+  "cost": 15,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a bubble wand with a few soap bubbles, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ },
+ {
+  "id": "flashcards",
+  "model": "w-flashcards",
+  "slot": "hand",
+  "name": "Flashcards",
+  "icon": "🗂️",
+  "cost": 15,
+  "prompt": "Stylized cartoon wearable accessory for a kids game avatar: a small stack of flashcards with a rubber band, shown on its own, not worn. Chunky simple shapes, soft colours, single object, centered, no background.",
+  "neg": "person, head, face, body, mannequin, hands, text, letters, extra objects"
+ }
+]

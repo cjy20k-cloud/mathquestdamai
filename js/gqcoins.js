@@ -29,6 +29,21 @@
     earned: function () { led = load(); return led.earned; },
     /* a finished gym quiz: score out of n. Returns {coins, kind, score, max, perfect, best} (see coin-core.js) */
     quiz: function (gymId, score, n) { return change(function (l) { return C.award(l, 'Q:' + gymId, score, n, Date.now()); }); },
+    /* a finished duel against another player. A win pays DUEL.win coins and a draw DUEL.draw, but only when you got at
+       least half the questions right, and only for the first DUEL.perDay paid duels each day (so duels can't be farmed).
+       Kept in the ledger as part 'D:<day>' (n = paid duels that day, c = coins). Returns {coins, left} (left = paid duels left today). */
+    duel: function (result, score, n, oppName) {
+      var D = window.GQCoins.DUEL, now = Date.now(), key = 'D:' + C.day(now);
+      return change(function (l) {
+        var p = l.parts[key] || {b: -1, m: 1, p: 0, i: 0, d: C.day(now), n: 0, c: 0, t: now};
+        var pay = result === 'win' ? D.win : result === 'draw' ? D.draw : 0;
+        if (!pay || score * 2 < n || p.n >= D.perDay) return {coins: 0, left: Math.max(0, D.perDay - p.n), why: !pay ? '' : score * 2 < n ? 'half' : 'limit'};
+        p.n++; p.c += pay; p.t = now; l.parts[key] = p; l.earned += pay;
+        l.log.push({t: now, k: 'duel', p: (result === 'win' ? 'Duel won' : 'Duel drawn') + (oppName ? ' vs ' + String(oppName).slice(0, 20) : ''), c: pay});
+        return {coins: pay, left: D.perDay - p.n};
+      });
+    },
+    DUEL: {win: 5, draw: 2, perDay: 5},
     /* has this gym already paid its first-perfect coins? */
     paid: function (gymId) { led = load(); var p = led.parts['Q:' + gymId]; return !!(p && p.p); },
     /* Badges and scores from before coins existed: a badge is a perfect quiz, so each held badge pays its first-perfect 10 coins

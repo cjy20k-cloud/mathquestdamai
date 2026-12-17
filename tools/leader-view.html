@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Gym leader viewer</title>
+<!-- Dev tool: shows the generated gym leaders (assets/leaders/*.glb) side by side in the 3D World's lighting.
+     Open /tools/leader-view.html?m=prime,zoomie,penny on the local server. -->
+<style>html,body{margin:0;height:100%;background:#f1dcbd;font:14px sans-serif}#info{position:fixed;left:8px;top:8px;background:#fff8;padding:6px 10px;border-radius:8px}</style>
+<div id="info"></div>
+<script type="importmap">{"imports": {"three": "../vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from '../vendor/three/three.module.min.js';
+import {GLTFLoader} from '../vendor/three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from '../vendor/three/addons/libs/meshopt_decoder.module.js';
+const names = (new URLSearchParams(location.search).get('m') || 'prime,zoomie,penny').split(',');
+const r = new THREE.WebGLRenderer({antialias: true}); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#f1dcbd');
+scene.add(new THREE.HemisphereLight('#c3d8f2', '#7a6248', 1.55));
+const sun = new THREE.DirectionalLight('#ffcf94', 3.6); sun.position.set(6, 5, 8); scene.add(sun);
+const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100); cam.position.set(0, 1.6, 6.5 + names.length); cam.lookAt(0, 0.9, 0);
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), group = new THREE.Group(); scene.add(group);
+const info = [];
+await Promise.all(names.map(async (n, i) => {
+  const g = await loader.loadAsync('../assets/leaders/' + n + '.glb'), o = g.scene, box = new THREE.Box3().setFromObject(o), size = box.getSize(new THREE.Vector3());
+  const s = 1.9 / size.y; o.scale.setScalar(s); o.position.set((i - (names.length - 1) / 2) * 2.3 - (box.min.x + size.x / 2) * s, -box.min.y * s, -(box.min.z + size.z / 2) * s);
+  let tris = 0; o.traverse(m => { if (m.isMesh) tris += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; });
+  info[i] = n + ': ' + Math.round(tris) + ' tris'; group.add(o);
+}));
+document.getElementById('info').textContent = info.join(' · ');
+window.__spin = 0;
+r.setAnimationLoop(() => { group.children.forEach(o => o.rotation.y = window.__spin); r.render(scene, cam); });
+</script>
