@@ -2,18 +2,16 @@
    - wind: filtered noise with slow random gusts, louder near island edges, on bridges and up high
    - waterfalls: a rushing noise that grows as you get near a fall
    - animals: barks, meows and purrs, moos, chick cheeps, a fox yip and bird chirps, panned and faded by distance
-   - humming: a silly "mm-hm-hm" tune, one note per hop while your character skips
    The audio starts on the first click or key press (browsers block sound before that). The mute choice is kept in
    localStorage under gq.w3d.mute. */
 
 const KEY = 'gq.w3d.mute';
-const TUNE = [0, 2, 4, 0, 4, 5, 7, 7, 9, 7, 5, 4, 2, 4, 0, -1, 0, 4, 7, 12, 11, 7, 4, 2];   // semitones above the base note
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export function makeSound() {
   let ac = null, master = null, muted = false, noise = null;
   try { muted = localStorage.getItem(KEY) === '1'; } catch (e) {}
-  let wind = null, water = null, hum = null, tuneI = 0, humIdle = 9, calls = 0;
+  let wind = null, water = null, calls = 0;
 
   function noiseBuf() {
     const n = ac.sampleRate * 2, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
@@ -36,14 +34,6 @@ export function makeSound() {
     { const src = loopNoise(), lp = ac.createBiquadFilter(), hp = ac.createBiquadFilter(), g = ac.createGain(), pan = ac.createStereoPanner();
       lp.type = 'lowpass'; lp.frequency.value = 1500; hp.type = 'highpass'; hp.frequency.value = 180; g.gain.value = 0;
       src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(pan); pan.connect(master); water = {g, pan}; }
-    // the hummer: a buzzy voice through "mm" formants, with vibrato
-    { const o = ac.createOscillator(), o2 = ac.createOscillator(), f1 = ac.createBiquadFilter(), f2 = ac.createBiquadFilter(), g = ac.createGain(), vib = ac.createOscillator(), vg = ac.createGain();
-      o.type = 'sawtooth'; o2.type = 'triangle'; o2.detune.value = 7;
-      f1.type = 'lowpass'; f1.frequency.value = 700; f1.Q.value = 2.5; f2.type = 'peaking'; f2.frequency.value = 260; f2.gain.value = 9; f2.Q.value = 1.5;
-      vib.frequency.value = 5.5; vg.gain.value = 6; vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
-      const og = ac.createGain(); og.gain.value = 0.5; o2.connect(og);
-      o.connect(f2); og.connect(f2); f2.connect(f1); f1.connect(g); g.gain.value = 0; g.connect(master);
-      o.start(); o2.start(); vib.start(); hum = {o, o2, g, f1}; }
   }
   ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, start, {passive: true}));
 
@@ -117,18 +107,8 @@ export function makeSound() {
     setTimeout(() => { calls--; out.disconnect(); }, (len + 0.5) * 1000);
   }
 
-  /* ---------- humming: called on every hop of the local player's skip ---------- */
-  const HUM = 0.3;   // hum loudness (turned down 70% on 18 Dec: it was too loud)
-  function hop() {
-    if (!ac || !hum) return;
-    const t = ac.currentTime, base = 196;   // G3, then the tune
-    const f = base * Math.pow(2, TUNE[tuneI++ % TUNE.length] / 12);
-    hum.o.frequency.setTargetAtTime(f, t, 0.025); hum.o2.frequency.setTargetAtTime(f, t, 0.025);
-    // a little "hm" accent on each note
-    hum.g.gain.cancelScheduledValues(t); hum.g.gain.setTargetAtTime(HUM * 0.2, t, 0.02); hum.g.gain.setTargetAtTime(HUM * 0.11, t + 0.08, 0.06);
-    hum.f1.frequency.setTargetAtTime(900, t, 0.02); hum.f1.frequency.setTargetAtTime(600, t + 0.06, 0.08);
-    humIdle = 0;
-  }
+  /* humming was removed on 18 Dec 2026 (the user found it annoying); hop() stays so callers keep working */
+  function hop() {}
 
   /* ---------- per frame ---------- */
   /* s: {x, y, z, yaw (camera), edge 0..1 (near an island edge / on a bridge), falls: [{x, y, z}], animals, flocks} */
@@ -158,9 +138,7 @@ export function makeSound() {
       const b = fl.birds[Math.floor(Math.random() * fl.birds.length)]; if (!b) continue;
       const p = b.g.position; if (Math.hypot(p.x - s.x, p.z - s.z) < 60 && Math.random() < 0.5 * dt) voice('bird', p.x, p.y, p.z, 70);
     }
-    // humming fades out soon after the last hop
-    const wasOn = humIdle <= 0.45; humIdle += dt; if (wasOn && humIdle > 0.45 && hum) hum.g.gain.setTargetAtTime(0, now, 0.12);
   }
 
-  return {update, hop, voice, start, setMuted, get muted() { return muted; }, debug: () => ({ac, master, wind, water, hum, calls})};
+  return {update, hop, voice, start, setMuted, get muted() { return muted; }, debug: () => ({ac, master, wind, water, calls})};
 }

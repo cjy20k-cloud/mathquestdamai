@@ -13,6 +13,7 @@ import {makeWildlife} from './animals.js';
 import {makeIsland, dressWorld, ropeBridge} from './islands.js';
 import {LEADERS, leaderModel, portrait, dressGym} from './leaders.js';
 import {makeSound} from './sound.js';
+import {THEMES} from './themes.js';
 import {POSES, poseFrame, pickPose} from './poses.js';
 import {HOME, HOME_PAD, CELL as HCELL, CATALOG, BY_ID, CATS, WALLS, ROOFS, MAX_ITEMS, makeHomeIsland, cleanLayout} from './home.js';
 import {WEAR, SLOTS, WEAR_BY_ID, priceOf, loadWear, saveWear, wornList, cleanWorn, wornKey, dress} from './wear.js';
@@ -29,7 +30,6 @@ function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>>
 let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800); }
 
 const LEVELS = ['', 'Sec 1 Meadow', 'Sec 2 Ridge', 'Sec 3 Highlands', 'Sec 4 Summit'];
-const LEVEL_GRASS = ['', '#7fd36b', '#9bd85a', '#c9d65a', '#e6c95e'];
 const DIRS = [null, [0, -1], [1, 0], [0, 1], [-1, 0]];
 const NAMES = {M: ['Ethan', 'Marcus', 'Daniel', 'Aiden', 'Jun Wei', 'Kai', 'Ravi', 'Haziq', 'Zhi Hao', 'Isaac'], F: ['Mei Ling', 'Sarah', 'Aisha', 'Priya', 'Chloe', 'Jia Hui', 'Nur', 'Hannah', 'Ruby', 'Kavya']};
 const EMOTES = ['👋 Hi!', '⚔️ Duel me!', '👏 Nice one!', '🤝 Good game!'];
@@ -92,6 +92,7 @@ const walk = {discs: [], bridges: []};   // where you can stand
 const colliders = [];                     // {x, z, r} you cannot walk through
 const interact = [];                      // {kind, x, z, r, ...}
 const townViews = [];                     // for culling and badge updates
+const themeAnim = [];                    // themed things that move (fireflies)
 const islands = [];                       // {L, x, z, r} for map labels
 const pads = [];                          // warp pads: {x, z, big, label, gv}
 let gymIndex = {};
@@ -202,7 +203,7 @@ function buildWorld() {
   // level islands, bridges, towns
   const byLevel = {1: [], 2: [], 3: [], 4: []};
   cont.towns.forEach(t => byLevel[t.level] && byLevel[t.level].push(t));
-  const pav = {pillar: [], roof: [], base: [], plaza: [], sign: []};
+  const pav = {pillar: [], roof: [], base: [], plaza: [], sign: [], gyms: []};
   const trees = [];
   for (let L = 1; L <= 4; L++) {
     const list = byLevel[L]; if (!list.length) continue;
@@ -210,10 +211,10 @@ function buildWorld() {
     const cols = Math.ceil(Math.sqrt(list.length)), rows = Math.ceil(list.length / cols);
     const IR = Math.hypot(cols * CELL / 2, rows * CELL / 2) + 2;
     const D = HUB_R + BRIDGE + IR, cx = dx * D, cz = dz * D;
-    island(cx, cz, IR, LEVEL_GRASS[L]); islands.push({L, x: cx, z: cz, r: IR});
+    island(cx, cz, IR, THEMES[L].grass); islands.push({L, x: cx, z: cz, r: IR, dx, dz});
     const locked = false;   // every level island is open to everyone (17 Dec 2026)
     bridge(dx * (HUB_R - 1.5), dz * (HUB_R - 1.5), dx * (D - IR + 1.5), dz * (D - IR + 1.5), 7, locked, L);
-    const lsign = textSprite([{text: LEVELS[L], size: 54}, {text: list.length + ' towns', size: 30, color: '#ffe08a', bold: false}], {height: 1.6});
+    const lsign = textSprite([{text: LEVELS[L], size: 54}, {text: THEMES[L].name + ' · ' + list.length + ' towns', size: 30, color: '#ffe08a', bold: false}], {height: 1.6});
     lsign.position.set(dx * (D - IR + 6), 6, dz * (D - IR + 6)); scene.add(lsign);
     if (!locked) addPad(dx * (D - IR + 5) + px * 4.5, dz * (D - IR + 5) + pz * 4.5, true, LEVELS[L]);
     list.forEach((t, i) => {
@@ -226,29 +227,29 @@ function buildWorld() {
     for (let k = 0; k < 26; k++) {
       const a = R() * Math.PI * 2, rr = IR - 3 - R() * 4, x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr;
       if (Math.abs((x - dx * (D - IR)) * px + (z - dz * (D - IR)) * pz) < 6 && ((x - cx) * dx + (z - cz) * dz) < 0) continue;  // keep the bridge entrance clear
-      trees.push({x, z, s: 0.8 + R() * 0.7});
+      trees.push({x, z, s: 0.8 + R() * 0.7, L});
     }
   }
   for (let k = 0; k < 22; k++) { const a = R() * Math.PI * 2; if (DIRS.slice(1).some(([dx, dz]) => Math.abs(Math.cos(a) * dz - Math.sin(a) * dx) < 0.14 && Math.cos(a) * dx + Math.sin(a) * dz > 0)) continue; const rr = HUB_R - 3 - R() * 4, tx = Math.cos(a) * rr, tz = Math.sin(a) * rr; if (stations.some(o => (o.x - tx) ** 2 + (o.z - tz) ** 2 < 36)) continue; trees.push({x: tx, z: tz, s: 0.8 + R() * 0.6}); }
   // shared instanced meshes for every pavilion, plaza and tree
-  if (A.pavilion) { const w = fitWidth('pavilion', 3.6); scene.add(instanceProp('pavilion', pav.base.map(b => ({x: b.x, z: b.z, ry: b.ry - Math.PI / 4, sx: w})), {receive: true})); }
-  else {
-  scene.add(instanced(new THREE.CylinderGeometry(0.16, 0.18, 2.6, 8), pav.pillar, '#fdfdff', 0.08));
-  scene.add(instanced(new THREE.ConeGeometry(1.85, 1.3, 4), pav.roof, null, 0.05));
-  scene.add(instanced(new THREE.CylinderGeometry(1.6, 1.75, 0.3, 4), pav.base, '#e7ecff', 0.04, {receive: true}));
-  }
+  // each level island has its own style of gym building (themes.js)
+  for (let L = 1; L <= 4; L++) { const list = pav.gyms.filter(p => p.L === L); if (list.length) scene.add(THEMES[L].pavilions(list)); }
   scene.add(instanced(new THREE.CylinderGeometry(11, 11, 0.2, 40), pav.plaza, null, 0, {receive: true, shadow: false}));
   if (A.signpost) { const h = fitHeight('signpost', 4.2); scene.add(instanceProp('signpost', pav.sign.map(p => ({x: p.x, z: p.z, ry: p.ry || 0, sx: h})))); }
   else scene.add(instanced(new THREE.CylinderGeometry(0.12, 0.12, 4, 8), pav.sign, '#1b1f4b', 0));
+  for (let L = 1; L <= 4; L++) { const list = trees.filter(t => t.L === L); if (list.length) scene.add(THEMES[L].trees(list, R)); }
+  const hubTrees = trees.filter(t => !t.L);
   if (A['tree-round'] && A['tree-pine']) {
     const hr = fitHeight('tree-round', 4.6), hp = fitHeight('tree-pine', 5.2);
-    scene.add(instanceProp('tree-round', trees.filter((t, i) => i % 3).map(t => ({x: t.x, z: t.z, ry: t.x * 3, sx: hr * t.s}))));
-    scene.add(instanceProp('tree-pine', trees.filter((t, i) => !(i % 3)).map(t => ({x: t.x, z: t.z, ry: t.z * 3, sx: hp * t.s}))));
+    scene.add(instanceProp('tree-round', hubTrees.filter((t, i) => i % 3).map(t => ({x: t.x, z: t.z, ry: t.x * 3, sx: hr * t.s}))));
+    scene.add(instanceProp('tree-pine', hubTrees.filter((t, i) => !(i % 3)).map(t => ({x: t.x, z: t.z, ry: t.z * 3, sx: hp * t.s}))));
   } else {
-  scene.add(instanced(new THREE.CylinderGeometry(0.22, 0.3, 1.6, 8), trees.map(t => ({x: t.x, y: 0.8 * t.s, z: t.z, s: [t.s, t.s, t.s]})), '#8a5a35', 0.08));
-  scene.add(instanced(new THREE.IcosahedronGeometry(1.3, 0), trees.map(t => ({x: t.x, y: 2.3 * t.s, z: t.z, ry: t.x, s: [t.s, t.s * 1.1, t.s], c: ['#3fae5a', '#4cc06a', '#2f9a52'][Math.abs(Math.round(t.x * 7)) % 3]})), null, 0.06));
+  scene.add(instanced(new THREE.CylinderGeometry(0.22, 0.3, 1.6, 8), hubTrees.map(t => ({x: t.x, y: 0.8 * t.s, z: t.z, s: [t.s, t.s, t.s]})), '#8a5a35', 0.08));
+  scene.add(instanced(new THREE.IcosahedronGeometry(1.3, 0), hubTrees.map(t => ({x: t.x, y: 2.3 * t.s, z: t.z, ry: t.x, s: [t.s, t.s * 1.1, t.s], c: ['#3fae5a', '#4cc06a', '#2f9a52'][Math.abs(Math.round(t.x * 7)) % 3]})), null, 0.06));
   }
   trees.forEach(t => colliders.push({x: t.x, z: t.z, r: 0.5 * t.s}));
+  // each level island's landmarks: a great tree, a temple peak, a pagoda, a palace; a gateway over each entrance
+  for (const isle of islands) { const th = THEMES[isle.L].landmarks(isle, R, freeGround); scene.add(th.group); colliders.push(...th.colliders); th.group.traverse(o => { if (o.userData.animate) themeAnim.push(o); }); }
 
   buildHomeIsland();
   buildToolLibrary();
@@ -275,7 +276,7 @@ function buildWorld() {
     const a = R() * Math.PI * 2, rr = 30 + R() * 200; s.position.set(Math.cos(a) * rr, 12 + R() * 30, Math.sin(a) * rr); s.userData.bob = R() * 6; scene.add(s); floaters.push(s);
   }
 }
-const sound = makeSound(), sndHop = () => sound.hop();
+const sound = makeSound();
 let clouds = null, wildlife = null, world = null; const floaters = [], wet = [];
 /* true when nothing stands at (x, z): no plaza, town, station, collider, warp pad or bridge entrance within pad */
 function freeGround(x, z, pad = 0) {
@@ -298,7 +299,7 @@ function coachFace(gv) { return gv.portrait ? '<img class="lportrait" src="' + g
 
 function buildTown(t, tx, tz, L, pav) {
   const hue = (hashStr(t.id) % 360) / 360;
-  pav.plaza.push({x: tx, y: 0.02, z: tz, c: new THREE.Color().setHSL(hue, 0.35, 0.86).getStyle()});
+  pav.plaza.push({x: tx, y: 0.02, z: tz, c: new THREE.Color(THEMES[L].plaza).offsetHSL((hue - 0.5) * 0.04, 0, (hue - 0.5) * 0.04).getStyle()});
   pav.sign.push({x: tx, y: 2, z: tz, ry: Math.atan2(-tx, -tz) + Math.PI / 2});
   colliders.push({x: tx, z: tz, r: 0.5});
   const detail = new THREE.Group(); scene.add(detail);
@@ -314,7 +315,7 @@ function buildTown(t, tx, tz, L, pav) {
       pav.pillar.push({x: gx + ox * c + oz * s, y: 1.6, z: gz - ox * s + oz * c});
     });
     pav.roof.push({x: gx, y: 3.5, z: gz, ry: ry + Math.PI / 4, c: col});
-    pav.base.push({x: gx, y: 0.15, z: gz, ry: ry + Math.PI / 4});
+    pav.base.push({x: gx, y: 0.15, z: gz, ry: ry + Math.PI / 4}); pav.gyms.push({x: gx, z: gz, ry, c: col, L});
     colliders.push({x: gx, z: gz, r: 1.7});
     const ex = tx + Math.cos(a) * 5.2, ez = tz + Math.sin(a) * 5.2, info = expertFor(g);
     const gv = {g, x: ex, z: ez, ry, info, col, char: null, marker: null, hasBank: !!BANKS[g.id], gx, gz};
@@ -974,10 +975,11 @@ function frame() {
   for (const st of stations) if ((st.x - camera.position.x) ** 2 + (st.z - camera.position.z) ** 2 < 90 * 90) st.update(dt, t);
   for (const tv of townViews) if (tv.detail.visible) for (const gv of tv.gyms) { if (gv.char) gv.char.userData.animate(dt, 0, false); if (gv.marker) gv.marker.position.y = 2.75 + Math.sin(t * 2 + gv.x) * 0.12; }
   floaters.forEach(s => { s.position.y += Math.sin(t + s.userData.bob) * dt * 0.6; });
+  for (const o of themeAnim) o.userData.animate(t);
   if (clouds) clouds.rotation.y += dt * 0.004;
   if (wildlife) wildlife.update(dt, player.pos);
   if (world) world.update(dt, t);
-  player.char.userData.onHop = sndHop;   // the local player hums a note on every skip
+  // (the skip used to hum a note on every hop; the humming was removed on 18 Dec 2026)
   sound.update(dt, {x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: cam.yaw + Math.PI, edge: edgeNear(player.pos.x, player.pos.z),
     falls: world ? world.falls : null, animals: wildlife ? wildlife.animals : null, flocks: wildlife ? wildlife.flocks : null});
   if (home && onHome(camera.position.x, camera.position.z)) home.update(dt, t);
