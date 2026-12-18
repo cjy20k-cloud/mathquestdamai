@@ -26,7 +26,7 @@ export const MOUNTS = [
    ripple: a wave runs nose to tail, stronger at the edges; puff: the surface breathes in and out in soft lumps */
 const DEFORM = {
   pony: {mode: 2, legTop: 0.42, swing: 0.5}, alpaca: {mode: 2, legTop: 0.38, swing: 0.45}, tortoise: {mode: 2, legTop: 0.24, swing: 0.6},
-  pelican: {mode: 1, wing0: 0.3, pivY: 0.62, base: -0.75, stroke: 0.75}, dragon: {mode: 1, wing0: 0.38, pivY: 0.62},
+  pelican: {mode: 1, wing0: 0.3, pivY: 0.62, base: -0.75, stroke: 0.75}, dragon: {mode: 1, wing0: 0.24, pivY: 0.62, stroke: 1.7},
   carpet: {mode: 3}, cloud: {mode: 4},
 };
 const DEFORM_GLSL = `
