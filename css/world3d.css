@@ -52,6 +52,9 @@ kbd{display:inline-block;min-width:1.6em;padding:0 .4em;border:2px solid var(--i
 #prompt span{background:var(--card);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:14px;padding:6px 14px;font:800 17px var(--disp);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #emotes{position:absolute;left:12px;bottom:12px;display:flex;gap:4px}
 #emotes button{font-size:20px;background:none;border:0;cursor:pointer;padding:2px 4px;border-radius:8px}#emotes button:hover{background:var(--accent-bg)}
+#moves{position:absolute;left:12px;bottom:64px;display:flex;flex-direction:column;gap:2px;padding:6px;z-index:5}
+#moves[hidden]{display:none}
+#moves button{font:inherit;font-size:15px;text-align:left;background:none;border:0;cursor:pointer;padding:6px 10px;border-radius:8px;white-space:nowrap}#moves button span{font-weight:700}#moves button:hover{background:var(--accent-bg)}
 #emotes button.on{background:#ffe08a;box-shadow:inset 0 0 0 2px var(--gold)}
 #joy{position:absolute;left:28px;bottom:80px;width:120px;height:120px;border-radius:50%;background:rgba(27,31,75,.28);border:3px solid rgba(255,255,255,.7);display:none;touch-action:none}
 #joy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff;border:3px solid var(--ink)}

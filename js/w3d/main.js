@@ -14,9 +14,9 @@ import {makeSkyFliers} from './skyfliers.js';
 import {makeIsland, dressWorld, ropeBridge} from './islands.js';
 import {LEADERS, leaderModel, portrait, dressGym} from './leaders.js';
 import {makeSound} from './sound.js';
-import {makeAnimeLook} from './anime.js';
+import {makeCelShade} from './celshade.js';
 import {THEMES} from './themes.js';
-import {POSES, poseFrame, pickPose} from './poses.js';
+import {POSES, MOVES, poseFrame, pickPose} from './poses.js';
 import {HOME, HOME_PAD, CELL as HCELL, CATALOG, BY_ID, CATS, WALLS, ROOFS, MAX_ITEMS, makeHomeIsland, cleanLayout} from './home.js';
 import {WEAR, SLOTS, WEAR_BY_ID, priceOf, loadWear, saveWear, wornList, cleanWorn, wornKey, dress} from './wear.js';
 import {TOOLS, TOOL_GROUPS, TOOL_BY_ID, toolsForTown} from './tools.js';
@@ -74,7 +74,7 @@ scene.fog = new THREE.Fog('#f1dcbd', 70, 400);
 const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 2000);
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
-const anime = makeAnimeLook(renderer, scene, camera);   // optional cel-shaded look with ink outlines (the 🎨 button)
+const cel = makeCelShade(renderer, scene, camera);   // optional cel shaded look with ink outlines (the 🎨 button)
 
 scene.add(new THREE.HemisphereLight('#c3d8f2', '#7a6248', 1.55));
 const sun = new THREE.DirectionalLight('#ffcf94', 3.6);
@@ -364,17 +364,10 @@ function cullTowns() {
 }
 
 /* ---------------- characters ---------------- */
-let style3d = load('gq.w3d.style', '3d') === '3d';
 const wear = loadWear();   // things to wear: what this player owns and has on (wear.js)
-function makeChar(cfg, use3d) { return (use3d && hasStudents() && modelCharacter(cfg && cfg.sex)) || buildCharacter(cfg); }
-function setStyle(on) {
-  style3d = on; save('gq.w3d.style', on ? '3d' : 'classic');
-  const old = player.char, c = makeChar(profile.char, on);
-  c.position.copy(old.position); c.rotation.y = old.rotation.y;
-  [player.tag, player.bubble].forEach(x => { if (x) c.add(x); });
-  scene.remove(old); scene.add(c); player.char = c; dress(c, wardrobe ? wardrobe.try : wear.on);
-  toast(on ? 'Character: 3D student' : 'Character: your Gym Quest avatar');
-}
+/* everyone is a 3D student; the old code-built avatar was removed on 18 Dec 2026 and is only a backup for when the
+   student models could not be downloaded, so nobody is left without a body */
+function makeChar(cfg) { return (hasStudents() && modelCharacter(cfg && cfg.sex)) || buildCharacter(cfg); }
 
 /* ---------------- player and camera ---------------- */
 const player = {pos: new THREE.Vector3(0, 0, 18), vel: new THREE.Vector3(), ry: Math.PI, speed: 0, air: false, safe: new THREE.Vector3(0, 0, 18), char: null, tag: null, bubble: null, bubbleT: 0, waveT: 0};
@@ -396,6 +389,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyC') $('#bWear').click();
   if (e.code === 'KeyV') { if (nearPlayer) visit(nearPlayer); else openIsles(); }
   if (/^Digit[1-4]$/.test(e.code)) emote(+e.code.slice(5) - 1);
+  if (/^Digit[5-9]$/.test(e.code)) doMove(MOVES[+e.code.slice(5) - 5]);
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
@@ -428,9 +422,13 @@ $('#bAct').onclick = () => doAction('E');
 $('#bDuel').onclick = () => doAction('F');
 $('#bMap').onclick = () => toggleMap();
 $('#mini').onclick = () => toggleMap();
-$('#bStyle').onclick = () => setStyle(!style3d);
 $('#bHome').onclick = () => { try { net && net.close(); } catch (e) {} location.href = 'index.html#me'; };   // My profile: badges, coins, class code (the 2D map is gone)
 $('#emotes').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (b) emote(+b.dataset.e); });
+/* the 💃 moves menu: five animations (poses.js MOVES), also on keys 5-9 */
+$('#moves').innerHTML = MOVES.map((k, i) => '<button data-m="' + k + '" title="Key ' + (i + 5) + '">' + POSES[k].icon + ' <span>' + POSES[k].label + '</span></button>').join('');
+$('#bMoves').onclick = e => { e.stopPropagation(); $('#moves').hidden = !$('#moves').hidden; };
+$('#moves').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { doMove(b.dataset.m); $('#moves').hidden = true; } });
+addEventListener('pointerdown', e => { if (!e.target.closest('#moves, #bMoves')) $('#moves').hidden = true; });
 
 function updatePlayer(dt) {
   let ix = 0, iz = 0;
@@ -631,6 +629,11 @@ function wrapLines(text, max = 24, rows = 3) {
 }
 /* win / lose poses (poses.js): played on your character after a duel or a gym challenge, and shown to the other players */
 function playPose(win) { const name = pickPose(win); player.pose = {name, t: 0}; net && net.send({t: 'pose', k: name}); return POSES[name].label; }
+let lastMove = 0;
+function doMove(name) {   // play one of the 💃 moves on your character (walking stops it) and show it to the other players
+  if (!POSES[name] || busy || !player.char || performance.now() - lastMove < 600) return; lastMove = performance.now();
+  player.pose = {name, t: 0}; net && net.send({t: 'pose', k: name});
+}
 function stepPose(h, dt) {
   if (!h.pose || !h.char || !h.char.userData.pose) return;
   h.pose.t += dt; const P = POSES[h.pose.name];
@@ -667,7 +670,7 @@ function startNet() {
     const name = cleanName(m.n), lv = num(m.lv, 1, 4, 1), wins = num(m.w, 0, 9999, 0);
     if (!rp) {
       const cfg = m.c && typeof m.c === 'object' ? {sex: m.c.sex === 'F' ? 'F' : 'M', outfit: num(m.c.outfit, 0, 2), hair: num(m.c.hair, 0, 15), acc: num(m.c.acc, -1, 9, -1), skin: num(m.c.skin, 0, 4, 1), hairc: num(m.c.hairc, 0, 6)} : AV.randomCfg(name);
-      rp = {id: m.from, name, lv, wins: -1, wk: '', char: makeChar(cfg, !!m.m3), pos: new THREE.Vector3(), tpos: new THREE.Vector3(), ry: 0, try: 0, speed: 0, last: 0, tag: null, bubble: null, bubbleT: 0};
+      rp = {id: m.from, name, lv, wins: -1, wk: '', char: makeChar(cfg), pos: new THREE.Vector3(), tpos: new THREE.Vector3(), ry: 0, try: 0, speed: 0, last: 0, tag: null, bubble: null, bubbleT: 0};
       rp.char.add(new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 24), new THREE.MeshBasicMaterial({color: '#5b7cff', side: THREE.DoubleSide})).rotateX(-Math.PI / 2).translateZ(0.03));
       scene.add(rp.char); remotes.set(m.from, rp);
       rp.pos.set(num(m.p?.[0], -1e4, 1e4), num(m.p?.[1], -100, 100), num(m.p?.[2], -1e4, 1e4));
@@ -694,7 +697,7 @@ function dropRemote(id) {
 function sendState() {
   if (!net) return;
   const p = player.pos;
-  net.send({t: 's', n: profile.name, c: profile.char || undefined, lv: profile.level, w: stats.wins, p: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], r: +player.ry.toFixed(2), v: +player.speed.toFixed(1), a: player.air ? 1 : 0, b: busy ? 1 : 0, m3: style3d && hasStudents() ? 1 : 0, hi: onHome() ? homeId() : undefined, wr: wornList(wear.on)});
+  net.send({t: 's', n: profile.name, c: profile.char || undefined, lv: profile.level, w: stats.wins, p: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], r: +player.ry.toFixed(2), v: +player.speed.toFixed(1), a: player.air ? 1 : 0, b: busy ? 1 : 0, m3: hasStudents() ? 1 : 0, hi: onHome() ? homeId() : undefined, wr: wornList(wear.on)});
 }
 function updateRemotes(dt) {
   const now = performance.now();
@@ -702,7 +705,7 @@ function updateRemotes(dt) {
     if (now - rp.last > 6000) { dropRemote(rp.id); continue; }
     rp.pos.lerp(rp.tpos, Math.min(1, dt * 10));
     let d = rp.try - rp.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); rp.ry += d * Math.min(1, dt * 10);
-    rp.char.position.copy(rp.pos); rp.char.rotation.y = rp.ry; rp.char.userData.animate(dt, rp.speed, rp.air); stepPose(rp, dt);
+    rp.char.position.copy(rp.pos); rp.char.rotation.y = rp.ry; rp.char.userData.animate(dt, rp.speed, rp.air); if (rp.pose && rp.speed > 0.5) endPose(rp); else stepPose(rp, dt);
     rp.char.visible = !onHome(rp.pos.x, rp.pos.z) || rp.hi === homeId();   // everyone's island sits in the same place: show only those on the island I see
     if (rp.bubble) { rp.bubbleT -= dt; if (rp.bubbleT <= 0) { rp.char.remove(rp.bubble); disposeSprite(rp.bubble); rp.bubble = null; } }
   }
@@ -995,7 +998,7 @@ function frame() {
   if ((mapT -= dt) <= 0) { mapT = 0.15; drawMap(mctx, mini.width, mini.height, player.pos.x, player.pos.z, 0.9, false); if (!$('#bigmap').hidden) drawBig(); }
   if (padRing) { padRing.material.opacity = 0.55 + Math.sin(t * 3) * 0.3; padRing.rotation.y += dt * 0.6; padBeams.forEach(b => b.material.opacity = 0.16 + Math.sin(t * 2) * 0.06); }
   viewOffset();
-  anime.render();   // the normal draw, or the anime look when it is switched on
+  cel.render();   // the normal draw, or the cel shaded look when it is switched on
   requestAnimationFrame(frame);
 }
 
@@ -1309,8 +1312,8 @@ function buildClick() {
   burst(HOME.x + b.gx * HCELL, 1.5, HOME.z + b.gz * HCELL); toast('🎉 ' + b.def.name + ' built! −' + b.def.cost + ' coins');
   drawBuild(); ghostAt(); hud();
 }
-function animeBtn() { const b = $('#bAnime'); if (b) { b.classList.toggle('on', anime.on); b.title = 'Anime look: ' + (anime.on ? 'on' : 'off'); } }
-if ($('#bAnime')) { animeBtn(); $('#bAnime').onclick = () => { anime.set(!anime.on); animeBtn(); toast(anime.on ? '🎨 Anime look on' : '🎨 Normal look'); }; }
+function celBtn() { const b = $('#bCel'); if (b) { b.classList.toggle('on', cel.on); b.title = 'Cel shaded look: ' + (cel.on ? 'on' : 'off'); } }
+if ($('#bCel')) { celBtn(); $('#bCel').onclick = () => { cel.set(!cel.on); celBtn(); toast(cel.on ? '🎨 Cel shaded look on' : '🎨 Normal look'); }; }
 if ($('#bSound')) { soundBtn(); $('#bSound').onclick = () => { sound.start(); sound.setMuted(!sound.muted); soundBtn(); }; }
 $('#bIsland').onclick = () => { if (homeOwner === 'me' && onHome()) (build ? exitBuild() : openBuild()); else goHome(); };
 
@@ -1421,7 +1424,7 @@ addEventListener('message', e => { if (e.origin === location.origin && e.data &&
   prog = load(progKey(), {badges: {}, attempts: {}}); prog.best = prog.best || {}; prog.attempts = prog.attempts || {}; prog.badges = prog.badges || {};
   if (!profile.char) profile.char = AV.randomCfg(profile.name);
   buildWorld();
-  player.char = makeChar(profile.char, style3d); scene.add(player.char); dress(player.char, wear.on);
+  player.char = makeChar(profile.char); scene.add(player.char); dress(player.char, wear.on);
   player.tag = nameTag(profile.name, profile.level, 0, '#ffffff'); player.tag.position.y = 2.55; player.char.add(player.tag);
   cam.yaw = 0; cam.target.set(0, 1.7, 18); camera.position.set(0, 6, 27);
   startNet(); hud(); cullTowns();
@@ -1431,6 +1434,6 @@ addEventListener('message', e => { if (e.origin === location.origin && e.data &&
   if (!load('gq.w3d.seenhelp', false)) { $('#help').hidden = false; save('gq.w3d.seenhelp', true); }
   $('#helpBtn').onclick = () => { $('#help').hidden = !$('#help').hidden; };
   $('#help').onclick = () => { $('#help').hidden = true; };
-  window.__gq3d = {anime, player, cam, playPose, fliers: () => fliers, remotes, wildlife: () => wildlife, world: () => world, sound, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }, pads, warpTo, openWarp, toggleMap, mapV, gymIndex, home: () => home, goHome, openBuild, exitBuild, visit, build: () => build, openTool, openLibrary, closeTool, toolOpen: () => toolOpen, openIsles, cloud: () => cloud};
+  window.__gq3d = {cel, player, cam, playPose, fliers: () => fliers, remotes, wildlife: () => wildlife, world: () => world, sound, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }, pads, warpTo, openWarp, toggleMap, mapV, gymIndex, home: () => home, goHome, openBuild, exitBuild, visit, build: () => build, openTool, openLibrary, closeTool, toolOpen: () => toolOpen, openIsles, cloud: () => cloud};
   frame();
 })();

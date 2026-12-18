@@ -1,20 +1,20 @@
-/* Gym Quest 3D: the optional "anime look".
+/* Gym Quest 3D: the optional "cel shaded" look.
    When it is on, the world is first drawn into an off-screen picture (colour + depth), then one full-screen pass:
-   - tone maps it the usual way, then flattens the shading into a few soft cel bands (like hand-painted anime)
+   - tone maps it the usual way, then flattens the shading into a few soft cel bands (like a hand-painted cartoon)
    - makes the colours brighter and more saturated, with a little extra warmth in the highlights
    - draws dark ink outlines wherever the depth jumps (the edges of characters, buildings, trees and islands);
      far-away lines fade so the distance stays soft
    When it is off, nothing here runs and the game draws exactly as before. The choice is kept per device in
-   localStorage under gq.w3d.anime. If the off-screen picture cannot be made (very old devices), the switch
+   localStorage under gq.w3d.cel. If the off-screen picture cannot be made (very old devices), the switch
    simply stays off. */
 
 import * as THREE from '../../vendor/three/three.module.min.js';
 
-const KEY = 'gq.w3d.anime';
+const KEY = 'gq.w3d.cel', OLD_KEY = 'gq.w3d.anime';   // it was called the anime look until 18 Dec 2026
 
-export function makeAnimeLook(renderer, scene, camera) {
+export function makeCelShade(renderer, scene, camera) {
   let on = false, rt = null, failed = false;
-  try { on = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  try { const v = localStorage.getItem(KEY); on = (v == null ? localStorage.getItem(OLD_KEY) : v) === '1'; } catch (e) {}
 
   const mat = new THREE.ShaderMaterial({
     uniforms: {
@@ -44,7 +44,7 @@ export function makeAnimeLook(renderer, scene, camera) {
         // brighter, more saturated colours, a touch of warm light in the highlights
         float g = luma(c); c = mix(vec3(g), c, 1.38);
         c += vec3(0.035, 0.02, -0.005) * smoothstep(0.55, 0.95, g);
-        // anime shadows are cool: tint the darker bands violet-blue
+        // cel shadows are cool: tint the darker bands violet-blue
         c = mix(c, c * vec3(0.86, 0.9, 1.18), 1.0 - smoothstep(0.22, 0.55, q));
         // ink lines where the depth jumps (relative to distance, so lines stay even near and far)
         float d = lin(vUv);
@@ -86,7 +86,7 @@ export function makeAnimeLook(renderer, scene, camera) {
       renderer.setRenderTarget(t); renderer.render(scene, camera);
       renderer.setRenderTarget(null); renderer.render(qScene, qCam);
     } catch (e) {
-      console.warn('anime look off:', e); failed = true; on = false; renderer.setRenderTarget(null); renderer.render(scene, camera);
+      console.warn('cel shaded look off:', e); failed = true; on = false; renderer.setRenderTarget(null); renderer.render(scene, camera);
     }
   }
 

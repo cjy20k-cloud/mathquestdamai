@@ -1,5 +1,6 @@
-/* Gym Quest 3D: win and lose poses for the players' characters, played after a duel or a gym challenge.
-   Six of each, picked at random. A pose is a function of time t (seconds) that returns "channels":
+/* Gym Quest 3D: win and lose poses for the players' characters, played after a duel or a gym challenge
+   (six of each, picked at random), and five "moves" a player can do any time from the 💃 menu or keys 5-9
+   (dance, stretch, robot, squats, sit and relax; win: null marks a move). A pose is a function of time t (seconds) that returns "channels":
      armL / armR: {out, fwd, bend}  out = raised sideways (0 down, ~2.8 straight up), fwd = swung forward/up, bend = elbow
      legL / legR: {out, fwd, knee}  fwd = swung forward, knee = bend
      lean (forward +), tilt (side), nod (head down +), turnHead, y (body up/down), spin (turn about y), roll (whole-body side tip)
@@ -74,8 +75,43 @@ export const POSES = {
     c.armL.out = 0.7 * k; c.armR.out = 0.7 * k; c.armL.bend = 1.5 * k; c.armR.bend = 1.5 * k; c.armL.fwd = 0.5 * k; c.armR.fwd = 0.5 * k;
     c.y = sh * 0.07; c.tilt = 0.18 * k; c.nod = -0.1 * k;
   }},
+  /* ---------- moves: any time, from the 💃 menu (walking stops them) ---------- */
+  groove: {win: null, label: 'Happy dance', icon: '💃', dur: 6.5, f(t, c) {   // side steps with a bounce, arms pumping in turn, a spin in the middle
+    const k = ease(t / 0.3), b = S(t * 7), a = S(t * 3.5), sp = ease((t - 3.0) / 0.8);
+    c.roll = b * 0.1 * k; c.y = Math.abs(b) * 0.1 * k; c.tilt = a * 0.12 * k; c.turnHead = -a * 0.2 * k; c.nod = Math.abs(b) * 0.12 * k;
+    c.armL.fwd = (0.9 + Math.max(0, a) * 1.2) * k; c.armR.fwd = (0.9 + Math.max(0, -a) * 1.2) * k; c.armL.bend = 1.3 * k; c.armR.bend = 1.3 * k;
+    c.armL.out = 0.3 * k; c.armR.out = 0.3 * k;
+    c.legL.knee = Math.max(0, b) * 0.55 * k; c.legR.knee = Math.max(0, -b) * 0.55 * k; c.legL.out = Math.max(0, a) * 0.25 * k; c.legR.out = Math.max(0, -a) * 0.25 * k;
+    c.spin = sp * PI * 2;
+  }},
+  stretch: {win: null, label: 'Big stretch', icon: '🙆', dur: 7.5, f(t, c) {   // reach for the sky on tiptoe, bend to each side, then touch the toes
+    const up = ease(t / 0.8) * (1 - ease((t - 5.0) / 0.6)), side = t > 2.2 && t < 5.0 ? S((t - 2.2) / 2.8 * PI * 2) : 0, toe = ease((t - 5.0) / 0.7);
+    c.armL.fwd = 2.8 * up + 0.5 * toe; c.armR.fwd = 2.8 * up + 0.5 * toe; c.armL.out = 0.3 * up + 0.2 * toe; c.armR.out = 0.3 * up + 0.2 * toe;   // swung forward and up = a straight reach
+    c.y = (t < 2.2 ? 0.12 : 0.04) * up; c.lean = -0.12 * up * (t < 2.2 ? 1 : 0) + 1.05 * toe; c.nod = -0.25 * up * (t < 2.2 ? 1 : 0) + 0.3 * toe;
+    c.tilt = side * 0.38 * up; c.roll = side * 0.12 * up;
+  }},
+  robot: {win: null, label: 'Robot dance', icon: '🤖', dur: 6.5, f(t, c) {   // stiff, snappy moves: everything jumps to the next position every half beat
+    const k = ease(t / 0.25), beat = Math.floor(t * 2.6), q = n => [0, 1, 0, -1][(beat + n) % 4];
+    c.armL.out = 0.35 * k; c.armR.out = 0.35 * k; c.armL.bend = 1.57 * k; c.armR.bend = 1.57 * k;
+    c.armL.fwd = (0.3 + 0.9 * Math.max(0, q(0))) * k; c.armR.fwd = (0.3 + 0.9 * Math.max(0, -q(0))) * k;
+    c.turnHead = q(1) * 0.45 * k; c.spin = q(2) * 0.35 * k; c.tilt = q(3) * 0.08 * k;
+    c.legL.knee = Math.max(0, q(0)) * 0.3 * k; c.legR.knee = Math.max(0, -q(0)) * 0.3 * k; c.y = -Math.abs(q(0)) * 0.04 * k;
+  }},
+  squats: {win: null, label: 'Warm-up squats', icon: '🏋️', dur: 6.5, f(t, c) {   // four slow squats with the arms straight out in front
+    const k = ease(t / 0.4), d = t < 6.0 ? (1 - Math.cos(t / 1.5 * PI * 2)) / 2 : 0;
+    c.armL.fwd = 1.5 * k; c.armR.fwd = 1.5 * k; c.armL.out = 0.1 * k; c.armR.out = 0.1 * k;
+    c.legL.fwd = 0.95 * d; c.legR.fwd = 0.95 * d; c.legL.knee = 1.6 * d; c.legR.knee = 1.6 * d; c.legL.out = 0.18 * d; c.legR.out = 0.18 * d;
+    c.y = -0.42 * d; c.lean = 0.38 * d; c.nod = -0.25 * d;
+  }},
+  relax: {win: null, label: 'Sit and relax', icon: '🧘', dur: 9, f(t, c) {   // sits down cross-legged, hands on knees, slow calm breaths
+    const k = ease(t / 0.6), br = S(t * 1.6) * 0.5 + 0.5;
+    c.y = -0.62 * k + br * 0.02 * k; c.legL.fwd = 1.35 * k; c.legR.fwd = 1.35 * k; c.legL.out = 0.75 * k; c.legR.out = 0.75 * k; c.legL.knee = 1.9 * k; c.legR.knee = 1.9 * k;
+    c.armL.out = 0.45 * k; c.armR.out = 0.45 * k; c.armL.fwd = 0.55 * k; c.armR.fwd = 0.55 * k; c.armL.bend = 0.7 * k; c.armR.bend = 0.7 * k;
+    c.nod = (0.12 + br * 0.08) * k; c.lean = -0.05 * k;
+  }},
 };
-export const WIN = Object.keys(POSES).filter(k => POSES[k].win), LOSE = Object.keys(POSES).filter(k => !POSES[k].win);
+export const WIN = Object.keys(POSES).filter(k => POSES[k].win === true), LOSE = Object.keys(POSES).filter(k => POSES[k].win === false);
+export const MOVES = Object.keys(POSES).filter(k => POSES[k].win === null);   // the 💃 menu, in order
 export const pickPose = win => { const L = win ? WIN : LOSE; return L[Math.floor(Math.random() * L.length)]; };
 /* channels for pose `name` at time t, fading in at the start and out at the end */
 export function poseFrame(name, t) {
