@@ -638,7 +638,13 @@ function stepPose(h, dt) {
   if (!h.pose || !h.char || !h.char.userData.pose) return;
   h.pose.t += dt; const P = POSES[h.pose.name];
   if (!P || h.pose.t >= P.dur) return endPose(h);
-  h.char.userData.pose(poseFrame(h.pose.name, h.pose.t));
+  const c = poseFrame(h.pose.name, h.pose.t); h.char.userData.pose(c);
+  if (h === player && c.drift) {   // the moonwalk: glide backwards, but only onto open ground (never off an edge, into water or a wall)
+    const p = player.pos, d = c.drift * dt, nx = p.x - Math.sin(player.ry) * d, nz = p.z - Math.cos(player.ry) * d;
+    if (groundAt(nx, nz) !== null && !blocked(nx, nz) && !colliders.some(o => (nx - o.x) ** 2 + (nz - o.z) ** 2 < (o.r + 0.4) ** 2)) {
+      p.x = nx; p.z = nz; player.lastX = nx; player.lastZ = nz; player.char.position.copy(p);   // lastX/Z too, so the glide is not taken for walking
+    }
+  }
 }
 function endPose(h) { if (h.char && h.char.userData.pose) h.char.userData.pose(poseFrame('', 0)); h.pose = null; }
 function setBubble(holder, text, secs = 3) {

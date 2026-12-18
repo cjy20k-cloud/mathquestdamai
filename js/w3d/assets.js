@@ -142,7 +142,8 @@ export function modelCharacter(sex) {
   for (const n of Object.keys(B)) if (B[n].parent) axes[n] = {x: axisIn(B[n], new THREE.Vector3(1, 0, 0)), y: axisIn(B[n], new THREE.Vector3(0, 1, 0)), z: axisIn(B[n], new THREE.Vector3(0, 0, 1))};
   const tq = new THREE.Quaternion(), base = Object.keys(B).map(n => [B[n], B[n].quaternion.clone(), B[n].position.clone()]);
   const turn = (n, ax, ang) => { if (B[n] && axes[n] && ang) B[n].quaternion.premultiply(tq.setFromAxisAngle(axes[n][ax], ang)); };
-  let hop = 0, blend = 0, phase = 0; const baseY = body.position.y;
+  let hop = 0, blend = 0, phase = 0; const baseY = body.position.y, baseZ = body.position.z;
+  const PIVOT = HEIGHT * 0.5;   // flips turn about the hips, not the feet
   outer.userData = {
     model: true, head: body, rig: {rest},
     /* a goofy skip: two hops per cycle, high knees, the opposite arm flung up, lean back, sway and a head bobble.
@@ -167,7 +168,7 @@ export function modelCharacter(sex) {
       // jumping: knees up and arms out
       turn('LeftUpLeg', 'x', F * hop * 0.6); turn('LeftLeg', 'x', -F * hop * 0.9); turn('LeftArm', 'z', -hop * 0.9); turn('RightArm', 'z', hop * 0.9);
       body.rotation.x = SKIP.back * w * 0.1;   // lean back, chest out
-      body.position.y = baseY + w * Math.abs(sn) * 0.32;
+      body.position.y = baseY + w * Math.abs(sn) * 0.32; body.position.z = baseZ;
     },
     wave() { body.position.y = -src.minY * s + Math.abs(Math.sin(performance.now() / 120)) * 0.12; },
     /* a win / lose pose (poses.js channels), turned on top of the base pose after animate() */
@@ -184,7 +185,10 @@ export function modelCharacter(sex) {
       turn('LeftLeg', 'x', -F * c.legL.knee); turn('RightLeg', 'x', -F * c.legR.knee);
       turn('Spine', 'x', -F * c.lean); turn('Spine', 'z', c.tilt * 0.5);
       turn('Head', 'x', -F * c.nod); turn('Head', 'z', c.tilt * 0.6); turn('Head', 'y', c.turnHead);
-      body.position.y = baseY + c.y; body.rotation.set(0, c.spin, c.roll);
+      // flip: head over heels about the hips (+ = backwards); the feet swing round the hip point
+      const r = SKIP.back * (c.flip || 0);
+      body.position.y = baseY + c.y + PIVOT * (1 - Math.cos(r)); body.position.z = baseZ - PIVOT * Math.sin(r);
+      body.rotation.set(r, c.spin, c.roll);
     }
   };
   return outer;

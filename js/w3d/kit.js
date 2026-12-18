@@ -176,7 +176,7 @@ export function buildCharacter(cfg) {
     pose(c) {
       [[arms[0], c.armL, -1], [arms[1], c.armR, 1]].forEach(([a, p, s]) => { a.rotation.z = s * (0.12 + p.out); a.rotation.x = -(p.fwd + p.bend * 0.35); });
       [[legs[0], c.legL, -1], [legs[1], c.legR, 1]].forEach(([l, p, s]) => { l.rotation.x = -p.fwd; l.rotation.z = s * p.out; });
-      rig.position.y = c.y; rig.rotation.set(c.lean, c.spin, -c.roll - c.tilt * 0.4);
+      rig.position.y = c.y; rig.rotation.set(c.lean - (c.flip || 0), c.spin, -c.roll - c.tilt * 0.4);
       headG.rotation.set(c.nod, c.turnHead, -c.tilt);
     }
   };

@@ -1,12 +1,13 @@
 /* Gym Quest 3D: win and lose poses for the players' characters, played after a duel or a gym challenge
-   (six of each, picked at random), and five "moves" a player can do any time from the 💃 menu or keys 5-9
-   (dance, stretch, robot, squats, sit and relax; win: null marks a move). A pose is a function of time t (seconds) that returns "channels":
+   (six of each, picked at random), and ten "moves" a player can do any time from the 💃 menu
+   (the first five also on keys 5-9; win: null marks a move). A pose is a function of time t (seconds) that returns "channels":
      armL / armR: {out, fwd, bend}  out = raised sideways (0 down, ~2.8 straight up), fwd = swung forward/up, bend = elbow
      legL / legR: {out, fwd, knee}  fwd = swung forward, knee = bend
-     lean (forward +), tilt (side), nod (head down +), turnHead, y (body up/down), spin (turn about y), roll (whole-body side tip)
+     lean (forward +), tilt (side), nod (head down +), turnHead, y (body up/down), spin (turn about y), roll (whole-body side tip),
+     flip (head over heels about the hips, + = backwards), drift (metres a second the player glides backwards: the moonwalk)
    Each character (kit.js code-built, assets.js rigged) maps the channels onto its own parts with userData.pose(ch).
    All moves are made up for this game: cheerful, a bit silly, never mean. */
-const Z = () => ({armL: {out: 0, fwd: 0, bend: 0}, armR: {out: 0, fwd: 0, bend: 0}, legL: {out: 0, fwd: 0, knee: 0}, legR: {out: 0, fwd: 0, knee: 0}, lean: 0, tilt: 0, nod: 0, turnHead: 0, y: 0, spin: 0, roll: 0});
+const Z = () => ({armL: {out: 0, fwd: 0, bend: 0}, armR: {out: 0, fwd: 0, bend: 0}, legL: {out: 0, fwd: 0, knee: 0}, legR: {out: 0, fwd: 0, knee: 0}, lean: 0, tilt: 0, nod: 0, turnHead: 0, y: 0, spin: 0, roll: 0, flip: 0, drift: 0});
 const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 const S = Math.sin, PI = Math.PI;
 
@@ -109,6 +110,45 @@ export const POSES = {
     c.armL.out = 0.45 * k; c.armR.out = 0.45 * k; c.armL.fwd = 0.55 * k; c.armR.fwd = 0.55 * k; c.armL.bend = 0.7 * k; c.armR.bend = 0.7 * k;
     c.nod = (0.12 + br * 0.08) * k; c.lean = -0.05 * k;
   }},
+  moonwalk: {win: null, label: 'Moonwalk', icon: '🕺', dur: 5.2, f(t, c) {   // glides backwards while the feet look like they walk forwards
+    const k = ease(t / 0.3) * (1 - ease((t - 4.5) / 0.4)), s = S(t * 7);
+    c.drift = 1.15 * k;
+    c.legL.knee = Math.max(0, s) * 0.95 * k; c.legL.fwd = Math.max(0, s) * 0.3 * k; c.legR.knee = Math.max(0, -s) * 0.95 * k; c.legR.fwd = Math.max(0, -s) * 0.3 * k;
+    c.y = -Math.abs(s) * 0.03 * k; c.lean = 0.12 * k; c.nod = (0.1 + Math.abs(s) * 0.1) * k;
+    c.armL.fwd = (0.25 + Math.max(0, -s) * 0.25) * k; c.armR.fwd = (0.25 + Math.max(0, s) * 0.25) * k; c.armL.bend = 0.9 * k; c.armR.bend = 0.9 * k; c.armL.out = 0.2 * k; c.armR.out = 0.2 * k;
+  }},
+  backflip: {win: null, label: 'Backflip', icon: '🤸', dur: 2.8, f(t, c) {   // crouch, spring up, tuck and turn right over backwards, land and ta-da!
+    const cr = t < 0.45 ? S(t / 0.45 * PI) : 0, u = (t - 0.4) / 0.85, air = u > 0 && u < 1 ? 1 : 0;
+    const land = t > 1.25 && t < 1.65 ? S((t - 1.25) / 0.4 * PI) : 0, ta = ease((t - 1.6) / 0.35);
+    c.flip = PI * 2 * ease((t - 0.45) / 0.6);   // the turn is done before the feet come down
+    c.y = air * 4 * u * (1 - u) * 1.4 - cr * 0.3 - land * 0.25;
+    const tuck = air * S(u * PI);
+    c.legL.fwd = tuck * 1.5; c.legR.fwd = tuck * 1.5; c.legL.knee = tuck * 2.0 + (cr + land) * 0.9; c.legR.knee = tuck * 2.0 + (cr + land) * 0.9;
+    c.armL.fwd = -0.6 * cr + tuck * 1.4; c.armR.fwd = -0.6 * cr + tuck * 1.4; c.armL.bend = tuck * 1.2; c.armR.bend = tuck * 1.2;
+    c.lean = cr * 0.35 + land * 0.3;
+    c.armL.out = 2.5 * ta; c.armR.out = 2.5 * ta; c.nod = -0.2 * ta;
+  }},
+  handstand: {win: null, label: 'Handstand', icon: '🙃', dur: 6.0, f(t, c) {   // kicks up onto the hands, wobbles a little, then comes back down
+    const up = ease((t - 0.3) / 0.7) * (1 - ease((t - 4.4) / 0.7)), wob = S(t * 4.5) * 0.06 * up;
+    c.flip = -PI * up + wob;
+    c.y = 0.72 * up;   // lifted so the hands, not the head, rest on the ground
+    c.armL.fwd = 2.95 * up; c.armR.fwd = 2.95 * up; c.armL.out = 0.25 * up; c.armR.out = 0.25 * up;
+    c.legL.out = 0.12 * up; c.legR.out = 0.12 * up; c.legR.knee = S(t * 2.2) * 0.25 * up; c.nod = -0.3 * up; c.roll = S(t * 3) * 0.05 * up;
+  }},
+  kata: {win: null, label: 'Karate moves', icon: '🥋', dur: 5.5, f(t, c) {   // a wide stance, punch, punch, a high kick and a bow
+    const k = ease(t / 0.3) * (1 - ease((t - 4.2) / 0.4)), p1 = t > 0.6 && t < 1.3 ? S((t - 0.6) / 0.7 * PI) : 0, p2 = t > 1.3 && t < 2.0 ? S((t - 1.3) / 0.7 * PI) : 0;
+    const kick = t > 2.2 && t < 3.4 ? S((t - 2.2) / 1.2 * PI) : 0, bow = t > 4.4 ? S(Math.min(1, (t - 4.4) / 0.9) * PI) : 0;
+    c.legL.out = 0.35 * k * (1 - kick); c.legR.out = 0.35 * k; c.legL.knee = 0.45 * k * (1 - kick); c.legR.knee = 0.45 * k; c.y = -0.16 * k + kick * 0.05;
+    c.armL.fwd = (0.8 + p1 * 0.75) * k; c.armL.bend = (1.9 - p1 * 1.8) * k; c.armR.fwd = (0.8 + p2 * 0.75) * k; c.armR.bend = (1.9 - p2 * 1.8) * k;
+    c.spin = 0.35 * (p1 - p2) * k;
+    c.legL.fwd = kick * 1.75; c.lean = -kick * 0.3 + bow * 0.6; c.nod = bow * 0.3; c.tilt = kick * 0.12;
+  }},
+  floorspin: {win: null, label: 'Floor spin', icon: '🌀', dur: 5.0, f(t, c) {   // drops to the floor, leans back on the hands and spins round twice with the legs out
+    const k = ease(t / 0.5) * (1 - ease((t - 4.2) / 0.6));
+    c.y = -0.62 * k; c.legL.fwd = 1.4 * k; c.legR.fwd = 1.25 * k; c.legL.out = 0.4 * k; c.legR.out = 0.25 * k; c.legR.knee = 0.6 * k;
+    c.lean = -0.45 * k; c.armL.fwd = -0.8 * k; c.armR.fwd = -0.8 * k; c.armL.out = 0.3 * k; c.armR.out = 0.3 * k; c.nod = -0.15 * k;
+    c.spin = PI * 4 * ease((t - 0.6) / 3.5);
+  }},
 };
 export const WIN = Object.keys(POSES).filter(k => POSES[k].win === true), LOSE = Object.keys(POSES).filter(k => POSES[k].win === false);
 export const MOVES = Object.keys(POSES).filter(k => POSES[k].win === null);   // the 💃 menu, in order
@@ -118,6 +158,6 @@ export function poseFrame(name, t) {
   const P = POSES[name], c = Z(); if (!P) return c;
   P.f(t, c);
   const fade = ease(Math.min(t / 0.15, (P.dur - t) / 0.35));
-  if (fade < 1) { for (const k of ['armL', 'armR', 'legL', 'legR']) for (const j in c[k]) c[k][j] *= fade; for (const k of ['lean', 'tilt', 'nod', 'turnHead', 'y', 'roll']) c[k] *= fade; }   // spin is left alone: a twirl ends a whole turn round
+  if (fade < 1) { for (const k of ['armL', 'armR', 'legL', 'legR']) for (const j in c[k]) c[k][j] *= fade; for (const k of ['lean', 'tilt', 'nod', 'turnHead', 'y', 'roll']) c[k] *= fade; }   // spin and flip are left alone: they end a whole turn round
   return c;
 }
