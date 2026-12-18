@@ -99,7 +99,7 @@ function dragon(main, belly, wingCol) {
   const spade = mesh(flatShape([[0, 0], [0.45, -0.4], [0, -0.9], [-0.45, -0.4]], 0.06), bm); g.add(spade);
   const legs = [[-0.6, 0.6], [0.6, 0.6], [-0.6, -1.2], [0.6, -1.2]].map(([x, z]) => { const l = mesh(new THREE.CapsuleGeometry(0.16, 0.5, 4, 8), m, x, -0.9, z); l.rotation.x = 0.8; g.add(l); return l; });
   void legs;
-  let ph = Math.random() * 6;
+  let ph = Math.random() * 6, last = 0;
   return {g, update(dt, flapRate, glide) {   // body waves, wings flap (slowly when gliding)
     ph += dt * flapRate;
     for (let i = 0; i < segs.length; i++) { const z = 1.6 - i * 0.95, wave = Math.sin(ph * 0.5 - i * 0.7); segs[i].position.set(wave * 0.18 * i * 0.25, Math.sin(ph * 0.5 - i * 0.6) * 0.15 * (i * 0.2), z); }
@@ -107,6 +107,7 @@ function dragon(main, belly, wingCol) {
     const tip = segs[segs.length - 1].position; spade.position.set(tip.x, tip.y, tip.z - 0.45); spade.rotation.x = Math.PI / 2;
     const f = glide ? Math.sin(ph * 0.4) * 0.12 + 0.1 : Math.sin(ph) * 0.75;
     wings[0].rotation.z = -f; wings[1].rotation.z = f;
+    const down = !glide && last > 0 && f <= 0; last = f; return down;   // true on each wing downstroke (for the whoosh)
   }};
 }
 function bird(kind) {
@@ -189,6 +190,8 @@ function crosser(o, R, box) {
 export function makeSkyFliers(scene, R) {
   const root = new THREE.Group(); scene.add(root);
   const live = [];   // {step(dt)}
+  const noisy = [];  // {kind: 'jet' | 'airliner', o}: engines that sound.js hums while near
+  const events = []; // {kind: 'roar' | 'flap', x, y, z}: one-shot sounds, read and cleared by sound.js each frame
   const tmp = new THREE.Vector3();
 
   // stunt jets in threes, each leaving coloured smoke
@@ -196,6 +199,7 @@ export function makeSkyFliers(scene, R) {
     const lead = new THREE.Group(); root.add(lead);
     const smoke = ['#ff5a4a', '#ffffff', '#4a8aff'], planes = team.map(([a, b], i) => { const p = jet(a, b); p.position.set([0, -7, 7][i], 0, [0, -7, -7][i]); lead.add(p); return p; });
     const trails = planes.map((p, i) => { const t = trail(ti ? ['#ffd84a', '#ffffff', '#ffd84a'][i] : smoke[i], 70, 4.5); root.add(t.pts); return t; });
+    noisy.push({kind: 'jet', o: lead});
     const c = crosser(lead, R, {r: 330, y0: 55, y1: 90, speed: 52, gap: 25 + ti * 12, wobble: 0.05});
     live.push({step(dt) { const on = c.step(dt); if (c.fresh) { trails.forEach(t => t.clear()); c.fresh = false; } if (!on) { trails.forEach(t => t.fade(dt)); return; }
       planes.forEach((p, i) => { p.getWorldPosition(tmp); tmp.addScaledVector(new THREE.Vector3(Math.sin(c.yaw), 0, Math.cos(c.yaw)), -3.6); trails[i].emit(tmp, dt, 0.06); }); }});
@@ -205,6 +209,7 @@ export function makeSkyFliers(scene, R) {
   ['#2f6fd8', '#e8762e', '#1f9a8a'].forEach((tail, i) => {
     const p = airliner(tail); root.add(p);
     const tr = [trail('#ffffff', 90, 6), trail('#ffffff', 90, 6)]; tr.forEach(t => root.add(t.pts));
+    noisy.push({kind: 'airliner', o: p});
     const c = crosser(p, R, {r: 380, y0: 115, y1: 140, speed: 32, gap: 30 + i * 20});
     live.push({step(dt) { const on = c.step(dt); if (c.fresh) { tr.forEach(t => t.clear()); c.fresh = false; } if (!on) { tr.forEach(t => t.fade(dt)); return; }
       [-6.5, 6.5].forEach((x, k) => { tmp.set(x, -1.1, -4).applyMatrix4(p.matrixWorld); tr[k].emit(tmp, dt, 0.12); }); }});
@@ -214,7 +219,9 @@ export function makeSkyFliers(scene, R) {
   [['#3fae6a', '#f2e2a0', '#7fd6a0'], ['#8a5ad8', '#f6d6ff', '#c9a6ff'], ['#e8a92e', '#fff0c0', '#f46a3a'], ['#2f8fd8', '#e0f4ff', '#7fc6ff']].forEach((cols) => {
     const d = dragon(...cols); d.g.scale.setScalar(1.6 + R() * 0.6); root.add(d.g);
     const w = wanderer(d.g, R, {r: 200, y0: 26, y1: 60, speed: 13 + R() * 5, turn: 0.45, bank: 0.9});
-    live.push({step(dt) { const {turn, climb} = w.step(dt); d.update(dt, climb > 0.05 || Math.abs(turn) > 0.25 ? 6 : 3.2, climb < 0.02 && Math.abs(turn) < 0.2); }});
+    live.push({step(dt) { const {turn, climb} = w.step(dt), p = d.g.position;
+      if (d.update(dt, climb > 0.05 || Math.abs(turn) > 0.25 ? 6 : 3.2, climb < 0.02 && Math.abs(turn) < 0.2)) events.push({kind: 'flap', x: p.x, y: p.y, z: p.z});
+      if (Math.random() < dt / 14) events.push({kind: 'roar', x: p.x, y: p.y, z: p.z}); }});   // a friendly roar every 14 s or so
   });
 
   // eagles soar in big lazy loops, flapping now and then
@@ -254,5 +261,5 @@ export function makeSkyFliers(scene, R) {
   });
 
   root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
-  return {root, update(dt) { for (const f of live) f.step(dt); }};
+  return {root, noisy, events, update(dt) { for (const f of live) f.step(dt); if (events.length > 40) events.splice(0, events.length - 40); }};
 }

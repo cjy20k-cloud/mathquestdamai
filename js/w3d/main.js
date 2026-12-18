@@ -984,7 +984,7 @@ function frame() {
   if (fliers) fliers.update(dt);
   // (the skip used to hum a note on every hop; the humming was removed on 18 Dec 2026)
   sound.update(dt, {x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: cam.yaw + Math.PI, edge: edgeNear(player.pos.x, player.pos.z),
-    falls: world ? world.falls : null, animals: wildlife ? wildlife.animals : null, flocks: wildlife ? wildlife.flocks : null});
+    falls: world ? world.falls : null, animals: wildlife ? wildlife.animals : null, flocks: wildlife ? wildlife.flocks : null, noisy: fliers ? fliers.noisy : null, skyEvents: fliers ? fliers.events : null});
   if (home && onHome(camera.position.x, camera.position.z)) home.update(dt, t);
   for (const k of toolKiosks) if (k.ic.parent && k.ic.parent.visible !== false) k.ic.position.y = k.y0 + Math.sin(t * 2 + k.ph) * 0.15;
   if (homePortal) homePortal.userData.film.material.opacity = 0.45 + Math.sin(t * 2.5) * 0.15;

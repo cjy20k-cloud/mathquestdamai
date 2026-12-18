@@ -2,6 +2,8 @@
    - wind: filtered noise with slow random gusts, louder near island edges, on bridges and up high
    - waterfalls: a rushing noise that grows as you get near a fall
    - animals: barks, meows and purrs, moos, chick cheeps, a fox yip and bird chirps, panned and faded by distance
+   - sky: jets and airliners roar as they pass (the pitch drops as they fly away), dragons give a friendly rumbling
+     roar now and then and a whoosh on every wing beat
    The audio starts on the first click or key press (browsers block sound before that). The mute choice is kept in
    localStorage under gq.w3d.mute. */
 
@@ -94,6 +96,20 @@ export function makeSound() {
     },
     chick(out, t) { const n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) tone(out, t + i * 0.13, 'sine', 2600 + Math.random() * 500, 3700, 0.07, 0.25); return 0.13 * n; },
     fox(out, t) { tone(out, t, 'square', 850, 1350, 0.12, 0.22, ['bandpass', 1300, 2]); tone(out, t + 0.14, 'square', 1250, 700, 0.18, 0.2, ['bandpass', 1100, 2]); return 0.4; },
+    roar(out, t) {   // a friendly dragon roar: a deep growl that rises and falls, with a breathy rush and a wobble
+      const p = 0.85 + Math.random() * 0.3, o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), vib = ac.createOscillator(), vg = ac.createGain();
+      o.type = 'sawtooth'; o2.type = 'square'; o2.detune.value = -1200;
+      o.frequency.setValueAtTime(110 * p, t); o.frequency.linearRampToValueAtTime(175 * p, t + 0.35); o.frequency.linearRampToValueAtTime(80 * p, t + 1.5);
+      o2.frequency.setValueAtTime(110 * p, t); o2.frequency.linearRampToValueAtTime(175 * p, t + 0.35); o2.frequency.linearRampToValueAtTime(80 * p, t + 1.5);
+      vib.frequency.value = 9; vg.gain.value = 9; vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
+      f.type = 'lowpass'; f.Q.value = 3; f.frequency.setValueAtTime(400, t); f.frequency.linearRampToValueAtTime(1300, t + 0.35); f.frequency.linearRampToValueAtTime(350, t + 1.5);
+      const og = ac.createGain(); og.gain.value = 0.5; o2.connect(og);
+      o.connect(f); og.connect(f); f.connect(g); g.connect(out); env(g, t, 0.12, 0.55, 0.8, 0.6);
+      o.start(t); o2.start(t); vib.start(t); o.stop(t + 1.7); o2.stop(t + 1.7); vib.stop(t + 1.7);
+      burst(out, t + 0.05, 1.2, 0.18, 700, 0.6);   // breath
+      return 1.7;
+    },
+    flap(out, t) { burst(out, t, 0.32, 0.5, 260, 0.7); burst(out, t + 0.02, 0.2, 0.18, 700, 0.8); return 0.4; },   // a big soft wing whoosh
     bird(out, t) {   // a little trill
       const n = 3 + Math.floor(Math.random() * 5), b = 2600 + Math.random() * 1800;
       for (let i = 0; i < n; i++) tone(out, t + i * 0.085, 'sine', b * (1 + (i % 2) * 0.25), b * (1.35 - (i % 2) * 0.3), 0.06, 0.18);
@@ -105,6 +121,19 @@ export function makeSound() {
     const out = place(x, y, z, range); if (!out) return;
     calls++; const len = VOICES[kind](out, ac.currentTime + 0.01);
     setTimeout(() => { calls--; out.disconnect(); }, (len + 0.5) * 1000);
+  }
+
+  /* ---------- engines: a looping roar for each jet team and airliner while it is near ----------
+     noise through a band-pass (the rush) plus a low buzzing oscillator (the rumble); the pitch follows how fast the
+     plane is coming closer or going away, so a fly-by sounds high, then drops */
+  const engines = new Map();
+  const ENG = {jet: {range: 230, peak: 0.55, rush: 1500, rumble: 85, q: 0.9}, airliner: {range: 300, peak: 0.3, rush: 600, rumble: 55, q: 0.7}};
+  function engine(n) {
+    let e = engines.get(n.o); if (e) return e;
+    const E = ENG[n.kind], src = loopNoise(), bp = ac.createBiquadFilter(), o = ac.createOscillator(), lp = ac.createBiquadFilter(), og = ac.createGain(), g = ac.createGain(), pan = ac.createStereoPanner();
+    bp.type = 'bandpass'; bp.frequency.value = E.rush; bp.Q.value = E.q; o.type = 'sawtooth'; o.frequency.value = E.rumble; lp.type = 'lowpass'; lp.frequency.value = 220; og.gain.value = 0.35;
+    src.connect(bp); bp.connect(g); o.connect(lp); lp.connect(og); og.connect(g); g.gain.value = 0; g.connect(pan); pan.connect(master); o.start();
+    e = {E, bp, o, g, pan, d: null}; engines.set(n.o, e); return e;
   }
 
   /* humming was removed on 18 Dec 2026 (the user found it annoying); hop() stays so callers keep working */
@@ -134,11 +163,23 @@ export function makeSound() {
       const rate = {dog: 0.06, cat: 0.03, cow: 0.035, chick: 0.08, fox: 0.03, bunny: 0}[a.kind] || 0;
       if (Math.random() < rate * dt) voice(a.kind === 'cat' && !a.moving && Math.random() < 0.6 ? 'purr' : a.kind, a.x, 0.5, a.z, a.kind === 'cow' ? 55 : 38);
     }
+    // engines of passing planes
+    for (const n of s.noisy || []) {
+      const e = engine(n), E = e.E, p = n.o.position, d = Math.hypot(p.x - s.x, p.z - s.z, (p.y - s.y) * 0.6);
+      const on = n.o.visible && d < E.range, v = on ? Math.pow(1 - d / E.range, 2) * E.peak : 0;
+      const close = e.d == null || !on ? 0 : (e.d - d) / Math.max(dt, 1e-3); e.d = on ? d : null;   // + when coming closer
+      const k = clamp(1 + close / 120, 0.6, 1.5);
+      e.g.gain.setTargetAtTime(v, now, 0.15);
+      if (on) { e.bp.frequency.setTargetAtTime(E.rush * k, now, 0.2); e.o.frequency.setTargetAtTime(E.rumble * k, now, 0.2);
+        e.pan.pan.setTargetAtTime(clamp(-Math.sin(Math.atan2(p.x - s.x, p.z - s.z) - s.yaw), -1, 1) * 0.8, now, 0.1); }
+    }
+    // dragon roars and wing beats
+    for (const ev of (s.skyEvents || []).splice(0)) voice(ev.kind, ev.x, ev.y, ev.z, ev.kind === 'roar' ? 140 : 70);
     for (const fl of s.flocks || []) {
       const b = fl.birds[Math.floor(Math.random() * fl.birds.length)]; if (!b) continue;
       const p = b.g.position; if (Math.hypot(p.x - s.x, p.z - s.z) < 60 && Math.random() < 0.5 * dt) voice('bird', p.x, p.y, p.z, 70);
     }
   }
 
-  return {update, hop, voice, start, setMuted, get muted() { return muted; }, debug: () => ({ac, master, wind, water, calls})};
+  return {update, hop, voice, start, setMuted, get muted() { return muted; }, debug: () => ({ac, master, wind, water, calls, engines: [...engines.values()].map(e => +e.g.gain.value.toFixed(3))})};
 }
