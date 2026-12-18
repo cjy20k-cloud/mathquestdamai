@@ -118,13 +118,14 @@ export function makeSound() {
   }
 
   /* ---------- humming: called on every hop of the local player's skip ---------- */
+  const HUM = 0.3;   // hum loudness (turned down 70% on 18 Dec: it was too loud)
   function hop() {
     if (!ac || !hum) return;
     const t = ac.currentTime, base = 196;   // G3, then the tune
     const f = base * Math.pow(2, TUNE[tuneI++ % TUNE.length] / 12);
     hum.o.frequency.setTargetAtTime(f, t, 0.025); hum.o2.frequency.setTargetAtTime(f, t, 0.025);
     // a little "hm" accent on each note
-    hum.g.gain.cancelScheduledValues(t); hum.g.gain.setTargetAtTime(0.2, t, 0.02); hum.g.gain.setTargetAtTime(0.11, t + 0.08, 0.06);
+    hum.g.gain.cancelScheduledValues(t); hum.g.gain.setTargetAtTime(HUM * 0.2, t, 0.02); hum.g.gain.setTargetAtTime(HUM * 0.11, t + 0.08, 0.06);
     hum.f1.frequency.setTargetAtTime(900, t, 0.02); hum.f1.frequency.setTargetAtTime(600, t + 0.06, 0.08);
     humIdle = 0;
   }
