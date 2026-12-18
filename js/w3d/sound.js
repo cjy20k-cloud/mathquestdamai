@@ -265,13 +265,22 @@ export function makeSound() {
     }
     if (!air) return;
     r.acc -= dt; r.acc2 -= dt;
-    if (r.acc <= 0) {
+    if (st.kind === 'dragon' || st.kind === 'pelican') {   // wingbeats in time with the wings (st.beat: the downstroke just started)
+      if (st.beat) {
+        const o = out();
+        if (o) {
+          const t = now + 0.01;
+          if (st.kind === 'dragon') VOICES.flap(o, t);
+          else { burst(o, t, 0.26, 0.4, 420, 0.8); burst(o, t + 0.02, 0.16, 0.13, 950, 0.8); if (Math.random() < 0.1) honk(o, t + 0.35); }   // a pelican wingbeat: a soft whump of air, now and then a honk
+          setTimeout(() => o.disconnect(), 2500);
+        }
+      }
+      if (st.kind === 'pelican' && r.acc <= 0) { const o = out(); if (o) { if (Math.random() < 0.5) honk(o, now + 0.01); else whoosh(o, now + 0.01, 0.9, 900, 500, 0.06); setTimeout(() => o.disconnect(), 2500); } r.acc = 5 + Math.random() * 5; }   // on long glides: the odd honk or a sigh of wind past the wings
+    } else if (r.acc <= 0) {
       const o = out();
       if (o) {
         const t = now + 0.01;
-        if (st.kind === 'dragon') { VOICES.flap(o, t); r.acc = up > 0.5 ? 0.5 : 1.0 + Math.random() * 0.3; }   // big wingbeats, faster while climbing
-        else if (st.kind === 'pelican') { burst(o, t, 0.22, 0.28, 380, 0.8); r.acc = up > 0.5 ? 0.42 : 1.4 + Math.random() * 0.6; if (Math.random() < 0.08) honk(o, t + 0.3); }   // lighter wingbeats, long glides, the odd honk
-        else if (st.kind === 'carpet') { for (let i = 0; i < 3; i++) burst(o, t + i * 0.045, 0.04, 0.05, 2600 + Math.random() * 900, 1.5); r.acc = 0.35 + Math.random() * 0.25; }   // cloth fluttering
+        if (st.kind === 'carpet') { for (let i = 0; i < 3; i++) burst(o, t + i * 0.045, 0.04, 0.05, 2600 + Math.random() * 900, 1.5); r.acc = 0.35 + Math.random() * 0.25; }   // cloth fluttering
         else { whoosh(o, t, 0.7, 180, 420, 0.07); r.acc = 0.9 + Math.random() * 0.4; }   // soft cloud puffs
         setTimeout(() => o.disconnect(), 2500);
       } else r.acc = 0.5;

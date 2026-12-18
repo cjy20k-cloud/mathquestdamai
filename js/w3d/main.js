@@ -1299,19 +1299,20 @@ let riding = null, stable = false;   // riding: {id, def, group, seatY, update, 
 function rideFrame(h, r, dt) {
   const p = h === player ? player.pos : h.pos, t = performance.now() / 1000;
   r.group.position.copy(p); r.group.rotation.y = h === player ? player.ry : h.ry;
-  r.update(dt, h.speed, h.air, t);
+  // how fast this rider really moves (players in the air read speed 0) and climbs: drives the legs, wings and sounds
+  const sp = Math.min(1, Math.hypot(p.x - (h.sndX ?? p.x), p.z - (h.sndZ ?? p.z)) / Math.max(dt, 1e-4) / r.def.speed);
+  const climb = h === player ? player.vel.y : (h.sndClimb = (h.sndClimb || 0) * 0.85 + 0.15 * (p.y - (h.sndY ?? p.y)) / Math.max(dt, 1e-4));
+  h.sndX = p.x; h.sndY = p.y; h.sndZ = p.z;
+  const beat = r.update(dt, sp * r.def.speed, h.air, t, climb);   // true on each wing downstroke
+  {   // mount sounds for you and for the other riders you can hear (sound.js fly / ground; others get a memory object and no loops)
+    const st = {kind: r.id, air: h.air, speed: sp, climb, beat, x: p.x, y: p.y + 1, z: p.z}, mem = h === player ? undefined : (h.sndMem || (h.sndMem = sound.rideMem()));
+    if (r.def.fly) sound.fly(dt, st, mem); else sound.ground(dt, st, mem);
+  }
   h.char.userData.animate(dt, 0, false);   // the idle loop underneath, then the sitting pose on top
   if (h.pose) return;
   const c = ridePose(r.def, t, poseFrame('', 0));
   h.char.position.y = p.y + r.body.position.y - (r.def.hover || 0) + (r.def.sit === 'stand' ? r.seatY : r.seatY - (0.95 + c.y));
   if (h.char.userData.pose) h.char.userData.pose(c);
-  {   // mount sounds for you and for the other riders you can hear (sound.js fly / ground; others get a memory object and no loops)
-    const sp = Math.min(1, Math.hypot(p.x - (h.sndX ?? p.x), p.z - (h.sndZ ?? p.z)) / Math.max(dt, 1e-4) / r.def.speed);
-    const climb = h === player ? player.vel.y : (p.y - (h.sndY ?? p.y)) / Math.max(dt, 1e-4);
-    const st = {kind: r.id, air: h.air, speed: sp, climb, x: p.x, y: p.y + 1, z: p.z}, mem = h === player ? undefined : (h.sndMem || (h.sndMem = sound.rideMem()));
-    if (r.def.fly) sound.fly(dt, st, mem); else sound.ground(dt, st, mem);
-    h.sndX = p.x; h.sndY = p.y; h.sndZ = p.z;
-  }
   if (h === player) {
     r.stepT -= dt;
     if (r.def.fly && r.stepT <= 0 && h.speed > 2 && !h.air) { sound.ride(r.def.snd, 'step', p.x, p.y + 1, p.z); r.stepT = r.def.snd === 'hoof' ? 0.34 : r.def.snd === 'flap' ? 0.7 : 0.45; }
