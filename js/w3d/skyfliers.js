@@ -191,7 +191,7 @@ export function makeSkyFliers(scene, R) {
   const root = new THREE.Group(); scene.add(root);
   const live = [];   // {step(dt)}
   const noisy = [];  // {kind: 'jet' | 'airliner', o}: engines that sound.js hums while near
-  const events = []; // {kind: 'roar' | 'flap', x, y, z}: one-shot sounds, read and cleared by sound.js each frame
+  const events = []; // {kind: 'roar' | 'flap' | 'eagle' | 'gull' | 'parrot' | 'goose', x, y, z}: one-shot sounds, read and cleared by sound.js each frame
   const tmp = new THREE.Vector3();
 
   // stunt jets in threes, each leaving coloured smoke
@@ -228,13 +228,13 @@ export function makeSkyFliers(scene, R) {
   for (let i = 0; i < 4; i++) {
     const b = bird('eagle'); root.add(b.g);
     const w = wanderer(b.g, R, {r: 220, y0: 30, y1: 55, speed: 9, turn: 0.35, bank: 1.1}); let t0 = R() * 10;
-    live.push({step(dt) { w.step(dt); t0 += dt; b.update(dt, 7, (t0 % 9) > 2); }});
+    live.push({step(dt) { w.step(dt); t0 += dt; b.update(dt, 7, (t0 % 9) > 2); if (Math.random() < dt / 18) events.push({kind: 'eagle', x: b.g.position.x, y: b.g.position.y, z: b.g.position.z}); }});   // a cry every 18 s or so
   }
   // seagulls glide on bent wings
   for (let i = 0; i < 8; i++) {
     const b = bird('gull'); root.add(b.g);
     const w = wanderer(b.g, R, {r: 240, y0: 14, y1: 34, speed: 10 + R() * 3, turn: 0.6, bank: 1}); let t0 = R() * 10;
-    live.push({step(dt) { w.step(dt); t0 += dt; b.update(dt, 9, (t0 % 6) > 1.4); }});
+    live.push({step(dt) { w.step(dt); t0 += dt; b.update(dt, 9, (t0 % 6) > 1.4); if (Math.random() < dt / 12) events.push({kind: 'gull', x: b.g.position.x, y: b.g.position.y, z: b.g.position.z}); }});
   }
   // parrot flocks: a leader and friends in a loose bunch, flapping fast
   for (let f = 0; f < 3; f++) {
@@ -242,14 +242,14 @@ export function makeSkyFliers(scene, R) {
     const w = wanderer(lead, R, {r: 200, y0: 12, y1: 30, speed: 15, turn: 0.9, bank: 1});
     const birds = []; for (let k = 0; k < 6; k++) { const b = bird(k % 2 ? 'parrot' : 'parrotG'); b.off = new THREE.Vector3((R() - 0.5) * 6, (R() - 0.5) * 2, (R() - 0.5) * 6); b.ph = R() * 6; root.add(b.g); birds.push(b); }
     let clock = 0;
-    live.push({step(dt) { w.step(dt); clock += dt; for (const b of birds) { tmp.copy(b.off).applyEuler(lead.rotation); b.g.position.set(lead.position.x + tmp.x + Math.sin(clock * 1.3 + b.ph) * 0.6, lead.position.y + tmp.y + Math.sin(clock * 2 + b.ph) * 0.4, lead.position.z + tmp.z); b.g.rotation.copy(lead.rotation); b.update(dt, 16, false); } }});
+    live.push({step(dt) { w.step(dt); clock += dt; for (const b of birds) { tmp.copy(b.off).applyEuler(lead.rotation); b.g.position.set(lead.position.x + tmp.x + Math.sin(clock * 1.3 + b.ph) * 0.6, lead.position.y + tmp.y + Math.sin(clock * 2 + b.ph) * 0.4, lead.position.z + tmp.z); b.g.rotation.copy(lead.rotation); b.update(dt, 16, false); } if (Math.random() < dt / 3) events.push({kind: 'parrot', x: lead.position.x, y: lead.position.y, z: lead.position.z}); }});   // the flock chatters
   }
   // geese in a V, honking their way straight across
   for (let f = 0; f < 2; f++) {
     const lead = new THREE.Group(); root.add(lead);
     const birds = []; for (let k = 0; k < 9; k++) { const b = bird('goose'), side = k % 2 ? 1 : -1, n = Math.ceil(k / 2); b.g.position.set(side * n * 2.4, 0, -n * 2.2); b.ph = k * 0.7; lead.add(b.g); birds.push(b); }
     const c = crosser(lead, R, {r: 300, y0: 24, y1: 40, speed: 12, gap: 20});
-    live.push({step(dt) { if (c.step(dt)) birds.forEach(b => b.update(dt, 8, false)); }});
+    live.push({step(dt) { if (c.step(dt)) { birds.forEach(b => b.update(dt, 8, false)); if (Math.random() < dt / 1.6) events.push({kind: 'goose', x: lead.position.x, y: lead.position.y, z: lead.position.z}); } }});   // honking as they go
   }
   // hot-air balloons drifting slowly, bobbing up and down
   const wind = new THREE.Vector2(0.8, 0.35).normalize();

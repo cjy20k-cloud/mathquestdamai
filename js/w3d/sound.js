@@ -3,7 +3,7 @@
    - waterfalls: a rushing noise that grows as you get near a fall
    - animals: barks, meows and purrs, moos, chick cheeps, a fox yip and bird chirps, panned and faded by distance
    - sky: jets and airliners roar as they pass (the pitch drops as they fly away), dragons give a friendly rumbling
-     roar now and then and a whoosh on every wing beat
+     roar now and then and a whoosh on every wing beat; eagles cry, gulls laugh, parrots squawk and geese honk
    The audio starts on the first click or key press (browsers block sound before that). The mute choice is kept in
    localStorage under gq.w3d.mute. */
 
@@ -110,6 +110,29 @@ export function makeSound() {
       return 1.7;
     },
     flap(out, t) { burst(out, t, 0.32, 0.5, 260, 0.7); burst(out, t + 0.02, 0.2, 0.18, 700, 0.8); return 0.4; },   // a big soft wing whoosh
+    eagle(out, t) {   // a long, high, raspy cry that falls away: "kee-eeer"
+      const p = 0.9 + Math.random() * 0.2;
+      tone(out, t, 'sawtooth', 2300 * p, 1500 * p, 0.9, 0.22, ['bandpass', 2400, 3]);
+      tone(out, t, 'square', 1150 * p, 760 * p, 0.9, 0.07, ['bandpass', 1800, 2]);
+      burst(out, t, 0.8, 0.06, 3000, 2);   // rasp
+      return 1.0;
+    },
+    gull(out, t) {   // a seaside "kee-ow" then a few quick laughing "ha-ha-ha"s
+      const p = 0.9 + Math.random() * 0.25, n = Math.floor(Math.random() * 4);
+      tone(out, t, 'sawtooth', 1300 * p, 900 * p, 0.32, 0.22, ['bandpass', 1600, 2.5]);
+      for (let i = 0; i < n; i++) tone(out, t + 0.4 + i * 0.14, 'sawtooth', 1200 * p, 950 * p, 0.09, 0.18, ['bandpass', 1500, 2.5]);
+      return 0.5 + n * 0.14;
+    },
+    parrot(out, t) {   // a bright squawk or two
+      const p = 0.85 + Math.random() * 0.35, n = 1 + Math.floor(Math.random() * 2);
+      for (let i = 0; i < n; i++) { const t0 = t + i * 0.22; tone(out, t0, 'square', 1500 * p, 2300 * p, 0.12, 0.17, ['bandpass', 2200, 1.8]); burst(out, t0, 0.12, 0.12, 2800, 1.5); }
+      return 0.22 * n + 0.1;
+    },
+    goose(out, t) {   // a nasal "honk" (or two)
+      const p = 0.9 + Math.random() * 0.2, n = 1 + Math.floor(Math.random() * 2);
+      for (let i = 0; i < n; i++) { const t0 = t + i * 0.3; tone(out, t0, 'sawtooth', 420 * p, 360 * p, 0.2, 0.3, ['bandpass', 900, 4]); tone(out, t0, 'square', 840 * p, 720 * p, 0.2, 0.08, ['bandpass', 1400, 3]); }
+      return 0.3 * n;
+    },
     bird(out, t) {   // a little trill
       const n = 3 + Math.floor(Math.random() * 5), b = 2600 + Math.random() * 1800;
       for (let i = 0; i < n; i++) tone(out, t + i * 0.085, 'sine', b * (1 + (i % 2) * 0.25), b * (1.35 - (i % 2) * 0.3), 0.06, 0.18);
@@ -174,7 +197,8 @@ export function makeSound() {
         e.pan.pan.setTargetAtTime(clamp(-Math.sin(Math.atan2(p.x - s.x, p.z - s.z) - s.yaw), -1, 1) * 0.8, now, 0.1); }
     }
     // dragon roars and wing beats
-    for (const ev of (s.skyEvents || []).splice(0)) voice(ev.kind, ev.x, ev.y, ev.z, ev.kind === 'roar' ? 140 : 70);
+    const RANGE = {roar: 140, flap: 70, eagle: 110, gull: 70, parrot: 60, goose: 120};   // how far away each call carries
+    for (const ev of (s.skyEvents || []).splice(0)) voice(ev.kind, ev.x, ev.y, ev.z, RANGE[ev.kind] || 70);
     for (const fl of s.flocks || []) {
       const b = fl.birds[Math.floor(Math.random() * fl.birds.length)]; if (!b) continue;
       const p = b.g.position; if (Math.hypot(p.x - s.x, p.z - s.z) < 60 && Math.random() < 0.5 * dt) voice('bird', p.x, p.y, p.z, 70);
