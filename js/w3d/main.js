@@ -1305,10 +1305,14 @@ function rideFrame(h, r, dt) {
   const c = ridePose(r.def, t, poseFrame('', 0));
   h.char.position.y = p.y + r.body.position.y - (r.def.hover || 0) + (r.def.sit === 'stand' ? r.seatY : r.seatY - (0.95 + c.y));
   if (h.char.userData.pose) h.char.userData.pose(c);
-  if (h === player) {   // a stride sound now and then while moving on the ground; fliers in the air get sound.fly instead
-    const sp = Math.min(1, Math.hypot(p.x - (player.flyX ?? p.x), p.z - (player.flyZ ?? p.z)) / Math.max(dt, 1e-4) / r.def.speed), st = {kind: r.id, air: h.air, speed: sp, climb: player.vel.y, x: p.x, y: p.y + 1, z: p.z};
-    if (r.def.fly) sound.fly(dt, st); else sound.ground(dt, st);   // ground mounts: gallops, plods, motor, hum, calls (sound.js ground)
-    player.flyX = p.x; player.flyZ = p.z;
+  {   // mount sounds for you and for the other riders you can hear (sound.js fly / ground; others get a memory object and no loops)
+    const sp = Math.min(1, Math.hypot(p.x - (h.sndX ?? p.x), p.z - (h.sndZ ?? p.z)) / Math.max(dt, 1e-4) / r.def.speed);
+    const climb = h === player ? player.vel.y : (p.y - (h.sndY ?? p.y)) / Math.max(dt, 1e-4);
+    const st = {kind: r.id, air: h.air, speed: sp, climb, x: p.x, y: p.y + 1, z: p.z}, mem = h === player ? undefined : (h.sndMem || (h.sndMem = sound.rideMem()));
+    if (r.def.fly) sound.fly(dt, st, mem); else sound.ground(dt, st, mem);
+    h.sndX = p.x; h.sndY = p.y; h.sndZ = p.z;
+  }
+  if (h === player) {
     r.stepT -= dt;
     if (r.def.fly && r.stepT <= 0 && h.speed > 2 && !h.air) { sound.ride(r.def.snd, 'step', p.x, p.y + 1, p.z); r.stepT = r.def.snd === 'hoof' ? 0.34 : r.def.snd === 'flap' ? 0.7 : 0.45; }
   }
@@ -1342,7 +1346,7 @@ function toggleRide() {
   if (id) hopOn(id); else openStable();
 }
 async function setRemoteMount(rp, id) {
-  rp.mt = id;
+  rp.mt = id; rp.sndMem = null;   // a fresh memory, so the new mount's call plays
   if (rp.ride) { scene.remove(rp.ride.group); rp.ride = null; if (rp.char.userData.pose) rp.char.userData.pose(poseFrame('', 0)); }
   if (!id) return;
   const m = await makeMount(id);
@@ -1359,11 +1363,11 @@ function drawStable() {
   const coins = coinsLeft();
   panel.hidden = false; panel.className = 'panel build wear';
   panel.innerHTML = '<div class="phead"><h2>🐴 Stable</h2><button class="x" aria-label="Done">✕</button></div><div class="pbody">' +
-    '<div class="bcoins">' + (guest ? 'Guests can look. <a href="index.html">Make a Gym Quest profile</a> to earn coins and buy a mount.' : '🪙 <b>' + coins + '</b> coins · earn more in gym challenges') + '</div>' +
+    '<div class="bcoins">' + (guest ? 'Guests can ride the free pelican. <a href="index.html">Make a Gym Quest profile</a> to earn coins and unlock the others.' : '🪙 <b>' + coins + '</b> coins · earn more in gym challenges') + '</div>' +
     '<div class="bgrid">' + MOUNTS.map(d => {
       const own = mounts.own.has(d.id), on = riding && riding.id === d.id;
       return '<button class="bitem' + (on ? ' on' : '') + '" data-mt="' + d.id + '"' + (!own && (guest || d.cost > coins) ? ' data-poor="1"' : '') + '><span>' + d.icon + '</span><b>' + esc(d.name) + '</b><i>' +
-        (on ? '✅ Riding' : own ? '✓ Ride it' : '🪙 ' + d.cost) + '</i><small>' + (d.fly ? '🪽 flies' : '💨 fast') + '</small></button>';
+        (on ? '✅ Riding' : own ? (d.cost ? '✓ Ride it' : '🎁 Free · ride it') : '🔒 🪙 ' + d.cost) + '</i><small>' + (d.fly ? '🪽 flies' : '💨 fast') + '</small></button>';
     }).join('') + '</div>' +
     (riding ? '<div class="bsel"><b>' + riding.def.icon + ' ' + esc(riding.def.name) + '</b><button class="btn" data-off="1">Hop off</button></div>' : '') +
     '<p class="hint">Ground mounts run faster · flying ones climb while you hold Space · R hops on or off · Esc when done</p></div>';

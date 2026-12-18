@@ -239,21 +239,25 @@ export function makeSound() {
      - a wind rush that follows speed and climbing
      - take-off: a rising whoosh (and a roar from the dragon); landing: a falling whoosh and a soft bump
      - while airborne: dragon wingbeats (faster while climbing), carpet cloth flutter and sparkles, cloud puffs and twinkles */
-  function fly(dt, st) {
+  /* another player's mount: sound.fly / sound.ground with mem = rideMem(); no loop, puffs and putters instead */
+  const rideMem = () => ({kind: '', air: false, acc: 0, acc2: 0, t: 0, step: 0, call: 0, loop: 0});
+  function fly(dt, st, mem) {
     if (!ac || !rush || ac.state !== 'running') return;
-    const now = ac.currentTime, r = rush;
-    if (!st || muted) { r.g.gain.setTargetAtTime(0, now, 0.25); r.air = false; return; }
+    const now = ac.currentTime, own = !mem, r = mem || rush;
+    if (!st || muted) { if (own) r.g.gain.setTargetAtTime(0, now, 0.25); r.air = false; r.kind = ''; return; }
     const up = Math.max(0, st.climb), air = !!st.air;
     r.t += dt;
-    let lvl = air ? 0.035 + st.speed * 0.09 + Math.min(1, up / 7) * 0.05 : 0;
-    if (air && st.kind === 'carpet') lvl *= 0.8 + 0.2 * Math.sin(r.t * 23);   // the carpet's edges flap in the wind
-    r.g.gain.setTargetAtTime(lvl, now, 0.15);
-    r.bp.frequency.setTargetAtTime(380 + st.speed * 900 + up * 60 + (st.kind === 'cloud' ? -120 : 0), now, 0.2);
     const out = () => place(st.x, st.y, st.z, 35);
+    if (own) {
+      let lvl = air ? 0.035 + st.speed * 0.09 + Math.min(1, up / 7) * 0.05 : 0;
+      if (air && st.kind === 'carpet') lvl *= 0.8 + 0.2 * Math.sin(r.t * 23);   // the carpet's edges flap in the wind
+      r.g.gain.setTargetAtTime(lvl, now, 0.15);
+      r.bp.frequency.setTargetAtTime(380 + st.speed * 900 + up * 60 + (st.kind === 'cloud' ? -120 : 0), now, 0.2);
+    } else if (air && (r.loop -= dt) <= 0) { const o = out(); if (o) { whoosh(o, now + 0.01, 0.6, 400 + st.speed * 600, 700 + st.speed * 700, 0.05); setTimeout(() => o.disconnect(), 2000); } r.loop = 0.5; }
     if (air !== r.air || st.kind !== r.kind) {   // took off or landed
       const o = out();
       if (o) {
-        if (air) { whoosh(o, now + 0.01, 0.6, 300, 1500, 0.2); if (st.kind === 'dragon') VOICES.roar(o, now + 0.05); if (st.kind !== 'dragon') chime(o, now + 0.1, 1319, 0.06, 0.9); }
+        if (air) { whoosh(o, now + 0.01, 0.6, 300, 1500, 0.2); if (st.kind === 'dragon') VOICES.roar(o, now + 0.05); else if (st.kind === 'pelican') honk(o, now + 0.08); else chime(o, now + 0.1, 1319, 0.06, 0.9); }
         else if (r.kind) { whoosh(o, now + 0.01, 0.45, 1200, 300, 0.14); thump(o, now + 0.2, 0.22); }
         setTimeout(() => o.disconnect(), 3000);
       }
@@ -266,12 +270,13 @@ export function makeSound() {
       if (o) {
         const t = now + 0.01;
         if (st.kind === 'dragon') { VOICES.flap(o, t); r.acc = up > 0.5 ? 0.5 : 1.0 + Math.random() * 0.3; }   // big wingbeats, faster while climbing
+        else if (st.kind === 'pelican') { burst(o, t, 0.22, 0.28, 380, 0.8); r.acc = up > 0.5 ? 0.42 : 1.4 + Math.random() * 0.6; if (Math.random() < 0.08) honk(o, t + 0.3); }   // lighter wingbeats, long glides, the odd honk
         else if (st.kind === 'carpet') { for (let i = 0; i < 3; i++) burst(o, t + i * 0.045, 0.04, 0.05, 2600 + Math.random() * 900, 1.5); r.acc = 0.35 + Math.random() * 0.25; }   // cloth fluttering
         else { whoosh(o, t, 0.7, 180, 420, 0.07); r.acc = 0.9 + Math.random() * 0.4; }   // soft cloud puffs
         setTimeout(() => o.disconnect(), 2500);
       } else r.acc = 0.5;
     }
-    if (r.acc2 <= 0 && st.kind !== 'dragon') {   // magic sparkles (carpet) or gentle twinkles (cloud)
+    if (r.acc2 <= 0 && (st.kind === 'carpet' || st.kind === 'cloud')) {   // magic sparkles (carpet) or gentle twinkles (cloud)
       const o = out();
       if (o) { const base = st.kind === 'carpet' ? 1568 : 1175, f = base * [1, 1.25, 1.5, 2][Math.floor(Math.random() * 4)]; chime(o, now + 0.01, f, 0.035, 1.1); setTimeout(() => o.disconnect(), 2500); }
       r.acc2 = (st.kind === 'carpet' ? 1.0 : 1.6) + Math.random() * 0.8;
@@ -291,14 +296,16 @@ export function makeSound() {
     scooter: (o, t) => { chime(o, t, 2093, 0.08, 0.6); chime(o, t + 0.16, 2093, 0.08, 0.6); },   // ding ding
     hoverboard: (o, t) => { tone(o, t, 'sine', 180, 900, 0.5, 0.08); tone(o, t + 0.05, 'triangle', 360, 1800, 0.45, 0.03); },   // a power-up sweep
   };
-  function ground(dt, st) {
+  function honk(o, t) { tone(o, t, 'sawtooth', 240, 190, 0.22, 0.07, ['bandpass', 700, 2]); burst(o, t + 0.26, 0.03, 0.12, 1300, 3); burst(o, t + 0.33, 0.03, 0.1, 1300, 3); }   // the pelican: a low grok and two bill clacks
+  function ground(dt, st, mem) {
     if (!ac || !eng || ac.state !== 'running') return;
-    const now = ac.currentTime, e = eng;
-    if (!st || muted) { e.gs.gain.setTargetAtTime(0, now, 0.1); e.gh.gain.setTargetAtTime(0, now, 0.1); e.kind = ''; return; }
+    const now = ac.currentTime, own = !mem, e = mem || eng;
+    if (!st || muted) { if (own) { e.gs.gain.setTargetAtTime(0, now, 0.1); e.gh.gain.setTargetAtTime(0, now, 0.1); } e.kind = ''; return; }
     const sp = Math.max(0, Math.min(1, st.speed)), out = () => place(st.x, st.y, st.z, 35), done = o => setTimeout(() => o.disconnect(), 3000);
     if (st.kind !== e.kind) { const o = out(); if (o) { CALL[st.kind] && CALL[st.kind](o, now + 0.15); done(o); } e.kind = st.kind; e.air = !!st.air; e.step = 0.3; e.call = 9 + Math.random() * 6; }
-    // engines
-    if (st.kind === 'scooter') {
+    // engines (another player's scooter or board: a putter or hum every third of a second instead)
+    if (!own) { if ((st.kind === 'scooter' || st.kind === 'hoverboard') && (e.loop -= dt) <= 0) { const o = out(); if (o) { RIDE[st.kind === 'scooter' ? 'motor' : 'hum'](o, now + 0.01); done(o); } e.loop = 0.33; } }
+    else if (st.kind === 'scooter') {
       e.saw.frequency.setTargetAtTime(70 + sp * 120 + (st.air ? 25 : 0), now, 0.12); e.lp.frequency.setTargetAtTime(420 + sp * 1100, now, 0.12);
       e.gs.gain.setTargetAtTime(0.018 + sp * 0.045, now, 0.12); e.gh.gain.setTargetAtTime(0, now, 0.1);
     } else if (st.kind === 'hoverboard') {
@@ -384,5 +391,5 @@ export function makeSound() {
     }
   }
 
-  return {update, hop, voice, move, ride, fly, ground, start, setMuted, get muted() { return muted; }, debug: () => ({ac, master, wind, water, calls, eng: eng && {kind: eng.kind, saw: +eng.gs.gain.value.toFixed(3), hum: +eng.gh.gain.value.toFixed(3), air: eng.air}, rush: rush && {gain: +rush.g.gain.value.toFixed(3), air: rush.air, kind: rush.kind}, engines: [...engines.values()].map(e => +e.g.gain.value.toFixed(3))})};
+  return {update, hop, voice, move, ride, fly, ground, rideMem, start, setMuted, get muted() { return muted; }, debug: () => ({ac, master, wind, water, calls, eng: eng && {kind: eng.kind, saw: +eng.gs.gain.value.toFixed(3), hum: +eng.gh.gain.value.toFixed(3), air: eng.air}, rush: rush && {gain: +rush.g.gain.value.toFixed(3), air: rush.air, kind: rush.kind}, engines: [...engines.values()].map(e => +e.g.gain.value.toFixed(3))})};
 }
