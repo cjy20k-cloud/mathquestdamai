@@ -1305,9 +1305,11 @@ function rideFrame(h, r, dt) {
   const c = ridePose(r.def, t, poseFrame('', 0));
   h.char.position.y = p.y + r.body.position.y - (r.def.hover || 0) + (r.def.sit === 'stand' ? r.seatY : r.seatY - (0.95 + c.y));
   if (h.char.userData.pose) h.char.userData.pose(c);
-  if (h === player) {   // a stride sound now and then while moving (or flapping while in the air)
+  if (h === player) {   // a stride sound now and then while moving on the ground; fliers in the air get sound.fly instead
+    if (r.def.fly) sound.fly(dt, {kind: r.id, air: h.air, speed: Math.min(1, Math.hypot(player.pos.x - (player.flyX ?? player.pos.x), player.pos.z - (player.flyZ ?? player.pos.z)) / Math.max(dt, 1e-4) / r.def.speed), climb: player.vel.y, x: p.x, y: p.y + 1, z: p.z});
+    player.flyX = p.x; player.flyZ = p.z;
     r.stepT -= dt;
-    if (r.stepT <= 0 && (h.speed > 2 || (h.air && r.def.fly))) { sound.ride(r.def.snd, 'step', p.x, p.y + 1, p.z); r.stepT = r.def.snd === 'hoof' ? 0.34 : r.def.snd === 'flap' ? 0.7 : 0.45; }
+    if (r.stepT <= 0 && h.speed > 2 && !h.air) { sound.ride(r.def.snd, 'step', p.x, p.y + 1, p.z); r.stepT = r.def.snd === 'hoof' ? 0.34 : r.def.snd === 'flap' ? 0.7 : 0.45; }
   }
 }
 async function hopOn(id) {
@@ -1327,7 +1329,7 @@ async function hopOn(id) {
 }
 function hopOff(quiet) {
   if (!riding) return;
-  scene.remove(riding.group); riding = null;
+  scene.remove(riding.group); riding = null; sound.fly(0, null);
   if (player.char && player.char.userData.pose) player.char.userData.pose(poseFrame('', 0));
   if (!quiet) { sound.ride('', 'off', player.pos.x, player.pos.y + 1, player.pos.z); toast('You hopped off.'); }
   if (player.air) player.vel.y = Math.min(player.vel.y, 0);
