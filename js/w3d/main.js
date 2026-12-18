@@ -10,6 +10,7 @@ import {makeStations} from './manips.js';
 import {cloudIsles} from './cloudisles.js';
 import {scatterDecor} from './decor.js';
 import {makeWildlife} from './animals.js';
+import {makeSkyFliers} from './skyfliers.js';
 import {makeIsland, dressWorld, ropeBridge} from './islands.js';
 import {LEADERS, leaderModel, portrait, dressGym} from './leaders.js';
 import {makeSound} from './sound.js';
@@ -268,6 +269,7 @@ function buildWorld() {
   const dec = scatterDecor(walk.discs.filter(d => !d.home), freeGround, R, paths);
   scene.add(dec.group); colliders.push(...dec.colliders);
   wildlife = makeWildlife(scene, walk.discs.filter(d => !d.home), freeGround, R);
+  fliers = makeSkyFliers(scene, R);   // jets, airliners, dragons, eagles, gulls, parrots, geese, balloons
 
   // floating maths symbols (the cloud sea is in islands.js)
   const SYM = ['π', '√', 'Σ', 'x²', '÷', '∞', '%', '=', '+', 'θ', '△', '½'];
@@ -277,7 +279,7 @@ function buildWorld() {
   }
 }
 const sound = makeSound();
-let clouds = null, wildlife = null, world = null; const floaters = [], wet = [];
+let clouds = null, wildlife = null, world = null, fliers = null; const floaters = [], wet = [];
 /* true when nothing stands at (x, z): no plaza, town, station, collider, warp pad or bridge entrance within pad */
 function freeGround(x, z, pad = 0) {
   if (Math.hypot(x, z) < 16 + pad) return false;
@@ -315,7 +317,7 @@ function buildTown(t, tx, tz, L, pav) {
       pav.pillar.push({x: gx + ox * c + oz * s, y: 1.6, z: gz - ox * s + oz * c});
     });
     pav.roof.push({x: gx, y: 3.5, z: gz, ry: ry + Math.PI / 4, c: col});
-    pav.base.push({x: gx, y: 0.15, z: gz, ry: ry + Math.PI / 4}); pav.gyms.push({x: gx, z: gz, ry, c: col, L});
+    pav.base.push({x: gx, y: 0.15, z: gz, ry: ry + Math.PI / 4}); pav.gyms.push({x: gx, z: gz, ry, c: THEMES[L].roof(hashStr(g.id)), L});   // roof in the island's own colours
     colliders.push({x: gx, z: gz, r: 1.7});
     const ex = tx + Math.cos(a) * 5.2, ez = tz + Math.sin(a) * 5.2, info = expertFor(g);
     const gv = {g, x: ex, z: ez, ry, info, col, char: null, marker: null, hasBank: !!BANKS[g.id], gx, gz};
@@ -323,7 +325,7 @@ function buildTown(t, tx, tz, L, pav) {
     colliders.push({x: ex, z: ez, r: 0.45});
     interact.push({kind: 'gym', gv, x: ex, z: ez, r: 2.6});
     gv.pad = addPad(tx + Math.cos(a) * 3, tz + Math.sin(a) * 3, false, '', gv);
-    if (leader) dressGym(leader, gv, detail);   // the gym's makeover in its leader's theme
+    if (leader) dressGym(leader, gv, detail, THEMES[L].garland);   // the gym's makeover in its leader's theme
   });
   buildTownTools(tv); townViews.push(tv);
   refreshTown(tv);
@@ -979,6 +981,7 @@ function frame() {
   if (clouds) clouds.rotation.y += dt * 0.004;
   if (wildlife) wildlife.update(dt, player.pos);
   if (world) world.update(dt, t);
+  if (fliers) fliers.update(dt);
   // (the skip used to hum a note on every hop; the humming was removed on 18 Dec 2026)
   sound.update(dt, {x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: cam.yaw + Math.PI, edge: edgeNear(player.pos.x, player.pos.z),
     falls: world ? world.falls : null, animals: wildlife ? wildlife.animals : null, flocks: wildlife ? wildlife.flocks : null});
@@ -1424,6 +1427,6 @@ addEventListener('message', e => { if (e.origin === location.origin && e.data &&
   if (!load('gq.w3d.seenhelp', false)) { $('#help').hidden = false; save('gq.w3d.seenhelp', true); }
   $('#helpBtn').onclick = () => { $('#help').hidden = !$('#help').hidden; };
   $('#help').onclick = () => { $('#help').hidden = true; };
-  window.__gq3d = {player, cam, playPose, remotes, wildlife: () => wildlife, world: () => world, sound, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }, pads, warpTo, openWarp, toggleMap, mapV, gymIndex, home: () => home, goHome, openBuild, exitBuild, visit, build: () => build, openTool, openLibrary, closeTool, toolOpen: () => toolOpen, openIsles, cloud: () => cloud};
+  window.__gq3d = {player, cam, playPose, fliers: () => fliers, remotes, wildlife: () => wildlife, world: () => world, sound, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }, pads, warpTo, openWarp, toggleMap, mapV, gymIndex, home: () => home, goHome, openBuild, exitBuild, visit, build: () => build, openTool, openLibrary, closeTool, toolOpen: () => toolOpen, openIsles, cloud: () => cloud};
   frame();
 })();

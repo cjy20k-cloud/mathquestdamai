@@ -80,6 +80,10 @@ function elfPavilions(list) {
   g.add(inst(new THREE.CylinderGeometry(0.02, 0.06, 0.6, 6), mat(ELF.gold), tip));
   g.add(inst(new THREE.OctahedronGeometry(0.2, 0), mat(ELF.glow, {emissive: '#7dffd2', emissiveIntensity: 1.4}), gem, {shadow: false}));
   g.add(inst(new THREE.TorusGeometry(1.05, 0.07, 6, 20, Math.PI), mat(ELF.wood), arch));
+  // mossy round steps in front and four little leaf finials round the dome
+  g.add(inst(new THREE.CylinderGeometry(0.75, 0.85, 0.14, 14), mat(ELF.moss), list.map(p => local(p, 0, 0.07, 1.95)), {receive: true}));
+  const fin = []; list.forEach(p => PILLARS.forEach(([ox, oz]) => fin.push(local(p, ox * 1.45, 3.05, oz * 1.45, {s: [0.6, 1.4, 0.6]}))));
+  g.add(inst(new THREE.ConeGeometry(0.16, 0.5, 6), mat(ELF.gold, {metalness: 0.4, roughness: 0.4}), fin));
   return g;
 }
 function elfTrees(list, R) {
@@ -170,6 +174,10 @@ function olyPavilions(list) {
   g.add(inst(new THREE.BoxGeometry(2.8, 0.4, 2.8), mat(OLY.marble), beam));
   g.add(inst(new THREE.BoxGeometry(2.86, 0.1, 2.86), mat(OLY.gold, {metalness: 0.5, roughness: 0.4}), band));
   g.add(inst(gable(3.1, 0.95, 3.1), tintMat({roughness: 0.7}), roof));
+  // marble front steps and gold ornaments on the gable ends
+  g.add(inst(new THREE.BoxGeometry(1.8, 0.18, 0.7), mat(OLY.marble2), list.map(p => local(p, 0, 0.09, 1.95)), {receive: true}));
+  const orn = []; list.forEach(p => [[0, 1.55], [0, -1.55]].forEach(([ox, oz]) => orn.push(local(p, ox, 4.5, oz))));
+  g.add(inst(new THREE.SphereGeometry(0.16, 10, 8), mat(OLY.gold, {metalness: 0.6, roughness: 0.35}), orn));
   return g;
 }
 function olyTrees(list, R) {
@@ -251,6 +259,10 @@ function jpPavilions(list) {
   g.add(inst(swoopRoof(2.6, 1.35, 0.32), tintMat({roughness: 0.6, side: THREE.DoubleSide}), roof));   // the roof in the gym's colour
   g.add(inst(new THREE.BoxGeometry(1.5, 0.16, 0.2), mat(JP.tile), ridge));
   g.add(inst(new THREE.CylinderGeometry(0.06, 0.06, 2.1, 6), mat('#e8dcb5'), rope));   // a straw rope across the front
+  // stone steps up to the deck and a pair of short crossed ridge beams on top
+  g.add(inst(new THREE.BoxGeometry(1.3, 0.2, 0.6), mat(JP.stone), list.map(p => local(p, 0, 0.1, 1.85)), {receive: true}));
+  const xb = []; list.forEach(p => [-1, 1].forEach(sd => xb.push(local(p, sd * 0.68, 4.42, 0, {rz: sd * 0.55}))));
+  g.add(inst(new THREE.BoxGeometry(0.07, 0.42, 0.09), mat(JP.wood), xb));
   return g;
 }
 function jpTrees(list, R) {
@@ -353,6 +365,10 @@ function cnPavilions(list) {
   g.add(inst(swoopRoof(1.95, 1.05, 0.34), tintMat({roughness: 0.5, side: THREE.DoubleSide}), roof2));  // upper roof in the gym's colour
   g.add(inst(new THREE.SphereGeometry(0.16, 10, 8), mat(CN.gold, {metalness: 0.6, roughness: 0.3}), ridge));
   g.add(inst(new THREE.SphereGeometry(0.2, 10, 8), mat('#e83a2e', {emissive: '#ff4a2a', emissiveIntensity: 0.7}), lant.map(l => Object.assign(l, {s: [1, 1.25, 1]})), {shadow: false}));
+  // marble steps, and little gold guardians at the four corners of the upper roof
+  g.add(inst(new THREE.BoxGeometry(1.5, 0.22, 0.6), mat(CN.marble), list.map(p => local(p, 0, 0.11, 1.95)), {receive: true}));
+  const gd = []; list.forEach(p => PILLARS.forEach(([ox, oz]) => gd.push(local(p, ox * 1.28, 4.3, oz * 1.28))));
+  g.add(inst(new THREE.ConeGeometry(0.09, 0.28, 5), mat(CN.gold, {metalness: 0.5, roughness: 0.35}), gd));
   return g;
 }
 function cnTrees(list, R) {
@@ -443,9 +459,37 @@ function entrance(isle) {   // ox runs across the path, oz goes into the island
   return {x, z, ry, at: across, legs: (half, r) => [-1, 1].map(sd => { const p = across(sd * half, 0); return {x: p.x, z: p.z, r}; })};
 }
 
+/* ---------- each island's own decoration across the front of a gym (in place of the flag bunting) ----------
+   at(ox, oz) gives a point in the gym's frame (oz towards the plaza), ry its facing, pal the leader's colours */
+function sag(at, n, y0, dip, fn) { const [ax, az] = at(-1.05, 1.08), [bx, bz] = at(1.05, 1.08); for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; fn(ax + (bx - ax) * u, y0 - Math.sin(u * Math.PI) * dip, az + (bz - az) * u, i, u); } }
+const GARLAND = {
+  1(out, at, ry) {   // a leafy vine with little glowing gems, and two glowing lanterns hanging at the sides
+    sag(at, 11, 2.75, 0.32, (x, y, z, i) => { const l = mesh(new THREE.IcosahedronGeometry(0.13, 0), mat(ELF.leaf[i % 4], {flatShading: true}), x, y, z); l.scale.set(1.3, 0.6, 1); out.add(l);
+      if (i % 3 === 1) out.add(mesh(new THREE.OctahedronGeometry(0.06, 0), mat(ELF.glow, {emissive: '#7dffd2', emissiveIntensity: 1.6}), x, y - 0.14, z, false)); });
+    [-1, 1].forEach(sd => { const [x, z] = at(sd * 0.55, 1.0); out.add(mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.5, 4), mat('#8a7a5a'), x, 2.6, z, false));
+      out.add(mesh(new THREE.SphereGeometry(0.13, 10, 8), mat('#fff2b8', {emissive: '#ffd36a', emissiveIntensity: 1.5}), x, 2.3, z, false)); });
+  },
+  2(out, at, ry) {   // a laurel garland with gold ribbon ends
+    sag(at, 14, 2.92, 0.3, (x, y, z, i) => { const l = mesh(new THREE.SphereGeometry(0.07, 6, 5), mat(i % 2 ? '#7fa65a' : '#6a9a4e'), x, y, z); l.scale.set(1.6, 0.7, 0.9); out.add(l); });
+    [-1, 1].forEach(sd => { const [x, z] = at(sd * 1.05, 1.1), r = mesh(new THREE.BoxGeometry(0.06, 0.55, 0.02), mat(OLY.gold, {metalness: 0.5, roughness: 0.4}), x, 2.62, z); r.rotation.y = ry; out.add(r); });
+  },
+  3(out, at, ry) {   // white zigzag paper streamers hanging from the straw rope, and one red paper lantern
+    [-0.7, -0.23, 0.23, 0.7].forEach(ox => { const [x, z] = at(ox, 1.13);
+      for (let k = 0; k < 3; k++) { const p = mesh(new THREE.BoxGeometry(0.12, 0.13, 0.01), mat('#ffffff'), x + (k % 2 ? 0.04 : -0.04) * Math.cos(ry), 2.52 - k * 0.13, z - (k % 2 ? 0.04 : -0.04) * Math.sin(ry)); p.rotation.y = ry; out.add(p); } });
+    const [x, z] = at(0, 1.0); out.add(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.42, 12), mat('#e8473a', {emissive: '#ff5a3a', emissiveIntensity: 0.6}), x, 2.25, z, false));
+    out.add(mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.05, 12), mat('#2b2b30'), x, 2.48, z)); out.add(mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.05, 12), mat('#2b2b30'), x, 2.02, z));
+  },
+  4(out, at, ry) {   // red silk tassels with gold caps along the painted beam
+    sag(at, 5, 2.78, 0, (x, y, z) => { out.add(mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.06, 8), mat(CN.gold, {metalness: 0.5, roughness: 0.4}), x, y, z));
+      out.add(mesh(new THREE.ConeGeometry(0.07, 0.32, 8), mat('#d8302a'), x, y - 0.2, z)); });
+  },
+};
+/* roof colours for each island: picked per gym from a small palette, so a town still looks varied but on theme */
+const ROOFS = {1: ['#4f9a6a', '#5fae7c', '#3f8a72', '#7ab88a', '#4a9a8a', '#8fbf6a'], 2: ['#d9b452', '#c9a24a', '#e6c66a', '#cf8a4a'], 3: ['#3d4250', '#4a5060', '#35404e', '#5a4a48', '#2f3a40'], 4: ['#2f7a5a', '#2a6a8a', '#e7b42c', '#357a4a']};
+
 export const THEMES = {
-  1: {name: 'Elven Forest', grass: '#5cbf72', plaza: '#dfe8cf', pavilions: elfPavilions, trees: elfTrees, landmarks: elfLandmarks},
-  2: {name: 'Mountain of the Gods', grass: '#b8cf76', plaza: '#f1ede4', pavilions: olyPavilions, trees: olyTrees, landmarks: olyLandmarks},
-  3: {name: 'Old Japan', grass: '#86c96a', plaza: '#dedad0', pavilions: jpPavilions, trees: jpTrees, landmarks: jpLandmarks},
-  4: {name: 'Old China', grass: '#9fc464', plaza: '#e3d6c2', pavilions: cnPavilions, trees: cnTrees, landmarks: cnLandmarks},
+  1: {roof: k => ROOFS[1][k % 6], garland: GARLAND[1], name: 'Elven Forest', grass: '#5cbf72', plaza: '#dfe8cf', pavilions: elfPavilions, trees: elfTrees, landmarks: elfLandmarks},
+  2: {roof: k => ROOFS[2][k % 4], garland: GARLAND[2], name: 'Mountain of the Gods', grass: '#b8cf76', plaza: '#f1ede4', pavilions: olyPavilions, trees: olyTrees, landmarks: olyLandmarks},
+  3: {roof: k => ROOFS[3][k % 5], garland: GARLAND[3], name: 'Old Japan', grass: '#86c96a', plaza: '#dedad0', pavilions: jpPavilions, trees: jpTrees, landmarks: jpLandmarks},
+  4: {roof: k => ROOFS[4][k % 4], garland: GARLAND[4], name: 'Old China', grass: '#9fc464', plaza: '#e3d6c2', pavilions: cnPavilions, trees: cnTrees, landmarks: cnLandmarks},
 };

@@ -199,14 +199,15 @@ function bannerTex(d) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; bannerTexs.set(d.f, t); return t;
 }
 /* rug, bunting between the front pillars, an emblem sign and props either side. gv: {gx, gz, ry, x, z}; out: a Group */
-export function dressGym(design, gv, out) {
+export function dressGym(design, gv, out, garland) {   // garland(out, at, ry, pal): the island theme's decoration (themes.js), else flag bunting
   const p = design.pal, ry = gv.ry, c = Math.cos(ry), s = Math.sin(ry);
   const at = (ox, oz) => [gv.gx + ox * c + oz * s, gv.gz - ox * s + oz * c];   // gym-local offsets (oz points at the plaza)
   const rug = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.04, 28), mat(p[0])); rug.position.set(gv.x, 0.15, gv.z); out.add(rug);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.07, 6, 32), mat(p[2])); rim.rotation.x = Math.PI / 2; rim.position.set(gv.x, 0.17, gv.z); out.add(rim);
   // bunting: a sagging line of little flags in the leader's colours across the front of the pavilion
   const [ax, az] = at(-1.05, 1.05), [bx, bz] = at(1.05, 1.05), n = 9;
-  for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, f = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.26, 3), mat([p[0], p[2], p[1]][i % 3])); f.position.set(ax + (bx - ax) * u, 2.95 - Math.sin(u * Math.PI) * 0.35, az + (bz - az) * u); f.rotation.set(Math.PI, ry, 0); out.add(f); }
+  if (garland) garland(out, at, ry, p);
+  else for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, f = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.26, 3), mat([p[0], p[2], p[1]][i % 3])); f.position.set(ax + (bx - ax) * u, 2.95 - Math.sin(u * Math.PI) * 0.35, az + (bz - az) * u); f.rotation.set(Math.PI, ry, 0); out.add(f); }
   // tall cloth banners on the two front pillars: the leader's colour with their emblem
   const tex = bannerTex(design); [-1, 1].forEach(side => { const [x, z] = at(side * 1.05, 1.32), b = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 1.5), litMat({map: tex, side: THREE.DoubleSide, roughness: 0.9})); b.position.set(x, 1.85, z); b.rotation.y = ry; out.add(b); });
   // the emblem on a post in front, with the leader's name and title
