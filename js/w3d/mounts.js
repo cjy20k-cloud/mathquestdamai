@@ -22,11 +22,11 @@ export const MOUNTS = [
 ];
 /* shape-bending animation (the models have no rig): a vertex shader moves parts of the mesh found by position.
    legs: everything below legTop (share of height) swings in a trot, diagonal pairs together, feet lift on the way forward
-   wings: everything further out than wing0 (share of half the span) turns about a line along the body at pivY (share of height)
+   wings: everything further out than wing0 (base: a fixed turn first, stroke: scales the flap) (share of half the span) turns about a line along the body at pivY (share of height)
    ripple: a wave runs nose to tail, stronger at the edges; puff: the surface breathes in and out in soft lumps */
 const DEFORM = {
   pony: {mode: 2, legTop: 0.42, swing: 0.5}, alpaca: {mode: 2, legTop: 0.38, swing: 0.45}, tortoise: {mode: 2, legTop: 0.24, swing: 0.6},
-  pelican: {mode: 1, wing0: 0.3, pivY: 0.62}, dragon: {mode: 1, wing0: 0.38, pivY: 0.62},
+  pelican: {mode: 1, wing0: 0.3, pivY: 0.62, base: -0.75, stroke: 0.75}, dragon: {mode: 1, wing0: 0.38, pivY: 0.62},
   carpet: {mode: 3}, cloud: {mode: 4},
 };
 const DEFORM_GLSL = `
@@ -113,7 +113,7 @@ export async function makeMount(id) {
         const up = air && climb > 0.5, hz = up ? (id === 'pelican' ? 2.4 : 1.8) : air ? 0.9 : 0.6;
         const amp = up ? 0.6 : air ? 0.22 + 0.15 * mv : 0.08 + 0.15 * mv;
         flapAmp += (amp - flapAmp) * Math.min(1, dt * 4); flapPh += dt * hz * Math.PI * 2;
-        U.uFlap.value = flapAmp * Math.sin(flapPh);
+        U.uFlap.value = (D.base || 0) + flapAmp * (D.stroke || 1) * Math.sin(flapPh);   // base: the pelican's wings stand up in a V as made, so they are first lowered to level, then flap about that
         const c = Math.cos(flapPh); if (lastCos > 0 && c <= 0 && flapAmp > 0.15) beat = true; lastCos = c;   // wings at the top: the downstroke starts
       }
     }
