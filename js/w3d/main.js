@@ -20,6 +20,7 @@ import {POSES, MOVES, poseFrame, pickPose} from './poses.js';
 import {HOME, HOME_PAD, CELL as HCELL, CATALOG, BY_ID, CATS, WALLS, ROOFS, MAX_ITEMS, makeHomeIsland, cleanLayout} from './home.js';
 import {WEAR, SLOTS, WEAR_BY_ID, priceOf, loadWear, saveWear, wornList, cleanWorn, wornKey, dress} from './wear.js';
 import {TOOLS, TOOL_GROUPS, TOOL_BY_ID, toolsForTown} from './tools.js';
+import {MOUNTS, MOUNT_BY_ID, loadMounts, saveMounts, makeMount, ridePose} from './mounts.js';
 import {A, loadAssets, loadHomeAssets, homeAssetsReady, instanceProp, propMesh, fitWidth, fitHeight, modelCharacter, hasStudents} from './assets.js';
 
 const WORLD = window.GQ_WORLD, BANKS = window.GQ_BANKS || {}, AV = window.GQAvatar, PER = window.GQPersona, BE = window.GQBackend;
@@ -130,17 +131,22 @@ function grassTex(r) {
   return t;
 }
 const bigIslands = [];   // {x, z, r, group, home} for waterfalls and islets
-function island(x, z, r, grass) {
+function island(x, z, r, grass, y = 0) {   // y > 0: one of the small isles floating above a level island
   const g = makeIsland(r, {seed: (hashStr('isle:' + x + ',' + z) % 9973) + 1, topMat: litMat({color: natural(grass).multiplyScalar(0.92), map: grassTex(r)}), sideMat: litMat({color: natural(grass).multiplyScalar(0.7)})});
-  g.position.set(x, 0, z); scene.add(g); walk.discs.push({x, z, r});
-  bigIslands.push({x, z, r, group: g});
+  g.position.set(x, y, z); scene.add(g); walk.discs.push({x, z, r, y, small: y > 0});
+  if (!y) bigIslands.push({x, z, r, group: g});   // waterfalls and islets only round the big islands
   return g;
 }
 
-function bridge(x1, z1, x2, z2, w, locked, level) {
+function bridge(x1, z1, x2, z2, w, locked, level, y1 = 0, y2 = 0) {   // y1 -> y2: a bridge that climbs up to a small isle
   const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz), ang = Math.atan2(dx, dz), cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
-  scene.add(ropeBridge(x1, z1, x2, z2, w, rng(hashStr('bridge:' + x1 + ',' + z1))));
-  const b = {cx, cz, ang, hl: len / 2, hw: w / 2 - 0.4, locked, level};
+  if (y1 === y2) scene.add(ropeBridge(x1, z1, x2, z2, w, rng(hashStr('bridge:' + x1 + ',' + z1))));
+  else {   // build it straight along local +z with its sloped length, then tip it up
+    const l3 = Math.hypot(len, y2 - y1), rb = ropeBridge(0, 0, 0, l3, w, rng(hashStr('bridge:' + x1 + ',' + z1)));
+    const holder = new THREE.Group(); holder.position.set(x1, y1, z1); holder.rotation.order = 'YXZ'; holder.rotation.set(-Math.atan2(y2 - y1, len), ang, 0);
+    holder.add(rb); scene.add(holder);
+  }
+  const b = {cx, cz, ang, hl: len / 2, hw: w / 2 - 0.4, locked, level, y1, y2};
   walk.bridges.push(b);
   if (locked) {
     const gate = new THREE.Mesh(new THREE.PlaneGeometry(w, 4), new THREE.MeshBasicMaterial({color: '#ffc83a', transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false}));
@@ -155,9 +161,13 @@ function inBridge(b, x, z, pad = 0) {
   const along = dx * s + dz * c, across = dx * c - dz * s;
   return Math.abs(along) <= b.hl + pad && Math.abs(across) <= b.hw;
 }
-function groundAt(x, z) {
-  for (const d of walk.discs) if ((x - d.x) ** 2 + (z - d.z) ** 2 < (d.r - 0.4) ** 2) return 0;
-  for (const b of walk.bridges) if (!b.locked && inBridge(b, x, z)) return 0;
+function groundAt(x, z) {   // the height you stand at here, or null over the sky
+  for (const d of walk.discs) if ((x - d.x) ** 2 + (z - d.z) ** 2 < (d.r - 0.4) ** 2) return d.y || 0;
+  for (const b of walk.bridges) if (!b.locked && inBridge(b, x, z)) {
+    if (!b.y1 && !b.y2) return 0;
+    const along = (x - b.cx) * Math.sin(b.ang) + (z - b.cz) * Math.cos(b.ang), u = Math.max(0, Math.min(1, (along + b.hl) / (2 * b.hl)));
+    return b.y1 + (b.y2 - b.y1) * u;
+  }
   return null;
 }
 function blocked(x, z) {
@@ -208,16 +218,22 @@ function buildWorld() {
   cont.towns.forEach(t => byLevel[t.level] && byLevel[t.level].push(t));
   const pav = {pillar: [], roof: [], base: [], plaza: [], sign: [], gyms: []};
   const trees = [];
+  const isleBuilds = [];   // small isles: {pav, y, trees, disc}
   for (let L = 1; L <= 4; L++) {
-    const list = byLevel[L]; if (!list.length) continue;
+    const all = byLevel[L]; if (!all.length) continue;
     const [dx, dz] = DIRS[L], px = -dz, pz = dx;
+    // up to 4 towns move onto small isles around the main island, later chapters first (higher up = further on);
+    // towns with 2-3 gyms are picked first; at least one town stays on the main island
+    const nIsle = Math.min(4, all.length - 1);
+    const pick = [...all].reverse().sort((a, b) => (+!(a.gyms.length >= 2 && a.gyms.length <= 3)) - (+!(b.gyms.length >= 2 && b.gyms.length <= 3))).slice(0, nIsle);
+    const isleTowns = all.filter(t => pick.includes(t)), list = all.filter(t => !pick.includes(t));
     const cols = Math.ceil(Math.sqrt(list.length)), rows = Math.ceil(list.length / cols);
     const IR = Math.hypot(cols * CELL / 2, rows * CELL / 2) + 2;
     const D = HUB_R + BRIDGE + IR, cx = dx * D, cz = dz * D;
     island(cx, cz, IR, THEMES[L].grass); islands.push({L, x: cx, z: cz, r: IR, dx, dz});
     const locked = false;   // every level island is open to everyone (17 Dec 2026)
     bridge(dx * (HUB_R - 1.5), dz * (HUB_R - 1.5), dx * (D - IR + 1.5), dz * (D - IR + 1.5), 7, locked, L);
-    const lsign = textSprite([{text: LEVELS[L], size: 54}, {text: THEMES[L].name + ' · ' + list.length + ' towns', size: 30, color: '#ffe08a', bold: false}], {height: 1.6});
+    const lsign = textSprite([{text: LEVELS[L], size: 54}, {text: THEMES[L].name + ' · ' + all.length + ' towns', size: 30, color: '#ffe08a', bold: false}], {height: 1.6});
     lsign.position.set(dx * (D - IR + 6), 6, dz * (D - IR + 6)); scene.add(lsign);
     if (!locked) addPad(dx * (D - IR + 5) + px * 4.5, dz * (D - IR + 5) + pz * 4.5, true, LEVELS[L]);
     list.forEach((t, i) => {
@@ -230,16 +246,51 @@ function buildWorld() {
     for (let k = 0; k < 26; k++) {
       const a = R() * Math.PI * 2, rr = IR - 3 - R() * 4, x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr;
       if (Math.abs((x - dx * (D - IR)) * px + (z - dz * (D - IR)) * pz) < 6 && ((x - cx) * dx + (z - cz) * dz) < 0) continue;  // keep the bridge entrance clear
+      if (isleTowns.length && ((x - cx) * dx + (z - cz) * dz) > IR * 0.25 && rr > IR - 8) continue;   // leave the outer rim free for the bounce pads and climbing bridges
       trees.push({x, z, s: 0.8 + R() * 0.7, L});
     }
+    // the small isles: outward-facing, at different heights, each with a climbing rope bridge and a bounce pad up
+    const SR = 15, GAP = 20, HEIGHTS = [4, 7, 10, 13], dist = IR + GAP + SR;
+    const step = Math.max(0.42, 2 * Math.asin(Math.min(1, (SR + 4) / dist)));   // neighbouring isles never touch, however small the main island
+    const base = Math.atan2(dx, dz);
+    isleTowns.forEach((t, i) => {
+      const a = base + (i - (isleTowns.length - 1) / 2) * step, ux = Math.sin(a), uz = Math.cos(a);
+      const h = HEIGHTS[(i * 3 + L) % 4], sx = cx + ux * dist, sz = cz + uz * dist;
+      island(sx, sz, SR, THEMES[L].grass, h);
+      const pv = {pillar: [], roof: [], base: [], plaza: [], sign: [], gyms: []};
+      // the town on the isle, turned so it faces back towards the main island
+      buildTown(t, sx, sz, L, pv, h);
+      // climbing rope bridge from the main island's rim to the isle's rim, a bounce pad beside it on each end
+      bridge(cx + ux * (IR - 1.5), cz + uz * (IR - 1.5), sx - ux * (SR - 1.5), sz - uz * (SR - 1.5), 5, false, L, 0, h);
+      const qx = -uz, qz = ux;
+      const from = {x: cx + ux * (IR - 6) + qx * 5, z: cz + uz * (IR - 6) + qz * 5, y: 0}, to = {x: sx - ux * (SR - 4.5) + qx * 5, z: sz - uz * (SR - 4.5) + qz * 5, y: h};
+      jumpPads.push({...from, to, up: true}, {...to, to: from, up: false});
+      colliders.push(...[]);
+      const tl = [];
+      for (let k = 0; k < 9; k++) { const ta = R() * Math.PI * 2, tr = SR - 2 - R() * 2.2, x = sx + Math.cos(ta) * tr, z = sz + Math.sin(ta) * tr;
+        if (Math.abs((x - sx) * qx + (z - sz) * qz) < 8 && ((x - sx) * ux + (z - sz) * uz) < 0) continue;   // keep the bridge end and pad clear
+        tl.push({x, z, s: 0.7 + R() * 0.5, L}); }
+      isleBuilds.push({pav: pv, y: h, trees: tl, L, disc: walk.discs[walk.discs.length - 1]});
+    });
   }
   for (let k = 0; k < 22; k++) { const a = R() * Math.PI * 2; if (DIRS.slice(1).some(([dx, dz]) => Math.abs(Math.cos(a) * dz - Math.sin(a) * dx) < 0.14 && Math.cos(a) * dx + Math.sin(a) * dz > 0)) continue; const rr = HUB_R - 3 - R() * 4, tx = Math.cos(a) * rr, tz = Math.sin(a) * rr; if (stations.some(o => (o.x - tx) ** 2 + (o.z - tz) ** 2 < 36)) continue; trees.push({x: tx, z: tz, s: 0.8 + R() * 0.6}); }
   // shared instanced meshes for every pavilion, plaza and tree
-  // each level island has its own style of gym building (themes.js)
-  for (let L = 1; L <= 4; L++) { const list = pav.gyms.filter(p => p.L === L); if (list.length) scene.add(THEMES[L].pavilions(list)); }
-  scene.add(instanced(new THREE.CylinderGeometry(11, 11, 0.2, 40), pav.plaza, null, 0, {receive: true, shadow: false}));
-  if (A.signpost) { const h = fitHeight('signpost', 4.2); scene.add(instanceProp('signpost', pav.sign.map(p => ({x: p.x, z: p.z, ry: p.ry || 0, sx: h})))); }
-  else scene.add(instanced(new THREE.CylinderGeometry(0.12, 0.12, 4, 8), pav.sign, '#1b1f4b', 0));
+  // each level island has its own style of gym building (themes.js); a small isle gets its own set, raised to its height
+  function pavGroup(pv, y) {
+    const g = new THREE.Group(); g.position.y = y;
+    for (let L = 1; L <= 4; L++) { const list = pv.gyms.filter(p => p.L === L); if (list.length) g.add(THEMES[L].pavilions(list)); }
+    if (pv.plaza.length) g.add(instanced(new THREE.CylinderGeometry(11, 11, 0.2, 40), pv.plaza, null, 0, {receive: true, shadow: false}));
+    if (!pv.sign.length) return g;
+    if (A.signpost) { const h = fitHeight('signpost', 4.2); g.add(instanceProp('signpost', pv.sign.map(p => ({x: p.x, z: p.z, ry: p.ry || 0, sx: h})))); }
+    else g.add(instanced(new THREE.CylinderGeometry(0.12, 0.12, 4, 8), pv.sign, '#1b1f4b', 0));
+    return g;
+  }
+  scene.add(pavGroup(pav, 0));
+  for (const ib of isleBuilds) {
+    scene.add(pavGroup(ib.pav, ib.y));
+    if (ib.trees.length) { const tg = THEMES[ib.L].trees(ib.trees, R); tg.position.y = ib.y; scene.add(tg); ib.trees.forEach(t => colliders.push({x: t.x, z: t.z, r: 0.5 * t.s})); }
+  }
+  buildJumpPads();
   for (let L = 1; L <= 4; L++) { const list = trees.filter(t => t.L === L); if (list.length) scene.add(THEMES[L].trees(list, R)); }
   const hubTrees = trees.filter(t => !t.L);
   if (A['tree-round'] && A['tree-pine']) {
@@ -268,9 +319,10 @@ function buildWorld() {
   bigIslands.forEach(b => { b.home = !!walk.discs.find(d => d.home && d.x === b.x && d.z === b.z); });
   world = dressWorld(scene, bigIslands, freeGround, R, walk.bridges.map(b => ({x1: b.cx - Math.sin(b.ang) * b.hl, z1: b.cz - Math.cos(b.ang) * b.hl, x2: b.cx + Math.sin(b.ang) * b.hl, z2: b.cz + Math.cos(b.ang) * b.hl})));
   wet.push(...world.wet);
-  const dec = scatterDecor(walk.discs.filter(d => !d.home), freeGround, R, paths);
+  const dec = scatterDecor(walk.discs.filter(d => !d.home && !d.small), freeGround, R, paths);
   scene.add(dec.group); colliders.push(...dec.colliders);
-  wildlife = makeWildlife(scene, walk.discs.filter(d => !d.home), freeGround, R);
+  for (const ib of isleBuilds) { const dd = scatterDecor([ib.disc], freeGround, R, []); dd.group.position.y = ib.y; scene.add(dd.group); colliders.push(...dd.colliders); }
+  wildlife = makeWildlife(scene, walk.discs.filter(d => !d.home && !d.small), freeGround, R);
   fliers = makeSkyFliers(scene, R);   // jets, airliners, dragons, eagles, gulls, parrots, geese, balloons
 
   // floating maths symbols (the cloud sea is in islands.js)
@@ -301,13 +353,13 @@ function expertFor(g) { const h = hashStr('expert:' + g.id), cfg = AV.randomCfg(
 /* the face in the gym and quiz panels: the leader's rendered portrait, or the old 2D avatar */
 function coachFace(gv) { return gv.portrait ? '<img class="lportrait" src="' + gv.portrait + '" alt="' + esc(gv.info.name) + '">' : AV.svg(gv.info.cfg, {bust: true, label: gv.info.name}); }
 
-function buildTown(t, tx, tz, L, pav) {
+function buildTown(t, tx, tz, L, pav, y = 0) {
   const hue = (hashStr(t.id) % 360) / 360;
   pav.plaza.push({x: tx, y: 0.02, z: tz, c: new THREE.Color(THEMES[L].plaza).offsetHSL((hue - 0.5) * 0.04, 0, (hue - 0.5) * 0.04).getStyle()});
   pav.sign.push({x: tx, y: 2, z: tz, ry: Math.atan2(-tx, -tz) + Math.PI / 2});
   colliders.push({x: tx, z: tz, r: 0.5});
-  const detail = new THREE.Group(); scene.add(detail);
-  const tv = {t, x: tx, z: tz, detail, gyms: [], sign: null};
+  const detail = new THREE.Group(); detail.position.y = y; scene.add(detail);   // everything in the town (leaders, signs, kiosks) rides at the isle's height
+  const tv = {t, x: tx, z: tz, y, detail, gyms: [], sign: null};
   const k = t.gyms.length;
   t.gyms.forEach((g, j) => {
     g.town = t;
@@ -326,7 +378,7 @@ function buildTown(t, tx, tz, L, pav) {
     tv.gyms.push(gv); gymIndex[g.id] = gv;
     colliders.push({x: ex, z: ez, r: 0.45});
     interact.push({kind: 'gym', gv, x: ex, z: ez, r: 2.6});
-    gv.pad = addPad(tx + Math.cos(a) * 3, tz + Math.sin(a) * 3, false, '', gv);
+    gv.pad = addPad(tx + Math.cos(a) * 3, tz + Math.sin(a) * 3, false, '', gv, y);
     if (leader) dressGym(leader, gv, detail, THEMES[L].garland);   // the gym's makeover in its leader's theme
   });
   buildTownTools(tv); townViews.push(tv);
@@ -377,9 +429,10 @@ let busy = false;   // a panel is open: no walking
 
 addEventListener('keydown', e => {
   if (e.target && /input|select|textarea/i.test(e.target.tagName)) return;
-  if (e.key === 'Escape') { if (toolOpen) closeTool(); else if (build) exitBuild(); else if (wardrobe) closeWardrobe(); else closeAll(); return; }
+  if (e.key === 'Escape') { if (toolOpen) closeTool(); else if (build) exitBuild(); else if (wardrobe) closeWardrobe(); else if (stable) closeStable(); else closeAll(); return; }
   if (build) { if (e.code === 'KeyR') { build.rot = (build.rot + 1) % 4; ghostAt(); } if (e.code === 'KeyB') exitBuild(); return; }
   if (wardrobe) { if (e.code === 'KeyC') closeWardrobe(); return; }
+  if (stable) return;
   if (busy) return;
   keys[e.code] = true;
   if (e.code === 'KeyE') doAction('E');
@@ -387,6 +440,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyM') toggleMap();
   if (e.code === 'KeyB') $('#bIsland').click();
   if (e.code === 'KeyC') $('#bWear').click();
+  if (e.code === 'KeyR') toggleRide();
   if (e.code === 'KeyV') { if (nearPlayer) visit(nearPlayer); else openIsles(); }
   if (/^Digit[1-4]$/.test(e.code)) emote(+e.code.slice(5) - 1);
   if (/^Digit[5-9]$/.test(e.code)) doMove(MOVES[+e.code.slice(5) - 5]);
@@ -418,6 +472,8 @@ function joyMove(e) {
   joy.x = x; joy.y = y; knob.style.transform = `translate(${x * 34}px, ${y * 34}px)`;
 }
 $('#bJump').onclick = () => { keys.jumpTap = true; };
+$('#bJump').addEventListener('pointerdown', () => { keys.rise = true; });   // held down on a flying mount: climb
+for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) $('#bJump').addEventListener(ev, () => { keys.rise = false; });
 $('#bAct').onclick = () => doAction('E');
 $('#bDuel').onclick = () => doAction('F');
 $('#bMap').onclick = () => toggleMap();
@@ -440,7 +496,7 @@ function updatePlayer(dt) {
   const m = Math.min(1, Math.hypot(ix, iz));
   // running is the normal pace; Shift (or the stick pushed right out) sprints
   const sprint = keys.ShiftLeft || keys.ShiftRight || Math.hypot(joy.x, joy.y) > 0.92;
-  const sp = m * (sprint ? 14 : 10.5);
+  const sp = m * (riding ? riding.def.speed * (sprint ? 1.15 : 1) : sprint ? 14 : 10.5);   // a mount runs faster
   let mx = 0, mz = 0;
   if (m > 0.05) {
     const a = Math.atan2(ix, iz) + cam.yaw;   // camera-relative
@@ -450,15 +506,23 @@ function updatePlayer(dt) {
   const p = player.pos;
   const nx = p.x + mx * dt, nz = p.z + mz * dt;
   const hit = c => (nx2 - c.x) ** 2 + (nz2 - c.z) ** 2 < (c.r + 0.45) ** 2; let nx2 = 0, nz2 = 0;
-  const tryMove = (x, z) => { nx2 = x; nz2 = z; return !blocked(x, z) && !colliders.some(hit) && !(home && home.colliders.some(hit)); };
-  if (tryMove(nx, nz)) { p.x = nx; p.z = nz; } else if (tryMove(nx, p.z)) p.x = nx; else if (tryMove(p.x, nz)) p.z = nz;
+  const high = riding && riding.def.fly && p.y - (groundAt(p.x, p.z) ?? -99) > 2.2;   // flying over the trees and roofs
+  const tryMove = (x, z) => { nx2 = x; nz2 = z; return !blocked(x, z) && (high || (!colliders.some(hit) && !(home && home.colliders.some(hit)))); };
+  if (player.fly) { p.x += player.fly.vx * dt; p.z += player.fly.vz * dt; player.fly.t -= dt; }   // bouncing between isles: the arc steers, not the keys
+  else if (tryMove(nx, nz)) { p.x = nx; p.z = nz; } else if (tryMove(nx, p.z)) p.x = nx; else if (tryMove(p.x, nz)) p.z = nz;
   // gravity and jumping
   const gy = groundAt(p.x, p.z);
   if ((keys.Space || keys.jumpTap) && !player.air && !busy) { player.vel.y = 9.5; player.air = true; }
   keys.jumpTap = false;
-  player.vel.y -= 24 * dt; p.y += player.vel.y * dt;
-  if (gy !== null && p.y <= gy && player.vel.y <= 0 && p.y > gy - 1.2) { p.y = gy; player.vel.y = 0; player.air = false; player.safe.copy(p); }
+  if (riding && riding.def.fly && !player.fly) {   // a flying mount: hold Space to climb, let go to glide down slowly
+    if ((keys.Space || keys.rise) && !busy && p.y < 42) { player.vel.y = Math.min(7, Math.max(player.vel.y, 0) + 30 * dt); player.air = true; }
+    player.vel.y -= 24 * dt; if (player.vel.y < -3.5) player.vel.y = -3.5;
+  } else player.vel.y -= 24 * dt;
+  p.y += player.vel.y * dt;
+  if (gy !== null && p.y <= gy && player.vel.y <= 0 && p.y > gy - 1.2) { p.y = gy; player.vel.y = 0; player.air = false; player.safe.copy(p); if (player.fly) { player.fly = null; burst(p.x, p.y + 0.3, p.z); } }
   else if (gy === null || p.y > gy + 0.01) player.air = true;
+  if (player.fly && player.fly.t < -1.5) player.fly = null;   // never stuck in a bounce
+  checkBounce();
   if (p.y < -45) {   // fell off an island: float back
     p.copy(player.safe); const back = new THREE.Vector3(-p.x, 0, -p.z).normalize().multiplyScalar(1.5); p.add(back); player.vel.set(0, 0, 0);
     toast('Whoosh! A cloud carried you back.');
@@ -466,7 +530,8 @@ function updatePlayer(dt) {
   player.speed = player.air ? 0 : Math.hypot(p.x - (player.lastX ?? p.x), p.z - (player.lastZ ?? p.z)) / Math.max(dt, 1e-4);
   player.lastX = p.x; player.lastZ = p.z;
   player.char.position.copy(p); player.char.rotation.y = player.ry;
-  player.char.userData.animate(dt, player.speed, player.air);
+  if (riding) rideFrame(player, riding, dt);
+  else player.char.userData.animate(dt, player.speed, player.air);
   if (player.pose && (player.speed > 0.5 || player.air)) endPose(player); else stepPose(player, dt);
   if (player.waveT > 0) { player.waveT -= dt; player.char.userData.wave(player.waveT); }
 }
@@ -632,7 +697,9 @@ function playPose(win) { const name = pickPose(win); player.pose = {name, t: 0};
 let lastMove = 0;
 function doMove(name) {   // play one of the 💃 moves on your character (walking stops it) and show it to the other players
   if (!POSES[name] || busy || !player.char || performance.now() - lastMove < 600) return; lastMove = performance.now();
-  player.pose = {name, t: 0}; net && net.send({t: 'pose', k: name});
+  if (riding) hopOff(true);
+  if (player.pose) endPose(player);
+  player.pose = {name, t: 0, snd: sound.move(name, player.pos.x, player.pos.y + 1, player.pos.z)}; net && net.send({t: 'pose', k: name});
 }
 function stepPose(h, dt) {
   if (!h.pose || !h.char || !h.char.userData.pose) return;
@@ -646,7 +713,7 @@ function stepPose(h, dt) {
     }
   }
 }
-function endPose(h) { if (h.char && h.char.userData.pose) h.char.userData.pose(poseFrame('', 0)); h.pose = null; }
+function endPose(h) { if (h.char && h.char.userData.pose) h.char.userData.pose(poseFrame('', 0)); if (h.pose && h.pose.snd) h.pose.snd.stop(); h.pose = null; }
 function setBubble(holder, text, secs = 3) {
   if (holder.bubble) { holder.char.remove(holder.bubble); disposeSprite(holder.bubble); }
   const lines = wrapLines(text);
@@ -684,10 +751,11 @@ function startNet() {
     }
     if (rp.wins !== wins || rp.lv !== lv) { rp.wins = wins; rp.lv = lv; if (rp.tag) { rp.char.remove(rp.tag); disposeSprite(rp.tag); } rp.tag = nameTag(name, lv, wins, '#cfe0ff'); rp.tag.position.y = 2.55; rp.char.add(rp.tag); }
     const won = cleanWorn(m.wr), wk = wornKey(won); if (wk !== rp.wk) { rp.wk = wk; dress(rp.char, won); }
+    const mt = typeof m.mt === 'string' && MOUNT_BY_ID[m.mt] ? m.mt : null; if (mt !== (rp.mt || null)) setRemoteMount(rp, mt);
     rp.tpos.set(num(m.p?.[0], -1e4, 1e4), num(m.p?.[1], -100, 100), num(m.p?.[2], -1e4, 1e4)); rp.try = num(m.r, -10, 10); rp.speed = num(m.v, 0, 20); rp.air = !!m.a; rp.busy = !!m.b; rp.hi = typeof m.hi === 'string' ? m.hi.slice(0, 12) : ''; rp.last = performance.now();
   });
   net.on('bye', m => dropRemote(m.from));
-  net.on('pose', m => { const rp = remotes.get(m.from); if (rp && POSES[m.k]) rp.pose = {name: m.k, t: 0}; });
+  net.on('pose', m => { const rp = remotes.get(m.from); if (rp && POSES[m.k]) { if (rp.pose) endPose(rp); rp.pose = {name: m.k, t: 0, snd: POSES[m.k].win === null ? sound.move(m.k, rp.pos.x, rp.pos.y + 1, rp.pos.z) : null}; } });   // other players' moves are heard nearby too
   net.on('emo', m => { const rp = remotes.get(m.from); if (rp) setBubble(rp, EMOTES[num(m.k, 0, 3)]); });
   net.on('inv', onInvite); net.on('acc', onAccept); net.on('dec', onDecline); net.on('prog', onProg); net.on('fin', onFin);
   net.on('status', () => hud());
@@ -697,13 +765,13 @@ function startNet() {
 }
 function dropRemote(id) {
   const rp = remotes.get(id); if (!rp) return;
-  scene.remove(rp.char); remotes.delete(id); toast(rp.name + ' left'); hud();
+  scene.remove(rp.char); if (rp.ride) scene.remove(rp.ride.group); rp.mt = null; remotes.delete(id); toast(rp.name + ' left'); hud();
   if (duel && duel.opp === id) onFin({from: id, did: duel.did, quit: true, score: -1, ms: 0});
 }
 function sendState() {
   if (!net) return;
   const p = player.pos;
-  net.send({t: 's', n: profile.name, c: profile.char || undefined, lv: profile.level, w: stats.wins, p: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], r: +player.ry.toFixed(2), v: +player.speed.toFixed(1), a: player.air ? 1 : 0, b: busy ? 1 : 0, m3: hasStudents() ? 1 : 0, hi: onHome() ? homeId() : undefined, wr: wornList(wear.on)});
+  net.send({t: 's', n: profile.name, c: profile.char || undefined, lv: profile.level, w: stats.wins, p: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], r: +player.ry.toFixed(2), mt: riding ? riding.id : undefined, v: +player.speed.toFixed(1), a: player.air ? 1 : 0, b: busy ? 1 : 0, m3: hasStudents() ? 1 : 0, hi: onHome() ? homeId() : undefined, wr: wornList(wear.on)});
 }
 function updateRemotes(dt) {
   const now = performance.now();
@@ -711,8 +779,11 @@ function updateRemotes(dt) {
     if (now - rp.last > 6000) { dropRemote(rp.id); continue; }
     rp.pos.lerp(rp.tpos, Math.min(1, dt * 10));
     let d = rp.try - rp.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); rp.ry += d * Math.min(1, dt * 10);
-    rp.char.position.copy(rp.pos); rp.char.rotation.y = rp.ry; rp.char.userData.animate(dt, rp.speed, rp.air); if (rp.pose && rp.speed > 0.5) endPose(rp); else stepPose(rp, dt);
-    rp.char.visible = !onHome(rp.pos.x, rp.pos.z) || rp.hi === homeId();   // everyone's island sits in the same place: show only those on the island I see
+    rp.char.position.copy(rp.pos); rp.char.rotation.y = rp.ry;
+    if (rp.ride) rideFrame(rp, rp.ride, dt); else rp.char.userData.animate(dt, rp.speed, rp.air);
+    if (rp.pose && rp.speed > 0.5) endPose(rp); else stepPose(rp, dt);
+    rp.char.visible = !onHome(rp.pos.x, rp.pos.z) || rp.hi === homeId();
+    if (rp.ride) rp.ride.group.visible = rp.char.visible;   // everyone's island sits in the same place: show only those on the island I see
     if (rp.bubble) { rp.bubbleT -= dt; if (rp.bubbleT <= 0) { rp.char.remove(rp.bubble); disposeSprite(rp.bubble); rp.bubble = null; } }
   }
 }
@@ -1008,10 +1079,43 @@ function frame() {
   requestAnimationFrame(frame);
 }
 
+/* ---------------- bounce pads: launch you in an arc between a level island and its small isles ---------------- */
+const jumpPads = [];   // {x, z, y, to: {x, z, y}, up}
+let padGlow = null;
+function buildJumpPads() {
+  if (!jumpPads.length) return;
+  const n = jumpPads.length, d = new THREE.Object3D();
+  const disc = new THREE.InstancedMesh(new THREE.CylinderGeometry(1.25, 1.4, 0.3, 24), litMat({color: '#ffc83a', emissive: '#ff9a1f', emissiveIntensity: 0.35}), n);
+  const glow = new THREE.InstancedMesh(new THREE.TorusGeometry(1.0, 0.1, 6, 28), new THREE.MeshBasicMaterial({color: '#fff3b0', transparent: true, opacity: 0.85, depthWrite: false}), n);
+  jumpPads.forEach((p, i) => {
+    d.position.set(p.x, p.y + 0.15, p.z); d.rotation.set(0, 0, 0); d.scale.set(1, 1, 1); d.updateMatrix(); disc.setMatrixAt(i, d.matrix);
+    d.position.y = p.y + 0.34; d.rotation.set(Math.PI / 2, 0, 0); d.updateMatrix(); glow.setMatrixAt(i, d.matrix);
+    const lab = textSprite([{text: p.up ? '⬆ Bounce up' : '⬇ Bounce down', size: 34}], {height: 0.55}); lab.position.set(p.x, p.y + 2.3, p.z); scene.add(lab);
+    interact.push({kind: 'bounce', x: p.x, z: p.z, r: 1.4});   // keeps decor and trees off the pad
+  });
+  disc.receiveShadow = true; scene.add(disc, glow); padGlow = glow;
+}
+/* standing on a bounce pad launches you: a ballistic arc that lands on the target pad in about 1.3 s */
+function checkBounce() {
+  if (player.air || busy || player.fly) return;
+  const p = player.pos, lk = player.padLock;
+  if (lk && (p.x - lk.x) ** 2 + (p.z - lk.z) ** 2 > 2.5 ** 2) player.padLock = null;   // you landed on the far pad: it works again once you step off
+  for (const jp of jumpPads) {
+    if ((p.x - jp.x) ** 2 + (p.z - jp.z) ** 2 > 1.1 ** 2 || Math.abs(p.y - jp.y) > 0.6 || player.padLock === jp) continue;
+    const T = jp.up ? 1.35 : 1.1, g = 24, t = jp.to;
+    player.fly = {vx: (t.x - p.x) / T, vz: (t.z - p.z) / T, t: T}; player.padLock = jumpPads.find(q => q.x === t.x && q.z === t.z) || null;
+    player.vel.y = (t.y - p.y + 0.5 * g * T * T) / T; player.air = true;
+    player.ry = Math.atan2(t.x - p.x, t.z - p.z);
+    if (player.pose) endPose(player);
+    sound.voice('flap', p.x, p.y, p.z, 30); burst(p.x, p.y + 0.5, p.z);
+    return;
+  }
+}
+
 /* ---------------- warp pads ---------------- */
 let padRing = null; const padBeams = [];
-function addPad(x, z, bigPad, label, gv) {
-  const pd = {x, z, big: bigPad, label, gv};
+function addPad(x, z, bigPad, label, gv, y = 0) {
+  const pd = {x, z, y, big: bigPad, label, gv};
   pads.push(pd); interact.push({kind: 'warp', pad: pd, x, z, r: bigPad ? 1.9 : 1.15});
   return pd;
 }
@@ -1021,8 +1125,8 @@ function buildPads() {
   const ring = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.07, 6, 36), new THREE.MeshBasicMaterial({color: '#e6fbff', transparent: true, opacity: 0.8, depthWrite: false}), n);
   pads.forEach((p, i) => {
     const s = p.big ? 1.7 : 0.95;
-    d.position.set(p.x, 0.07, p.z); d.rotation.set(0, 0, 0); d.scale.set(s, 1, s); d.updateMatrix(); disc.setMatrixAt(i, d.matrix);
-    d.position.y = 0.14; d.rotation.set(Math.PI / 2, 0, 0); d.scale.set(s * 0.8, s * 0.8, 1); d.updateMatrix(); ring.setMatrixAt(i, d.matrix);
+    d.position.set(p.x, (p.y || 0) + 0.07, p.z); d.rotation.set(0, 0, 0); d.scale.set(s, 1, s); d.updateMatrix(); disc.setMatrixAt(i, d.matrix);
+    d.position.y = (p.y || 0) + 0.14; d.rotation.set(Math.PI / 2, 0, 0); d.scale.set(s * 0.8, s * 0.8, 1); d.updateMatrix(); ring.setMatrixAt(i, d.matrix);
     if (p.big) {
       const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 7, 24, 1, true), new THREE.MeshBasicMaterial({color: '#7fe6ff', transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false}));
       beam.position.set(p.x, 3.5, p.z); scene.add(beam); padBeams.push(beam);
@@ -1075,10 +1179,10 @@ function openWarp() {
 }
 function jumpTo(x, z, face) {
   const fx = document.getElementById('warpfx'); if (fx) { fx.classList.remove('on'); void fx.offsetWidth; fx.classList.add('on'); }
-  player.pos.set(x, 0, z); player.vel.set(0, 0, 0); player.safe.copy(player.pos); player.lastX = x; player.lastZ = z;
+  const gy = groundAt(x, z) ?? 0; player.pos.set(x, gy, z); player.vel.set(0, 0, 0); player.fly = null; player.safe.copy(player.pos); player.lastX = x; player.lastZ = z;
   if (face != null) player.ry = face;
-  cam.yaw = player.ry + Math.PI; cam.target.set(x, 1.7, z);
-  camera.position.set(x + Math.sin(cam.yaw) * cam.dist, 1.7 + cam.dist * 0.4, z + Math.cos(cam.yaw) * cam.dist);
+  cam.yaw = player.ry + Math.PI; cam.target.set(x, gy + 1.7, z);
+  camera.position.set(x + Math.sin(cam.yaw) * cam.dist, gy + 1.7 + cam.dist * 0.4, z + Math.cos(cam.yaw) * cam.dist);
   cullTowns(); burst(x, 1.5, z); sendState();
 }
 function warpSpot(pd) { if (!pd) return; panel.hidden = true; panel.innerHTML = ''; setBusy(false); jumpTo(pd.x, pd.z + 2.2, Math.PI); toast('✨ Warped to ' + pd.label); }
@@ -1188,6 +1292,95 @@ function visitCloud(id, name) {
 function unstick() { const p = player.pos; if (home.colliders.some(c => (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < (c.r + 0.45) ** 2)) { const a = ARRIVE(); jumpTo(a.x, a.z, Math.PI); } }
 
 /* wardrobe: things to wear, bought with coins (wear.js). Picking something tries it on; buying keeps it. */
+/* ---------------- mounts: buy one in the 🐴 stable, R to hop on or off ---------------- */
+const mounts = loadMounts();
+let riding = null, stable = false;   // riding: {id, def, group, seatY, update, stepT}
+/* one frame of a rider (you or another player): the mount under the feet, the rider sitting on it */
+function rideFrame(h, r, dt) {
+  const p = h === player ? player.pos : h.pos, t = performance.now() / 1000;
+  r.group.position.copy(p); r.group.rotation.y = h === player ? player.ry : h.ry;
+  r.update(dt, h.speed, h.air, t);
+  h.char.userData.animate(dt, 0, false);   // the idle loop underneath, then the sitting pose on top
+  if (h.pose) return;
+  const c = ridePose(r.def, t, poseFrame('', 0));
+  h.char.position.y = p.y + r.body.position.y - (r.def.hover || 0) + (r.def.sit === 'stand' ? r.seatY : r.seatY - (0.95 + c.y));
+  if (h.char.userData.pose) h.char.userData.pose(c);
+  if (h === player) {   // a stride sound now and then while moving (or flapping while in the air)
+    r.stepT -= dt;
+    if (r.stepT <= 0 && (h.speed > 2 || (h.air && r.def.fly))) { sound.ride(r.def.snd, 'step', p.x, p.y + 1, p.z); r.stepT = r.def.snd === 'hoof' ? 0.34 : r.def.snd === 'flap' ? 0.7 : 0.45; }
+  }
+}
+async function hopOn(id) {
+  if (busy || !mounts.own.has(id) || !player.char) return;
+  if (riding && riding.id === id) return;
+  if (riding) hopOff(true);
+  if (player.pose) endPose(player);
+  const want = id; mounts.on = id; saveMounts(mounts);
+  toast(MOUNT_BY_ID[id].icon + ' Calling your ' + MOUNT_BY_ID[id].name.toLowerCase() + '…');
+  const m = await makeMount(id);
+  if (!m) { toast('That mount could not load. Try again in a moment.'); return; }
+  if (mounts.on !== want || (riding && riding.id === id)) return;   // you picked another one while this loaded
+  riding = {id, ...m, stepT: 0}; scene.add(m.group);
+  sound.ride(m.def.snd, 'on', player.pos.x, player.pos.y + 1, player.pos.z); burst(player.pos.x, player.pos.y + 0.4, player.pos.z);
+  toast(m.def.icon + ' Riding your ' + m.def.name.toLowerCase() + (m.def.fly ? ' · hold Space (or ⤒) to fly up' : '') + ' · R to hop off');
+  hud(); if (stable) drawStable();
+}
+function hopOff(quiet) {
+  if (!riding) return;
+  scene.remove(riding.group); riding = null;
+  if (player.char && player.char.userData.pose) player.char.userData.pose(poseFrame('', 0));
+  if (!quiet) { sound.ride('', 'off', player.pos.x, player.pos.y + 1, player.pos.z); toast('You hopped off.'); }
+  if (player.air) player.vel.y = Math.min(player.vel.y, 0);
+  hud(); if (stable) drawStable();
+}
+function toggleRide() {
+  if (riding) { hopOff(); return; }
+  const id = mounts.on && mounts.own.has(mounts.on) ? mounts.on : [...mounts.own][0];
+  if (id) hopOn(id); else openStable();
+}
+async function setRemoteMount(rp, id) {
+  rp.mt = id;
+  if (rp.ride) { scene.remove(rp.ride.group); rp.ride = null; if (rp.char.userData.pose) rp.char.userData.pose(poseFrame('', 0)); }
+  if (!id) return;
+  const m = await makeMount(id);
+  if (!m || rp.mt !== id || !remotes.has(rp.id)) return;   // changed again, or left, while loading
+  rp.ride = {id, ...m}; scene.add(m.group);
+}
+$('#bMount').onclick = () => stable ? closeStable() : openStable();
+function openStable() {
+  if (busy) return;
+  stable = true; setBusy(true); drawStable();
+}
+function drawStable() {
+  if (!stable) return;
+  const coins = coinsLeft();
+  panel.hidden = false; panel.className = 'panel build wear';
+  panel.innerHTML = '<div class="phead"><h2>🐴 Stable</h2><button class="x" aria-label="Done">✕</button></div><div class="pbody">' +
+    '<div class="bcoins">' + (guest ? 'Guests can look. <a href="index.html">Make a Gym Quest profile</a> to earn coins and buy a mount.' : '🪙 <b>' + coins + '</b> coins · earn more in gym challenges') + '</div>' +
+    '<div class="bgrid">' + MOUNTS.map(d => {
+      const own = mounts.own.has(d.id), on = riding && riding.id === d.id;
+      return '<button class="bitem' + (on ? ' on' : '') + '" data-mt="' + d.id + '"' + (!own && (guest || d.cost > coins) ? ' data-poor="1"' : '') + '><span>' + d.icon + '</span><b>' + esc(d.name) + '</b><i>' +
+        (on ? '✅ Riding' : own ? '✓ Ride it' : '🪙 ' + d.cost) + '</i><small>' + (d.fly ? '🪽 flies' : '💨 fast') + '</small></button>';
+    }).join('') + '</div>' +
+    (riding ? '<div class="bsel"><b>' + riding.def.icon + ' ' + esc(riding.def.name) + '</b><button class="btn" data-off="1">Hop off</button></div>' : '') +
+    '<p class="hint">Ground mounts run faster · flying ones climb while you hold Space · R hops on or off · Esc when done</p></div>';
+  panel.querySelector('.x').onclick = closeStable;
+  panel.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.off) { hopOff(); return; }
+    const d = MOUNT_BY_ID[b.dataset.mt]; if (!d) return;
+    if (!mounts.own.has(d.id)) {
+      if (guest || !window.GQCoins || !GQCoins.spend(d.cost)) { toast('You need 🪙 ' + d.cost + ' coins. Win gym challenges to earn more!'); return; }
+      mounts.own.add(d.id); saveMounts(mounts); toast('🎉 The ' + d.name.toLowerCase() + ' is yours!'); hud();
+    }
+    closeStable(); hopOn(d.id);
+  };
+}
+function closeStable() {
+  if (!stable) return;
+  stable = false; panel.hidden = true; panel.innerHTML = ''; panel.onclick = null; setBusy(false);
+}
+
 let wardrobe = null;
 $('#bWear').onclick = () => wardrobe ? closeWardrobe() : openWardrobe();
 function openWardrobe() {
@@ -1440,6 +1633,6 @@ addEventListener('message', e => { if (e.origin === location.origin && e.data &&
   if (!load('gq.w3d.seenhelp', false)) { $('#help').hidden = false; save('gq.w3d.seenhelp', true); }
   $('#helpBtn').onclick = () => { $('#help').hidden = !$('#help').hidden; };
   $('#help').onclick = () => { $('#help').hidden = true; };
-  window.__gq3d = {cel, player, cam, playPose, fliers: () => fliers, remotes, wildlife: () => wildlife, world: () => world, sound, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }, pads, warpTo, openWarp, toggleMap, mapV, gymIndex, home: () => home, goHome, openBuild, exitBuild, visit, build: () => build, openTool, openLibrary, closeTool, toolOpen: () => toolOpen, openIsles, cloud: () => cloud};
+  window.__gq3d = {cel, walk, jumpPads, mounts, hopOn, hopOff, get riding() { return riding; }, player, cam, playPose, fliers: () => fliers, remotes, wildlife: () => wildlife, world: () => world, sound, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, groundAt(x, z) ?? 0, z); player.vel.set(0, 0, 0); player.safe.copy(player.pos); }, pads, warpTo, openWarp, toggleMap, mapV, gymIndex, home: () => home, goHome, openBuild, exitBuild, visit, build: () => build, openTool, openLibrary, closeTool, toolOpen: () => toolOpen, openIsles, cloud: () => cloud};
   frame();
 })();

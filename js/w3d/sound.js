@@ -2,6 +2,8 @@
    - wind: filtered noise with slow random gusts, louder near island edges, on bridges and up high
    - waterfalls: a rushing noise that grows as you get near a fall
    - animals: barks, meows and purrs, moos, chick cheeps, a fox yip and bird chirps, panned and faded by distance
+   - moves (the 💃 menu): a little beat for the dances, squeaky shoes for the moonwalk, whooshes and thumps for the
+     flips and kicks, chimes for sitting and relaxing; they stop the moment the move stops
    - sky: jets and airliners roar as they pass (the pitch drops as they fly away), dragons give a friendly rumbling
      roar now and then and a whoosh on every wing beat; eagles cry, gulls laugh, parrots squawk and geese honk
    The audio starts on the first click or key press (browsers block sound before that). The mute choice is kept in
@@ -159,6 +161,69 @@ export function makeSound() {
     e = {E, bp, o, g, pan, d: null}; engines.set(n.o, e); return e;
   }
 
+  /* ---------- moves: a short soundtrack for each 💃 move, scheduled all at once and cut off if the move stops ---------- */
+  function kick(out, t, v = 0.55) { tone(out, t, 'sine', 130, 42, 0.16, v); }
+  function hat(out, t, v = 0.1) { burst(out, t, 0.04, v, 7500, 1.2); }
+  function clap(out, t, v = 0.22) { burst(out, t, 0.12, v, 1400, 0.9); burst(out, t + 0.012, 0.09, v * 0.7, 2200, 1); }
+  function beat(out, t0, dur, bpm, bass) {   // kick on every beat, claps on 2 and 4, hats in between, an optional bass line
+    const b = 60 / bpm, notes = bass || [55, 55, 65.4, 49];
+    for (let i = 0; i * b < dur; i++) {
+      const t = t0 + i * b; kick(out, t); hat(out, t + b / 2); if (i % 2) clap(out, t);
+      if (bass) tone(out, t, 'sawtooth', notes[i % notes.length], notes[i % notes.length], b * 0.8, 0.12, ['lowpass', 380, 2]);
+    }
+  }
+  function whoosh(out, t, dur, f0, f1, v = 0.35) {   // filtered noise sweeping f0 -> f1
+    const sr = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    sr.buffer = noise; f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    sr.connect(f); f.connect(g); g.connect(out); env(g, t, dur * 0.35, v, dur * 0.15, dur * 0.5); sr.start(t, Math.random()); sr.stop(t + dur + 0.05);
+  }
+  function thump(out, t, v = 0.5) { tone(out, t, 'sine', 95, 40, 0.22, v); burst(out, t, 0.12, v * 0.4, 300, 0.8); }
+  function chime(out, t, f, v = 0.12, len = 1.6) {   // a bell: a sine with a slightly sharp partial and a long fade
+    [[1, v], [2.76, v * 0.35]].forEach(([m, a]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f * m;
+      o.connect(g); g.connect(out); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.start(t); o.stop(t + len + 0.05); });
+  }
+  function tada(out, t) { [523, 659, 784, 1047].forEach((f, i) => tone(out, t + i * 0.08, 'triangle', f, f, i === 3 ? 0.5 : 0.12, 0.16)); }
+  const MOVE_SND = {
+    groove(o, t) { beat(o, t, 6.2, 116, [55, 55, 73.4, 65.4]); [659, 784, 880, 784, 659, 587].forEach((f, i) => tone(o, t + 1.03 + i * 0.52, 'square', f, f, 0.16, 0.05, ['lowpass', 2400, 1])); whoosh(o, t + 3.0, 0.8, 500, 2400, 0.2); },
+    stretch(o, t) { tone(o, t + 0.1, 'triangle', 196, 294, 1.8, 0.1, ['lowpass', 900, 1]); whoosh(o, t + 2.3, 1.2, 400, 900, 0.12); whoosh(o, t + 3.7, 1.2, 900, 400, 0.12); tone(o, t + 5.0, 'sine', 330, 196, 0.9, 0.08); chime(o, t + 6.4, 1568, 0.08); },
+    robot(o, t) { beat(o, t, 6.2, 104); for (let i = 0; i < 16; i++) { const tt = t + i / 2.6; tone(o, tt, 'square', 700 + Math.floor(Math.random() * 5) * 180, 700 + Math.floor(Math.random() * 5) * 180, 0.05, 0.05); tone(o, tt + 0.02, 'sawtooth', 260, 520, 0.12, 0.035, ['bandpass', 900, 3]); } },
+    squats(o, t) { for (let i = 0; i < 4; i++) { const b = t + 0.75 + i * 1.5; tone(o, b, 'sawtooth', 190, 140, 0.14, 0.12, ['lowpass', 700, 2]); burst(o, b, 0.18, 0.08, 900, 0.7); tone(o, b + 0.75, 'sine', 330, 392, 0.08, 0.05); } },
+    relax(o, t) { tone(o, t + 0.2, 'sine', 110, 110, 8.0, 0.05, ['lowpass', 300, 1]); for (let i = 0; i < 9; i++) chime(o, t + 0.6 + i * 0.9 + Math.random() * 0.3, [1047, 1175, 1319, 1568, 1760][Math.floor(Math.random() * 5)], 0.06, 2.2); },
+    moonwalk(o, t) { beat(o, t, 5.0, 112, [49, 49, 58.3, 65.4]); for (let i = 0; i < 10; i++) tone(o, t + 0.3 + i * 0.449, 'sine', 2100, 2700, 0.07, 0.06); },
+    backflip(o, t) { tone(o, t + 0.3, 'sine', 180, 620, 0.25, 0.14); whoosh(o, t + 0.45, 0.6, 300, 2600, 0.42); thump(o, t + 1.25); tada(o, t + 1.6); },
+    handstand(o, t) { whoosh(o, t + 0.3, 0.7, 300, 1800, 0.3); tone(o, t + 1.1, 'sine', 300, 500, 0.3, 0.07); tone(o, t + 2.6, 'sine', 320, 260, 0.4, 0.05); whoosh(o, t + 4.4, 0.7, 1800, 300, 0.28); thump(o, t + 5.1, 0.4); },
+    kata(o, t) { thump(o, t + 0.2, 0.3); [0.95, 1.65].forEach(d => { whoosh(o, t + d - 0.08, 0.16, 800, 3000, 0.4); thump(o, t + d + 0.06, 0.25); }); whoosh(o, t + 2.55, 0.35, 500, 3500, 0.5); chime(o, t + 4.6, 196, 0.16, 2.5); chime(o, t + 4.62, 294, 0.08, 2.2); },
+    floorspin(o, t) { thump(o, t + 0.4, 0.4); beat(o, t, 4.9, 120, [55, 55, 49, 49]); for (let i = 0; i < 7; i++) whoosh(o, t + 0.6 + i * 0.5, 0.5, 600, 1800, 0.16); },
+  };
+  /* play the soundtrack for move `kind` at (x, y, z); the handle's stop() fades it out (when the move is stopped early) */
+  function move(kind, x, y, z) {
+    if (!ac || muted || ac.state !== 'running' || !MOVE_SND[kind]) return null;
+    const out = place(x, y, z, 45); if (!out) return null;
+    MOVE_SND[kind](out, ac.currentTime + 0.02);
+    let done = false; const stop = () => { if (done) return; done = true; out.gain.cancelScheduledValues(ac.currentTime); out.gain.setTargetAtTime(0, ac.currentTime, 0.06); setTimeout(() => out.disconnect(), 400); };
+    setTimeout(stop, 10000);   // every move is under 10 s
+    return {stop};
+  }
+
+  /* ---------- mounts: a sound for hopping on, and one per stride while riding (called by main.js about 3 times a second) ---------- */
+  const RIDE = {
+    hoof: (o, t) => { tone(o, t, 'triangle', 820, 520, 0.05, 0.16, ['bandpass', 1100, 3]); tone(o, t + 0.11, 'triangle', 760, 480, 0.05, 0.13, ['bandpass', 1000, 3]); },   // clip-clop
+    plod: (o, t) => thump(o, t, 0.28),
+    motor: (o, t) => { tone(o, t, 'sawtooth', 120, 135, 0.3, 0.035, ['lowpass', 700, 1]); },
+    hum: (o, t) => { tone(o, t, 'sine', 220, 233, 0.33, 0.05); tone(o, t, 'sine', 440, 466, 0.33, 0.018); },
+    wind: (o, t) => whoosh(o, t, 0.4, 500, 900, 0.09),
+    flap: (o, t) => VOICES.flap(o, t),
+  };
+  function ride(kind, ev, x, y, z) {   // ev: 'on' (a happy chime), 'off' (a soft thump) or 'step'
+    if (!ac || muted || ac.state !== 'running') return;
+    const out = place(x, y, z, 35); if (!out) return;
+    const t = ac.currentTime + 0.01;
+    if (ev === 'on') { chime(out, t, 784, 0.1, 0.8); chime(out, t + 0.09, 1175, 0.08, 0.8); }
+    else if (ev === 'off') thump(out, t, 0.3);
+    else if (RIDE[kind]) RIDE[kind](out, t);
+    setTimeout(() => out.disconnect(), 2500);
+  }
+
   /* humming was removed on 18 Dec 2026 (the user found it annoying); hop() stays so callers keep working */
   function hop() {}
 
@@ -205,5 +270,5 @@ export function makeSound() {
     }
   }
 
-  return {update, hop, voice, start, setMuted, get muted() { return muted; }, debug: () => ({ac, master, wind, water, calls, engines: [...engines.values()].map(e => +e.g.gain.value.toFixed(3))})};
+  return {update, hop, voice, move, ride, start, setMuted, get muted() { return muted; }, debug: () => ({ac, master, wind, water, calls, engines: [...engines.values()].map(e => +e.g.gain.value.toFixed(3))})};
 }
