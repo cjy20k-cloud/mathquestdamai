@@ -14,6 +14,7 @@ import {makeSkyFliers} from './skyfliers.js';
 import {makeIsland, dressWorld, ropeBridge} from './islands.js';
 import {LEADERS, leaderModel, portrait, dressGym} from './leaders.js';
 import {makeSound} from './sound.js';
+import {makeAnimeLook} from './anime.js';
 import {THEMES} from './themes.js';
 import {POSES, poseFrame, pickPose} from './poses.js';
 import {HOME, HOME_PAD, CELL as HCELL, CATALOG, BY_ID, CATS, WALLS, ROOFS, MAX_ITEMS, makeHomeIsland, cleanLayout} from './home.js';
@@ -73,6 +74,7 @@ scene.fog = new THREE.Fog('#f1dcbd', 70, 400);
 const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 2000);
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
+const anime = makeAnimeLook(renderer, scene, camera);   // optional cel-shaded look with ink outlines (the 🎨 button)
 
 scene.add(new THREE.HemisphereLight('#c3d8f2', '#7a6248', 1.55));
 const sun = new THREE.DirectionalLight('#ffcf94', 3.6);
@@ -993,7 +995,7 @@ function frame() {
   if ((mapT -= dt) <= 0) { mapT = 0.15; drawMap(mctx, mini.width, mini.height, player.pos.x, player.pos.z, 0.9, false); if (!$('#bigmap').hidden) drawBig(); }
   if (padRing) { padRing.material.opacity = 0.55 + Math.sin(t * 3) * 0.3; padRing.rotation.y += dt * 0.6; padBeams.forEach(b => b.material.opacity = 0.16 + Math.sin(t * 2) * 0.06); }
   viewOffset();
-  renderer.render(scene, camera);
+  anime.render();   // the normal draw, or the anime look when it is switched on
   requestAnimationFrame(frame);
 }
 
@@ -1307,6 +1309,8 @@ function buildClick() {
   burst(HOME.x + b.gx * HCELL, 1.5, HOME.z + b.gz * HCELL); toast('🎉 ' + b.def.name + ' built! −' + b.def.cost + ' coins');
   drawBuild(); ghostAt(); hud();
 }
+function animeBtn() { const b = $('#bAnime'); if (b) { b.classList.toggle('on', anime.on); b.title = 'Anime look: ' + (anime.on ? 'on' : 'off'); } }
+if ($('#bAnime')) { animeBtn(); $('#bAnime').onclick = () => { anime.set(!anime.on); animeBtn(); toast(anime.on ? '🎨 Anime look on' : '🎨 Normal look'); }; }
 if ($('#bSound')) { soundBtn(); $('#bSound').onclick = () => { sound.start(); sound.setMuted(!sound.muted); soundBtn(); }; }
 $('#bIsland').onclick = () => { if (homeOwner === 'me' && onHome()) (build ? exitBuild() : openBuild()); else goHome(); };
 
@@ -1427,6 +1431,6 @@ addEventListener('message', e => { if (e.origin === location.origin && e.data &&
   if (!load('gq.w3d.seenhelp', false)) { $('#help').hidden = false; save('gq.w3d.seenhelp', true); }
   $('#helpBtn').onclick = () => { $('#help').hidden = !$('#help').hidden; };
   $('#help').onclick = () => { $('#help').hidden = true; };
-  window.__gq3d = {player, cam, playPose, fliers: () => fliers, remotes, wildlife: () => wildlife, world: () => world, sound, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }, pads, warpTo, openWarp, toggleMap, mapV, gymIndex, home: () => home, goHome, openBuild, exitBuild, visit, build: () => build, openTool, openLibrary, closeTool, toolOpen: () => toolOpen, openIsles, cloud: () => cloud};
+  window.__gq3d = {anime, player, cam, playPose, fliers: () => fliers, remotes, wildlife: () => wildlife, world: () => world, sound, stations, townViews, openStation, openGym, net: () => net, scene, camera, renderer, stats, teleport: (x, z) => { player.pos.set(x, 0, z); player.safe.copy(player.pos); }, pads, warpTo, openWarp, toggleMap, mapV, gymIndex, home: () => home, goHome, openBuild, exitBuild, visit, build: () => build, openTool, openLibrary, closeTool, toolOpen: () => toolOpen, openIsles, cloud: () => cloud};
   frame();
 })();
