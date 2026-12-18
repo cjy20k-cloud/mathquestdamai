@@ -15,7 +15,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function makeSound() {
   let ac = null, master = null, muted = false, noise = null;
   try { muted = localStorage.getItem(KEY) === '1'; } catch (e) {}
-  let wind = null, water = null, calls = 0, rush = null;
+  let wind = null, water = null, calls = 0, rush = null, eng = null;
 
   function noiseBuf() {
     const n = ac.sampleRate * 2, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
@@ -38,6 +38,12 @@ export function makeSound() {
     { const src = loopNoise(), bp = ac.createBiquadFilter(), g = ac.createGain();
       bp.type = 'bandpass'; bp.frequency.value = 600; bp.Q.value = 0.7; g.gain.value = 0;
       src.connect(bp); bp.connect(g); g.connect(master); rush = {bp, g, air: false, kind: '', acc: 0, acc2: 0, t: 0}; }
+    // ground mounts: one engine voice, a buzzy putter for the scooter or a smooth hum for the hover-board
+    { const saw = ac.createOscillator(), sine = ac.createOscillator(), vib = ac.createOscillator(), vg = ac.createGain(), lp = ac.createBiquadFilter(), gs = ac.createGain(), gh = ac.createGain(), g = ac.createGain();
+      saw.type = 'sawtooth'; saw.frequency.value = 80; sine.type = 'sine'; sine.frequency.value = 200; vib.frequency.value = 5; vg.gain.value = 6;
+      vib.connect(vg); vg.connect(sine.frequency); lp.type = 'lowpass'; lp.frequency.value = 600; gs.gain.value = 0; gh.gain.value = 0; g.gain.value = 1;
+      saw.connect(lp); lp.connect(gs); sine.connect(gh); gs.connect(g); gh.connect(g); g.connect(master);
+      saw.start(); sine.start(); vib.start(); eng = {saw, sine, lp, gs, gh, kind: '', air: false, step: 0, call: 0, phase: 0}; }
     // waterfall: a steady rush (low-passed noise) whose level follows the nearest fall
     { const src = loopNoise(), lp = ac.createBiquadFilter(), hp = ac.createBiquadFilter(), g = ac.createGain(), pan = ac.createStereoPanner();
       lp.type = 'lowpass'; lp.frequency.value = 1500; hp.type = 'highpass'; hp.frequency.value = 180; g.gain.value = 0;
@@ -272,6 +278,66 @@ export function makeSound() {
     }
   }
 
+  /* ---------- ground mounts: called every frame while you ride one (st null when you are not on a ground mount) ----------
+     st: {kind: 'pony' | 'alpaca' | 'tortoise' | 'scooter' | 'hoverboard', air, speed 0..1, x, y, z}
+     - hopping on: the mount's own call (a whinny, a hum, a grunt, a bell, a power-up)
+     - moving: a gallop that speeds up (pony, padded for the alpaca), heavy plods with a shell creak (tortoise),
+       a motor that revs with speed (scooter), a hum that rises with speed (hover-board)
+     - jumping and landing, and now and then a happy call from the animals */
+  const CALL = {
+    pony: (o, t) => { tone(o, t, 'sawtooth', 700, 1250, 0.25, 0.08, ['bandpass', 1400, 2]); tone(o, t + 0.25, 'sawtooth', 1250, 600, 0.55, 0.07, ['bandpass', 1200, 2]); for (let i = 0; i < 5; i++) tone(o, t + 0.3 + i * 0.09, 'sawtooth', 1000 - i * 70, 900 - i * 70, 0.07, 0.04, ['bandpass', 1100, 3]); },   // a whinny with a flutter at the end
+    alpaca: (o, t) => { tone(o, t, 'sine', 300, 360, 0.3, 0.12, ['lowpass', 900, 1]); tone(o, t + 0.3, 'sine', 360, 270, 0.45, 0.1, ['lowpass', 900, 1]); },   // a soft hum, up then down
+    tortoise: (o, t) => { tone(o, t, 'sawtooth', 120, 80, 0.35, 0.09, ['lowpass', 320, 1]); },   // a slow happy grunt
+    scooter: (o, t) => { chime(o, t, 2093, 0.08, 0.6); chime(o, t + 0.16, 2093, 0.08, 0.6); },   // ding ding
+    hoverboard: (o, t) => { tone(o, t, 'sine', 180, 900, 0.5, 0.08); tone(o, t + 0.05, 'triangle', 360, 1800, 0.45, 0.03); },   // a power-up sweep
+  };
+  function ground(dt, st) {
+    if (!ac || !eng || ac.state !== 'running') return;
+    const now = ac.currentTime, e = eng;
+    if (!st || muted) { e.gs.gain.setTargetAtTime(0, now, 0.1); e.gh.gain.setTargetAtTime(0, now, 0.1); e.kind = ''; return; }
+    const sp = Math.max(0, Math.min(1, st.speed)), out = () => place(st.x, st.y, st.z, 35), done = o => setTimeout(() => o.disconnect(), 3000);
+    if (st.kind !== e.kind) { const o = out(); if (o) { CALL[st.kind] && CALL[st.kind](o, now + 0.15); done(o); } e.kind = st.kind; e.air = !!st.air; e.step = 0.3; e.call = 9 + Math.random() * 6; }
+    // engines
+    if (st.kind === 'scooter') {
+      e.saw.frequency.setTargetAtTime(70 + sp * 120 + (st.air ? 25 : 0), now, 0.12); e.lp.frequency.setTargetAtTime(420 + sp * 1100, now, 0.12);
+      e.gs.gain.setTargetAtTime(0.018 + sp * 0.045, now, 0.12); e.gh.gain.setTargetAtTime(0, now, 0.1);
+    } else if (st.kind === 'hoverboard') {
+      e.sine.frequency.setTargetAtTime(170 + sp * 140 + (st.air ? 60 : 0), now, 0.15);
+      e.gh.gain.setTargetAtTime(0.03 + sp * 0.035, now, 0.15); e.gs.gain.setTargetAtTime(0, now, 0.1);
+    } else { e.gs.gain.setTargetAtTime(0, now, 0.1); e.gh.gain.setTargetAtTime(0, now, 0.1); }
+    // jumping and landing
+    if (!!st.air !== e.air) {
+      const o = out();
+      if (o) {
+        const t = now + 0.01, animal = st.kind === 'pony' || st.kind === 'alpaca' || st.kind === 'tortoise';
+        if (st.air) { if (st.kind === 'hoverboard') whoosh(o, t, 0.35, 400, 1400, 0.12); else if (st.kind === 'scooter') burst(o, t, 0.05, 0.12, 1800, 2); else if (st.kind === 'pony') tone(o, t, 'sawtooth', 900, 1300, 0.18, 0.05, ['bandpass', 1300, 2]); }
+        else if (animal) { thump(o, t, st.kind === 'tortoise' ? 0.45 : 0.32); if (st.kind !== 'tortoise') RIDE.hoof(o, t + 0.05); }
+        else { burst(o, t, 0.06, 0.16, 1600, 1.5); thump(o, t, 0.15); }   // wheels or board clack down
+        done(o);
+      }
+      e.air = !!st.air;
+    }
+    // strides
+    e.step -= dt;
+    if (!st.air && sp > 0.12 && e.step <= 0) {
+      const o = out(), t = now + 0.01;
+      if (o) {
+        if (st.kind === 'pony' || st.kind === 'alpaca') {   // a three-beat gallop, quicker as you speed up; the alpaca's feet are padded and softer
+          const hi = st.kind === 'pony' ? 1 : 0.62, v = st.kind === 'pony' ? 0.15 : 0.1;
+          [0, 0.075, 0.15].forEach((d, i) => tone(o, t + d, 'triangle', 820 * hi * (1 - i * 0.06), 500 * hi, 0.05, v * (i === 2 ? 1.2 : 1), ['bandpass', 1100 * hi, 3]));
+        } else if (st.kind === 'tortoise') {
+          thump(o, t, 0.3); if (Math.random() < 0.35) tone(o, t + 0.12, 'sawtooth', 170, 120, 0.25, 0.025, ['lowpass', 450, 2]);   // heavy step, sometimes a shell creak
+        } else if (st.kind === 'scooter') { burst(o, t, 0.03, 0.035, 900 + Math.random() * 400, 2); }   // little bumps in the ground
+        else { chime(o, t, 1568 + Math.random() * 600, 0.015, 0.5); }   // the hover-board's faint sparkle trail
+        done(o);
+      }
+      e.step = st.kind === 'pony' || st.kind === 'alpaca' ? 0.55 - sp * 0.27 : st.kind === 'tortoise' ? 0.7 - sp * 0.25 : st.kind === 'scooter' ? 0.35 : 0.6;
+    }
+    // a happy call every so often from the animals
+    e.call -= dt;
+    if (e.call <= 0) { if (st.kind === 'pony' || st.kind === 'alpaca' || st.kind === 'tortoise') { const o = out(); if (o) { CALL[st.kind](o, now + 0.01); done(o); } } e.call = 10 + Math.random() * 10; }
+  }
+
   /* humming was removed on 18 Dec 2026 (the user found it annoying); hop() stays so callers keep working */
   function hop() {}
 
@@ -318,5 +384,5 @@ export function makeSound() {
     }
   }
 
-  return {update, hop, voice, move, ride, fly, start, setMuted, get muted() { return muted; }, debug: () => ({ac, master, wind, water, calls, rush: rush && {gain: +rush.g.gain.value.toFixed(3), air: rush.air, kind: rush.kind}, engines: [...engines.values()].map(e => +e.g.gain.value.toFixed(3))})};
+  return {update, hop, voice, move, ride, fly, ground, start, setMuted, get muted() { return muted; }, debug: () => ({ac, master, wind, water, calls, eng: eng && {kind: eng.kind, saw: +eng.gs.gain.value.toFixed(3), hum: +eng.gh.gain.value.toFixed(3), air: eng.air}, rush: rush && {gain: +rush.g.gain.value.toFixed(3), air: rush.air, kind: rush.kind}, engines: [...engines.values()].map(e => +e.g.gain.value.toFixed(3))})};
 }

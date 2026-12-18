@@ -1306,10 +1306,11 @@ function rideFrame(h, r, dt) {
   h.char.position.y = p.y + r.body.position.y - (r.def.hover || 0) + (r.def.sit === 'stand' ? r.seatY : r.seatY - (0.95 + c.y));
   if (h.char.userData.pose) h.char.userData.pose(c);
   if (h === player) {   // a stride sound now and then while moving on the ground; fliers in the air get sound.fly instead
-    if (r.def.fly) sound.fly(dt, {kind: r.id, air: h.air, speed: Math.min(1, Math.hypot(player.pos.x - (player.flyX ?? player.pos.x), player.pos.z - (player.flyZ ?? player.pos.z)) / Math.max(dt, 1e-4) / r.def.speed), climb: player.vel.y, x: p.x, y: p.y + 1, z: p.z});
+    const sp = Math.min(1, Math.hypot(p.x - (player.flyX ?? p.x), p.z - (player.flyZ ?? p.z)) / Math.max(dt, 1e-4) / r.def.speed), st = {kind: r.id, air: h.air, speed: sp, climb: player.vel.y, x: p.x, y: p.y + 1, z: p.z};
+    if (r.def.fly) sound.fly(dt, st); else sound.ground(dt, st);   // ground mounts: gallops, plods, motor, hum, calls (sound.js ground)
     player.flyX = p.x; player.flyZ = p.z;
     r.stepT -= dt;
-    if (r.stepT <= 0 && h.speed > 2 && !h.air) { sound.ride(r.def.snd, 'step', p.x, p.y + 1, p.z); r.stepT = r.def.snd === 'hoof' ? 0.34 : r.def.snd === 'flap' ? 0.7 : 0.45; }
+    if (r.def.fly && r.stepT <= 0 && h.speed > 2 && !h.air) { sound.ride(r.def.snd, 'step', p.x, p.y + 1, p.z); r.stepT = r.def.snd === 'hoof' ? 0.34 : r.def.snd === 'flap' ? 0.7 : 0.45; }
   }
 }
 async function hopOn(id) {
@@ -1323,13 +1324,13 @@ async function hopOn(id) {
   if (!m) { toast('That mount could not load. Try again in a moment.'); return; }
   if (mounts.on !== want || (riding && riding.id === id)) return;   // you picked another one while this loaded
   riding = {id, ...m, stepT: 0}; scene.add(m.group);
-  sound.ride(m.def.snd, 'on', player.pos.x, player.pos.y + 1, player.pos.z); burst(player.pos.x, player.pos.y + 0.4, player.pos.z);
+  if (m.def.fly) sound.ride(m.def.snd, 'on', player.pos.x, player.pos.y + 1, player.pos.z);   // ground mounts play their own call (sound.ground) burst(player.pos.x, player.pos.y + 0.4, player.pos.z);
   toast(m.def.icon + ' Riding your ' + m.def.name.toLowerCase() + (m.def.fly ? ' · hold Space (or ⤒) to fly up' : '') + ' · R to hop off');
   hud(); if (stable) drawStable();
 }
 function hopOff(quiet) {
   if (!riding) return;
-  scene.remove(riding.group); riding = null; sound.fly(0, null);
+  scene.remove(riding.group); riding = null; sound.fly(0, null); sound.ground(0, null);
   if (player.char && player.char.userData.pose) player.char.userData.pose(poseFrame('', 0));
   if (!quiet) { sound.ride('', 'off', player.pos.x, player.pos.y + 1, player.pos.z); toast('You hopped off.'); }
   if (player.air) player.vel.y = Math.min(player.vel.y, 0);
